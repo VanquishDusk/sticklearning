@@ -96,7 +96,7 @@
       o = o || {};
       this.anns.push({ text, t: 0, life: o.life || 1.2, size: o.size || 120, grad: o.grad, y: o.y || 340, sub: o.sub });
     }
-    callout(f, name) { this.callouts.push({ f, name, t: 0, life: 1.1 }); }
+    callout(f, name) { if (SL.Settings.get('hideCallouts')) return; this.callouts.push({ f, name, t: 0, life: 1.1 }); }
 
     onHit(src, tgt, h, px, py, dmg, kind, shatter) {
       if (kind === 'chip') {
@@ -177,7 +177,7 @@
           if (E && E.hit) E.hit(mx, my, 0.8);
         }
       } else FX.sparks(mx, my, 12, '255,255,255');
-      FX.text(mx, my - 40, 'CLASH!', '#fff', 26);
+      if (!SL.Settings.get('hideClash')) FX.text(mx, my - 40, 'CLASH!', '#fff', 26);
       this.cam.shake(5);
     }
     meleeClash(h1, h2) {
@@ -193,7 +193,7 @@
       FX.hitSpark(mx, my, 1, '255,240,200', 2);
       FX.sparks(mx, my, 30, '255,255,255', undefined, 0, 1100);
       FX.ring(mx, my, { r0: 10, r1: 170, life: 0.4, color: '255,255,255', w: 8 });
-      FX.text(mx, my - 70, 'CLASH!', '#fff3a0', 44);
+      if (!SL.Settings.get('hideClash')) FX.text(mx, my - 70, 'CLASH!', '#fff3a0', 44);
       this.flash('255,255,255', 0.5);
       this.hitstop = 0.16;
       this.cam.shake(12);
@@ -721,7 +721,7 @@
       const secs = Math.ceil(this.timer);
       Art.text(ctx, String(secs), tx, ty + 15, { size: 42, color: secs <= 10 ? '#d9362b' : INK });
       if (this.o.label) Art.text(ctx, this.o.label, tx, ty + 56, { size: 18, font: UI.FONT2, weight: '700', color: INK, stroke: '#fff', sw: 4 });
-      for (let i = 0; i < 2; i++) this.drawAbilities(ctx, this.fighters[i], i);
+      if (!SL.Settings.get('hideIcons')) for (let i = 0; i < 2; i++) this.drawAbilities(ctx, this.fighters[i], i);
       // combo counters
       for (let i = 0; i < 2; i++) {
         const f = this.fighters[i];

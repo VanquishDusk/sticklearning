@@ -153,7 +153,8 @@
         { label: 'START TOURNAMENT', sub: SL.Roster.length + ' fighters · bracket drawn automatically', id: 'tour' },
         { label: 'FIGHTERS', sub: 'Bios, abilities & ultimates', id: 'fighters' },
         { label: 'ENDINGS', sub: n + ' / ' + total + ' unlocked', id: 'gallery' },
-      ], { x: 640, y: 340, w: 400, h: 60, gap: 12, size: 30 });
+        { label: 'SETTINGS', sub: 'Show or hide HUD icons & battle text', id: 'settings' },
+      ], { x: 640, y: 330, w: 400, h: 60, gap: 12, size: 30 });
       FX.reset();
       if (this.ready) Au().playMusic('menu');
     }
@@ -184,6 +185,7 @@
       if (it.id === 'tour') Flow.tournament();
       else if (it.id === 'fighters') go(new Fighters());
       else if (it.id === 'gallery') go(new Gallery());
+      else if (it.id === 'settings') go(new Settings());
     }
     draw(ctx) {
       const t = this.t;
@@ -572,6 +574,62 @@
     }
   }
   Scenes.Gallery = Gallery;
+
+  // =====================================================================
+  // SETTINGS: display toggles
+  // =====================================================================
+  class Settings {
+    constructor() {
+      this.t = 0;
+      this.cur = 0;
+      this.opts = [
+        { key: 'hideIcons', label: 'ABILITY ICONS', sub: 'Ability icons and cooldowns under the health bars' },
+        { key: 'hideCallouts', label: 'MOVE NAMES', sub: 'Ability names shown over a fighter\'s head' },
+        { key: 'hideClash', label: 'CLASH TEXT', sub: '"CLASH!" when two attacks collide' },
+      ];
+    }
+    rect(i) { return { x: 290, y: 180 + i * 110, w: 700, h: 86 }; }
+    flip(i) { SL.Settings.toggle(this.opts[i].key); Au().play('select'); }
+    update(dt) {
+      this.t += dt;
+      const I = In();
+      UI.muteClick();
+      if (backPressed(this.backRect)) { Au().play('back'); go(new Title()); return; }
+      const n = this.opts.length;
+      if (I.hit('mUp')) { this.cur = (this.cur - 1 + n) % n; Au().play('ui'); }
+      if (I.hit('mDown')) { this.cur = (this.cur + 1) % n; Au().play('ui'); }
+      for (let i = 0; i < n; i++) {
+        const r = this.rect(i);
+        if (I.mouse.moved && UI.inRect(I.mouse.x, I.mouse.y, r) && this.cur !== i) { this.cur = i; Au().play('ui'); }
+        if (I.mouse.clicked && UI.inRect(I.mouse.x, I.mouse.y, r)) { I.mouse.clicked = false; this.cur = i; this.flip(i); return; }
+      }
+      if (I.hit('confirm') || I.hit('mLeft') || I.hit('mRight')) this.flip(this.cur);
+    }
+    draw(ctx) {
+      Scenes.bg(ctx, this.t);
+      header(ctx, 'SETTINGS', 'Click or press Enter to toggle');
+      for (let i = 0; i < this.opts.length; i++) {
+        const o = this.opts[i], r = this.rect(i), sel = i === this.cur, on = !SL.Settings.get(o.key);
+        if (sel) UI.slant(ctx, r.x + 6, r.y + 6, r.w, r.h, 16, '#f2b134');
+        UI.slant(ctx, r.x, r.y, r.w, r.h, 16, '#fff', INK, sel ? 4 : 2.5);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = INK;
+        ctx.font = 'italic 30px ' + UI.FONT;
+        ctx.fillText(o.label, r.x + 34, r.y + 40);
+        ctx.font = '700 15px ' + UI.FONT2;
+        ctx.fillStyle = '#6b665e';
+        ctx.fillText(o.sub, r.x + 34, r.y + 66);
+        UI.slant(ctx, r.x + r.w - 150, r.y + 22, 110, 42, 10, on ? '#3fae5a' : '#c9c3b8', INK, 2.5);
+        ctx.textAlign = 'center';
+        ctx.font = 'italic 24px ' + UI.FONT;
+        ctx.fillStyle = on ? '#fff' : '#5a554d';
+        ctx.fillText(on ? 'SHOW' : 'HIDE', r.x + r.w - 95, r.y + 52);
+      }
+      this.backRect = backHint(ctx);
+      UI.drawMute(ctx);
+    }
+  }
+  Scenes.Settings = Settings;
 
   // =====================================================================
   // FIGHTERS: how the simulation works + a page per fighter

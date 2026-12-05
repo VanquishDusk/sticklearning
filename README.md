@@ -46,6 +46,7 @@ A fighter's **ultimate awakens once they're at 50% HP or lower, and it can only 
 - **Start Tournament** builds a bracket from every stickman in the game, in random order. The bracket grows to the next power of two, and when the roster doesn't fill it, some fighters get a **BYE** into the next round. With the current four fighters it's two semifinals and a Grand Final.
 - Before each match, choose **WATCH** to see the fight or **SKIP** to have the result decided instantly. You can also pause mid-fight (Esc, P or the ❚❚ button) and skip from there.
 - The champion's ending plays after the Grand Final and is saved to the **Endings** gallery.
+- **Settings** has three display toggles (saved in the browser): hide the **ability icons and cooldowns** under the health bars, the **move names** that pop up over fighters' heads, and the **CLASH!** text.
 - **Fighters** shows how the tournament works plus each stickman's bio, abilities and ultimate.
 
 Menus work with the keyboard (arrows + Enter, Esc to go back), the mouse, or touch. M mutes the sound.
@@ -70,7 +71,7 @@ The tournament bracket, HUD, AI and Fighters page all pick up new fighters autom
 
 ```
 index.html            entry point (loads the scripts in order)
-js/core/              engine: math, audio synth, menu input, particles, stickman skeleton, camera, painting helpers
+js/core/              engine: math, audio synth, settings, menu input, particles, stickman skeleton, camera, painting helpers
 js/arenas.js          the three stages (parallax backgrounds, platforms, ambience)
 js/fighter.js         fighter physics, states, hit reactions, statuses, projectiles
 js/ai.js              CPU brain that fights every match

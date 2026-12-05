@@ -10,6 +10,8 @@
 
   const HIT = { hurt: 1, launched: 1, down: 1, getup: 1, frozen: 1, blockstun: 1, ultVictim: 1, ko: 1 };
   const FREE = { idle: 1, run: 1, air: 1, land: 1, block: 1 };
+  // flyers (def.fly) hold their altitude in these states instead of falling
+  const HOVER = { idle: 1, run: 1, air: 1, land: 1, block: 1, blockstun: 1, attack: 1, hurt: 1 };
   SL.HITSTATES = HIT;
   SL.FREESTATES = FREE;
 
@@ -59,6 +61,8 @@
       this.tsQ = []; // hits landed on this fighter while time was stopped, released all at once
       this.floatT = 0; this.crushT = 0; // gravity statuses: floating (zero-g) and crushed (heavy)
       this.sealed = 0; // pressure points struck: no abilities until it wears off
+      this.mire = 0; // stuck in sand: slower, jumps lower
+      this.hoverY = def.fly ? def.fly.y : 0; // flyers: the altitude they hold (the CPU moves it)
       this.spdMult = 1; this.takeMult = 1; // fighter-driven speed and damage-taken multipliers
       this.inv = 0; this.stun = 0; this.armor = 0; this.grav = 1;
       this.combo = 0; this.comboShow = 0; this.maxCombo = 0;
@@ -204,6 +208,10 @@
       }
       if (this.daze > 0) this.daze -= dt;
       if (this.sealed > 0) this.sealed -= dt;
+      if (this.mire > 0) {
+        this.mire -= dt;
+        if (this.onGround && Math.random() < dt * 14) FX.add({ type: 'rock', x: this.x + U.rand(-16, 16), y: this.y - 2, vx: U.rand(-60, 60), vy: U.rand(-160, -60), ay: 1400, floor: 0, life: 0.4, size: U.rand(1.5, 3), color: '120,90,50', fill: '#d9b46a', add: false });
+      }
       // gravity statuses
       if (this.floatT > 0) {
         this.floatT -= dt;
@@ -220,7 +228,12 @@
         if (Math.random() < dt * 30) FX.add({ type: 'zap', x: this.x + U.rand(-20, 20), y: this.y - U.rand(10, 120), rot: Math.random() * 6.3, len: U.rand(16, 34), life: 0.08, size: 2.5, color: '255,230,90' });
       }
     }
-    speedMul() { return (this.crushT > 0 ? 0.65 : 1) * (this.chill > 0 ? 0.62 : 1) * (this.shock > 0 ? 0.85 : 1) * (this.charged > 0 ? 1.3 : 1) * (this.spdMult || 1); }
+    speedMul() { return (this.crushT > 0 ? 0.65 : 1) * (this.chill > 0 ? 0.62 : 1) * (this.shock > 0 ? 0.85 : 1) * (this.charged > 0 ? 1.3 : 1) * (this.spdMult || 1) * (this.mire > 0 ? 0.6 : 1); }
+    /** a flyer holding altitude right now (not knocked down, crushed or floating) */
+    hovering() {
+      if (!this.def.fly || this.onGround || this.m.phase !== 'fight' || this.crushT > 0 || this.floatT > 0) return false;
+      return !!HOVER[this.state] || (this.state === 'ability' && !!this.ab && !!this.ab.hover);
+    }
 
     // ---------------- free movement ----------------
     free(dt) {
@@ -250,6 +263,15 @@
           this.vx = U.damp(this.vx, 0, 18, dt);
           return;
         }
+        // flyers take off again as soon as they're back on their feet
+        if (this.def.fly && !I.down && this.crushT <= 0 && m.phase === 'fight') {
+          this.onGround = false;
+          this.plat = null;
+          this.vy = -520;
+          this.setState('air', true);
+          if (this.def.takeoffFx) this.def.takeoffFx(this);
+          return;
+        }
         if (I.down) {
           this.setState('block');
           this.vx = U.damp(this.vx, 0, 18, dt);
@@ -257,6 +279,15 @@
           this.vx = U.damp(this.vx, I.mx * spd, 14, dt);
           this.setState(Math.abs(I.mx) > 0.1 ? 'run' : 'idle');
           if (this.state === 'run' && Math.random() < dt * 8 && Math.abs(this.vx) > 200) FX.dust(this.x - this.facing * 6, this.y, 1, -U.sign(this.vx));
+        }
+      } else if (this.def.fly) {
+        // in flight: steer freely, and guard in the air
+        if (I.down && this.crushT <= 0) {
+          this.setState('block');
+          this.vx = U.damp(this.vx, 0, 12, dt);
+        } else {
+          this.vx = U.damp(this.vx, I.mx * spd, 7, dt);
+          this.setState('air');
         }
       } else {
         this.vx = U.damp(this.vx, I.mx * spd, 5, dt);
@@ -275,7 +306,7 @@
 
     doJump() {
       const first = this.onGround || this.jumps === this.maxJumps;
-      const j = this.def.stats.jump * (first ? 1 : 0.9) * (this.chill > 0 ? 0.85 : 1) * (this.crushT > 0 ? 0.6 : 1);
+      const j = this.def.stats.jump * (first ? 1 : 0.9) * (this.chill > 0 ? 0.85 : 1) * (this.crushT > 0 ? 0.6 : 1) * (this.mire > 0 ? 0.6 : 1);
       this.vy = -j;
       this.onGround = false;
       this.plat = null;
@@ -326,7 +357,7 @@
 
     // ---------------- basic combo ----------------
     startAttack(i) {
-      const air = !this.onGround;
+      const air = !this.onGround && !this.hovering();
       const A = air ? this.def.air : this.def.combo[i];
       this.atk = A;
       this.atkI = i;
@@ -508,7 +539,7 @@
       }
       this.interrupt();
       const kbx = (h.kb ? h.kb[0] : 120) * dirX, kby = h.kb ? h.kb[1] : 0;
-      if (h.launch || kby < -380 || !this.onGround) {
+      if (h.launch || kby < -380 || (!this.onGround && !(this.hovering() && !h.heavy))) {
         this.launch(kbx, Math.min(kby, h.launch ? -300 : kby), h.spin);
       } else {
         this.vx = kbx;
@@ -604,7 +635,12 @@
     // ---------------- physics ----------------
     physics(dt) {
       const A = this.m.arena;
-      if (!this.onGround) {
+      if (this.hovering()) {
+        // wings: ease toward the chosen altitude instead of falling
+        const tv = U.clamp((this.hoverY - this.y) * 3.4, -560, 560);
+        this.vy = U.damp(this.vy, tv, this.state === 'hurt' ? 3 : 4.5, dt);
+        if (Math.abs(this.y - this.hoverY) < 50) { this.jumps = this.maxJumps; this.airDashes = (this.def.dash && this.def.dash.air) || 1; }
+      } else if (!this.onGround) {
         const gm = (this.floatT > 0 ? 0.2 : 1) * (this.crushT > 0 ? 2 : 1);
         this.vy += GRAV * this.grav * gm * dt;
         if (this.vy > 1700) this.vy = 1700;
@@ -741,6 +777,16 @@
           break;
         }
         case 'air': {
+          if (d.fly && DP.fly && this.hovering()) {
+            // flying: a gentle bob, leaning into the direction of travel
+            SL.copyPose(tmp, this.vy < -350 ? DP.flyUp || DP.fly : DP.fly);
+            const lean = U.clamp(this.vx / d.stats.speed, -1, 1) * this.facing;
+            tmp[0] += lean * 0.35;
+            tmp[12] += Math.sin(T * 4 + this.side) * 4;
+            p.set(tmp, 12);
+            this.flipT = 0;
+            break;
+          }
           if (this.flipT > 0) {
             this.flipT -= dt;
             SL.copyPose(tmp, P.jump);

@@ -435,6 +435,18 @@
       N(t, 0.04, { type: 'bandpass', f0: 2600, q: 1.2, gain: 0.45 * v, attack: 0.001 });
       T(t, 0.18, { f0: 140, f1: 45, gain: 0.45 * v });
     },
+    flap(t, v) {
+      // a heavy wingbeat: a soft low whump of air
+      v = v || 1;
+      N(t, 0.24, { type: 'lowpass', f0: 1100, f1: 180, q: 0.7, gain: 0.34 * v, attack: 0.03 });
+      T(t, 0.16, { f0: 95, f1: 48, gain: 0.18 * v });
+    },
+    sand(t, v) {
+      // a hiss of pouring sand over a low rumble
+      v = v || 1;
+      N(t, 0.5, { type: 'bandpass', f0: 5200, f1: 2600, q: 0.8, gain: 0.2 * v, attack: 0.06 });
+      N(t, 0.4, { type: 'lowpass', f0: 700, f1: 160, gain: 0.22 * v, attack: 0.02 });
+    },
     bell(t, v) { T(t, 1.6, { type: 'sine', f0: 392, gain: 0.12 * (v || 1), verb: 0.7 }); T(t, 1.2, { type: 'sine', f0: 784 * 1.01, gain: 0.05 * (v || 1), verb: 0.7 }); },
     punch(t, v) { N(t, 0.05, { type: 'lowpass', f0: 2200, gain: 0.35 * (v || 1), attack: 0.002 }); T(t, 0.06, { f0: 200, f1: 70, gain: 0.3 * (v || 1) }); },
     ui(t) { T(t, 0.06, { type: 'square', f0: 880, gain: 0.05, lp: 3000 }); },

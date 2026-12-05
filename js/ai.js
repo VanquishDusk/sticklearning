@@ -118,9 +118,11 @@
         this.press('ab', P.counter);
         return;
       }
+      // fighters with their own read of the fight (flyers, sand...) get first say
+      if (free && P.think && P.think(this, f, o, { dist, dx, dy, dir, threat, proj }) === true) return;
       if (free && (threat || proj)) {
         const r = Math.random();
-        if (r < L.block && f.onGround) {
+        if (r < L.block && (f.onGround || f.hovering())) {
           this.blockT = 0.3 + Math.random() * 0.25;
           this.mx = 0;
           this.press('down', true);

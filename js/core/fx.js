@@ -344,6 +344,43 @@
             ctx.restore();
             break;
           }
+          case 'feather': {
+            // a drifting feather: ink vane with a coloured rim and quill, fluttering as it falls
+            ctx.globalAlpha = p.alpha * (k > 0.7 ? (1 - k) / 0.3 : 1);
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot + Math.sin(p.t * 7 + p.seed) * 0.55);
+            ctx.beginPath();
+            ctx.moveTo(-s, 0);
+            ctx.quadraticCurveTo(-s * 0.1, -s * 0.46, s, 0);
+            ctx.quadraticCurveTo(-s * 0.1, s * 0.34, -s, 0);
+            ctx.closePath();
+            ctx.fillStyle = p.fill || '#1c1b1f';
+            ctx.fill();
+            ctx.strokeStyle = 'rgb(' + p.color + ')';
+            ctx.lineWidth = Math.max(1, s * 0.13);
+            ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-s * 1.25, 0); ctx.lineTo(s * 0.75, 0); ctx.stroke();
+            ctx.restore();
+            break;
+          }
+          case 'shade': {
+            // a tongue of dark flame: an ink teardrop with a coloured rim, flickering upward
+            ctx.globalAlpha = p.alpha * (k > 0.55 ? (1 - k) / 0.45 : 1);
+            const w = s * 0.55, h = s * (1.25 + 0.35 * Math.sin(p.t * 22 + p.seed));
+            const lean = Math.sin(p.t * 9 + p.seed) * w * 0.5;
+            ctx.beginPath();
+            ctx.moveTo(p.x + lean, p.y - h);
+            ctx.quadraticCurveTo(p.x + w * 1.15, p.y - h * 0.15, p.x, p.y + w * 0.65);
+            ctx.quadraticCurveTo(p.x - w * 1.15, p.y - h * 0.15, p.x + lean, p.y - h);
+            ctx.closePath();
+            ctx.fillStyle = p.fill || '#1c1b1f';
+            ctx.fill();
+            ctx.strokeStyle = 'rgb(' + p.color + ')';
+            ctx.lineWidth = Math.max(1.2, s * 0.16);
+            ctx.stroke();
+            break;
+          }
           case 'line': {
             ctx.globalAlpha = p.alpha * (1 - k);
             ctx.strokeStyle = 'rgb(' + p.color + ')';

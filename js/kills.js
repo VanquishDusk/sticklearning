@@ -1290,4 +1290,253 @@
       },
     },
   };
+  // =====================================================================
+  // VALKYAN — taken up, and scattered into feathers
+  // =====================================================================
+  /** feathers peeling off a body, drifting toward (tx, ty) if given */
+  function featherAway(o, n, tx, ty) {
+    const VK = SL.ValkKit;
+    for (const p of bodyPts(o, n)) {
+      const vx = tx === undefined ? U.rand(-220, 220) : (tx - p.x) * U.rand(0.6, 1.2), vy = ty === undefined ? U.rand(-260, 40) : (ty - p.y) * U.rand(0.6, 1.2);
+      FX.add({ type: 'feather', x: p.x, y: p.y, vx, vy, ay: tx === undefined ? 120 : -20, drag: 1.2, life: U.rand(1.2, 2.2), size: U.rand(6, 10), rot: Math.random() * TAU, vr: U.rand(-3, 3), color: VK.CR, fill: Math.random() < 0.75 ? INK : VK.CR_HEX, add: false });
+    }
+  }
+  KILLS.valkyan = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, VK = SL.ValkKit;
+        faceVictim(k);
+        f.onGround = false;
+        if (k.t < 0.3) {
+          victim(k, dt, m, PO.hurt);
+          f.y = U.damp(f.y, -60, 6, dt);
+          f.pup.set(K.wind, 12);
+          focus(m, (f.x + o.x) / 2, -100, 1.35);
+          return false;
+        }
+        // one thrust through them... and up she goes
+        if (at(k, 0.3)) {
+          d.dir = U.sign(o.x - f.x) || 1;
+          f.x = o.x - d.dir * 96; f.y = -40; f.facing = d.dir;
+          f.pup.snap(K.thrust);
+          f.ghost(0.2);
+          const c = o.center();
+          VK.crimsonBurst(c.x, c.y, 1.3);
+          Au().play('slash', 1.2); Au().play('flap', 1);
+          m.cam.shake(10);
+        }
+        if (k.t < 1.3) {
+          f.pup.set(K.thrust, 20);
+          f.y = U.damp(f.y, -280, 2.4, dt);
+          f.pup.fx.wrate = 16;
+          const J = f.pup.J;
+          // they hang off the end of the spear while the dark eats them
+          o.x = J.tip.x - d.dir * 10; o.y = J.tip.y + 66;
+          o.vx = o.vy = 0; o.onGround = false;
+          o.pup.set(Math.floor(k.t * 6) % 2 ? WRITHE : PO.hurt2, 20);
+          o.kv.sil = INK; o.kv.silA = span(k, 0.5, 1.2) * 0.95; o.kv.shake = 0.5;
+          for (const p of bodyPts(o, 2)) FX.add({ type: 'shade', x: p.x, y: p.y, vy: -120, life: 0.4, size: 10, size1: 2, color: VK.CR, fill: INK, add: false });
+          focus(m, (f.x + o.x) / 2, f.y - 70, 1.25, 4);
+          return false;
+        }
+        if (at(k, 1.3)) {
+          featherAway(o, 50);
+          VK.darkFlames(o.x, o.y - 60, 14, 30, 300);
+          FX.ring(o.x, o.y - 60, { r0: 10, r1: 130, life: 0.35, color: VK.CR, w: 6, add: false });
+          o.kv.hide = true;
+          Au().play('flap', 1.3); Au().play('whoosh', 1);
+        }
+        // a flick of the spear, and she drifts back down through the feathers
+        f.pup.set(k.t < 1.8 ? K.sweepB : K.raise, 8);
+        f.y = U.damp(f.y, k.t < 1.9 ? -260 : 0, 2.8, dt);
+        focus(m, f.x, f.y - 90, 1.15, 3);
+        return k.t >= 2.8;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, VK = SL.ValkKit;
+        f.onGround = false;
+        if (at(k, 0.01)) {
+          epicStart(k, m, 0.72, VK.CR, 0.24);
+          d.moon = 0; d.mx = o.x; d.dir = U.sign(o.x - f.x) || 1; d.jav = 0;
+          m.addEnt(new Prop((ctx) => VK.drawMoon(ctx, d.mx, -470, 175, d.moon, m.t), null, 'back'));
+          m.addEnt(new Prop((ctx) => {
+            // the great javelin: conjured over her, then hurled, then standing in the floor
+            if (d.jav === 1) { const J = f.pup.J; VK.drawJavelin(ctx, J.hB.x + d.dir * 10, J.hB.y + 40, 0.15 * d.dir, 0.99, 170, 10); }
+            if (d.jav === 2) { const u = Math.min(1, (k.t - d.jt) / 0.18), x = U.lerp(d.jx0, o.x, u), y = U.lerp(d.jy0, -10, u), L = Math.hypot(o.x - d.jx0, -10 - d.jy0) || 1; VK.drawJavelin(ctx, x, y, (o.x - d.jx0) / L, (-10 - d.jy0) / L, 170, 10); }
+            if (d.jav === 3) VK.drawJavelin(ctx, o.x + d.dir * 8, 30, d.jux, d.juy, 170, 10, k.t > 4.6 ? Math.max(0, 1 - (k.t - 4.6) * 2) : 1);
+          }, null, 'front'));
+        }
+        // seized
+        if (k.t < 0.4) { faceVictim(k); victim(k, dt, m, KNEEL); f.pup.set(K.wind, 10); f.y = U.damp(f.y, -60, 6, dt); focus(m, (f.x + o.x) / 2, -100, 1.3, 3); return false; }
+        if (at(k, 0.4)) { f.x = o.x - d.dir * 46; f.facing = d.dir; f.ghost(0.2); Au().play('flap', 1.3); Au().play('screech', 0.4); }
+        // carried up into the dark, in front of a red moon
+        if (k.t < 1.65) {
+          f.pup.fx.wrate = 18;
+          f.pup.set(K.flyUp, 10);
+          f.y = U.damp(f.y, -430, 2.2, dt);
+          d.moon = U.damp(d.moon, k.t > 0.7 ? 1 : 0, 2.5, dt);
+          const J = f.pup.J;
+          o.x = J.hB.x + d.dir * 6; o.y = J.hB.y + 120; o.vx = o.vy = 0; o.onGround = false;
+          o.pup.set(Math.floor(k.t * 5) % 2 ? WRITHE : PO.hurt, 16);
+          f.ultSil = span(k, 0.9, 1.4) * 0.9;
+          o.kv.sil = INK; o.kv.silA = span(k, 0.9, 1.4) * 0.9;
+          if (Math.random() < dt * 14) VK.feathers(f.x, f.y - 60, 1, 120);
+          focus(m, f.x, f.y - 10, 0.82, 3);
+          return false;
+        }
+        // and thrown back down
+        if (at(k, 1.65)) { o.vx = d.dir * 120; o.vy = 1700; f.pup.snap(K.slamB); Au().play('whoosh', 1.3); d.down = false; }
+        d.moon = U.damp(d.moon, k.t < 4.4 ? 1 : 0, 2, dt);
+        f.ultSil = k.t < 2.6 ? 0.9 : Math.max(0, f.ultSil - dt * 2);
+        o.kv.silA = k.t < 2.7 ? Math.max(0, (o.kv.silA || 0) - dt * 2) : o.kv.silA;
+        if (!d.pin) victim(k, dt, m, PO.down);
+        if (o.onGround && !d.down) { d.down = true; m.cam.shake(18); FX.decal(o.x, 0, 110, 'crack', 7); FX.dust(o.x, 0, 14); Au().play('heavy', 1.2); }
+        // the great javelin
+        if (k.t < 2.5) {
+          f.pup.set(k.t < 1.9 ? K.slamB : K.conjure, 10);
+          if (at(k, 1.95)) { d.jav = 1; Au().play('charge', 1); }
+          if (d.jav === 1) { f.pup.fx.sglow = 1; const J = f.pup.J; for (let i = 0; i < 2; i++) { const a = Math.random() * TAU, r = U.rand(90, 170); FX.add({ type: 'line', x: J.hB.x + Math.cos(a) * r, y: J.hB.y + Math.sin(a) * r, vx: -Math.cos(a) * r * 4, vy: -Math.sin(a) * r * 4, rot: a, len: 30, size: 3, life: 0.2, color: VK.CR, add: false }); } }
+          focus(m, (f.x + o.x) / 2, (f.y + o.y) / 2 - 60, 0.72, 3);
+          return false;
+        }
+        if (at(k, 2.5)) { const J = f.pup.J; d.jav = 2; d.jt = k.t; d.jx0 = J.hB.x; d.jy0 = J.hB.y; f.pup.snap(K.throwP); f.pup.fx.sglow = 0; Au().play('throw', 1.3); Au().play('screech', 0.6); }
+        if (k.t < 2.68) { focus(m, (f.x + o.x) / 2, (f.y + o.y) / 2 - 60, 0.72, 3); return false; }
+        if (at(k, 2.68)) {
+          const L = Math.hypot(o.x - d.jx0, -10 - d.jy0) || 1;
+          d.jav = 3; d.jux = (o.x - d.jx0) / L; d.juy = (-10 - d.jy0) / L; d.pin = true;
+          m.addEnt(new VK.CrossBlast(o.x, -40, 1.3));
+          m.flash(VK.CR, 0.8);
+          m.impact(o.x, -40, 0.16);
+          m.cam.shake(28);
+          FX.ring(o.x, -4, { r0: 10, r1: 360, life: 0.5, color: VK.CR, w: 10, flat: 0.25, add: false });
+          VK.crimsonBurst(o.x, -40, 2.2);
+          Au().play('boom', 1.3); Au().play('heavy', 1.2);
+          o.kv.sil = INK; o.kv.silA = 0;
+        }
+        // they come apart into black feathers, drifting up to her
+        o.kv.silA = Math.min(1, (o.kv.silA || 0) + dt * 2);
+        o.kv.shake = k.t < 3.4 ? 0.6 : 0;
+        if (k.t > 3.0 && k.t < 4.2 && Math.random() < dt * 20) featherAway(o, 2, f.x, f.y - 60);
+        if (k.t > 3.0) o.kv.alpha = 1 - span(k, 3.0, 4.2);
+        if (at(k, 4.2)) { o.kv.hide = true; featherAway(o, 30, f.x, f.y - 80); Au().play('flap', 1.2); }
+        f.pup.set(k.t < 3.6 ? K.throwP : K.raise, 5);
+        f.pup.fx.wsp = 1;
+        f.y = U.damp(f.y, k.t < 4.6 ? -180 : 0, 1.6, dt);
+        if (Math.random() < dt * 10) VK.feathers(f.x + U.rand(-300, 300), f.y - 300, 1, 40);
+        focus(m, (f.x + o.x) / 2, -190, 0.85, 2.5);
+        return k.t >= 5.6;
+      },
+    },
+  };
+
+  // =====================================================================
+  // KENI — back to sand
+  // =====================================================================
+  KILLS.keni = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, SK = SL.SandKit;
+        faceVictim(k);
+        if (k.t < 1.15) victim(k, dt, m, k.t < 0.4 ? PO.hurt : PO.hurt2);
+        winner(k, dt, m, k.t < 0.3 ? K.stompA : k.t < 1.1 ? K.stompB : k.t < 1.45 ? K.snap : K.victory, k.t < 1.1 ? 14 : 30);
+        if (at(k, 0.3)) { m.cam.shake(8); Au().play('sand', 1.2); SK.sandBurst(f.x + f.facing * 20, -4, 10, 300); }
+        // the sand climbs up them until they're a statue
+        if (k.t > 0.3 && k.t < 1.2) {
+          o.kv.sil = SK.SAND_HEX; o.kv.silA = span(k, 0.35, 1.0); o.kv.shake = k.t < 1.0 ? 0.4 : 0;
+          d.h = U.damp(d.h || 0, 40, 4, dt);
+          for (const p of bodyPts(o, 2)) FX.add({ type: 'rock', x: p.x + U.rand(-20, 20), y: p.y + 30, vx: U.rand(-30, 30), vy: -U.rand(120, 260), life: 0.3, size: 2.2, color: '122,90,44', fill: SK.SAND_HEX, add: false });
+          if (Math.random() < dt * 4) Au().play('sand', 0.5);
+          if (!d.mp) { d.mp = true; d.x = o.x; m.addEnt(new Prop((ctx) => { if (d.h > 0.5) SK.mound(ctx, d.x - 70 + (d.drift || 0), d.x + 70 + (d.drift || 0) * 1.4, d.h, 5, d.a === undefined ? 1 : d.a); }, null, 'front')); }
+        }
+        // one kick, and it all falls apart
+        if (at(k, 1.15)) { const dir = U.sign(o.x - f.x) || 1; f.x = o.x - dir * 76; f.facing = dir; f.pup.snap(K.chamber); f.ghost(0.15); }
+        if (at(k, 1.22)) {
+          o.kv.hide = true;
+          d.h = 70;
+          for (let i = 0; i < 4; i++) SK.sandBurst(o.x + U.rand(-20, 20), o.y - U.rand(10, 110), 14, 420, f.facing);
+          Au().play('crumble', 1); Au().play('sand', 1.2);
+          m.cam.shake(6);
+        }
+        // the wind takes the pile
+        if (k.t > 1.6) {
+          d.drift = (d.drift || 0) + dt * 60 * f.facing;
+          d.h = Math.max(0, d.h - dt * 40);
+          if (Math.random() < dt * 30) FX.add({ type: 'smoke', x: d.x + (d.drift || 0) + U.rand(-50, 50), y: -U.rand(4, 30), vx: f.facing * U.rand(180, 320), vy: U.rand(-40, 0), drag: 1, life: 0.9, size: 8, size1: 24, color: SK.SAND, add: false, alpha: 0.5 });
+        }
+        focus(m, (f.x + o.x) / 2, -100, 1.35, 3);
+        return k.t >= 2.7;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, SK = SL.SandKit;
+        if (at(k, 0.01)) {
+          epicStart(k, m, 0.5, SK.SAND, 0.18);
+          d.x = o.x; d.dir = U.sign(o.x - f.x) || 1; d.sink = 0; d.pyr = 0; d.pit = 0; d.wph = 0;
+          m.addEnt(new Prop((ctx) => {
+            if (d.pit > 0.01) {
+              ctx.save(); ctx.translate(d.x, 2); ctx.scale(1, 0.18);
+              ctx.fillStyle = SK.SAND_D; ctx.beginPath(); ctx.arc(0, 0, 110 * d.pit, 0, TAU); ctx.fill();
+              ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.stroke();
+              ctx.strokeStyle = SK.SAND_DD; ctx.lineWidth = 5;
+              for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(0, 0, (30 + i * 26) * d.pit, m.t * (5 - i) + i, m.t * (5 - i) + i + 3.6); ctx.stroke(); }
+              ctx.restore();
+            }
+            if (d.sink > 0.01) SK.mound(ctx, d.x - 64, d.x + 64, 60 * d.sink, 9, 1);
+            SK.drawPyramid(ctx, d.x, 220 * d.pyr, 260 * Math.min(1, d.pyr * 1.3), 0);
+          }, null, 'front'));
+        }
+        // the floor opens under them
+        if (k.t < 0.5) { faceVictim(k); victim(k, dt, m, KNEEL); winner(k, dt, m, k.t < 0.3 ? K.idle : K.palms, 10); focus(m, (f.x + o.x) / 2, -100, 1.3, 3); return false; }
+        if (at(k, 0.5)) { Au().play('sand', 1.4); Au().play('quake', 0.6); m.cam.shake(10); }
+        if (k.t < 2.7) {
+          d.pit = U.damp(d.pit, 1, 5, dt);
+          o.x = U.damp(o.x, d.x, 4, dt); o.y = 0; o.vx = o.vy = 0; o.onGround = true;
+          o.pup.set(k.t < 1.6 ? (Math.floor(k.t * 5) % 2 ? WRITHE : PO.hurt) : ARMS_UP, 12);
+          const u = span(k, 0.6, 2.5);
+          d.sink = U.damp(d.sink, 0.4 + u * 0.6, 3, dt);
+          o.kv.cx = o.x; o.kv.cy = 0; o.kv.sx = 1; o.kv.sy = 1 - u * 0.9; o.kv.noShadow = u > 0.4; o.kv.shake = 0.5;
+          if (Math.random() < dt * 4) Au().play('sand', 0.5);
+          if (Math.random() < dt * 20) FX.add({ type: 'rock', x: d.x + U.rand(-90, 90), y: -2, vx: U.rand(-60, 60), vy: U.rand(-80, -20), ay: 600, floor: 0, life: 0.4, size: 2.2, color: '122,90,44', fill: SK.SAND_D, add: false });
+          winner(k, dt, m, k.t < 1.4 ? K.palms : K.victory, 6);
+          focus(m, (f.x + o.x) / 2, -90, 1.4, 3);
+          return false;
+        }
+        if (at(k, 2.7)) { o.kv.hide = true; SK.sandBurst(d.x, -20, 10, 260); Au().play('sand', 1); }
+        // a pyramid rises over the place they went under
+        if (k.t < 3.6) {
+          d.pit = U.damp(d.pit, 0, 4, dt);
+          d.sink = U.damp(d.sink, 0, 4, dt);
+          d.pyr = U.damp(d.pyr, k.t > 2.85 ? 1 : 0, 4, dt);
+          if (at(k, 2.85)) { Au().play('quake', 1); m.cam.shake(14); }
+          if (Math.random() < dt * 30) SK.sandBurst(d.x + U.rand(-120, 120), -U.rand(0, 180) * d.pyr, 1, 200);
+          winner(k, dt, m, K.raise, 8);
+          focus(m, (f.x + d.x) / 2, -150, 1.0, 3);
+          return false;
+        }
+        // a sandstorm blows through...
+        const storm = k.t < 4.9 ? span(k, 3.6, 4.1) : 1 - span(k, 4.9, 5.5);
+        m.gradeT.tintA = 0.18 + storm * 0.5;
+        if (at(k, 3.6)) { Au().play('sand', 1.6); Au().play('whoosh', 1.4); }
+        if (k.t < 5.0 && Math.random() < dt * 4) Au().play('sand', 0.8);
+        const V = m.cam.view();
+        for (let i = 0; i < storm * 8; i++) {
+          FX.add({ type: 'line', x: V.x0 - 100 + Math.random() * (V.x1 - V.x0), y: V.y0 + Math.random() * (V.y1 - V.y0), vx: 1600, vy: U.rand(-40, 40), rot: 0, len: U.rand(40, 110), size: U.rand(1.5, 3.5), life: 0.35, color: '168,130,63', add: false });
+          if (Math.random() < 0.3) FX.add({ type: 'smoke', x: V.x0 + Math.random() * (V.x1 - V.x0), y: U.rand(V.y0, 0), vx: 900, vy: 0, life: 0.8, size: 30, size1: 70, color: SK.SAND, add: false, alpha: 0.45 });
+        }
+        // ...and when it clears, he's walking away
+        if (k.t > 4.3) {
+          d.wph += dt * 7;
+          SL.walkPose(TMP, d.wph);
+          f.pup.set(TMP, 999);
+          f.facing = -d.dir;
+          f.x += -d.dir * 105 * dt;
+        } else winner(k, dt, m, K.victory, 6);
+        focus(m, (f.x + d.x) / 2, -150, 0.95, 2);
+        return k.t >= 6.0;
+      },
+    },
+  };
 })();

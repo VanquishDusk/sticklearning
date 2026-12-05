@@ -138,7 +138,7 @@
       // ---- ultimate: when it's needed ----
       if (f.canUlt()) {
         const hpF = f.hpFrac();
-        const finisher = o.hp <= 310;
+        const finisher = o.hp <= o.maxHp * 0.3;
         if ((hpF < 0.32 || finisher || Math.random() < 0.06) && Math.random() < L.ult) {
           this.press('ult');
           return;

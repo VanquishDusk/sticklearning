@@ -768,14 +768,17 @@
     }
 
     draw(ctx) {
+      const kv = this.kv;
+      if (kv && kv.hide) return;
       ctx.save();
-      if (this.hitShake > 0) ctx.translate(U.rand(-3, 3), U.rand(-2, 2));
+      if (this.hitShake > 0 || (kv && kv.shake)) ctx.translate(U.rand(-3, 3) * (kv && kv.shake || 1), U.rand(-2, 2) * (kv && kv.shake || 1));
       if (this.ghosts.length) {
         ctx.globalCompositeOperation = 'source-over';
         for (const g of this.ghosts) SL.drawSil(ctx, g.J, this.def.ghostColor, 4, 0.5 * (1 - g.t / 0.24), !!this.def.blade);
         ctx.globalCompositeOperation = 'source-over';
       }
-      this.pup.draw(ctx);
+      if (kv) drawKilled(ctx, this, kv);
+      else this.pup.draw(ctx);
       if (this.state === 'frozen' && this.encase === 'stone') drawStoneBlock(ctx, this);
       else if (this.state === 'frozen' || (this.state === 'ultVictim' && this.iced)) drawIceBlock(ctx, this);
       if (this.state === 'ultVictim' && this.stoned) drawStoneBlock(ctx, this);
@@ -786,6 +789,75 @@
     }
   }
   SL.Fighter = Fighter;
+
+  /** clip a convex polygon by the half-plane n·(p - c) * sgn >= 0 */
+  function clipPoly(poly, cx, cy, nx, ny, sgn) {
+    const out = [];
+    for (let i = 0; i < poly.length; i++) {
+      const A = poly[i], B = poly[(i + 1) % poly.length];
+      const da = ((A[0] - cx) * nx + (A[1] - cy) * ny) * sgn, db = ((B[0] - cx) * nx + (B[1] - cy) * ny) * sgn;
+      if (da >= 0) out.push(A);
+      if ((da >= 0) !== (db >= 0)) { const u = da / (da - db); out.push([A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u]); }
+    }
+    return out;
+  }
+  /**
+   * a fighter being finished off by a kill animation. kv: { alpha, sil, silA (tint over the body),
+   * cuts: [angles] + sep/rot (cut into pieces), sx/sy/rot (squash around cx,cy), slices (horizontal shimmer) }
+   */
+  function drawKilled(ctx, f, kv) {
+    const pup = f.pup, J = pup.J, a = kv.alpha === undefined ? 1 : kv.alpha;
+    if (a <= 0.01) return;
+    const cx = kv.cx !== undefined ? kv.cx : f.x, cy = kv.cy !== undefined ? kv.cy : f.y - 58;
+    const body = () => {
+      pup.draw(ctx, { alpha: a });
+      if (kv.sil && kv.silA > 0) pup.draw(ctx, { sil: kv.sil, alpha: a * Math.min(1, kv.silA) });
+    };
+    ctx.save();
+    if (kv.sx !== undefined || kv.rot) {
+      ctx.translate(cx, cy);
+      if (kv.rot) ctx.rotate(kv.rot);
+      ctx.scale(kv.sx === undefined ? 1 : kv.sx, kv.sy === undefined ? 1 : kv.sy);
+      if (kv.rot) ctx.rotate(-kv.rot);
+      ctx.translate(-cx, -cy);
+    }
+    if (kv.cuts && kv.cuts.length) {
+      const n = kv.cuts.length, N = kv.cuts.map((ang) => [Math.cos(ang), Math.sin(ang)]);
+      for (let m = 0; m < 1 << n; m++) {
+        let poly = [[cx - 600, cy - 600], [cx + 600, cy - 600], [cx + 600, cy + 600], [cx - 600, cy + 600]];
+        let ox = 0, oy = 0, r = 0;
+        for (let i = 0; i < n; i++) {
+          const sg = m & (1 << i) ? 1 : -1;
+          poly = clipPoly(poly, cx, cy, N[i][0], N[i][1], sg);
+          ox += N[i][0] * sg * (kv.sep || 0);
+          oy += N[i][1] * sg * (kv.sep || 0);
+          r += sg * (kv.prot || 0) * (i % 2 ? -1 : 1);
+        }
+        if (poly.length < 3) continue;
+        ctx.save();
+        // pieces below the centre stay put on the floor; upper pieces slide and drop
+        const drop = oy < 0 ? (kv.drop || 0) : 0;
+        ctx.translate(ox, oy + drop);
+        ctx.translate(cx, cy); ctx.rotate(r); ctx.translate(-cx, -cy);
+        ctx.beginPath();
+        poly.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])));
+        ctx.closePath();
+        ctx.clip();
+        body();
+        ctx.restore();
+      }
+    } else if (kv.slices) {
+      const top = J.head.y - 30, bot = Math.max(J.fF.y, J.fB.y) + 10, h = 7, t = f.m.t;
+      for (let y = top, i = 0; y < bot; y += h, i++) {
+        ctx.save();
+        ctx.beginPath(); ctx.rect(f.x - 300, y, 600, h); ctx.clip();
+        ctx.translate(Math.sin(i * 1.7 + t * 40) * kv.slices, 0);
+        body();
+        ctx.restore();
+      }
+    } else body();
+    ctx.restore();
+  }
 
   /** resonance pips (pink sound rings round the head), cut marks (red slashes) and daze stars */
   function drawStatus(ctx, f) {

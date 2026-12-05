@@ -19,6 +19,11 @@
       this.as = this.arena.init ? this.arena.init(this) : {};
       FX.reset();
       this.fighters = [new SL.Fighter(o.a, 0, this), new SL.Fighter(o.b, 1, this)];
+      // long fights: double health, and the Grand Final is a four-times-health war
+      this.final = !!(o.final || o.label === 'GRAND FINAL');
+      this.hpMult = this.final ? 4 : 2;
+      for (const f of this.fighters) f.maxHp = f.hp = f.hpGhost = f.def.stats.hp * this.hpMult;
+      this.timerRate = 1 / (this.hpMult * 1.25);
       const W = this.arena.width;
       this.fighters[0].x = W / 2 - 340;
       this.fighters[1].x = W / 2 + 340;
@@ -393,17 +398,122 @@
       this.pt = 0;
       this.loser = loser;
       this.winner = this.opp(loser);
+      // the winner finishes them off with their own kill animation (a fatal one in the Grand Final)
+      const KD = SL.Kills && SL.Kills[this.winner.def.id];
+      const kd = KD && (this.final ? KD.finale : KD.kill);
+      if (kd && this.winner.hp > 0 && this.winner.state !== 'ko') { this.startKill(kd); return; }
+      this.koHit();
+      this.koAnnounce();
+    }
+    koHit() {
+      const loser = this.loser;
       this.slow(0.22, 1.3);
       this.impact(loser.x, loser.y - 60, 0.14);
       this.flash('255,255,255', 0.85);
       this.cam.shake(22);
       this.focus = { x: loser.x, y: loser.y - 80, z: 1.35, k: 5 };
+    }
+    koAnnounce() {
       this.announce('K.O.', { size: 190, life: 2.2, grad: [[0, '#ffffff'], [0.45, '#ff6a6a'], [1, '#a30000']] });
       if (this.winner.hp >= this.winner.maxHp) this.announce('PERFECT', { size: 70, life: 2.2, y: 450, grad: [[0, '#fff'], [1, '#7fe0ff']] });
       Au().play('ko');
       Au().play('cheer');
       Au().stopMusic(1.5);
       this.as.hype = 1;
+    }
+    // ---------------- kill animations ----------------
+    startKill(kd) {
+      const w = this.winner, o = this.loser;
+      for (const e of this.ents) if (e.kind === 'proj' || e.kind === 'hazard') e.dead = true;
+      this.hitboxes.length = 0;
+      this.lock = null;
+      w.interrupt();
+      w.setState('ult', true);
+      w.vx = 0; w.vy = Math.max(0, w.vy); w.grav = 1;
+      w.pup.alpha = 1;
+      o.setState('ultVictim', true);
+      o.vx = U.clamp(o.vx, -220, 220);
+      o.vy = Math.max(o.vy, -260);
+      o.iced = o.stoned = false;
+      o.kv = {};
+      this.kill = { f: w, o, m: this, t: 0, pt: 0, d: {}, def: kd, epic: this.final, bars: 0, done: false, after: 0, spin: 0, sd: U.sign(o.x - w.x) || 1 };
+      this.hitstop = 0.12;
+      this.impact(o.x, o.y - 60, 0.1);
+      this.flash('255,255,255', 0.6);
+      this.cam.shake(14);
+      Au().play('ko');
+      Au().stopMusic(this.final ? 0.3 : 1.5);
+      this.as.hype = 1;
+      if (kd.start) kd.start(this.kill, this);
+    }
+    updateKill(dt) {
+      const k = this.kill;
+      k.pt = k.t;
+      k.t += dt;
+      if (k.epic) k.bars = U.damp(k.bars, 1, 4, dt);
+      const done = k.def.update(k, dt, this);
+      k.f.visual(dt);
+      k.o.visual(dt);
+      this.updateEnts(dt);
+      if (done) this.endKill();
+    }
+    endKill() {
+      const k = this.kill, w = k.f, o = k.o;
+      k.done = true;
+      this.gradeT.dark = 0; this.gradeT.sat = 0; this.gradeT.tintA = 0;
+      w.vx = 0;
+      w.onGround = w.y >= -1;
+      if (w.onGround) w.y = 0;
+      w.pup.alpha = 1;
+      w.toFree();
+      o.iced = o.stoned = false;
+      o.setState('ko', true);
+      o.onGround = o.y >= -1;
+      if (o.onGround) { o.y = 0; o.koGround = true; }
+      o.vx = 0;
+      this.focus = { x: (w.x + o.x) / 2, y: -90, z: 1.15, k: 3 };
+      if (k.epic) {
+        this.pt = -1.4;
+        this.flash('255,255,255', 0.5);
+        Au().play('taiko', 1.2);
+        Au().play('cheer');
+      } else {
+        this.pt = 0.2;
+        this.koAnnounce();
+      }
+    }
+    drawKillOverlay(ctx) {
+      const k = this.kill;
+      if (!k) return;
+      const bars = k.done ? Math.max(0, k.bars * (1 - Math.max(0, k.after - 1.6) / 0.6)) : k.bars;
+      if (bars > 0.01) {
+        ctx.fillStyle = INK;
+        ctx.fillRect(0, 0, 1280, 86 * bars);
+        ctx.fillRect(0, 720 - 86 * bars, 1280, 86 * bars);
+      }
+      // the Grand Final ends on one character: 終 (the end)
+      if (k.epic && k.done && k.after < 2.4) {
+        const a = Math.min(1, k.after * 4) * Math.min(1, (2.4 - k.after) * 2.5);
+        const sc = 1 + Math.max(0, 0.25 - k.after) * 2;
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.translate(640, 330);
+        ctx.scale(sc, sc);
+        ctx.textAlign = 'center';
+        ctx.lineJoin = 'round';
+        ctx.font = '900 230px "Noto Sans JP", sans-serif';
+        ctx.lineWidth = 18;
+        ctx.strokeStyle = INK;
+        ctx.strokeText('終', 0, 70);
+        ctx.fillStyle = k.f.def.colors.main;
+        ctx.fillText('終', 0, 70);
+        ctx.font = 'italic 64px ' + UI.FONT;
+        ctx.lineWidth = 10;
+        ctx.strokeText('FINAL BLOW', 0, 170);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('FINAL BLOW', 0, 170);
+        ctx.restore();
+      }
     }
     timeUp() {
       if (this.phase !== 'fight') return;
@@ -502,7 +612,7 @@
     }
 
     updateFight(dt) {
-      this.timer -= dt;
+      this.timer -= dt * (this.timerRate || 1);
       if (this.timer <= 0) { this.timer = 0; this.timeUp(); }
       if (this.lock) { this.updateLock(dt); this.updateEnts(dt); return; }
       for (const f of this.fighters) f.update(dt);
@@ -520,6 +630,8 @@
     }
 
     updateKO(sdt, dt) {
+      if (this.kill && !this.kill.done) { this.updateKill(dt); return; }
+      if (this.kill) this.kill.after += dt;
       this.pt += dt;
       for (const f of this.fighters) f.update(sdt);
       this.separate();
@@ -687,7 +799,9 @@
       cam.screen(ctx);
       this.drawScreenFx(ctx);
       if (this.phase !== 'result') this.drawCallouts(ctx);
-      if (this.phase !== 'intro' || this.pt > 2.85) this.drawHUD(ctx);
+      this.drawKillOverlay(ctx);
+      const finale = this.kill && this.kill.epic && (!this.kill.done || this.kill.after < 2);
+      if ((this.phase !== 'intro' || this.pt > 2.85) && !finale) this.drawHUD(ctx);
       if (this.phase === 'intro') this.drawIntro(ctx);
       if (this.cut) this.drawCutIn(ctx);
       this.drawAnns(ctx);
@@ -711,6 +825,7 @@
     /** flat ink ellipse under each fighter on whatever surface is below them */
     drawShadows(ctx) {
       for (const f of this.fighters) {
+        if (f.kv && (f.kv.hide || f.kv.noShadow)) continue;
         let gy = 0;
         for (const p of this.arena.platforms) if (f.x > p.x - 6 && f.x < p.x + p.w + 6 && p.y >= f.y - 2 && p.y < gy) gy = p.y;
         const h = gy - f.y, k = U.clamp(1 - h / 500, 0.25, 1);

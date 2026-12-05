@@ -689,7 +689,7 @@
         ['ABILITIES', 'Every fighter has five unique abilities on separate cooldowns. The icons along the bottom of the screen show what is ready.'],
         ['ULTIMATE', 'When a fighter drops to 50% health or less their ultimate awakens: a cinematic finisher they can use only ONCE per match.'],
         ['ELEMENTS', 'Fire BURNS. Ice CHILLS and FREEZES, and a frozen foe SHATTERS when hit. Lightning SHOCKS (slower, longer stuns). Earth PETRIFIES and CRUSHES GUARDS.'],
-        ['THE CHAMPION', 'Whoever wins the Grand Final gets an animated ending showing what happens to them after the tournament.'],
+        ['THE GRAND FINAL', 'Fought at four times the health, and the winner ends it with a fatal finishing blow. The champion gets an animated ending.'],
       ];
       ctx.textAlign = 'left';
       tips.forEach(function (tp, i) {

@@ -61,6 +61,25 @@ Element effects: fire **burns**, ice **chills** and **freezes** (a frozen fighte
 
 A fighter's **ultimate awakens once they're at 50% HP or lower, and it can only be used once per match.**
 
+Fights are long: every fighter has **double** their listed health, and the **Grand Final is fought at four times** the health (the match timer slows down to match), so one ultimate doesn't decide the fight on its own.
+
+### Kill animations
+
+Whoever lands the last blow finishes the foe in their own style:
+
+| Fighter | Kill | Grand Final finale |
+|---|---|---|
+| Flaris | Sets them alight; they char black and crumble to ash | Gathers the fire, a pillar of flame swallows the foe, the charred statue blows away on the wind |
+| Cryonyx | Freezes them solid, sheathes, and the ice shatters | Time freezes, one draw and he's behind them; the sheathe clicks, the ice is cut a dozen ways, then shatters |
+| Volt | A bolt from the sky; they collapse, charred and smoking | The storm lifts them up, three warning bolts, then a colossal column of lightning erases them |
+| Grudu | Stomps; they turn to stone, then one punch crumbles them | Two mountain slabs rise and clap shut on them, sink into the earth, and a gravestone rises |
+| Echo | A scream that shakes them apart into sound | Silence and three heartbeats, then the loudest scream ever heard tears them apart |
+| Sikle | Appears behind them with his back turned; a red line, and they slide apart | Everything goes dark and red, a hundred cuts from every side, he flicks the blade clean, and they fall to pieces |
+| Rucket | Empties both pistols, then a rocket to finish (with confetti) | Calls in an air strike, turns his back, and the big one lands. Cool guys don't look at explosions |
+| Orbit | Lifts them up and crushes them down to a single point | A black hole pulls them up, stretching them thin; it collapses, and a new star appears where they were |
+
+The Grand Final finale is shown in letterbox and ends on a big **終 FINAL BLOW**.
+
 ## How it works
 
 - **Start Tournament** builds a bracket from every stickman in the game, in random order. The bracket grows to the next power of two, and when the roster doesn't fill it, some fighters get a **BYE** into the next round. With the current eight fighters it's a full 8-slot bracket, so nobody gets a BYE.
@@ -83,7 +102,8 @@ When two **weapon** fighters (Cryonyx's katana, Sikle's knives, Orbit's staff) s
 2. Change the definition object: `id`, `name`, `title`, `kanji`, `element`, `style` (the flat body colours `color` / `colorBack`), `colors` (UI colours), `stats`, `combo`, the five `abilities` (each has `name`, `cd`, `desc`, `icon`, `ai`, `start`, `update`), the `ultimate` and the poses.
    A new element can register its hit/jump effects in `SL.Elements` (see the top of `volt.js` or `grudu.js`). Optional tuning: `dash` (`speed`, `dur`, `cd`, `air`), `stats.toughness` (damage taken multiplier), `ai.dashRate`, `ai.antiProj` and `ai.counter`. Hits can carry `res` (Resonance), `bleed` (cuts), `daze`, `float` and `crush` (seconds). Set `weapon` (plus a `poses.lock` pose) for blade locks, `stats.jumps` for extra air jumps, `bouncy: true` to spring off hard landings, and `ai.poke: [min, max]` for ranged fighters who shoot with their basic attack; an ability can intercept incoming hits with `onHitTaken` (see Echo Chamber in `echo.js`).
 3. It registers itself with `SL.Roster.push(DEF)`. Add a `<script>` tag for it in `index.html`, under the other fighters.
-4. Optional: add an ending in `js/endings/<name>-ending.js`. It's a list of cinematic shots played by `SL.Cutscene` (see the existing endings).
+4. Optional: add a kill animation and Grand Final finale to `js/kills.js` (`SL.Kills.<id> = { kill, finale }`, each an `update(k, dt, m)` that returns true when done).
+5. Optional: add an ending in `js/endings/<name>-ending.js`. It's a list of cinematic shots played by `SL.Cutscene` (see the existing endings).
 
 The tournament bracket, HUD, AI and Fighters page all pick up new fighters automatically.
 
@@ -95,7 +115,8 @@ js/core/              engine: math, audio synth, settings, menu input, particles
 js/arenas.js          the stage: a plain plane with a black ground line
 js/fighter.js         fighter physics, states, hit reactions, statuses, projectiles
 js/ai.js              CPU brain that fights every match
-js/match.js           a single fight: hit-stop, impact frames, ultimate cinematics, camera, HUD
+js/match.js           a single fight: hit-stop, impact frames, ultimate cinematics, kill animations, camera, HUD
+js/kills.js           every fighter's kill animation and Grand Final finale
 js/fighters/          one file per stickman
 js/cutscene.js        ending player + cinematic drawing helpers
 js/endings/           one ending per stickman

@@ -555,7 +555,7 @@
   const ultimate = {
     name: 'Absolute Zero',
     kanji: '絶対零度',
-    desc: 'Freeze the entire arena and stop time itself, then cut the frozen foe a thousand ways. Once per match, at 50% HP or lower.',
+    desc: 'Freeze the whole arena and stop time, then cut the frozen foe a thousand ways. Once per match.',
     icon: ICONS.flake,
     start(c) {
       c.d = { last: -1 };
@@ -763,7 +763,8 @@
     blade: { len: 54, ang: 1.35 },
     ai: { range: [190, 480], abilityRate: 1.15, retreat: 0.55 },
     bounce: 4,
-    poses: { idle: K.idle, block: K.block, cutin: K.cutin, charge: K.ultRaise, portrait: K.portrait, runArms: [-0.6, 0.6, 0.3, 1.6] },
+    weapon: 'katana',
+    poses: { lock: SL.P(0.3, -0.1, 1.95, 0.75, 1.3, 1.1, 0.85, -0.75, -0.6, -0.2), idle: K.idle, block: K.block, cutin: K.cutin, charge: K.ultRaise, portrait: K.portrait, runArms: [-0.6, 0.6, 0.3, 1.6] },
     combo,
     air,
     abilities,

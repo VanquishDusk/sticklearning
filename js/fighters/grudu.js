@@ -329,7 +329,7 @@
     },
     {
       id: 'quake', name: 'Quake Stomp', cd: 7,
-      desc: 'Leap and hammer the ground with both gauntlets: a shockwave tears along the floor and rubble rains down. Crushes guards.',
+      desc: 'Leap and hammer the ground: a shockwave tears along the floor and rubble rains down. Crushes guards.',
       icon: ICONS.quake,
       ai: { range: [0, 460], w: 1.1, cond: (f, o) => o.y > -120 },
       start(f) {
@@ -412,7 +412,7 @@
     },
     {
       id: 'grasp', name: 'Earthen Grasp', cd: 10,
-      desc: 'A giant stone hand bursts from the ground under the foe and petrifies them in its fist, then crushes them for bonus damage.',
+      desc: 'A giant stone hand bursts up under the foe, petrifies them in its fist, then crushes them.',
       icon: ICONS.grasp,
       ai: { range: [150, 1300], w: 1.0, cond: (f, o) => o.y > -200 },
       ground: true,
@@ -794,7 +794,7 @@
   const ultimate = {
     name: 'Tectonic Cataclysm',
     kanji: '天地崩壊',
-    desc: 'A rock pillar, two crushing mountain slabs, then a titan punch into the earth. Once per match, at 50% HP or lower.',
+    desc: 'A rock pillar, two crushing mountain slabs, then a titan punch into the earth. Once per match.',
     icon: ICONS.cataclysm,
     start(c, m) {
       c.d = { lastGrind: 0, gn: 0 };

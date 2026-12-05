@@ -43,7 +43,8 @@
       this.onGround = true;
       this.plat = null;
       this.dropT = 0;
-      this.jumps = 2;
+      this.maxJumps = def.stats.jumps || 2;
+      this.jumps = this.maxJumps;
       this.airDashes = 1;
       this.state = 'intro';
       this.st = 0; this.pst = 0;
@@ -54,6 +55,7 @@
       // resonance: sound stacks (0..5) that some moves detonate; cuts: bleeding stacks (0..6) that tick damage
       this.res = 0; this.resT = 0; this.cuts = 0; this.bleedT = 0; this.bleedTick = 0; this.daze = 0;
       this.decoy = null; // a fake target the CPU brain goes after (afterimage decoys)
+      this.floatT = 0; this.crushT = 0; // gravity statuses: floating (zero-g) and crushed (heavy)
       this.inv = 0; this.stun = 0; this.armor = 0; this.grav = 1;
       this.combo = 0; this.comboShow = 0; this.maxCombo = 0;
       this.dmgDealt = 0; this.abilitiesUsed = 0;
@@ -197,6 +199,15 @@
         if (this.bleedT <= 0) this.cuts = 0;
       }
       if (this.daze > 0) this.daze -= dt;
+      // gravity statuses
+      if (this.floatT > 0) {
+        this.floatT -= dt;
+        if (Math.random() < dt * 14) FX.add({ type: 'arcwave', x: this.x + U.rand(-20, 20), y: this.y + 4, rot: Math.PI / 2, len: 1.6, size: 10, size1: 34, life: 0.4, color: '150,110,255', add: false, layer: 0 });
+      }
+      if (this.crushT > 0) {
+        this.crushT -= dt;
+        if (Math.random() < dt * 20) FX.add({ type: 'line', x: this.x + U.rand(-26, 26), y: this.y - U.rand(80, 160), vy: 500, rot: Math.PI / 2, len: 26, life: 0.25, size: 3, color: '123,82,224', add: false });
+      }
       // charged (a self buff): faster, and every hit carries shock
       if (this.charged > 0) {
         this.charged -= dt;
@@ -204,7 +215,7 @@
         if (Math.random() < dt * 30) FX.add({ type: 'zap', x: this.x + U.rand(-20, 20), y: this.y - U.rand(10, 120), rot: Math.random() * 6.3, len: U.rand(16, 34), life: 0.08, size: 2.5, color: '255,230,90' });
       }
     }
-    speedMul() { return (this.chill > 0 ? 0.62 : 1) * (this.shock > 0 ? 0.85 : 1) * (this.charged > 0 ? 1.3 : 1); }
+    speedMul() { return (this.crushT > 0 ? 0.65 : 1) * (this.chill > 0 ? 0.62 : 1) * (this.shock > 0 ? 0.85 : 1) * (this.charged > 0 ? 1.3 : 1); }
 
     // ---------------- free movement ----------------
     free(dt) {
@@ -257,8 +268,8 @@
     }
 
     doJump() {
-      const first = this.onGround || this.jumps === 2;
-      const j = this.def.stats.jump * (first ? 1 : 0.9) * (this.chill > 0 ? 0.85 : 1);
+      const first = this.onGround || this.jumps === this.maxJumps;
+      const j = this.def.stats.jump * (first ? 1 : 0.9) * (this.chill > 0 ? 0.85 : 1) * (this.crushT > 0 ? 0.6 : 1);
       this.vy = -j;
       this.onGround = false;
       this.plat = null;
@@ -450,6 +461,8 @@
       if (h.shock) this.shock = Math.max(this.shock, h.shock);
       if (h.res) this.addRes(h.res);
       if (h.bleed) this.addCuts(h.bleed);
+      if (h.float) { this.floatT = Math.max(this.floatT, h.float); this.crushT = 0; }
+      if (h.crush) { this.crushT = Math.max(this.crushT, h.crush); this.floatT = 0; }
       this.pup.flash = 0.09;
       this.hitShake = 0.14;
       if (this.hp <= 0) {
@@ -556,8 +569,10 @@
     physics(dt) {
       const A = this.m.arena;
       if (!this.onGround) {
-        this.vy += GRAV * this.grav * dt;
+        const gm = (this.floatT > 0 ? 0.2 : 1) * (this.crushT > 0 ? 2 : 1);
+        this.vy += GRAV * this.grav * gm * dt;
         if (this.vy > 1700) this.vy = 1700;
+        if (this.floatT > 0 && this.vy > 260) this.vy = 260;
       }
       const oy = this.y;
       this.x += this.vx * dt;
@@ -603,11 +618,20 @@
     }
 
     onLand(vy) {
-      this.jumps = 2;
+      this.jumps = this.maxJumps;
       this.airDashes = (this.def.dash && this.def.dash.air) || 1;
       this.flipT = 0;
       this.wallHit = false;
       const s = this.state;
+      if (s === 'air' && this.def.bouncy && vy > 520) {
+        // bouncy fighters spring back up off hard landings
+        this.onGround = false;
+        this.vy = -vy * 0.52;
+        this.flipT = 0;
+        FX.dust(this.x, this.y, 4);
+        if (this.def.bounceFx) this.def.bounceFx(this);
+        return;
+      }
       if (s === 'air') {
         this.setState('land', true);
         if (vy > 400) { FX.dust(this.x, this.y, 5); Au().play('land'); }

@@ -584,7 +584,7 @@
   const ultimate = {
     name: 'Thousand Blade Requiem',
     kanji: '千刃乱舞',
-    desc: 'Surround the foe with a ring of knives, fire them through one by one, then end it with one red cut. Once per match.',
+    desc: 'Ring the foe with knives, fire them through one by one, then end it with one red cut. Once per match.',
     icon: ICONS.requiem,
     start(c, m) {
       const f = c.f;
@@ -765,7 +765,8 @@
     dash: { speed: 1950, dur: 0.15, cd: 0.38, air: 2 },
     ai: { range: [70, 340], abilityRate: 1.1, retreat: 0.4, dashRate: 2.0 },
     bounce: 9,
-    poses: { idle: K.idle, cutin: K.cutin, charge: K.charge, portrait: K.portrait, dash: K.dash, victory: K.victory, runArms: [-1.2, 0.4, -1.4, 0.3] },
+    weapon: 'knives',
+    poses: { lock: P(0.35, -0.1, 1.75, 0.95, 1.45, 1.3, 0.85, -0.8, -0.6, -0.2), idle: K.idle, cutin: K.cutin, charge: K.charge, portrait: K.portrait, dash: K.dash, victory: K.victory, runArms: [-1.2, 0.4, -1.4, 0.3] },
     combo,
     air,
     abilities,

@@ -373,6 +373,33 @@
     throw(t, v) {
       N(t, 0.18, { type: 'bandpass', f0: 2500, f1: 5000, q: 2, gain: 0.2 * (v || 1), attack: 0.01 });
     },
+    gun(t, v) {
+      v = v || 1;
+      N(t, 0.09, { type: 'bandpass', f0: 2600, f1: 700, q: 0.8, gain: 0.42 * v, attack: 0.002 });
+      T(t, 0.08, { f0: 260, f1: 70, gain: 0.3 * v });
+    },
+    shotgun(t, v) {
+      v = v || 1;
+      N(t, 0.32, { type: 'lowpass', f0: 3200, f1: 300, gain: 0.7 * v, attack: 0.002, verb: 0.3 });
+      T(t, 0.25, { f0: 140, f1: 38, gain: 0.7 * v });
+      N(t + 0.18, 0.06, { type: 'highpass', f0: 3000, gain: 0.12 * v });
+      N(t + 0.27, 0.05, { type: 'highpass', f0: 2500, gain: 0.12 * v });
+    },
+    boing(t, v) {
+      v = v || 1;
+      T(t, 0.32, { type: 'sine', f0: 180, f1: 620, gain: 0.22 * v });
+      T(t, 0.32, { type: 'triangle', f0: 360, f1: 1100, gain: 0.05 * v });
+    },
+    rocket(t, v) {
+      v = v || 1;
+      N(t, 0.6, { type: 'bandpass', f0: 500, f1: 2400, q: 0.7, gain: 0.4 * v, attack: 0.02, verb: 0.3 });
+      T(t, 0.3, { type: 'sawtooth', f0: 90, f1: 220, gain: 0.08 * v, lp: 900 });
+    },
+    thunk(t, v) {
+      v = v || 1;
+      T(t, 0.14, { f0: 220, f1: 90, gain: 0.45 * v });
+      N(t, 0.06, { type: 'lowpass', f0: 1500, gain: 0.25 * v });
+    },
     ui(t) { T(t, 0.06, { type: 'square', f0: 880, gain: 0.05, lp: 3000 }); },
     select(t) {
       T(t, 0.12, { type: 'square', f0: 660, gain: 0.06, lp: 3000 });

@@ -184,6 +184,8 @@
       h1.dead = h2.dead = true;
       const a = h1.owner, b = h2.owner;
       const mx = (h1.x + h2.x) / 2, my = (h1.y + h2.y) / 2;
+      // two weapon fighters: their weapons lock
+      if (a.def.weapon && b.def.weapon && !this.lock && this.phase === 'fight' && Math.abs(a.y - b.y) < 80) { this.startLock(a, b, mx, my); return; }
       for (const f of [a, b]) {
         f.interrupt();
         f.vx = U.sign(f.x - mx) * 420 || 420;
@@ -200,6 +202,89 @@
       this.cam.zoomPunch(0.12);
       this.speed(0.3, mx, my);
       Au().play('clash');
+    }
+
+    // ---------------- weapon lock: two blades meet ----------------
+    startLock(a, b, mx, my) {
+      this.hitboxes.length = 0;
+      for (const f of [a, b]) {
+        f.interrupt();
+        f.setState('lock', true);
+        f.vx = f.vy = 0;
+        f.inv = 3;
+      }
+      const ay = Math.min(a.y, b.y);
+      this.lock = { a, b, mx, y: ay, t: 0, next: 0.3, n: 0, side: U.sign(a.x - mx) || -1 };
+      FX.hitSpark(mx, my, 1, '255,240,200', 2);
+      FX.sparks(mx, my, 34, '255,255,255', undefined, 0, 1100);
+      FX.ring(mx, my, { r0: 10, r1: 180, life: 0.4, color: '255,255,255', w: 8 });
+      if (!SL.Settings.get('hideClash')) FX.text(mx, my - 80, 'BLADE LOCK!', '#fff3a0', 44);
+      this.flash('255,255,255', 0.5);
+      this.hitstop = 0.14;
+      this.cam.shake(12);
+      this.cam.zoomPunch(0.12);
+      this.speed(0.4, mx, my);
+      Au().play('clash');
+    }
+    updateLock(dt) {
+      const L = this.lock, a = L.a, b = L.b;
+      L.t += dt;
+      const W = this.arena.width;
+      // they lean into each other; the line wobbles as one gains, then the other
+      const push = L.t < 1.0 ? Math.sin(L.t * 7) * 14 : 0;
+      a.x = U.clamp(U.damp(a.x, L.mx + L.side * 42 + push, 18, dt), 30, W - 30);
+      b.x = U.clamp(U.damp(b.x, L.mx - L.side * 42 + push, 18, dt), 30, W - 30);
+      a.y = b.y = L.y;
+      a.facing = -L.side;
+      b.facing = L.side;
+      for (const f of [a, b]) {
+        const P = f.def.poses || {};
+        if (L.t >= L.next && L.t < 0.95) {
+          // a quick exchange: both swing and the weapons ring off each other
+          const c = f.def.combo[(L.n + (f === a ? 0 : 1)) % f.def.combo.length];
+          f.pup.snap(c.keys[Math.min(1, c.keys.length - 1)][1]);
+        } else f.pose(P.lock || SL.POSES.push, 26);
+        f.visual(dt);
+      }
+      const ja = a.pup.J, jb = b.pup.J;
+      const cx = (ja.hF.x + jb.hF.x) / 2, cy = (ja.hF.y + jb.hF.y) / 2;
+      if (Math.random() < 0.7) FX.sparks(cx, cy, 2, '255,236,170', undefined, Math.PI, 600);
+      if (L.t >= L.next && L.t < 0.95) {
+        L.next += 0.19;
+        L.n++;
+        FX.hitSpark(cx, cy, L.n % 2 ? 1 : -1, '255,240,200', 1.1);
+        FX.sparks(cx, cy, 14, '255,255,255', undefined, 0, 900);
+        this.cam.shake(5);
+        this.hitstop = Math.max(this.hitstop, 0.03);
+        Au().play('clang', 0.6);
+        Au().play('slash', 0.5);
+      }
+      this.focus = { x: L.mx, y: L.y - 80, z: 1.4, k: 7 };
+      if (L.t < 1.15) return;
+      // break: one wins the push and shoves the other away
+      const pa = 0.5 + (a.hpFrac() - b.hpFrac()) * 0.4;
+      const win = Math.random() < pa ? a : b, lose = win === a ? b : a;
+      const dir = U.sign(lose.x - win.x) || 1;
+      this.lock = null;
+      this.focus = null;
+      for (const f of [a, b]) { f.inv = 0; f.toFree(); }
+      win.vx = -dir * 260;
+      win.inv = 0.2;
+      lose.hp = Math.max(1, lose.hp - 22);
+      win.dmgDealt += 22;
+      lose.vx = dir * 620;
+      lose.setState('hurt', true);
+      lose.stun = 0.55;
+      lose.pup.flash = 0.1;
+      FX.hitSpark(cx, cy, dir, '255,240,200', 2);
+      FX.sparks(cx, cy, 40, '255,255,255', undefined, 0, 1300);
+      FX.ring(cx, cy, { r0: 10, r1: 200, life: 0.4, color: '255,255,255', w: 8 });
+      this.flash('255,255,255', 0.4);
+      this.hitstop = 0.12;
+      this.cam.shake(16);
+      this.speed(0.25, cx, cy);
+      Au().play('clash');
+      Au().play('heavy');
     }
 
     // ---------------- ultimate cinematic ----------------
@@ -419,6 +504,7 @@
     updateFight(dt) {
       this.timer -= dt;
       if (this.timer <= 0) { this.timer = 0; this.timeUp(); }
+      if (this.lock) { this.updateLock(dt); this.updateEnts(dt); return; }
       for (const f of this.fighters) f.update(dt);
       this.separate();
       this.updateEnts(dt);
@@ -525,10 +611,10 @@
       // melee clashes (both sides swinging at the same moment)
       for (let i = 0; i < H.length; i++) {
         const h1 = H[i];
-        if (!h1.clash || h1.dead || h1.t > 0.06) continue;
+        if (!h1.clash || h1.dead || h1.t > (h1.owner.def.weapon ? 0.1 : 0.06)) continue;
         for (let j = i + 1; j < H.length; j++) {
           const h2 = H[j];
-          if (!h2.clash || h2.dead || h2.owner === h1.owner || h2.t > 0.06) continue;
+          if (!h2.clash || h2.dead || h2.owner === h1.owner || h2.t > (h2.owner.def.weapon ? 0.1 : 0.06)) continue;
           if (Math.abs(h1.x - h2.x) < h1.hw + h2.hw && Math.abs(h1.y - h2.y) < h1.hh + h2.hh) {
             const t1 = this.opp(h1.owner), t2 = this.opp(h2.owner);
             if (t1.isHit() || t2.isHit()) continue;

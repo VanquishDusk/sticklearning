@@ -31,6 +31,11 @@
   // THE PLANE: an empty paper world with one black line for the ground
   // ============================================================
   const PAPER = '#f7f5f0';
+  const ly = SL.Camera.ly;
+  // background shapes: [x, width, height(, gate)]
+  const FAR = (function () { const r = U.rng(11), o = []; for (let x = -2600; x < 6000; x += 140 + r() * 260) o.push([x, 40 + r() * 120, 30 + r() * 110]); return o; })();
+  const MID = (function () { const r = U.rng(23), o = []; for (let x = -1800; x < 4800; x += 260 + r() * 420) o.push([x, r() < 0.3 ? 120 + r() * 60 : 30 + r() * 50, 90 + r() * 170, r() < 0.3]); return o; })();
+  const NEAR = (function () { const r = U.rng(5), o = []; for (let x = -1400; x < 4400; x += 700 + r() * 600) o.push([x, 26 + r() * 22, 260 + r() * 220]); return o; })();
   Arenas.add({
     id: 'plane',
     name: 'The Plane',
@@ -44,14 +49,58 @@
       const wv = st.wave;
       if (wv) { wv.ph += dt * (wv.speed || 14); wv.amp = U.damp(wv.amp, 0, wv.decay || 2.5, dt); }
     },
-    drawBg(ctx, cam) {
+    drawBg(ctx, cam, t) {
       cam.screen(ctx);
-      ctx.fillStyle = PAPER;
+      const g = ctx.createLinearGradient(0, 0, 0, 720);
+      g.addColorStop(0, '#efebe4');
+      g.addColorStop(0.62, PAPER);
+      ctx.fillStyle = g;
       ctx.fillRect(-10, -10, 1300, 740);
+      // far away: a pale horizon with flat monoliths standing on it
+      cam.layer(ctx, 0.12);
+      const hz = ly(470, 0.12);
+      ctx.fillStyle = '#ebe6dd';
+      for (const m of FAR) ctx.fillRect(m[0], hz - m[2], m[1], m[2]);
+      ctx.fillStyle = '#d9d3c8';
+      ctx.fillRect(-3000, hz - 1, 9000, 2);
+      // middle distance: thin slabs and a few gates, drawn in light line art
+      cam.layer(ctx, 0.38);
+      const my = ly(522, 0.38);
+      ctx.lineJoin = 'round';
+      for (const m of MID) {
+        ctx.beginPath();
+        if (m[3]) { ctx.rect(m[0], my - m[2], 14, m[2]); ctx.rect(m[0] + m[1] - 14, my - m[2], 14, m[2]); ctx.rect(m[0] - 12, my - m[2] - 14, m[1] + 24, 14); }
+        else ctx.rect(m[0], my - m[2], m[1], m[2]);
+        ctx.fillStyle = '#e6e1d8'; ctx.fill();
+        ctx.strokeStyle = '#cfc8bc'; ctx.lineWidth = 2; ctx.stroke();
+      }
+      ctx.fillStyle = '#d5cfc4';
+      ctx.fillRect(-3000, my - 1, 9000, 2);
+      // near: a couple of tall dark-outlined posts just behind the fight
+      cam.layer(ctx, 0.7);
+      const ny = ly(548, 0.7);
+      for (const m of NEAR) {
+        ctx.beginPath();
+        ctx.rect(m[0], ny - m[2], m[1], m[2]);
+        ctx.fillStyle = '#e1dbd0'; ctx.fill();
+        ctx.strokeStyle = '#b9b2a6'; ctx.lineWidth = 2.5; ctx.stroke();
+      }
     },
     drawStage(ctx, cam, t, st) {
       cam.world(ctx);
       const W = this.width, wv = st && st.wave;
+      // the floor in front of the line, with perspective lines running toward the viewer
+      ctx.fillStyle = '#efeae2';
+      ctx.fillRect(-2000, 0, W + 4000, 1400);
+      ctx.strokeStyle = '#ddd6ca';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = -1800; x <= W + 1800; x += 160) {
+        ctx.moveTo(x, 2);
+        ctx.lineTo(x + (x - cam.x) * 1.8, 900);
+      }
+      for (const y of [26, 70, 140, 250, 420]) { ctx.moveTo(-2000, y); ctx.lineTo(W + 2000, y); }
+      ctx.stroke();
       if (!wv || wv.amp < 0.5) {
         ctx.fillStyle = INK;
         ctx.fillRect(-2000, -1.5, W + 4000, 4);

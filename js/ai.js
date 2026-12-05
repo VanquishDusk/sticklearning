@@ -106,6 +106,12 @@
         this.press('ab', P.antiProj);
         return;
       }
+      // two weapon fighters: answer a swing with a swing (the blades meet)
+      if (free && threat && f.def.weapon && o.def.weapon && o.state === 'attack' && dist < 150 && Math.random() < 0.5) {
+        this.press('attack');
+        this.mx = 0;
+        return;
+      }
       // counter-stance fighters answer an incoming attack with it
       if (free && threat && P.counter !== undefined && f.cds[P.counter] <= 0 && Math.random() < 0.45) {
         this.press('ab', P.counter);
@@ -160,6 +166,14 @@
           this.mx = 0;
           return;
         }
+      }
+      // ranged fighters plink away with their basic attack from afar
+      if (P.poke && dist >= P.poke[0] && dist <= P.poke[1] && Math.abs(dy) < 90 && Math.random() < L.aggr * 0.5) {
+        this.press('attack');
+        this.comboT = 0.3;
+        this.comboPress = 0.12;
+        this.mx = 0;
+        return;
       }
       // jump-in air attack
       if (dist < 150 && dy < -40 && Math.random() < 0.5) { this.press('attack'); return; }

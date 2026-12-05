@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0716">
+  <meta name="description" content="Stick Legends — an anime-style stickman tournament fighter with elemental powers. Play in your browser.">
+  <title>Stick Legends — Tournament of Elements</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b0716'/%3E%3Ccircle cx='32' cy='15' r='7' fill='%23ff7a2a'/%3E%3Cpath d='M32 22v20M32 42l-10 16M32 42l10 16M32 28l-14 6M32 28l16-10' stroke='%239ee2ff' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@900&text=%E7%82%8E%E6%B0%B7%E9%B3%B3%E5%87%B0%E5%A4%A9%E7%BF%94%E7%B5%B6%E5%AF%BE%E9%9B%B6%E5%BA%A6%E4%BC%9D%E8%AA%AC&display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
+    body { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+    canvas { display: block; position: fixed; left: 0; top: 0; outline: none; cursor: default; }
+    #loading {
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column;
+      color: #ffd36a; font: italic 700 28px Impact, 'Arial Black', sans-serif; letter-spacing: 2px;
+      background: radial-gradient(circle at 30% 70%, #3a0f12 0%, #0b0716 55%, #061226 100%);
+    }
+    #loading small { color: #9ee2ff; font: 600 14px Arial, sans-serif; margin-top: 10px; letter-spacing: 1px; }
+    noscript { color: #fff; font: 18px sans-serif; position: fixed; top: 40%; width: 100%; text-align: center; }
+  </style>
+</head>
+<body>
+  <canvas id="game" tabindex="0"></canvas>
+  <div id="loading">STICK LEGENDS<small>loading the arena…</small></div>
+  <noscript>Stick Legends needs JavaScript to run.</noscript>
+
+  <!-- engine -->
+  <script src="js/core/util.js"></script>
+  <script src="js/core/audio.js"></script>
+  <script src="js/core/input.js"></script>
+  <script src="js/core/fx.js"></script>
+  <script src="js/core/stickman.js"></script>
+  <script src="js/core/camera.js"></script>
+  <script src="js/core/art.js"></script>
+  <script src="js/arenas.js"></script>
+  <script src="js/fighter.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/match.js"></script>
+  <!-- fighters: add a new file here to add a new stickman -->
+  <script src="js/fighters/flaris.js"></script>
+  <script src="js/fighters/cryonyx.js"></script>
+  <!-- champion endings -->
+  <script src="js/cutscene.js"></script>
+  <script src="js/endings/flaris-ending.js"></script>
+  <script src="js/endings/cryonyx-ending.js"></script>
+  <!-- game flow -->
+  <script src="js/tournament.js"></script>
+  <script src="js/scenes.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

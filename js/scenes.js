@@ -1,5 +1,5 @@
 /* Stick Legends — screens and game flow. The game is a spectator simulation:
-   the tournament builds itself from every fighter in SL.Roster and the CPUs fight it out. */
+   the tournament draws eight fighters from SL.Roster and the CPUs fight it out. */
 (function () {
   'use strict';
   const SL = window.SL, U = SL.U, FX = SL.FX, Art = SL.Art, UI = SL.UI;
@@ -150,7 +150,7 @@
       this.right = new Showcase(pair[1] || pair[0], 2.5);
       const n = SL.Endings.all().length, total = SL.Roster.filter((d) => d.ending).length;
       this.menu = new UI.Menu([
-        { label: 'START TOURNAMENT', sub: SL.Roster.length + ' fighters · bracket drawn automatically', id: 'tour' },
+        { label: 'START TOURNAMENT', sub: Math.min(SL.Roster.length, SL.TOURNEY_SIZE || 8) + ' of ' + SL.Roster.length + ' fighters · drawn at random', id: 'tour' },
         { label: 'FIGHTERS', sub: 'Bios, abilities & ultimates', id: 'fighters' },
         { label: 'ENDINGS', sub: n + ' / ' + total + ' unlocked', id: 'gallery' },
         { label: 'SETTINGS', sub: 'Show or hide HUD icons & battle text', id: 'settings' },
@@ -502,8 +502,11 @@
       Au().playMusic('menu');
     }
     rect(i) {
-      const n = this.list.length, gap = n > 3 ? 24 : 40, w = Math.min(330, Math.floor((1200 - (n - 1) * gap) / n)), h = 360, total = n * w + (n - 1) * gap;
-      return { x: 640 - total / 2 + i * (w + gap), y: 170, w, h };
+      // one row of cards; past six, two rows
+      const n = this.list.length, rows = n > 6 ? 2 : 1, cols = Math.ceil(n / rows);
+      const row = Math.floor(i / cols), inRow = row < rows - 1 ? cols : n - cols * (rows - 1), col = i - row * cols;
+      const gap = cols > 3 ? 24 : 40, w = Math.min(330, Math.floor((1200 - (cols - 1) * gap) / cols)), h = rows > 1 ? 250 : 360, total = inRow * w + (inRow - 1) * gap;
+      return { x: 640 - total / 2 + col * (w + gap), y: rows > 1 ? 140 + row * 278 : 170, w, h };
     }
     open(i) {
       const d = this.list[i];
@@ -542,21 +545,22 @@
         if (sel) UI.slant(ctx, r.x + 8, r.y + 8, r.w, r.h, 20, un ? d.colors.main : '#b9b4ab');
         UI.slant(ctx, r.x, r.y, r.w, r.h, 20, '#fff', INK, sel ? 4 : 2.5);
         ctx.globalAlpha = un ? 1 : 0.3;
-        UI.portrait(ctx, d, r.x + r.w / 2, r.y + 120, 78, t, false);
+        const sm = r.h < 300;
+        UI.portrait(ctx, d, r.x + r.w / 2, r.y + (sm ? 78 : 120), sm ? 58 : 78, t, false);
         ctx.globalAlpha = 1;
-        ctx.font = 'italic 34px ' + UI.FONT;
+        ctx.font = 'italic ' + (sm ? 28 : 34) + 'px ' + UI.FONT;
         ctx.textAlign = 'center';
         ctx.fillStyle = un ? d.colors.main : '#9a958c';
-        ctx.fillText(d.name, r.x + r.w / 2, r.y + 248);
+        ctx.fillText(d.name, r.x + r.w / 2, r.y + (sm ? 170 : 248));
         const title = un ? '“' + d.ending.title + '”' : '?  ?  ?';
         let fs = 18;
         ctx.font = '700 ' + fs + 'px ' + UI.FONT2;
         while (fs > 12 && ctx.measureText(title).width > r.w - 24) { fs--; ctx.font = '700 ' + fs + 'px ' + UI.FONT2; }
         ctx.fillStyle = un ? INK : '#9a958c';
-        ctx.fillText(title, r.x + r.w / 2, r.y + 282);
+        ctx.fillText(title, r.x + r.w / 2, r.y + (sm ? 200 : 282));
         ctx.font = '700 15px ' + UI.FONT2;
         ctx.fillStyle = un ? d.colors.main : '#9a958c';
-        ctx.fillText(un ? '▶ WATCH ENDING' : 'LOCKED', r.x + r.w / 2, r.y + 330);
+        ctx.fillText(un ? '▶ WATCH ENDING' : 'LOCKED', r.x + r.w / 2, r.y + (sm ? 232 : 330));
         ctx.restore();
       }
       if (this.msg) {
@@ -684,7 +688,7 @@
     }
     drawRules(ctx) {
       const tips = [
-        ['THE TOURNAMENT', 'Every stickman in the game is entered automatically and the bracket is drawn at random. You just sit back and watch.'],
+        ['THE TOURNAMENT', 'Eight stickmen are drawn at random from the whole roster and seeded into a random bracket, so every tournament has a different line-up. You just sit back and watch.'],
         ['WATCH OR SKIP', 'Before each match choose WATCH to see the fight, or SKIP to have the result decided instantly. You can also skip from the pause menu mid-fight.'],
         ['ABILITIES', 'Every fighter has five unique abilities on separate cooldowns. The icons along the bottom of the screen show what is ready.'],
         ['ULTIMATE', 'When a fighter drops to 50% health or less their ultimate awakens: a cinematic finisher they can use only ONCE per match.'],

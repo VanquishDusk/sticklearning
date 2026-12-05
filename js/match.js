@@ -8,6 +8,23 @@
   const ELEM_RGB = new Proxy({}, { get: (o, k) => (SL.Elements[k] && SL.Elements[k].rgb) || '255,255,255' });
   const INK = SL.INK;
 
+  /** the ripple of stopped time: a sphere that inverts the colours of everything inside it */
+  class TimeSphere {
+    constructor(f, stopping) { this.kind = 'fx'; this.layer = 'front'; this.f = f; this.t = 0; this.dead = false; this.stopping = stopping; this.x = f.x; this.y = f.y - 60; }
+    update(dt) { this.t += dt; if (this.t > 0.55) this.dead = true; }
+    draw(ctx) {
+      const k = this.t / 0.55, r = this.stopping ? Math.sin(k * Math.PI) * 1500 : (1 - k) * 700;
+      if (r < 2) return;
+      ctx.save();
+      ctx.globalCompositeOperation = 'difference';
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(this.x, this.y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  SL.TimeSphere = TimeSphere;
+
   class Match {
     /**
      * o: { a: def, b: def, arena: id, levels: [lvl,lvl], label, mode, onEnd(res) }
@@ -371,6 +388,7 @@
     }
     endUlt() {
       const c = this.cine;
+      if (this.timeStop) { const ts = this.timeStop; this.timeStop = null; if (ts.f !== c.f) for (const o of this.fighters) o.tsQ = []; }
       this.phase = 'fight';
       this.cine = null;
       this.focus = null;
@@ -394,6 +412,7 @@
     // ---------------- KO / time up ----------------
     startKO(loser) {
       if (this.phase === 'ko' || this.phase === 'result') return;
+      if (this.timeStop) { this.timeStop = null; this.gradeT.sat = 0; }
       this.phase = 'ko';
       this.pt = 0;
       this.loser = loser;
@@ -421,6 +440,26 @@
       Au().stopMusic(1.5);
       this.as.hype = 1;
     }
+    // ---------------- stopped time ----------------
+    /** freeze everything but f: the other fighter, their projectiles and hitboxes, the clock */
+    startTimeStop(f, dur) {
+      if (this.timeStop) return;
+      this.timeStop = { f, t: 0, dur };
+      this.gradeT.sat = 1;
+      this.addEnt(new TimeSphere(f, true));
+      this.flash('255,255,255', 0.3);
+      Au().play('timestop', 1);
+    }
+    endTimeStop() {
+      const TS = this.timeStop;
+      if (!TS) return;
+      this.timeStop = null;
+      this.gradeT.sat = 0;
+      this.addEnt(new TimeSphere(TS.f, false));
+      Au().play('timeresume', 1);
+      for (const o of this.fighters) if (o !== TS.f) o.releaseTS(TS.f);
+    }
+
     // ---------------- kill animations ----------------
     startKill(kd) {
       const w = this.winner, o = this.loser;
@@ -612,10 +651,12 @@
     }
 
     updateFight(dt) {
-      this.timer -= dt * (this.timerRate || 1);
+      const TS = this.timeStop;
+      if (!TS) this.timer -= dt * (this.timerRate || 1);
       if (this.timer <= 0) { this.timer = 0; this.timeUp(); }
       if (this.lock) { this.updateLock(dt); this.updateEnts(dt); return; }
-      for (const f of this.fighters) f.update(dt);
+      if (TS) { TS.t += dt; if (TS.t >= TS.dur) this.endTimeStop(); }
+      for (const f of this.fighters) { if (this.timeStop && f !== this.timeStop.f) continue; f.update(dt); }
       this.separate();
       this.updateEnts(dt);
       this.updateHitboxes(dt);
@@ -692,6 +733,7 @@
     updateEnts(dt) {
       for (let i = this.ents.length - 1; i >= 0; i--) {
         const e = this.ents[i];
+        if (this.timeStop && !e.dead) { const own = e.owner || e.f; if (own && own !== this.timeStop.f) continue; }
         if (!e.dead) e.update(dt, this);
         if (e.dead) this.ents.splice(i, 1);
       }
@@ -716,6 +758,7 @@
       const H = this.hitboxes;
       for (let i = H.length - 1; i >= 0; i--) {
         const h = H[i];
+        if (this.timeStop && h.owner !== this.timeStop.f) continue;
         h.t += dt;
         if (h.dead || h.t > h.life) { H.splice(i, 1); continue; }
         this.posHB(h);
@@ -736,6 +779,7 @@
       }
       for (const h of H) {
         if (h.dead) continue;
+        if (this.timeStop && h.owner !== this.timeStop.f) continue;
         const tg = this.opp(h.owner);
         const last = h.hit.get(tg);
         if (last !== undefined && !(h.multi && this.t - last >= h.multi)) continue;

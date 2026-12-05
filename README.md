@@ -1,6 +1,6 @@
 # Stick Legends: Tournament of Elements
 
-A 2D stickman tournament **simulation** that runs in the browser. You don't play: you watch. Every fighter in the game is entered into an automatically drawn bracket, the CPU stickmen fight it out with their elemental powers, and the champion gets an animated ending showing what happens to them afterwards.
+A 2D stickman tournament **simulation** that runs in the browser. You don't play: you watch. Eight fighters are drawn at random from the roster into an automatically drawn bracket, the CPU stickmen fight it out with their elemental powers, and the champion gets an animated ending showing what happens to them afterwards.
 
 It's drawn in a minimalist, old-school flash-stickman style: flat-coloured stick figures with round heads and a thin black outline, fighting on an empty paper plane with a single black line for the ground, with flat comic-style effects.
 
@@ -57,7 +57,19 @@ To run it locally, open `index.html` in a browser, or run any static server in t
 | Ability 5 | **Lucky Draw**: pull a random gun from the gun box: railgun, grenade launcher, bouncy ball gun or party cannon | **Event Horizon**: a gravity tether reels the foe in, straight into a staff smash (goes through guards) |
 | **Ultimate** | **Full Arsenal 弾幕全開**: a crate of guns drops from the sky, every gun opens fire at once, then out comes the big one | **Gravitational Collapse 重力崩壊**: a black hole drags the foe into orbit, collapses to a point, then goes supernova |
 
-Element effects: fire **burns**, ice **chills** and **freezes** (a frozen fighter **shatters** for bonus damage when hit), lightning **shocks** (slower movement, longer stuns, small damage ticks), earth **petrifies** (shatters like ice) and **crushes guards** (long blockstun), sound builds **Resonance** (pink rings round the head, passes through guards), blades make the foe **bleed** (red cuts that tick damage, stacking up to 6), and gravity makes the foe **float** (weightless, drifting upward) or **crushes** them (falls fast, moves slowly, can barely jump).
+| | **DIMMI**, The House 賭 | **JUKO**, The Unbroken Will 魂 |
+|---|---|---|
+| Style | Red gambler with cards, dice, a roulette wheel and a coin. Every hit wins him a **chip** (they circle his waist, up to 10). Each chip adds 5% to his damage and tilts every gamble his way | Stoic fighter who never throws a punch himself: **SOVEREIGN**, a giant spirit made of light, floats at his shoulder and does all the fighting, with long reach. For a few seconds at a time it can **stop time** |
+| Ability 1 | **Deal 'Em**: flick three cards with random suits: ♠ pierces, ♥ heals him, ♦ hits hardest, ♣ dazes | **Spirit Rush**: the spirit steps out and unloads a blur of punches, ending in a launching blow |
+| Ability 2 | **Loaded Dice**: roll two dice at the foe; they burst for the total. Doubles are a JACKPOT (bigger hit, +3 chips); snake eyes bite him instead | **Long Reach**: the spirit's finger shoots out across half the arena like a spear |
+| Ability 3 | **Roulette**: a wheel spins under the foe and follows them. Red hurts, black crushes guards, green (rare) is a huge launching JACKPOT | **Catch**: the spirit stands guard, catches projectiles between two fingers and flicks them back harder, and counter-punches any blow |
+| Ability 4 | **Double or Nothing**: flip a coin. Heads: 1.5× damage for 5s. Tails: +3 chips | **Iron Grip**: the spirit lunges, grabs the foe, swings them overhead and slams them into the floor (goes through guards) |
+| Ability 5 | **All In**: throw every chip at the foe in a hail of poker chips; with 8+, a giant golden chip follows | **Stopped Time**: time stops for everyone else. Juko walks up, the spirit pummels the frozen foe, and every blow lands at once when time resumes |
+| **Ultimate** | **Jackpot 大当たり**: a slot machine crashes down and each reel that stops hits the foe. Three sevens (more likely with chips) bury them in gold | **Sovereign Hour 時間停止**: time stops for five long seconds; he walks right up and the spirit lands a hundred blows, all released at once |
+
+Element effects: fire **burns**, ice **chills** and **freezes** (a frozen fighter **shatters** for bonus damage when hit), lightning **shocks** (slower movement, longer stuns, small damage ticks), earth **petrifies** (shatters like ice) and **crushes guards** (long blockstun), sound builds **Resonance** (pink rings round the head, passes through guards), blades make the foe **bleed** (red cuts that tick damage, stacking up to 6), gravity makes the foe **float** (weightless, drifting upward) or **crushes** them (falls fast, moves slowly, can barely jump), and luck is whatever Dimmi's chips say it is.
+
+**Stopped time** (Juko): the world turns grey, everything but Juko freezes (the other fighter, their projectiles, the clock) and every blow he lands is marked on the frozen foe with a white star. When time resumes, they all land at once as one big launching hit.
 
 A fighter's **ultimate awakens once they're at 50% HP or lower, and it can only be used once per match.**
 
@@ -77,12 +89,14 @@ Whoever lands the last blow finishes the foe in their own style:
 | Sikle | Appears behind them with his back turned; a red line, and they slide apart | Everything goes dark and red, a hundred cuts from every side, he flicks the blade clean, and they fall to pieces |
 | Rucket | Empties both pistols, then a rocket to finish (with confetti) | Calls in an air strike, turns his back, and the big one lands. Cool guys don't look at explosions |
 | Orbit | Lifts them up and crushes them down to a single point | A black hole pulls them up, stretching them thin; it collapses, and a new star appears where they were |
+| Dimmi | One last card, and they fold flat into it: an ace of spades flutters to the floor | A slot machine crashes down and hits three sevens; a coin avalanche buries them while he flips one last coin onto the pile |
+| Juko | The spirit's punch rush holds them in the air, then one blow sends them into the sky until they're a twinkle | Time stops. He walks over, the spirit pummels them from every side, he turns his back and walks away... time resumes, and every blow lands at once |
 
 The Grand Final finale is shown in letterbox and ends on a big **終 FINAL BLOW**.
 
 ## How it works
 
-- **Start Tournament** builds a bracket from every stickman in the game, in random order. The bracket grows to the next power of two, and when the roster doesn't fill it, some fighters get a **BYE** into the next round. With the current eight fighters it's a full 8-slot bracket, so nobody gets a BYE.
+- **Start Tournament** always has **8 fighters**: it draws 8 at random from the whole roster (there are 10 stickmen right now) and seeds them into a random bracket, so each tournament has a different line-up. The limit is `SL.TOURNEY_SIZE` in `js/tournament.js`.
 - Before each match, choose **WATCH** to see the fight or **SKIP** to have the result decided instantly. You can also pause mid-fight (Esc, P or the ❚❚ button) and skip from there.
 - The champion's ending plays after the Grand Final and is saved to the **Endings** gallery.
 - **Settings** has three display toggles (saved in the browser): hide the **ability icons and cooldowns** under the health bars, the **move names** that pop up over fighters' heads, and the **CLASH!** text.
@@ -100,12 +114,12 @@ When two **weapon** fighters (Cryonyx's katana, Sikle's knives, Orbit's staff) s
 
 1. Copy one of the existing files in `js/fighters/` (for example `flaris.js`) to `js/fighters/<name>.js`.
 2. Change the definition object: `id`, `name`, `title`, `kanji`, `element`, `style` (the flat body colours `color` / `colorBack`), `colors` (UI colours), `stats`, `combo`, the five `abilities` (each has `name`, `cd`, `desc`, `icon`, `ai`, `start`, `update`), the `ultimate` and the poses.
-   A new element can register its hit/jump effects in `SL.Elements` (see the top of `volt.js` or `grudu.js`). Optional tuning: `dash` (`speed`, `dur`, `cd`, `air`), `stats.toughness` (damage taken multiplier), `ai.dashRate`, `ai.antiProj` and `ai.counter`. Hits can carry `res` (Resonance), `bleed` (cuts), `daze`, `float` and `crush` (seconds). Set `weapon` (plus a `poses.lock` pose) for blade locks, `stats.jumps` for extra air jumps, `bouncy: true` to spring off hard landings, and `ai.poke: [min, max]` for ranged fighters who shoot with their basic attack; an ability can intercept incoming hits with `onHitTaken` (see Echo Chamber in `echo.js`).
+   A new element can register its hit/jump effects in `SL.Elements` (see the top of `volt.js` or `grudu.js`). Optional tuning: `dash` (`speed`, `dur`, `cd`, `air`), `stats.toughness` (damage taken multiplier), `ai.dashRate`, `ai.antiProj` and `ai.counter`. Hits can carry `res` (Resonance), `bleed` (cuts), `daze`, `float` and `crush` (seconds). Set `weapon` (plus a `poses.lock` pose) for blade locks, `stats.jumps` for extra air jumps, `bouncy: true` to spring off hard landings, and `ai.poke: [min, max]` for ranged fighters who shoot with their basic attack; an ability can intercept incoming hits with `onHitTaken` (see Echo Chamber in `echo.js`). `def.onDealHit(f, foe, hit, dmg, m)` runs whenever the fighter lands a hit, and `f.dmgMult` scales all their damage (Dimmi's chips use both). `m.startTimeStop(f, seconds)` / `m.endTimeStop()` stop time for everyone but `f` (see Juko).
 3. It registers itself with `SL.Roster.push(DEF)`. Add a `<script>` tag for it in `index.html`, under the other fighters.
 4. Optional: add a kill animation and Grand Final finale to `js/kills.js` (`SL.Kills.<id> = { kill, finale }`, each an `update(k, dt, m)` that returns true when done).
 5. Optional: add an ending in `js/endings/<name>-ending.js`. It's a list of cinematic shots played by `SL.Cutscene` (see the existing endings).
 
-The tournament bracket, HUD, AI and Fighters page all pick up new fighters automatically.
+The tournament draw, HUD, AI, Fighters page and Endings gallery all pick up new fighters automatically.
 
 ## Project layout
 

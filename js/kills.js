@@ -797,4 +797,268 @@
       },
     },
   };
+
+  // =====================================================================
+  // DIMMI — folded into a playing card
+  // =====================================================================
+  /** a coin avalanche: discs that fall and pile up into a mound */
+  function coinPile(x, w) {
+    const pile = { x, w, h: 0, coins: [] };
+    pile.prop = new Prop((ctx, p) => {
+      const DK = SL.DiceKit;
+      // the mound
+      if (pile.h > 1) {
+        ctx.fillStyle = INK;
+        ctx.beginPath(); ctx.ellipse(pile.x, 0, pile.w / 2 + 3, pile.h + 3, 0, Math.PI, TAU); ctx.fill();
+        ctx.fillStyle = '#ffd254';
+        ctx.beginPath(); ctx.ellipse(pile.x, 0, pile.w / 2, pile.h, 0, Math.PI, TAU); ctx.fill();
+        ctx.strokeStyle = '#e0a52a'; ctx.lineWidth = 2;
+        for (let i = 0; i < 14; i++) { const a = Math.PI + ((i + 0.5) / 14) * Math.PI, r = 0.55 + ((i * 37) % 10) / 30; ctx.beginPath(); ctx.ellipse(pile.x + Math.cos(a) * pile.w / 2 * r, Math.sin(a) * pile.h * r, 7, 3, 0, 0, TAU); ctx.stroke(); }
+      }
+      for (const c of pile.coins) DK.drawCoin(ctx, c.x, c.y, 9, c.s);
+    }, (p, dt) => {
+      for (let i = pile.coins.length - 1; i >= 0; i--) {
+        const c = pile.coins[i];
+        c.vy += 2200 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.s += dt * 14;
+        const top = -pile.h * Math.sqrt(Math.max(0, 1 - Math.pow((c.x - pile.x) / (pile.w / 2), 2)));
+        if (c.y >= top) pile.coins.splice(i, 1);
+      }
+    });
+    pile.rain = (n, h) => { for (let i = 0; i < n; i++) pile.coins.push({ x: pile.x + U.rand(-pile.w * 0.45, pile.w * 0.45), y: U.rand(-760, -560) - (h || 0), vx: U.rand(-40, 40), vy: U.rand(0, 300), s: Math.random() * 6 }); };
+    return pile;
+  }
+  KILLS.dimmi = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, DK = SL.DiceKit;
+        faceVictim(k);
+        if (k.t < 0.5) { victim(k, dt, m, PO.hurt); winner(k, dt, m, K.snap, 12); }
+        // one last card, flicked edge-first... and they fold flat into it
+        if (at(k, 0.5)) {
+          d.cx = o.x; d.cy = o.y - 58;
+          Au().play('card', 1.3);
+          FX.add({ type: 'line', x: f.x + f.facing * 40, y: f.y - 80, rot: f.facing > 0 ? 0 : Math.PI, len: Math.abs(o.x - f.x), life: 0.12, size: 3, color: '255,255,255', add: false });
+          m.hitstop = 0.08;
+        }
+        if (k.t >= 0.5) {
+          winner(k, dt, m, K.flick, 20);
+          const u = span(k, 0.5, 0.85);
+          o.vx = o.vy = 0;
+          o.pup.set(PO.stand || PO.hurt, 20);
+          o.kv.cx = d.cx; o.kv.cy = d.cy;
+          o.kv.sx = 1 - 0.97 * u; o.kv.sy = 1 - 0.3 * u;
+          o.kv.sil = '#fbf8f0'; o.kv.silA = u;
+          o.kv.noShadow = true;
+          if (at(k, 0.85)) {
+            o.kv.hide = true;
+            Au().play('card', 1);
+            FX.add({ type: 'star', x: d.cx, y: d.cy, size: 30, life: 0.15, color: '255,255,255', rot: 0, add: false });
+            d.card = { x: d.cx, y: d.cy, rot: 0, flip: 0 };
+            m.addEnt(new Prop((ctx) => { const c = d.card; DK.drawCard(ctx, c.x, c.y, c.rot, 2.6, Math.cos(c.flip) > 0 ? 'S' : null, Math.cos(c.flip)); }, (p, dt2) => {
+              const c = d.card;
+              if (c.y < -22) { c.y = Math.min(-22, c.y + 120 * dt2); c.x += Math.sin(p.t * 4) * 90 * dt2; c.rot = Math.sin(p.t * 4) * 0.5; c.flip += dt2 * 7; }
+              else { c.rot = U.damp(c.rot, Math.PI / 2, 10, dt2); c.flip = U.damp(c.flip, Math.round(c.flip / TAU) * TAU, 8, dt2); }
+            }));
+          }
+        }
+        if (k.t > 1.4) winner(k, dt, m, K.victory, 6);
+        focus(m, (f.x + o.x) / 2, -100, 1.5);
+        return k.t >= 2.4;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, DK = SL.DiceKit;
+        faceVictim(k);
+        if (at(k, 0.01)) {
+          epicStart(k, m, 0.5, '255,206,84', 0.12);
+          d.sx = U.clamp(o.x + (U.sign(o.x - f.x) || 1) * 150, 220, m.arena.width - 220);
+          d.sy = -900; d.lever = 0; d.reels = [0, 1, 2].map(() => ({ pos: Math.random() * 5, v: 24, stopped: false, sym: '7', win: false }));
+          m.addEnt(new Prop((ctx) => DK.drawSlot(ctx, d.sx, d.sy, 1.05, d.reels, d.lever, m.t), null, 'back'));
+        }
+        victim(k, dt, m, k.t < 1 ? PO.hurt : KNEEL);
+        // THE HOUSE ALWAYS WINS
+        if (k.t < 0.6) { d.sy = U.lerp(-900, 0, U.ease.in(span(k, 0, 0.55))); winner(k, dt, m, K.snap, 10); }
+        else d.sy = 0;
+        if (at(k, 0.55)) { m.cam.shake(22); FX.dust(d.sx, 0, 20); FX.debris(d.sx, 0, 12, '216,50,60'); Au().play('heavy', 1.3); }
+        if (k.t > 0.6 && k.t < 1.0) { winner(k, dt, m, K.windup, 12); d.lever = span(k, 0.6, 0.8); if (at(k, 0.7)) Au().play('reel', 1.2); }
+        if (k.t >= 1.0) { d.lever = Math.max(0, 1 - (k.t - 1.0) * 3); winner(k, dt, m, K.lean, 8); }
+        for (const r of d.reels) if (!r.stopped) r.pos += r.v * dt;
+        [1.6, 2.2, 3.0].forEach((ts, i) => {
+          if (at(k, ts)) {
+            d.reels[i].stopped = true; d.reels[i].win = true;
+            Au().play('thunk', 1.2);
+            m.cam.shake(8 + i * 4);
+            FX.text(d.sx - 88 + i * 88, -360, '7', '#ff5a64', 44);
+            if (i === 2) {
+              m.flash('255,206,84', 0.6);
+              Au().play('jackpot', 1.5);
+              FX.text(d.sx, -460, '★ JACKPOT ★', '#ffd254', 64);
+              d.pile = coinPile(o.x, 260);
+              m.addEnt(d.pile.prop);
+            }
+          }
+        });
+        if (d.pile) {
+          const pt = k.t - 3.0;
+          if (pt < 1.6) { d.pile.rain(Math.round(dt * 160)); if (Math.random() < dt * 14) Au().play('coin', 0.6); }
+          d.pile.h = Math.min(150, Math.max(0, pt - 0.35) * 120);
+          o.kv.noShadow = true;
+          // buried
+          if (d.pile.h > 110 && !o.kv.hide) { o.kv.hide = true; m.cam.shake(10); Au().play('crumble', 0.8); }
+          m.cam.shake(3);
+        }
+        if (k.t > 4.4) {
+          winner(k, dt, m, K.toss, 6);
+          if (at(k, 4.5)) Au().play('coin', 1.2);
+          // one last coin, flipped onto the pile
+          if (!d.last && k.t > 4.5) { d.last = true; d.pile.coins.push({ x: d.pile.x, y: f.y - 130, vx: (d.pile.x - f.x) * 1.0, vy: -900, s: 0 }); }
+        }
+        focus(m, (f.x + d.sx) / 2, -200, k.t < 3 ? 1.0 : 0.95, 3);
+        return k.t >= 5.8;
+      },
+    },
+  };
+
+  // =====================================================================
+  // JUKO — the spirit's rush, and a star in the sky
+  // =====================================================================
+  KILLS.juko = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, SK = SL.StandKit;
+        faceVictim(k);
+        if (k.t < 0.3) { victim(k, dt, m, PO.hurt); winner(k, dt, m, K.point, 14); focus(m, (f.x + o.x) / 2, -100, 1.4); return false; }
+        // the rush, holding them up off the floor
+        if (k.t < 1.3) {
+          winner(k, dt, m, K.point, 14);
+          o.vx = o.vy = 0;
+          o.y = U.damp(o.y, -30, 6, dt);
+          o.x = U.damp(o.x, f.x + f.facing * 150, 4, dt);
+          o.pup.set(Math.floor(k.t * 14) % 2 ? PO.hurt : PO.hurt2, 40);
+          const s = SK.out(f, o.x - f.facing * 85, o.y - 20, null);
+          s.front = true;
+          SK.rushFrame(f, m, o.x - f.facing * 20, o.y - 70, 40);
+          if (Math.floor(k.t * 22) !== d.tk) { d.tk = Math.floor(k.t * 22); Au().play('punch', 0.7); o.kv.shake = 0.5; FX.add({ type: 'star', x: o.x + U.rand(-20, 20), y: o.y - U.rand(30, 110), size: 18, life: 0.1, color: '255,255,255', rot: Math.random() * 6, add: false }); m.cam.shake(3); }
+          if (at(k, 0.4)) SK.menace(f, f.x, f.y - 160, 3);
+          focus(m, (f.x + o.x) / 2, -110, 1.45, 4);
+          return false;
+        }
+        // the last one
+        if (at(k, 1.3)) {
+          SK.out(f, o.x - f.facing * 80, o.y - 20, SK.S.upper, 60).front = true;
+          m.hitstop = 0.14;
+          m.flash('220,235,255', 0.4);
+          m.cam.shake(18);
+          FX.add({ type: 'star', x: o.x, y: o.y - 70, size: 70, life: 0.18, color: '255,255,255', rot: 0, add: false });
+          Au().play('heavy', 1.3);
+          o.vx = f.facing * 520; o.vy = -1150;
+          d.sc = 1;
+        }
+        // ...off into the sky, smaller and smaller, until there's only a twinkle
+        if (!d.gone) {
+          o.vy += 350 * dt;
+          o.x += o.vx * dt; o.y += o.vy * dt;
+          d.sc = Math.max(0.05, d.sc - dt * 0.85);
+          k.spin += dt * 12 * k.sd;
+          SL.copyPose(TMP, PO.launched); TMP[10] = k.spin; o.pup.set(TMP, 30);
+          o.kv.cx = o.x; o.kv.cy = o.y - 58; o.kv.sx = o.kv.sy = d.sc; o.kv.noShadow = true;
+          if (d.sc <= 0.1) {
+            d.gone = true; o.kv.hide = true; d.tx = o.x; d.ty = o.y - 58;
+            Au().play('chime', 1);
+            m.addEnt(new Prop((ctx, p) => {
+              const a = p.t < 0.15 ? p.t / 0.15 : Math.max(0, 1 - (p.t - 0.15) / 0.9), r = 34 * a;
+              ctx.save(); ctx.translate(d.tx, d.ty); ctx.rotate(p.t * 3); ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+              ctx.beginPath(); for (let i = 0; i < 8; i++) { const an = (i / 8) * TAU, rr = i % 2 ? r * 0.3 : r; ctx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); }
+              ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+            }));
+          }
+        }
+        winner(k, dt, m, k.t < 1.8 ? K.point : K.pose1, 8);
+        if (k.t > 1.3) { const tx = d.gone ? d.tx : o.x, ty = d.gone ? d.ty : o.y - 58; focus(m, (f.x + tx) / 2, Math.max(-420, (ty - 100) / 2), 0.8, 3); }
+        return k.t >= 2.9;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, SK = SL.StandKit;
+        const dir = U.sign(o.x - f.x) || f.facing;
+        // "...time has stopped."
+        if (at(k, 0.01)) {
+          epicStart(k, m, 0.2);
+          m.timeStop = { f, t: 0, dur: 99 };
+          m.gradeT.sat = 1;
+          m.addEnt(new SL.TimeSphere(f, true));
+          m.flash('255,255,255', 0.4);
+          Au().play('timestop', 1.3);
+          o.tsQ = [];
+        }
+        if (k.t < 2.4) {
+          // the foe hangs wherever they were, mid-stagger
+          if (k.t < 0.05) { o.vx = o.vy = 0; }
+          o.pup.set(PO.hurt, 30);
+          if (k.t < 0.7) { faceVictim(k); winner(k, dt, m, K.pose3, 8); }
+          else if (Math.abs(o.x - f.x) > 130) {
+            // the long, slow walk
+            faceVictim(k);
+            f.x += dir * Math.min(190 * dt, Math.abs(o.x - f.x) - 130);
+            f.pup.set(Math.floor(k.t * 3) % 2 ? K.walkA : K.walkB, 8);
+            if (Math.floor(k.t * 1.2) !== d.tk) { d.tk = Math.floor(k.t * 1.2); Au().play('tick', 1.3); }
+          } else winner(k, dt, m, K.pose1, 8);
+          if (Math.random() < dt * 4) SK.menace(f, (f.x + o.x) / 2, -170, 1);
+          focus(m, (f.x + o.x) / 2, -110, 1.2, 3);
+          return false;
+        }
+        // from every side at once
+        if (k.t < 4.4) {
+          winner(k, dt, m, K.pose2, 8);
+          const side = Math.floor(k.t * 4) % 4;
+          const offs = [[-dir * 90, -20], [dir * 90, -20], [0, -150], [-dir * 60, -110]][side];
+          const s = SK.out(f, o.x + offs[0], o.y + offs[1], null);
+          s.front = true;
+          SK.rushFrame(f, m, o.x - (offs[0] ? U.sign(offs[0]) * 20 : 0), o.y - 70, 50);
+          if (k.t - (d.last || 0) >= 0.04) {
+            d.last = k.t;
+            const c = o.center();
+            o.tsQ.push({ dmg: 0, x: c.x + U.rand(-30, 30), y: c.y + U.rand(-55, 55), kx: 0 });
+            Au().play('punch', 0.6);
+            m.cam.shake(2);
+          }
+          if (Math.random() < dt * 5) SK.menace(f, o.x, -180, 1);
+          focus(m, o.x, -110, 1.35, 4);
+          return false;
+        }
+        // he turns his back and walks away. Three steps. Then...
+        if (k.t < 5.8) {
+          f.facing = -dir;
+          if (k.t < 5.0) { f.x -= dir * 120 * dt; f.pup.set(Math.floor(k.t * 3) % 2 ? K.walkA : K.walkB, 8); }
+          else f.pup.set(K.pose1, 6);
+          SK.out(f, f.x + dir * 40, f.y - 26, SK.S.float, 8).front = false;
+          focus(m, (f.x + o.x) / 2, -120, 1.15, 3);
+          return false;
+        }
+        if (at(k, 5.8)) {
+          m.timeStop = null;
+          m.gradeT.sat = 0;
+          m.addEnt(new SL.TimeSphere(f, false));
+          Au().play('timeresume', 1.4);
+          const n = o.tsQ.length, c = o.center();
+          o.tsQ = [];
+          for (let i = 0; i < 30; i++) FX.add({ type: 'star', x: c.x + U.rand(-70, 70), y: c.y + U.rand(-80, 80), size: U.rand(30, 50), life: 0.25, color: '255,255,255', rot: Math.random() * 6, add: false });
+          FX.text(o.x, -230, n + ' HITS AT ONCE', '#ffffff', 46);
+          m.flash('255,255,255', 0.8);
+          m.impact(c.x, c.y, 0.16);
+          m.cam.shake(30);
+          Au().play('boom', 1.2);
+          Au().play('heavy', 1.4);
+          o.vx = dir * 1300; o.vy = -900;
+          o.kv.shake = 0;
+        }
+        victim(k, dt, m, SLUMP);
+        f.pup.set(K.pose2, 6);
+        focus(m, (f.x + o.x) / 2, -140, 0.9, 3);
+        return k.t >= 7.6;
+      },
+    },
+  };
 })();

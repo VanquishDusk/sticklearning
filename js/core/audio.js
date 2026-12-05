@@ -400,6 +400,29 @@
       T(t, 0.14, { f0: 220, f1: 90, gain: 0.45 * v });
       N(t, 0.06, { type: 'lowpass', f0: 1500, gain: 0.25 * v });
     },
+    timestop(t, v) {
+      // a deep reversed swell and a clock that stops
+      T(t, 0.9, { type: 'sawtooth', f0: 60, f1: 30, gain: 0.25 * (v || 1), lp: 500, attack: 0.3, verb: 0.6 });
+      N(t, 0.9, { type: 'bandpass', f0: 3000, f1: 200, q: 1.2, gain: 0.25 * (v || 1), attack: 0.5, verb: 0.6 });
+      T(t + 0.9, 0.05, { type: 'square', f0: 1800, gain: 0.08, lp: 5000 });
+    },
+    timeresume(t, v) {
+      N(t, 0.5, { type: 'bandpass', f0: 200, f1: 3000, q: 1.2, gain: 0.25 * (v || 1), verb: 0.4 });
+      T(t, 0.4, { type: 'sine', f0: 200, f1: 600, gain: 0.15 * (v || 1) });
+    },
+    tick(t, v) { T(t, 0.04, { type: 'square', f0: 2200, gain: 0.06 * (v || 1), lp: 6000, verb: 0.3 }); },
+    coin(t, v) {
+      T(t, 0.12, { type: 'square', f0: 1320, gain: 0.05 * (v || 1), lp: 5000 });
+      T(t + 0.07, 0.3, { type: 'square', f0: 1980, gain: 0.05 * (v || 1), lp: 5000, verb: 0.3 });
+    },
+    chip(t, v) { T(t, 0.05, { type: 'triangle', f0: 2600, f1: 2000, gain: 0.08 * (v || 1) }); N(t, 0.03, { type: 'highpass', f0: 4000, gain: 0.08 * (v || 1) }); },
+    card(t, v) { N(t, 0.08, { type: 'bandpass', f0: 3500, f1: 1500, q: 2, gain: 0.25 * (v || 1), attack: 0.005 }); },
+    dice(t, v) { for (let i = 0; i < 3; i++) N(t + i * 0.05, 0.03, { type: 'bandpass', f0: 1800 + i * 300, q: 4, gain: 0.25 * (v || 1) }); },
+    reel(t, v) { T(t, 0.06, { type: 'square', f0: 660, gain: 0.05 * (v || 1), lp: 3000 }); T(t, 0.12, { f0: 120, f1: 60, gain: 0.3 * (v || 1) }); },
+    jackpot(t, v) {
+      [0, 4, 7, 12, 16, 19, 24].forEach(function (n, i) { T(t + i * 0.06, 0.5, { type: 'square', f0: 523 * Math.pow(2, n / 12), gain: 0.05 * (v || 1), lp: 5000, verb: 0.5 }); });
+    },
+    punch(t, v) { N(t, 0.05, { type: 'lowpass', f0: 2200, gain: 0.35 * (v || 1), attack: 0.002 }); T(t, 0.06, { f0: 200, f1: 70, gain: 0.3 * (v || 1) }); },
     ui(t) { T(t, 0.06, { type: 'square', f0: 880, gain: 0.05, lp: 3000 }); },
     select(t) {
       T(t, 0.12, { type: 'square', f0: 660, gain: 0.06, lp: 3000 });

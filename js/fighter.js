@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const SL = window.SL, U = SL.U, FX = SL.FX;
+  const INK = SL.INK;
   const Au = () => SL.Audio;
 
   const GRAV = 2700;
@@ -55,6 +56,7 @@
       // resonance: sound stacks (0..5) that some moves detonate; cuts: bleeding stacks (0..6) that tick damage
       this.res = 0; this.resT = 0; this.cuts = 0; this.bleedT = 0; this.bleedTick = 0; this.daze = 0;
       this.decoy = null; // a fake target the CPU brain goes after (afterimage decoys)
+      this.tsQ = []; // hits landed on this fighter while time was stopped, released all at once
       this.floatT = 0; this.crushT = 0; // gravity statuses: floating (zero-g) and crushed (heavy)
       this.inv = 0; this.stun = 0; this.armor = 0; this.grav = 1;
       this.combo = 0; this.comboShow = 0; this.maxCombo = 0;
@@ -397,6 +399,13 @@
       if (this.state === 'ko' || this.hp <= 0) return null;
       if (m.phase !== 'fight' && !h.force) return null;
       if (this.inv > 0 && !h.force) return null;
+      // stopped time: the blows land, but nothing happens... until time resumes
+      const TS = m.timeStop;
+      if (TS && TS.f !== this && src === TS.f) {
+        this.tsQ.push({ dmg: h.dmg || 0, x: px, y: py, kx: h.kb ? Math.abs(h.kb[0]) : 0 });
+        FX.add({ type: 'star', x: px + U.rand(-10, 10), y: py + U.rand(-10, 10), size: 18, life: 0.25, color: '255,255,255', rot: Math.random() * 6, add: false });
+        return 'hit';
+      }
       // abilities can intercept incoming hits (counters, reflects): return a result to stop here
       if (this.state === 'ability' && this.ab && this.ab.onHitTaken) {
         const r = this.ab.onHitTaken(this, h, src, m, px, py);
@@ -452,9 +461,10 @@
       if (src.combo > src.maxCombo) src.maxCombo = src.combo;
       src.comboShow = 1.4;
       const scale = Math.max(0.55, 1 - (src.combo - 1) * 0.05);
-      dmg = Math.max(1, Math.round(dmg * scale * (this.def.stats.toughness || 1)));
+      dmg = Math.max(1, Math.round(dmg * scale * (this.def.stats.toughness || 1) * (src.dmgMult || 1)));
       this.hp -= dmg;
       src.dmgDealt += dmg;
+      if (src.def && src.def.onDealHit) src.def.onDealHit(src, this, h, dmg, m);
       if (h.burn) { this.burn = Math.max(this.burn, h.burn); this.burnTick = Math.min(this.burnTick, 0.25); if (this.chill > 0) { this.chill = 0; FX.steam(this.x, this.y - 60, 6); } }
       if (h.chill) { this.chill = Math.max(this.chill, h.chill); if (this.burn > 0) { this.burn = 0; FX.steam(this.x, this.y - 60, 6); } }
       const wasShocked = this.shock > 0;
@@ -515,6 +525,22 @@
       this.spinV = spin ? U.sign(vx) * this.facing * spin : 0;
       this.setState('launched', true);
     }
+    /** time resumes: every blow from the stopped time lands at once */
+    releaseTS(src) {
+      const q = this.tsQ;
+      if (!q.length) return;
+      let dmg = 0, kx = 0, x = 0, y = 0;
+      for (const e of q) { dmg += e.dmg; kx = Math.max(kx, e.kx); x += e.x; y += e.y; }
+      this.tsQ = [];
+      const n = q.length, dir = U.sign(this.x - src.x) || src.facing;
+      this.inv = 0;
+      if (this.state === 'frozen') this.toFree();
+      FX.hitSpark(x / n, y / n, dir, '255,255,255', 2.2);
+      for (let i = 0; i < Math.min(n, 12); i++) FX.add({ type: 'star', x: x / n + U.rand(-50, 50), y: y / n + U.rand(-60, 60), size: 30, life: 0.2, color: '255,255,255', rot: Math.random() * 6, add: false });
+      this.takeHit({ dmg, kb: [Math.max(620, kx * 1.3), -720], launch: true, heavy: true, unblockable: true, stun: 0.7, kbDir: dir, element: src.def.element, x: x / n, y: y / n, force: true, clash: false }, src, x / n, y / n);
+      if (n >= 4) FX.text(this.x, this.y - 170, n + ' HITS AT ONCE!', '#ffffff', 34);
+    }
+
     koLaunch(vx, vy) {
       this.vx = vx;
       this.vy = vy;
@@ -779,6 +805,20 @@
       }
       if (kv) drawKilled(ctx, this, kv);
       else this.pup.draw(ctx);
+      // frozen in stopped time: grey, with every blow that has landed marked on the body
+      const TS = this.m.timeStop;
+      if (TS && TS.f !== this) {
+        this.pup.draw(ctx, { sil: '#8f8f96', alpha: 0.55 });
+        ctx.lineJoin = 'round';
+        for (let i = 0; i < this.tsQ.length; i++) {
+          const q = this.tsQ[i], r = 9 + (i % 3) * 3, a0 = i * 1.7;
+          ctx.beginPath();
+          for (let j = 0; j < 12; j++) { const a = a0 + (j / 12) * Math.PI * 2, rr = j % 2 ? r * 0.45 : r; ctx.lineTo(q.x + Math.cos(a) * rr, q.y + Math.sin(a) * rr); }
+          ctx.closePath();
+          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+          ctx.fill(); ctx.stroke();
+        }
+      }
       if (this.state === 'frozen' && this.encase === 'stone') drawStoneBlock(ctx, this);
       else if (this.state === 'frozen' || (this.state === 'ultVictim' && this.iced)) drawIceBlock(ctx, this);
       if (this.state === 'ultVictim' && this.stoned) drawStoneBlock(ctx, this);
@@ -1049,7 +1089,7 @@
       if (this.dead) return;
       if (this.groundDie && this.y >= -2) { this.y = -2; this.die(m, 'ground'); return; }
       if (this.x < -80 || this.x > m.arena.width + 80 || this.t >= this.life) { this.die(m, 'expire'); return; }
-      if (m.phase !== 'fight') return;
+      if (m.phase !== 'fight' || this.harmless) return;
       const o = m.opp(this.owner);
       if (!this.hit.has(o)) {
         const hb = o.hurtbox();

@@ -1,16 +1,18 @@
-/* Stick Legends — auto-built tournament bracket (works for any roster size).
-   Every fighter in SL.Roster is entered automatically; when the roster is not a power of two,
-   some fighters get a BYE straight into the next round. */
+/* Stick Legends — auto-built tournament bracket.
+   Each tournament draws SL.TOURNEY_SIZE (8) fighters at random from SL.Roster; if the roster is
+   ever smaller and not a power of two, some fighters get a BYE straight into the next round. */
 (function () {
   'use strict';
   const SL = window.SL, U = SL.U, UI = SL.UI;
   const INK = SL.INK;
 
   const ARENA_ORDER = ['plane'];
+  SL.TOURNEY_SIZE = SL.TOURNEY_SIZE || 8;
 
   class Tournament {
     constructor() {
-      const roster = U.shuffle(SL.Roster.slice());
+      // eight fighters per tournament, drawn at random from the whole roster
+      const roster = U.shuffle(SL.Roster.slice()).slice(0, SL.TOURNEY_SIZE);
       let size = 2;
       while (size < roster.length) size *= 2;
       const pairs = size / 2, fights = roster.length - pairs; // first-round matches that are real fights

@@ -123,10 +123,30 @@ The Grand Final finale is shown in letterbox and ends on a big **終 FINAL BLOW*
 - **Start Tournament** always has **8 fighters**: it draws 8 at random from the whole roster (there are 14 stickmen right now) and seeds them into a random bracket, so each tournament has a different line-up. The limit is `SL.TOURNEY_SIZE` in `js/tournament.js`.
 - Before each match, choose **WATCH** to see the fight or **SKIP** to have the result decided instantly. You can also pause mid-fight (Esc, P or the ❚❚ button) and skip from there.
 - The champion's ending plays after the Grand Final and is saved to the **Endings** gallery. Not every champion is a good one: some endings are dark (see Marrow's or Valkyan's).
-- **Settings** has three display toggles (saved in the browser): hide the **ability icons and cooldowns** under the health bars, the **move names** that pop up over fighters' heads, and the **CLASH!** text.
+- **Settings** has four toggles (saved in the browser): hide the **ability icons and cooldowns** under the health bars, the **move names** that pop up over fighters' heads, the **CLASH!** text, and turn **fight dialogue** off.
 - **Fighters** shows how the tournament works plus each stickman's bio, abilities and ultimate.
 
 Menus work with the keyboard (arrows + Enter, Esc to go back), the mouse, or touch. M mutes the sound.
+
+### Fight dialogue
+
+The stickmen talk to each other, in speech bubbles over their heads. They don't talk all the time: a few lines per match, at moments that matter.
+
+- **Before the fight**, after the entrances, the two fighters trade words. Every one of the 91 possible matchups has its own exchange (Flaris and Cryonyx are fire and ice, Rucket keeps trying to rename Juko's spirit, Marrow knows a little too much about everyone's home town...), and a second exchange comes up **mid-fight** in a lull.
+- When someone gets **knocked down**, the one standing gets a word in, and the reply depends on who they said it to.
+- Surviving an **ultimate** gets a reaction. The **winner** gets the last word.
+- In the **semifinal** and the **Grand Final** they know what's at stake: each says what they're fighting for (a cold village, a sister asleep in the ice, a dry valley, freedom from an Order...), and at low health they make a **last stand** on it.
+
+Words change the fight. A line can leave a fighter in a **mood** for a few seconds (shown under their health bar):
+
+| Mood | Effect |
+|---|---|
+| **ENRAGED** | hits 15% harder, but takes 10% more damage and blocks far less |
+| **FOCUSED** | takes 12% less damage, reacts faster and blocks more |
+| **RATTLED** | hits 12% softer, takes 10% more damage, reacts slower |
+| **RESOLVE** | the last stand at 30% health: hits harder, takes 20% less damage. Sometimes in early rounds, likely in the semifinal, always in the Grand Final |
+
+How a taunt lands depends on who hears it: hot-heads (Flaris, Volt, Rucket, Keni, Echo) get **enraged**, calm fighters (Cryonyx, Shin, Juko, Grudu, Orbit, Sikle) shrug it off and get **focused**, Dimmi flips a coin, and taunting Marrow or Valkyan backfires: their answer leaves *you* **rattled**. Some matchup exchanges set a mood before the first punch. Pressing Enter during the pre-fight talk skips it (the moods still apply).
 
 ## The arena
 
@@ -142,6 +162,7 @@ When two **weapon** fighters (Cryonyx's katana, Sikle's knives, Orbit's staff) s
 3. It registers itself with `SL.Roster.push(DEF)`. Add a `<script>` tag for it in `index.html`, under the other fighters.
 4. Optional: add a kill animation and Grand Final finale to `js/kills.js` (`SL.Kills.<id> = { kill, finale }`, each an `update(k, dt, m)` that returns true when done).
 5. Optional: add an ending in `js/endings/<name>-ending.js`. It's a list of cinematic shots played by `SL.Cutscene` (see the existing endings).
+6. Optional: give them a voice in `js/talk-lines.js`: a `temper` (`hot`, `cool`, `soft`, `dread` or `luck`), their taunts, replies, last stands, stakes and win lines (by round: `QF`, `SF`, `GF`), and a `P(...)` exchange against each other fighter. Without lines they still say a generic word or two.
 
 The tournament draw, HUD, AI, Fighters page and Endings gallery all pick up new fighters automatically.
 
@@ -155,6 +176,8 @@ js/fighter.js         fighter physics, states, hit reactions, statuses, projecti
 js/ai.js              CPU brain that fights every match
 js/match.js           a single fight: hit-stop, impact frames, ultimate cinematics, kill animations, camera, HUD
 js/kills.js           every fighter's kill animation and Grand Final finale
+js/talk.js            fight dialogue: speech bubbles, when the fighters talk, and moods
+js/talk-lines.js      what every stickman says, and every matchup's exchanges
 js/fighters/          one file per stickman
 js/cutscene.js        ending player + cinematic drawing helpers
 js/endings/           one ending per stickman

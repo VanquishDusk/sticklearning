@@ -28,6 +28,16 @@
     }
 
     press(name, v) { this.f.in[name] = v === undefined ? true : v; }
+    /** the level, bent by the fighter's mood (enraged, focused, rattled, resolve) */
+    lv() {
+      const md = this.f.mood && SL.MOODS && SL.MOODS[this.f.mood.id];
+      if (!md) return this.L;
+      if (this.mk !== md) {
+        this.mk = md;
+        this.ml = Object.assign({}, this.L, { react: this.L.react * md.react, block: Math.min(0.85, this.L.block * md.block), aggr: U.clamp(this.L.aggr + md.aggr, 0.2, 1) });
+      }
+      return this.ml;
+    }
 
     update(dt) {
       const f = this.f, I = f.in;
@@ -54,7 +64,7 @@
         }
       }
       if (this.next > 0) return;
-      this.next = this.L.react * U.rand(0.7, 1.3);
+      this.next = this.lv().react * U.rand(0.7, 1.3);
       this.think();
     }
 
@@ -93,7 +103,7 @@
     }
 
     think() {
-      const f = this.f, o = f.opp, m = f.m, L = this.L, P = this.prof;
+      const f = this.f, o = f.opp, m = f.m, L = this.lv(), P = this.prof;
       if (!o || o.hp <= 0) return;
       // an afterimage decoy draws the CPU's attention away from the real fighter
       const tx = o.decoy && !o.decoy.dead ? o.decoy.x : o.x;

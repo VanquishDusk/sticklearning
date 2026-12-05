@@ -84,6 +84,9 @@
       this.loser = null;
       this.resultMenu = null;
       this.ended = false;
+      // the stickmen talk: a pre-fight exchange (the intro waits for it), then the odd line mid-fight
+      this.talk = new SL.Talk(this);
+      this.talkT = this.talk.prepIntro();
       Au().playMusic('battle');
     }
 
@@ -312,6 +315,7 @@
     // ---------------- ultimate cinematic ----------------
     startUlt(f) {
       const o = this.opp(f);
+      this.talk.interrupt();
       f.ultUsed = true;
       f.interrupt();
       o.interrupt();
@@ -365,7 +369,7 @@
     ultHit(c, dmg, o) {
       o = o || {};
       const v = c.o, f = c.f;
-      const real = Math.round(dmg);
+      const real = Math.round(dmg * SL.moodK(f, 'dmg') * SL.moodK(v, 'take'));
       v.hp = Math.max(o.final ? 0 : 1, v.hp - real);
       f.dmgDealt += real;
       f.combo = (f.comboShow > 0 ? f.combo : 0) + 1;
@@ -407,6 +411,7 @@
         c.o.launch(c.o.facing * -300, -400, 6);
       }
       if (c.o.state === 'ko') this.startKO(c.o);
+      else this.talk.onUltEnd(c);
     }
 
     // ---------------- KO / time up ----------------
@@ -417,6 +422,8 @@
       this.pt = 0;
       this.loser = loser;
       this.winner = this.opp(loser);
+      this.talk.interrupt();
+      this.winTalk = this.talk.prepWin(this.winner);
       // the winner finishes them off with their own kill animation (a fatal one in the Grand Final)
       const KD = SL.Kills && SL.Kills[this.winner.def.id];
       const kd = KD && (this.final ? KD.finale : KD.kill);
@@ -564,6 +571,8 @@
       this.loser = loser;
       this.winner = this.opp(loser);
       this.timeOut = true;
+      this.talk.interrupt();
+      this.winTalk = this.talk.prepWin(this.winner);
       this.announce('TIME!', { size: 160, life: 2 });
       Au().play('taiko');
       Au().stopMusic(1.5);
@@ -615,6 +624,7 @@
         case 'ult': this.updateUlt(sdt); break;
         case 'ko': this.updateKO(sdt, dt); break;
       }
+      if (this.talk) this.talk.update(this.phase === 'fight' ? sdt : dt);
       if (this.arena.ambient) this.arena.ambient(sdt, this.cam, this.as);
       FX.update(sdt);
       this.updateCamera(dt);
@@ -626,17 +636,22 @@
       const [a, b] = this.fighters;
       const prev = this.pt;
       this.pt += dt;
-      if ((I.hit('confirm') || I.click()) && this.pt < 2.9) { this.pt = 2.9; a.setState('idle', true); b.setState('idle', true); }
+      const TT = this.talkT || 0;
+      if ((I.hit('confirm') || I.click()) && this.pt < 2.9 + TT) {
+        if (this.pt < 2.9) { this.pt = 2.9; a.setState('idle', true); b.setState('idle', true); }
+        else { this.pt = 2.9 + TT; this.talk.skipAll(); }
+      }
       const pt = this.pt;
       const cross = (t) => prev < t && pt >= t;
+      if (cross(2.9) && TT > 0) this.talk.go = true;
       if (cross(0.01)) { a.setState('intro', true); Au().play('whoosh'); }
       if (cross(1.45)) { b.setState('intro', true); Au().play('whoosh'); a.setState('idle', true); }
       if (cross(2.85)) b.setState('idle', true);
       if (pt < 1.45) this.focus = { x: a.x + 40, y: a.y - 85, z: 1.55, k: 5 };
       else if (pt < 2.85) this.focus = { x: b.x - 40, y: b.y - 85, z: 1.55, k: 5 };
       else this.focus = null;
-      if (cross(2.95)) { this.announce(this.o.label || 'READY', { size: 76, life: 0.95, grad: [[0, '#ffffff'], [1, '#9ad8ff']] }); Au().play('taiko', 0.6); }
-      if (cross(3.75)) {
+      if (cross(2.95 + TT)) { this.announce(this.o.label || 'READY', { size: 76, life: 0.95, grad: [[0, '#ffffff'], [1, '#9ad8ff']] }); Au().play('taiko', 0.6); }
+      if (cross(3.75 + TT)) {
         this.announce('FIGHT!', { size: 170, life: 1.0 });
         Au().play('taiko');
         Au().play('cheer');
@@ -644,7 +659,7 @@
         this.flash('255,255,255', 0.3);
       }
       for (const f of this.fighters) f.update(dt);
-      if (pt >= 3.9) {
+      if (pt >= 3.9 + TT) {
         this.phase = 'fight';
         for (const f of this.fighters) if (f.state === 'intro') f.setState('idle', true);
       }
@@ -689,11 +704,14 @@
         w.setState('victory', true);
         if (!this.victoryMusic) { this.victoryMusic = true; Au().playMusic('victory'); }
       }
+      // the winner gets the last word (the banner moves under their feet to make room)
+      const wlAt = this.kill && this.kill.epic ? 1.2 : 2.3;
+      if (this.winTalk && this.pt > wlAt && !this.winSaid) { this.winSaid = true; this.talk.sayWin(); }
       if (this.pt > 2.0 && !this.winAnn) {
         this.winAnn = true;
-        this.announce(w.def.name + ' WINS!', { size: 96, life: 2.6, y: 250, grad: [[0, '#ffffff'], [0.5, w.def.colors.light], [1, w.def.colors.main]] });
+        this.announce(w.def.name + ' WINS!', { size: 96, life: this.winTalk ? 2.6 + this.winTalk : 2.6, y: this.winTalk ? 620 : 250, grad: [[0, '#ffffff'], [0.5, w.def.colors.light], [1, w.def.colors.main]] });
       }
-      if (this.pt > 4.2) this.enterResult();
+      if (this.pt > Math.max(4.2, this.winTalk ? wlAt + this.winTalk + 0.35 : 0)) this.enterResult();
     }
 
     enterResult() {
@@ -848,6 +866,7 @@
       if ((this.phase !== 'intro' || this.pt > 2.85) && !finale) this.drawHUD(ctx);
       if (this.phase === 'intro') this.drawIntro(ctx);
       if (this.cut) this.drawCutIn(ctx);
+      if (this.phase !== 'result' && !this.cut && !finale) { this.cam.screen(ctx); this.talk.draw(ctx); }
       this.drawAnns(ctx);
       if ((this.phase === 'fight' || this.phase === 'ult') && !this.paused) this.drawPauseBtn(ctx);
       if (this.phase === 'result') this.drawResult(ctx);
@@ -1036,6 +1055,7 @@
       else if (ready) { label = 'ULTIMATE READY'; col = Math.sin(t * 10) > -0.3 ? f.def.colors.main : INK; }
       else { label = 'ULTIMATE AWAKENS ≤50% HP'; col = '#6b665e'; }
       Art.text(ctx, label, L ? ix + 18 : ix - 18, iy + 6, { size: 16, font: UI.FONT2, weight: '700', align: L ? 'left' : 'right', color: col, stroke: '#fff', sw: 4 });
+      if (this.talk) this.talk.drawChip(ctx, f, L ? bx + 4 : bx + bw - 4, by + bh + 44, L);
     }
 
     drawAbilities(ctx, f, side) {

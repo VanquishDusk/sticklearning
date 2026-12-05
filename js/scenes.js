@@ -589,9 +589,10 @@
         { key: 'hideIcons', label: 'ABILITY ICONS', sub: 'Ability icons and cooldowns under the health bars' },
         { key: 'hideCallouts', label: 'MOVE NAMES', sub: 'Ability names shown over a fighter\'s head' },
         { key: 'hideClash', label: 'CLASH TEXT', sub: '"CLASH!" when two attacks collide' },
+        { key: 'hideTalk', label: 'FIGHT DIALOGUE', sub: 'Fighters talk before and during matches (what they say changes the fight)' },
       ];
     }
-    rect(i) { return { x: 290, y: 180 + i * 110, w: 700, h: 86 }; }
+    rect(i) { return { x: 290, y: 170 + i * 104, w: 700, h: 86 }; }
     flip(i) { SL.Settings.toggle(this.opts[i].key); Au().play('select'); }
     update(dt) {
       this.t += dt;
@@ -694,12 +695,14 @@
         ['ULTIMATE', 'When a fighter drops to 50% health or less their ultimate awakens: a cinematic finisher they can use only ONCE per match.'],
         ['ELEMENTS', 'Fire BURNS. Ice CHILLS and FREEZES, and a frozen foe SHATTERS when hit. Lightning SHOCKS (slower, longer stuns). Earth PETRIFIES and CRUSHES GUARDS.'],
         ['THE GRAND FINAL', 'Fought at four times the health, and the winner ends it with a fatal finishing blow. The champion gets an animated ending.'],
+        ['TRASH TALK', 'The fighters talk before and during each match: every pair of stickmen has their own history, and in the semifinals and the Grand Final they know exactly what they are fighting for.'],
+        ['MOODS', 'Words land. ENRAGED hits harder but guards worse, FOCUSED reacts and blocks better, RATTLED slows down. RESOLVE: a last stand at low health, certain in the Grand Final.'],
       ];
       ctx.textAlign = 'left';
       tips.forEach(function (tp, i) {
         const col = i % 2, row = Math.floor(i / 2);
-        const x = 70 + col * 590, y = 250 + row * 140;
-        UI.slant(ctx, x - 16, y - 36, 560, 116, 14, '#fff', INK, 2.5);
+        const x = 70 + col * 590, y = 226 + row * 116;
+        UI.slant(ctx, x - 16, y - 34, 560, 104, 14, '#fff', INK, 2.5);
         ctx.font = 'italic 26px ' + UI.FONT;
         ctx.fillStyle = i % 2 ? '#2d8ee6' : '#f26a1b';
         ctx.fillText(tp[0], x, y - 4);

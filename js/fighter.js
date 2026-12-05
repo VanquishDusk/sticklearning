@@ -62,6 +62,7 @@
       this.floatT = 0; this.crushT = 0; // gravity statuses: floating (zero-g) and crushed (heavy)
       this.sealed = 0; // pressure points struck: no abilities until it wears off
       this.mire = 0; // stuck in sand: slower, jumps lower
+      this.mood = null; // what was said to them: { id, t, dur } (see talk.js)
       this.hoverY = def.fly ? def.fly.y : 0; // flyers: the altitude they hold (the CPU moves it)
       this.spdMult = 1; this.takeMult = 1; // fighter-driven speed and damage-taken multipliers
       this.inv = 0; this.stun = 0; this.armor = 0; this.grav = 1;
@@ -501,7 +502,7 @@
       if (src.combo > src.maxCombo) src.maxCombo = src.combo;
       src.comboShow = 1.4;
       const scale = Math.max(0.55, 1 - (src.combo - 1) * 0.05);
-      dmg = Math.max(1, Math.round(dmg * scale * (this.def.stats.toughness || 1) * (src.dmgMult || 1) * (this.takeMult || 1)));
+      dmg = Math.max(1, Math.round(dmg * scale * (this.def.stats.toughness || 1) * (src.dmgMult || 1) * (this.takeMult || 1) * SL.moodK(src, 'dmg') * SL.moodK(this, 'take')));
       this.hp -= dmg;
       src.dmgDealt += dmg;
       if (src.def && src.def.onDealHit) src.def.onDealHit(src, this, h, dmg, m);

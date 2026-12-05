@@ -331,7 +331,7 @@
         this.cardPup.update(dt);
         if (Math.random() < dt * 14) {
           const d = this.story.def;
-          FX.add({ type: d.element === 'fire' ? 'ember' : 'flake', x: U.rand(0, 1280), y: 740, vx: U.rand(-20, 20), vy: U.rand(-90, -40), life: 6, size: U.rand(1.5, 3.5), color: d.style.glowRGB, layer: 0, add: false, alpha: 0.7 });
+          FX.add({ type: (SL.Elements[d.element] && SL.Elements[d.element].card) || 'flake', x: U.rand(0, 1280), y: 740, vx: U.rand(-20, 20), vy: U.rand(-90, -40), life: 6, size: U.rand(1.5, 3.5), color: d.style.glowRGB, layer: 0, add: false, alpha: 0.7 });
         }
         FX.update(dt);
         if (this.cardT > 1.4 && (I.hit('confirm') || I.click() || I.hit('back'))) {

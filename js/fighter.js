@@ -12,6 +12,22 @@
   SL.HITSTATES = HIT;
   SL.FREESTATES = FREE;
 
+  /* Element registry: hit/jump effects and colours per element. Fighter files may add their own:
+     { rgb, hit(x, y, power), jump(x, y), mote(x, y, vx, vy), card: particle type for intro cards, sfx } */
+  const EL = SL.Elements = SL.Elements || {};
+  EL.fire = {
+    rgb: '242,106,27', card: 'ember', sfx: 'fire',
+    hit(x, y, p) { FX.fireBurst(x, y, 8 * p, 240, 0.8); Au().play('fire', 0.6); },
+    jump(x, y) { FX.fireBurst(x, y, 6, 120, 0.6); },
+    mote(x, y, vx, vy) { FX.add({ type: 'fire', x, y, vx, vy, life: 0.4, size: 12, size1: 3 }); },
+  };
+  EL.ice = {
+    rgb: '45,142,230', card: 'flake', sfx: 'ice',
+    hit(x, y, p) { FX.iceBurst(x, y, 6 * p, 240, 0.7); Au().play('ice', 0.7); },
+    jump(x, y) { FX.iceBurst(x, y, 5, 140, 0.5); },
+    mote(x, y, vx, vy) { FX.add({ type: 'frost', x, y, vx, vy, life: 0.4, size: 12, size1: 3 }); },
+  };
+
   // ---------------------------------------------------------------
   class Fighter {
     constructor(def, side, m) {
@@ -34,7 +50,7 @@
       this.cds = def.abilities.map(() => 0);
       this.dashCd = 0;
       this.ultUsed = false;
-      this.burn = 0; this.burnTick = 0; this.chill = 0; this.frozen = 0;
+      this.burn = 0; this.burnTick = 0; this.chill = 0; this.frozen = 0; this.shock = 0; this.shockTick = 0; this.charged = 0;
       this.inv = 0; this.stun = 0; this.armor = 0; this.grav = 1;
       this.combo = 0; this.comboShow = 0; this.maxCombo = 0;
       this.dmgDealt = 0; this.abilitiesUsed = 0;
@@ -148,7 +164,25 @@
         this.chill -= dt;
         if (Math.random() < dt * 18) FX.frostMist(this.x, this.y - 60, 1, 22);
       }
+      // shock: crackling sparks, small damage ticks, slower and stuns last longer
+      if (this.shock > 0) {
+        this.shock -= dt;
+        this.shockTick -= dt;
+        if (this.shockTick <= 0) {
+          this.shockTick = 0.45;
+          if (this.hp > 1 && this.state !== 'ko') this.hp = Math.max(1, this.hp - 3);
+          this.pup.flash = Math.max(this.pup.flash, 0.03);
+        }
+        if (Math.random() < dt * 22) FX.add({ type: 'zap', x: this.x + U.rand(-18, 18), y: this.y - U.rand(15, 110), rot: Math.random() * 6.3, len: U.rand(14, 30), life: 0.09, size: 2.5, color: '255,214,40' });
+      }
+      // charged (a self buff): faster, and every hit carries shock
+      if (this.charged > 0) {
+        this.charged -= dt;
+        this.ghosting = Math.max(this.ghosting, 0.05);
+        if (Math.random() < dt * 30) FX.add({ type: 'zap', x: this.x + U.rand(-20, 20), y: this.y - U.rand(10, 120), rot: Math.random() * 6.3, len: U.rand(16, 34), life: 0.08, size: 2.5, color: '255,230,90' });
+      }
     }
+    speedMul() { return (this.chill > 0 ? 0.62 : 1) * (this.shock > 0 ? 0.85 : 1) * (this.charged > 0 ? 1.3 : 1); }
 
     // ---------------- free movement ----------------
     free(dt) {
@@ -172,7 +206,7 @@
           }
         }
       }
-      const spd = this.def.stats.speed * (this.chill > 0 ? 0.62 : 1);
+      const spd = this.def.stats.speed * this.speedMul();
       if (this.onGround) {
         if (this.state === 'land' && this.st < 0.08) {
           this.vx = U.damp(this.vx, 0, 18, dt);
@@ -212,8 +246,9 @@
       if (!first) {
         this.flipT = 0.38;
         FX.ring(this.x, this.y - 10, { r0: 8, r1: 46, life: 0.3, color: this.def.elementRGB, w: 3, flat: 0.35 });
-        if (this.def.element === 'fire') FX.fireBurst(this.x, this.y - 5, 6, 120, 0.6);
-        else FX.iceBurst(this.x, this.y - 5, 5, 140, 0.5);
+        const E = SL.Elements[this.def.element];
+        if (this.def.jumpFx) this.def.jumpFx(this);
+        else if (E && E.jump) E.jump(this.x, this.y - 5);
       } else FX.dust(this.x, this.y, 4);
       Au().play('jump');
     }
@@ -225,7 +260,8 @@
       this.d = { dir, back: dir !== this.facing };
       this.setState('dash', true);
       this.inv = 0.16;
-      this.dashCd = 0.5;
+      const D = this.def.dash || {};
+      this.dashCd = (D.cd || 0.5) * (this.charged > 0 ? 0.5 : 1);
       if (!this.onGround) this.airDashes--;
       this.vy = 0;
       this.ghosting = 0.22;
@@ -235,12 +271,13 @@
       if (this.def.dashFx) this.def.dashFx(this);
     }
     dashUpdate(dt) {
-      const k = this.st / 0.2;
-      this.vx = this.d.dir * 1250 * (1 - k * k * 0.55);
+      const D = this.def.dash || {}, dur = D.dur || 0.2;
+      const k = this.st / dur;
+      this.vx = this.d.dir * (D.speed || 1250) * (1 - k * k * 0.55);
       this.vy = 0;
       this.grav = 0;
       if (this.def.dashTrail) this.def.dashTrail(this, dt);
-      if (this.st >= 0.2) {
+      if (this.st >= dur) {
         this.vx *= 0.35;
         this.grav = 1;
         if (this.buf && this.buf.a === 'atk') { this.buf = null; this.toFree(); this.startAttack(0); return; }
@@ -341,6 +378,12 @@
         this.setState('blockstun', true);
         this.stun = 0.14 + h.dmg * 0.0016;
         this.vx = dirX * (140 + h.dmg * 3.5);
+        if (h.guardBreak) {
+          // heavy blows crush the guard: long blockstun, open to follow-ups
+          this.stun = 0.75;
+          this.vx = dirX * 420;
+          m.onGuardBreak(src, this, h, px, py);
+        }
         m.onBlock(src, this, h, px, py);
         return 'block';
       }
@@ -350,6 +393,7 @@
         src.dmgDealt += h.dmg;
         if (h.burn) this.burn = Math.max(this.burn, h.burn);
         if (h.chill) this.chill = Math.max(this.chill, h.chill);
+        if (h.shock) this.shock = Math.max(this.shock, h.shock);
         this.pup.flash = 0.04;
         m.onHit(src, this, h, px, py, h.dmg, 'chip', false);
         return 'hit';
@@ -367,11 +411,13 @@
       if (src.combo > src.maxCombo) src.maxCombo = src.combo;
       src.comboShow = 1.4;
       const scale = Math.max(0.55, 1 - (src.combo - 1) * 0.05);
-      dmg = Math.max(1, Math.round(dmg * scale));
+      dmg = Math.max(1, Math.round(dmg * scale * (this.def.stats.toughness || 1)));
       this.hp -= dmg;
       src.dmgDealt += dmg;
       if (h.burn) { this.burn = Math.max(this.burn, h.burn); this.burnTick = Math.min(this.burnTick, 0.25); if (this.chill > 0) { this.chill = 0; FX.steam(this.x, this.y - 60, 6); } }
       if (h.chill) { this.chill = Math.max(this.chill, h.chill); if (this.burn > 0) { this.burn = 0; FX.steam(this.x, this.y - 60, 6); } }
+      const wasShocked = this.shock > 0;
+      if (h.shock) this.shock = Math.max(this.shock, h.shock);
       this.pup.flash = 0.09;
       this.hitShake = 0.14;
       if (this.hp <= 0) {
@@ -385,6 +431,7 @@
       if (h.freeze) {
         this.interrupt();
         this.frozen = h.freeze;
+        this.encase = h.encase || 'ice';
         this.vx = dirX * 60;
         this.setState('frozen', true);
         m.onHit(src, this, h, px, py, dmg, 'freeze', shatter);
@@ -401,7 +448,7 @@
       } else {
         this.vx = kbx;
         this.setState('hurt', true);
-        this.stun = h.stun || 0.3;
+        this.stun = (h.stun || 0.3) * (wasShocked ? 1.25 : 1);
         this.hurtAlt = !this.hurtAlt;
       }
       m.onHit(src, this, h, px, py, dmg, 'hit', shatter);
@@ -455,8 +502,8 @@
           this.vx = U.damp(this.vx, 0, 6, dt);
           this.frozen -= dt;
           if (this.frozen <= 0) {
-            FX.iceBurst(this.x, this.y - 55, 14, 300);
-            Au().play('shatter', 0.6);
+            if (this.encase === 'stone') { FX.rockBurst(this.x, this.y - 55, 14, 380, 1, this.y); Au().play('crumble', 0.7); }
+            else { FX.iceBurst(this.x, this.y - 55, 14, 300); Au().play('shatter', 0.6); }
             this.inv = 0.25;
             this.toFree();
           }
@@ -520,7 +567,7 @@
 
     onLand(vy) {
       this.jumps = 2;
-      this.airDashes = 1;
+      this.airDashes = (this.def.dash && this.def.dash.air) || 1;
       this.flipT = 0;
       this.wallHit = false;
       const s = this.state;
@@ -555,9 +602,17 @@
     pose(p, k) { this.pup.set(p, k || 30); }
     keys(keys, t, k) { this.pup.set(SL.samplePose(keys, t, this._tmp2), k || 45); }
     hitbox(o) {
-      return this.m.addHitbox(Object.assign({ owner: this, attach: this, flip: true, life: 0.08, kbDir: 'facing', element: this.def.element }, o));
+      return this.m.addHitbox(this.empower(Object.assign({ owner: this, attach: this, flip: true, life: 0.08, kbDir: 'facing', element: this.def.element }, o)));
     }
-    proj(o) { return this.m.addEnt(new Projectile(Object.assign({ owner: this, element: this.def.element }, o))); }
+    proj(o) { return this.m.addEnt(new Projectile(this.empower(Object.assign({ owner: this, element: this.def.element }, o)))); }
+    /** while charged, every hit also shocks and hits a little harder */
+    empower(o) {
+      if (this.charged > 0 && o.dmg) {
+        o.shock = Math.max(o.shock || 0, 1.6);
+        o.dmg = Math.round(o.dmg * 1.1);
+      }
+      return o;
+    }
     ghost(t) { this.ghosting = Math.max(this.ghosting, t); }
     /** world position of a point relative to the fighter (x mirrored by facing) */
     rel(ox, oy) { return { x: this.x + ox * this.facing, y: this.y + oy }; }
@@ -660,8 +715,11 @@
         ctx.globalCompositeOperation = 'source-over';
       }
       this.pup.draw(ctx);
-      if (this.state === 'frozen' || (this.state === 'ultVictim' && this.iced)) drawIceBlock(ctx, this);
+      if (this.state === 'frozen' && this.encase === 'stone') drawStoneBlock(ctx, this);
+      else if (this.state === 'frozen' || (this.state === 'ultVictim' && this.iced)) drawIceBlock(ctx, this);
+      if (this.state === 'ultVictim' && this.stoned) drawStoneBlock(ctx, this);
       if (this.state === 'block' || this.state === 'blockstun') drawBarrier(ctx, this);
+      if (this.def.overlay) this.def.overlay(ctx, this);
       ctx.restore();
     }
   }
@@ -698,6 +756,47 @@
     ctx.moveTo(x0 + 8, y0 + 30); ctx.lineTo(cx - 4, y0 + 14);
     ctx.moveTo(x1 - 6, y1 - 20); ctx.lineTo(x1 - 18, y0 + 40);
     ctx.stroke();
+  }
+
+  /** rough flat rock shell around a petrified fighter */
+  function drawStoneBlock(ctx, f) {
+    const J = f.pup.J;
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const n of SL.JN) {
+      if (n === 'tip') continue;
+      const j = J[n];
+      if (j.x < x0) x0 = j.x; if (j.x > x1) x1 = j.x;
+      if (j.y < y0) y0 = j.y; if (j.y > y1) y1 = j.y;
+    }
+    x0 -= 14; x1 += 14; y0 -= 18; y1 += 6;
+    const cx = (x0 + x1) / 2, h = y1 - y0;
+    ctx.fillStyle = 'rgba(141,116,86,0.9)';
+    ctx.beginPath();
+    ctx.moveTo(x0 - 4, y1);
+    ctx.lineTo(x0, y0 + h * 0.55);
+    ctx.lineTo(x0 + 6, y0 + h * 0.2);
+    ctx.lineTo(cx - 8, y0);
+    ctx.lineTo(cx + 16, y0 + 6);
+    ctx.lineTo(x1 + 2, y0 + h * 0.3);
+    ctx.lineTo(x1 + 6, y0 + h * 0.7);
+    ctx.lineTo(x1, y1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#1c1b1f';
+    ctx.lineWidth = 2.8;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    // cracks and a lighter facet
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 4, y0 + 8); ctx.lineTo(cx + 4, y0 + h * 0.3); ctx.lineTo(cx - 6, y0 + h * 0.5);
+    ctx.moveTo(x0 + 4, y0 + h * 0.7); ctx.lineTo(x0 + 16, y0 + h * 0.62);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(190,168,136,0.8)';
+    ctx.beginPath();
+    ctx.moveTo(x0 + 8, y0 + h * 0.25); ctx.lineTo(cx - 10, y0 + 6); ctx.lineTo(cx - 14, y0 + h * 0.3);
+    ctx.closePath();
+    ctx.fill();
   }
 
   function drawBarrier(ctx, f) {

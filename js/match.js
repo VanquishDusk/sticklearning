@@ -4,7 +4,8 @@
   const SL = window.SL, U = SL.U, FX = SL.FX, Art = SL.Art, UI = SL.UI;
   const Au = () => SL.Audio;
 
-  const ELEM_RGB = { fire: '242,106,27', ice: '45,142,230' };
+  // element colours come from the registry in fighter.js (fighter files can add elements)
+  const ELEM_RGB = new Proxy({}, { get: (o, k) => (SL.Elements[k] && SL.Elements[k].rgb) || '255,255,255' });
   const INK = SL.INK;
 
   class Match {
@@ -107,17 +108,23 @@
       const rgb = ELEM_RGB[h.element] || '255,255,255';
       const dir = U.sign(tgt.x - src.x) || 1;
       FX.hitSpark(px, py, dir, rgb, power * 0.85);
-      if (h.element === 'fire') { FX.fireBurst(px, py, 8 * power, 240, 0.8); Au().play('fire', 0.6); }
-      else if (h.element === 'ice') { FX.iceBurst(px, py, 6 * power, 240, 0.7); Au().play('ice', 0.7); }
+      const E = SL.Elements[h.element];
+      if (E && E.hit) E.hit(px, py, power);
+      if (h.shock && tgt.shock > 0 && !tgt.shockShown) {
+        tgt.shockShown = true;
+        FX.text(tgt.x, tgt.y - 150, 'SHOCKED!', '#ffe14d', 32);
+      }
+      if (tgt.shock <= 0) tgt.shockShown = false;
+      const stone = tgt.encase === 'stone';
       if (shatter) {
-        FX.iceBurst(tgt.x, tgt.y - 55, 34, 520, 1.3);
-        FX.text(tgt.x, tgt.y - 150, 'SHATTER!', '#c8f4ff', 38);
-        Au().play('shatter');
+        if (stone) { FX.rockBurst(tgt.x, tgt.y - 55, 30, 620, 1.3, tgt.y); Au().play('crumble'); }
+        else { FX.iceBurst(tgt.x, tgt.y - 55, 34, 520, 1.3); Au().play('shatter'); }
+        FX.text(tgt.x, tgt.y - 150, stone ? 'SHATTERED!' : 'SHATTER!', stone ? '#e8d3b0' : '#c8f4ff', 38);
       }
       if (kind === 'freeze') {
-        FX.text(tgt.x, tgt.y - 150, 'FROZEN!', '#c8f4ff', 34);
-        FX.iceBurst(tgt.x, tgt.y - 55, 16, 300);
-        Au().play('freeze');
+        if (stone) { FX.rockBurst(tgt.x, tgt.y - 30, 14, 320, 0.9, tgt.y); Au().play('rock'); }
+        else { FX.iceBurst(tgt.x, tgt.y - 55, 16, 300); Au().play('freeze'); }
+        FX.text(tgt.x, tgt.y - 150, stone ? 'PETRIFIED!' : 'FROZEN!', stone ? '#e8d3b0' : '#c8f4ff', 34);
       }
       this.hitstop = Math.max(this.hitstop, U.clamp(0.035 + dmg * 0.0012, 0.045, 0.15));
       this.cam.shake(3 + dmg * 0.13);
@@ -138,6 +145,14 @@
       Au().play('block');
       tgt.ghostDelay = 0.55;
     }
+    onGuardBreak(src, tgt, h, px, py) {
+      FX.text(tgt.x, tgt.y - 150, 'GUARD CRUSH!', '#fff', 32);
+      FX.ring(tgt.x + tgt.facing * 22, tgt.y - 56, { r0: 20, r1: 120, life: 0.3, color: '255,255,255', w: 7 });
+      FX.debris(tgt.x + tgt.facing * 30, tgt.y, 6, tgt.def.elementRGB);
+      this.cam.shake(10);
+      this.hitstop = Math.max(this.hitstop, 0.09);
+      Au().play('heavy');
+    }
     onWallSplat(f, side) {
       const x = side < 0 ? 26 : this.arena.width - 26;
       FX.ring(x, f.y - 60, { r0: 10, r1: 110, life: 0.35, color: '255,255,255', w: 6, flat: 1.6 });
@@ -153,10 +168,14 @@
       a.die(this, 'clash');
       b.die(this, 'clash');
       if (a.element !== b.element) {
-        FX.steam(mx, my, 16);
+        const fire = a.element === 'fire' || b.element === 'fire', ice = a.element === 'ice' || b.element === 'ice';
+        if (fire && ice) FX.steam(mx, my, 16);
+        else FX.dust(mx, my, 8);
         FX.ring(mx, my, { r0: 10, r1: 90, life: 0.3, color: '255,255,255', w: 5 });
-        Au().play('fire', 0.6);
-        Au().play('ice', 0.6);
+        for (const el of [a.element, b.element]) {
+          const E = SL.Elements[el];
+          if (E && E.hit) E.hit(mx, my, 0.8);
+        }
       } else FX.sparks(mx, my, 12, '255,255,255');
       FX.text(mx, my - 40, 'CLASH!', '#fff', 26);
       this.cam.shake(5);
@@ -215,7 +234,8 @@
         this.focus = { x: f.x, y: f.y - 70, z: 1.6, k: 7 };
         if (Math.random() < dt * 40) {
           const a = Math.random() * Math.PI * 2;
-          FX.add({ type: f.def.element === 'fire' ? 'fire' : 'frost', x: f.x + Math.cos(a) * 120, y: f.y - 60 + Math.sin(a) * 120, vx: -Math.cos(a) * 300, vy: -Math.sin(a) * 300, life: 0.4, size: 12, size1: 3 });
+          const E = SL.Elements[f.def.element];
+          if (E && E.mote) E.mote(f.x + Math.cos(a) * 120, f.y - 60 + Math.sin(a) * 120, -Math.cos(a) * 300, -Math.sin(a) * 300);
         }
         f.visual(dt);
         o.visual(dt);
@@ -275,6 +295,7 @@
       }
       if (c.o.state === 'ultVictim') {
         c.o.iced = false;
+        c.o.stoned = false;
         c.o.launch(c.o.facing * -300, -400, 6);
       }
       if (c.o.state === 'ko') this.startKO(c.o);

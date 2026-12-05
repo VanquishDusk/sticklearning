@@ -212,10 +212,9 @@
       ctx.globalAlpha = 1;
       UI.title(ctx, 'STICK LEGENDS', 0, 20, 112);
       ctx.restore();
-      ctx.fillStyle = '#f26a1b';
-      ctx.fillRect(470, 196, 170, 6);
-      ctx.fillStyle = '#2d8ee6';
-      ctx.fillRect(640, 196, 170, 6);
+      // one colour stripe per fighter in the roster
+      const R = SL.Roster, sw = 340 / R.length;
+      R.forEach(function (d, i) { ctx.fillStyle = d.colors.main; ctx.fillRect(470 + i * sw, 196, Math.ceil(sw), 6); });
       ctx.font = '700 20px ' + UI.FONT2;
       ctx.textAlign = 'center';
       ctx.fillStyle = INK;
@@ -502,7 +501,7 @@
       Au().playMusic('menu');
     }
     rect(i) {
-      const n = this.list.length, w = 330, h = 360, gap = 40, total = n * w + (n - 1) * gap;
+      const n = this.list.length, gap = n > 3 ? 24 : 40, w = Math.min(330, Math.floor((1200 - (n - 1) * gap) / n)), h = 360, total = n * w + (n - 1) * gap;
       return { x: 640 - total / 2 + i * (w + gap), y: 170, w, h };
     }
     open(i) {
@@ -548,9 +547,12 @@
         ctx.textAlign = 'center';
         ctx.fillStyle = un ? d.colors.main : '#9a958c';
         ctx.fillText(d.name, r.x + r.w / 2, r.y + 248);
-        ctx.font = '700 18px ' + UI.FONT2;
+        const title = un ? '“' + d.ending.title + '”' : '?  ?  ?';
+        let fs = 18;
+        ctx.font = '700 ' + fs + 'px ' + UI.FONT2;
+        while (fs > 12 && ctx.measureText(title).width > r.w - 24) { fs--; ctx.font = '700 ' + fs + 'px ' + UI.FONT2; }
         ctx.fillStyle = un ? INK : '#9a958c';
-        ctx.fillText(un ? '“' + d.ending.title + '”' : '?  ?  ?', r.x + r.w / 2, r.y + 282);
+        ctx.fillText(title, r.x + r.w / 2, r.y + 282);
         ctx.font = '700 15px ' + UI.FONT2;
         ctx.fillStyle = un ? d.colors.main : '#9a958c';
         ctx.fillText(un ? '▶ WATCH ENDING' : 'LOCKED', r.x + r.w / 2, r.y + 330);
@@ -623,7 +625,7 @@
         ['WATCH OR SKIP', 'Before each match choose WATCH to see the fight, or SKIP to have the result decided instantly. You can also skip from the pause menu mid-fight.'],
         ['ABILITIES', 'Every fighter has five unique abilities on separate cooldowns. The icons along the bottom of the screen show what is ready.'],
         ['ULTIMATE', 'When a fighter drops to 50% health or less their ultimate awakens: a cinematic finisher they can use only ONCE per match.'],
-        ['ELEMENTS', 'Fire BURNS over time. Ice CHILLS (slows) and can FREEZE, and a frozen fighter who gets hit SHATTERS for bonus damage.'],
+        ['ELEMENTS', 'Fire BURNS. Ice CHILLS and FREEZES, and a frozen foe SHATTERS when hit. Lightning SHOCKS (slower, longer stuns). Earth PETRIFIES and CRUSHES GUARDS.'],
         ['THE CHAMPION', 'Whoever wins the Grand Final gets an animated ending showing what happens to them after the tournament.'],
       ];
       ctx.textAlign = 'left';

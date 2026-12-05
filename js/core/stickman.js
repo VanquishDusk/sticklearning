@@ -394,23 +394,35 @@
         SL.drawSil(ctx, J, st.color, st.width + 7 * Math.min(1, this.glow - 0.6), alpha * 0.18, false);
       }
       const fl = this.flash > 0;
-      if (fl) SL.drawSil(ctx, J, INK, st.width + 2.6, alpha, false);
       const col = fl ? '#ffffff' : st.color, colB = fl ? '#ffffff' : st.colorBack || st.color;
-      const w = st.width * s;
+      const w = st.width * s, ow = w + (st.outline === undefined ? 2.6 : st.outline) * s;
+      // each part is stroked in ink first, slightly wider, then in colour: a thin outline that also
+      // separates the front limbs from the body
+      const part = (path, c) => {
+        ctx.strokeStyle = INK; ctx.lineWidth = ow; path(); ctx.stroke();
+        ctx.strokeStyle = c; ctx.lineWidth = w; path(); ctx.stroke();
+      };
       ctx.globalAlpha = alpha;
-      ctx.lineWidth = w;
       // back limbs
-      ctx.strokeStyle = colB;
+      part(() => {
+        ctx.beginPath();
+        ctx.moveTo(J.sh.x, J.sh.y); ctx.lineTo(J.eB.x, J.eB.y); ctx.lineTo(J.hB.x, J.hB.y);
+        ctx.moveTo(J.hip.x, J.hip.y); ctx.lineTo(J.kB.x, J.kB.y); ctx.lineTo(J.fB.x, J.fB.y);
+      }, colB);
+      // things held in / worn on the back hand (gauntlets...) sit between back arm and body
+      if (decor.mid && !o.noDecor) decor.mid(ctx, this, J, alpha);
+      ctx.globalAlpha = alpha;
+      // torso + front leg
+      part(() => {
+        ctx.beginPath();
+        ctx.moveTo(J.neck.x, J.neck.y); ctx.lineTo(J.hip.x, J.hip.y);
+        ctx.lineTo(J.kF.x, J.kF.y); ctx.lineTo(J.fF.x, J.fF.y);
+      }, col);
+      // head
+      ctx.fillStyle = INK;
       ctx.beginPath();
-      ctx.moveTo(J.sh.x, J.sh.y); ctx.lineTo(J.eB.x, J.eB.y); ctx.lineTo(J.hB.x, J.hB.y);
-      ctx.moveTo(J.hip.x, J.hip.y); ctx.lineTo(J.kB.x, J.kB.y); ctx.lineTo(J.fB.x, J.fB.y);
-      ctx.stroke();
-      // torso + front leg + head
-      ctx.strokeStyle = col;
-      ctx.beginPath();
-      ctx.moveTo(J.neck.x, J.neck.y); ctx.lineTo(J.hip.x, J.hip.y);
-      ctx.lineTo(J.kF.x, J.kF.y); ctx.lineTo(J.fF.x, J.fF.y);
-      ctx.stroke();
+      ctx.arc(J.head.x, J.head.y, SK.head * s + (ow - w) / 2, 0, Math.PI * 2);
+      ctx.fill();
       ctx.fillStyle = col;
       ctx.beginPath();
       ctx.arc(J.head.x, J.head.y, SK.head * s, 0, Math.PI * 2);
@@ -424,11 +436,10 @@
       if (decor.weapon && !o.noDecor) decor.weapon(ctx, this, J, alpha);
       // front arm
       ctx.globalAlpha = alpha;
-      ctx.lineWidth = w;
-      ctx.strokeStyle = col;
-      ctx.beginPath();
-      ctx.moveTo(J.sh.x, J.sh.y); ctx.lineTo(J.eF.x, J.eF.y); ctx.lineTo(J.hF.x, J.hF.y);
-      ctx.stroke();
+      part(() => {
+        ctx.beginPath();
+        ctx.moveTo(J.sh.x, J.sh.y); ctx.lineTo(J.eF.x, J.eF.y); ctx.lineTo(J.hF.x, J.hF.y);
+      }, col);
       if (decor.front && !o.noDecor) decor.front(ctx, this, J, alpha);
       ctx.globalAlpha = 1;
     }

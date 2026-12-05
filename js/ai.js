@@ -99,6 +99,11 @@
       // ---- defence ----
       const threat = (o.state === 'attack' || o.state === 'ability') && dist < 230;
       const proj = this.incoming();
+      // fighters with a projectile answer (a wall...) use it on incoming shots
+      if (free && proj && P.antiProj !== undefined && f.cds[P.antiProj] <= 0 && f.abilityOK(P.antiProj) && Math.random() < 0.75) {
+        this.press('ab', P.antiProj);
+        return;
+      }
       if (free && (threat || proj)) {
         const r = Math.random();
         if (r < L.block && f.onGround) {
@@ -163,13 +168,13 @@
       if (dist > pmax) {
         this.mx = dir;
         this.moveT = U.rand(0.25, 0.6);
-        if (dist > 520 && f.dashCd <= 0 && Math.random() < 0.35) this.press('dash');
+        if (dist > 520 && f.dashCd <= 0 && Math.random() < 0.35 * (P.dashRate || 1)) this.press('dash');
         else if (Math.random() < 0.15) this.press('jump');
       } else if (dist < pmin) {
         if (Math.random() < (P.retreat || 0.3)) {
           this.mx = -dir;
           this.moveT = U.rand(0.2, 0.45);
-          if (Math.random() < 0.25 && f.dashCd <= 0) this.press('dash');
+          if (Math.random() < 0.25 * (P.dashRate || 1) && f.dashCd <= 0) this.press('dash');
         } else {
           this.mx = dir;
           this.moveT = 0.2;

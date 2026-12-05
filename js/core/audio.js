@@ -269,6 +269,48 @@
       N(t, 0.6, { type: 'bandpass', f0: 6000, f1: 1500, q: 3, gain: 0.25, attack: 0.05, verb: 0.4 });
       T(t, 0.6, { type: 'sine', f0: 1200, f1: 2400, gain: 0.08, verb: 0.5 });
     },
+    zap(t, v) {
+      v = v || 1;
+      T(t, 0.12, { type: 'sawtooth', f0: 2400, f1: 600, gain: 0.08 * v, lp: 5000 });
+      N(t, 0.1, { type: 'highpass', f0: 4000, gain: 0.3 * v });
+      T(t + 0.03, 0.08, { type: 'square', f0: 1800, f1: 900, gain: 0.04 * v, lp: 4000 });
+    },
+    crackle(t, v) {
+      v = v || 1;
+      for (let i = 0; i < 6; i++) N(t + i * 0.03 + Math.random() * 0.02, 0.03, { type: 'highpass', f0: 2500 + Math.random() * 4000, gain: 0.22 * v });
+    },
+    thunder(t, v) {
+      v = v || 1;
+      N(t, 0.08, { type: 'highpass', f0: 2000, gain: 0.6 * v });
+      T(t, 0.1, { type: 'sawtooth', f0: 3000, f1: 400, gain: 0.12 * v, lp: 6000 });
+      N(t + 0.03, 1.6, { type: 'lowpass', f0: 1800, f1: 60, q: 0.4, gain: 0.85 * v, verb: 0.6 });
+      T(t + 0.03, 1.2, { f0: 70, f1: 28, gain: 0.8 * v });
+      for (let i = 0; i < 4; i++) N(t + 0.2 + i * 0.13 + Math.random() * 0.06, 0.25, { type: 'lowpass', f0: 600, gain: 0.3 * v, verb: 0.5 });
+    },
+    rock(t, v) {
+      v = v || 1;
+      T(t, 0.2, { f0: 140, f1: 55, gain: 0.55 * v });
+      N(t, 0.18, { type: 'lowpass', f0: 1400, f1: 300, gain: 0.45 * v });
+      for (let i = 0; i < 3; i++) N(t + 0.04 + i * 0.03, 0.05, { type: 'bandpass', f0: 800 + Math.random() * 900, q: 2, gain: 0.18 * v });
+    },
+    crumble(t, v) {
+      v = v || 1;
+      for (let i = 0; i < 8; i++) N(t + i * 0.035 + Math.random() * 0.03, 0.08, { type: 'bandpass', f0: 400 + Math.random() * 1200, q: 1.5, gain: 0.2 * v });
+      N(t, 0.6, { type: 'lowpass', f0: 500, f1: 120, gain: 0.3 * v });
+    },
+    quake(t, v) {
+      v = v || 1;
+      T(t, 1.4, { f0: 48, f1: 30, gain: 0.9 * v, verb: 0.3 });
+      N(t, 1.4, { type: 'lowpass', f0: 380, f1: 90, q: 0.6, gain: 0.75 * v, attack: 0.05, verb: 0.4 });
+      for (let i = 0; i < 6; i++) N(t + 0.1 + i * 0.16, 0.12, { type: 'bandpass', f0: 300 + Math.random() * 500, q: 1, gain: 0.25 * v });
+    },
+    clang(t, v) {
+      v = v || 1;
+      T(t, 0.4, { type: 'triangle', f0: 620, f1: 560, gain: 0.18 * v, verb: 0.4 });
+      T(t, 0.3, { type: 'square', f0: 930, gain: 0.05 * v, lp: 2400 });
+      T(t, 0.25, { f0: 130, f1: 50, gain: 0.5 * v });
+      N(t, 0.08, { type: 'bandpass', f0: 2400, q: 1, gain: 0.3 * v });
+    },
     teleport(t) {
       T(t, 0.3, { type: 'sine', f0: 2400, f1: 300, gain: 0.12, verb: 0.4 });
       N(t, 0.2, { type: 'highpass', f0: 5000, gain: 0.15 });

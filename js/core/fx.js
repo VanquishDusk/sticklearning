@@ -50,6 +50,7 @@
     P: [],
     rings: [],
     slashes: [],
+    arcs: [],
     lights: [],
     decals: [],
     texts: [],
@@ -59,6 +60,7 @@
       this.P.length = 0;
       this.rings.length = 0;
       this.slashes.length = 0;
+      this.arcs.length = 0;
       this.lights.length = 0;
       this.decals.length = 0;
       this.texts.length = 0;
@@ -90,6 +92,12 @@
         x, y, r: o.r || 60, a0: o.a0, a1: o.a1, dir: o.dir || 1, color: o.color || '200,240,255',
         w: o.w || 18, t: 0, life: o.life || 0.28, tilt: o.tilt || 0, flat: o.flat || 1, core: o.core || '255,255,255',
       });
+    },
+    /** a lightning arc between two points that flickers for a moment. o: { life, w, color, jag, branch } */
+    arc(x0, y0, x1, y1, o) {
+      o = o || {};
+      if (this.arcs.length > 60) this.arcs.shift();
+      this.arcs.push({ x0, y0, x1, y1, t: 0, life: o.life || 0.14, w: o.w || 4, color: o.color || '255,214,40', jag: o.jag === undefined ? 0.22 : o.jag, branch: o.branch || 0, rt: 0, pts: null });
     },
     decal(x, y, w, type, life) {
       if (this.decals.length > 40) this.decals.shift();
@@ -134,6 +142,7 @@
       };
       step(this.rings);
       step(this.slashes);
+      step(this.arcs);
       step(this.lights);
       step(this.decals);
       for (let i = this.texts.length - 1; i >= 0; i--) {
@@ -273,6 +282,30 @@
             ctx.fill();
             break;
           }
+          case 'zap': {
+            // short jagged electric arc: ink under, colour on top, re-jittered every frame
+            ctx.globalAlpha = p.alpha * (1 - k * 0.5);
+            const c = Math.cos(p.rot), sn = Math.sin(p.rot), n = 4;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            const path = () => {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              for (let j = 1; j <= n; j++) {
+                const dd = (p.len * j) / n, o = j < n ? (((j * 7 + ((p.t * 60) | 0) * 3 + p.seed * 10) % 10) / 10 - 0.5) * p.len * 0.6 : 0;
+                ctx.lineTo(p.x + c * dd - sn * o, p.y + sn * dd + c * o);
+              }
+            };
+            ctx.strokeStyle = '#1c1b1f';
+            ctx.lineWidth = s + 2;
+            path();
+            ctx.stroke();
+            ctx.strokeStyle = 'rgb(' + p.color + ')';
+            ctx.lineWidth = s;
+            path();
+            ctx.stroke();
+            break;
+          }
           case 'line': {
             ctx.globalAlpha = p.alpha * (1 - k);
             ctx.strokeStyle = 'rgb(' + p.color + ')';
@@ -302,6 +335,13 @@
         ctx.beginPath();
         ctx.ellipse(r.x, r.y, rad, rad * r.flat, 0, 0, Math.PI * 2);
         ctx.stroke();
+      }
+      // lightning arcs
+      for (const a of this.arcs) {
+        const k = a.t / a.life;
+        // re-jag a few times while it lives so it crackles
+        if (!a.pts || a.t - a.rt > 0.035) { a.rt = a.t; a.pts = SL.boltPoints(a.x0, a.y0, a.x1, a.y1, a.jag, a.branch); }
+        SL.drawBolt(ctx, a.pts, a.w * (1 - k * 0.5), a.color, k > 0.6 ? (1 - k) / 0.4 : 1);
       }
       // slashes
       for (const s of this.slashes) this.drawSlash(ctx, s);
@@ -365,8 +405,37 @@
       for (const d of this.decals) {
         const k = d.t / d.life;
         const a = k > 0.7 ? (1 - k) / 0.3 : 1;
-        ctx.globalAlpha = (d.type === 'scorch' ? 0.35 : 0.5) * a;
-        ctx.fillStyle = d.type === 'scorch' ? '#3a2f2c' : '#9fd2f5';
+        if (d.type === 'crack') {
+          // jagged ground cracks radiating from the impact
+          ctx.globalAlpha = 0.8 * a;
+          ctx.strokeStyle = '#1c1b1f';
+          ctx.lineWidth = 2.5;
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          let r = d.seed;
+          const rnd = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; };
+          for (const side of [-1, 1]) {
+            for (let b = 0; b < 2; b++) {
+              let x = d.x, y = d.y + 2;
+              ctx.moveTo(x, y);
+              const n = 5, L = d.w * (0.6 + 0.4 * rnd());
+              for (let j = 1; j <= n; j++) {
+                x = d.x + side * (L * j) / n;
+                y = d.y + 2 + (rnd() - 0.5) * 7 + (b ? 4 : -1);
+                ctx.lineTo(x, y);
+              }
+            }
+          }
+          ctx.stroke();
+          ctx.globalAlpha = 0.3 * a;
+          ctx.fillStyle = '#5b4632';
+          ctx.beginPath();
+          ctx.ellipse(d.x, d.y + 2, d.w * 0.45, d.w * 0.06, 0, 0, Math.PI * 2);
+          ctx.fill();
+          continue;
+        }
+        ctx.globalAlpha = (d.type === 'scorch' ? 0.35 : d.type === 'zap' ? 0.4 : 0.5) * a;
+        ctx.fillStyle = d.type === 'scorch' ? '#3a2f2c' : d.type === 'zap' ? '#e8c21b' : '#9fd2f5';
         ctx.beginPath();
         ctx.ellipse(d.x, d.y + 2, d.w, d.w * 0.1, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -449,10 +518,84 @@
         this.add({ type: 'smoke', x: x + U.rand(-20, 20), y: y + U.rand(-20, 20), vx: U.rand(-150, 150), vy: U.rand(-200, -40), drag: 2, life: U.rand(0.7, 1.4), size: U.rand(10, 18), size1: U.rand(40, 70), color: '200,205,210', add: false, alpha: 0.6 });
       }
     },
+    /** lightning hit: zaps, sparks and a white star */
+    boltBurst(x, y, n, spd, scale) {
+      n = Math.round((n || 12) * this.quality);
+      spd = spd || 500;
+      scale = scale || 1;
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2;
+        this.add({ type: 'zap', x: x + Math.cos(a) * 8, y: y + Math.sin(a) * 8, rot: a, len: U.rand(18, 46) * scale, life: U.rand(0.06, 0.16), size: U.rand(2, 3.5) * scale, color: Math.random() < 0.3 ? '255,255,255' : '255,214,40', vx: Math.cos(a) * spd * 0.2, vy: Math.sin(a) * spd * 0.2 });
+      }
+      this.sparks(x, y, Math.round(n * 0.8), '255,226,80', undefined, 0, spd);
+      if (scale > 0.9) this.add({ type: 'star', x, y, life: 0.08, size: 20 * scale, size1: 44 * scale, color: '255,246,190', rot: Math.random() * 6 });
+    },
+    /** earth hit: chunks of rock and a puff of dust */
+    rockBurst(x, y, n, spd, scale, floor) {
+      n = Math.round((n || 10) * this.quality);
+      spd = spd || 420;
+      scale = scale || 1;
+      for (let i = 0; i < n; i++) {
+        const a = -Math.PI / 2 + U.rand(-1.6, 1.6), s = U.rand(0.35, 1) * spd;
+        this.add({ type: 'rock', x: x + U.rand(-8, 8), y: y + U.rand(-8, 8), vx: Math.cos(a) * s, vy: Math.sin(a) * s, ay: 2000, life: U.rand(0.5, 1.0), size: U.rand(4, 10) * scale, rot: Math.random() * 6, vr: U.rand(-12, 12), add: false, floor: floor === undefined ? 0 : floor, fill: Math.random() < 0.5 ? '#8a6a48' : '#6b5038', color: '28,27,31' });
+      }
+      for (let i = 0; i < n * 0.5; i++) {
+        this.add({ type: 'smoke', x: x + U.rand(-14, 14) * scale, y: y + U.rand(-10, 10), vx: U.rand(-140, 140), vy: U.rand(-120, -20), drag: 2.5, life: U.rand(0.5, 0.9), size: 10 * scale, size1: 34 * scale, color: '176,150,118', add: false, alpha: 0.5, layer: 0 });
+      }
+    },
     debris(x, y, n, rgb) {
       for (let i = 0; i < n; i++) {
         this.add({ type: 'rock', x: x + U.rand(-30, 30), y: y - 4, vx: U.rand(-420, 420), vy: U.rand(-850, -300), ay: 2000, life: U.rand(0.7, 1.3), size: U.rand(4, 10), rot: Math.random() * 6, vr: U.rand(-12, 12), add: false, floor: y, color: rgb || '255,120,40', layer: 1 });
       }
     },
   });
+
+  /** jagged lightning polyline from (x0,y0) to (x1,y1) by midpoint displacement; optional side branches */
+  SL.boltPoints = function (x0, y0, x1, y1, jag, branch) {
+    let pts = [[x0, y0], [x1, y1]];
+    let d = Math.hypot(x1 - x0, y1 - y0) * (jag === undefined ? 0.22 : jag);
+    for (let it = 0; it < 5 && d > 2; it++) {
+      const out = [pts[0]];
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i];
+        const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+        const off = (Math.random() - 0.5) * d;
+        out.push([(a[0] + b[0]) / 2 - (dy / L) * off, (a[1] + b[1]) / 2 + (dx / L) * off], b);
+      }
+      pts = out;
+      d *= 0.5;
+    }
+    const res = [pts];
+    for (let b = 0; b < (branch || 0); b++) {
+      const i = 2 + ((Math.random() * (pts.length - 4)) | 0);
+      if (!pts[i]) continue;
+      const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1;
+      const a = Math.atan2(dy, dx) + (Math.random() < 0.5 ? -1 : 1) * U.rand(0.4, 0.9);
+      const bl = L * U.rand(0.12, 0.25);
+      res.push(SL.boltPoints(pts[i][0], pts[i][1], pts[i][0] + Math.cos(a) * bl, pts[i][1] + Math.sin(a) * bl, 0.3, 0)[0]);
+    }
+    return res;
+  };
+  /** draw boltPoints output: ink outline, colour, white core (flat, no glow) */
+  SL.drawBolt = function (ctx, lines, w, color, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const pass = (lw, col) => {
+      ctx.strokeStyle = col;
+      for (let i = 0; i < lines.length; i++) {
+        const L = lines[i];
+        ctx.lineWidth = i ? lw * 0.55 : lw;
+        ctx.beginPath();
+        ctx.moveTo(L[0][0], L[0][1]);
+        for (let j = 1; j < L.length; j++) ctx.lineTo(L[j][0], L[j][1]);
+        ctx.stroke();
+      }
+    };
+    pass(w + 4, '#1c1b1f');
+    pass(w, 'rgb(' + (color || '255,214,40') + ')');
+    pass(Math.max(1, w * 0.35), '#ffffff');
+    ctx.restore();
+  };
 })();

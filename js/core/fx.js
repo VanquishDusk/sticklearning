@@ -4,7 +4,10 @@
   const SL = window.SL, U = SL.U;
   const cache = new Map();
 
-  /** cached radial glow sprite. rgb = "r,g,b" */
+  /**
+   * Flat-style "glow": a hard-edged disc. hot = solid core, otherwise a faint flat halo.
+   * rgb = "r,g,b". Kept as a cached sprite so old call sites keep working.
+   */
   function glow(rgb, hot) {
     const key = rgb + (hot ? '|h' : '');
     let c = cache.get(key);
@@ -12,19 +15,10 @@
     c = document.createElement('canvas');
     c.width = c.height = 64;
     const g = c.getContext('2d');
-    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    if (hot) {
-      gr.addColorStop(0, 'rgba(255,255,255,1)');
-      gr.addColorStop(0.18, 'rgba(' + rgb + ',0.95)');
-      gr.addColorStop(0.5, 'rgba(' + rgb + ',0.32)');
-      gr.addColorStop(1, 'rgba(' + rgb + ',0)');
-    } else {
-      gr.addColorStop(0, 'rgba(' + rgb + ',1)');
-      gr.addColorStop(0.4, 'rgba(' + rgb + ',0.45)');
-      gr.addColorStop(1, 'rgba(' + rgb + ',0)');
-    }
-    g.fillStyle = gr;
-    g.fillRect(0, 0, 64, 64);
+    g.fillStyle = 'rgba(' + rgb + ',' + (hot ? 1 : 0.22) + ')';
+    g.beginPath();
+    g.arc(32, 32, hot ? 13 : 24, 0, Math.PI * 2);
+    g.fill();
     cache.set(key, c);
     return c;
   }
@@ -36,45 +30,19 @@
       const t = (i / (n - 1)) * (stops.length - 1);
       const j = Math.min(stops.length - 2, Math.floor(t));
       const f = t - j, a = stops[j], b = stops[j + 1];
-      out.push(glow([0, 1, 2].map((k) => Math.round(a[k] + (b[k] - a[k]) * f)).join(','), false));
+      out.push('rgb(' + [0, 1, 2].map((k) => Math.round(a[k] + (b[k] - a[k]) * f)).join(',') + ')');
     }
     return out;
   }
-  let FIRE = null, FROST = null, SMOKE = null;
-  const fireSpr = () => FIRE || (FIRE = ramp([[255, 252, 225], [255, 222, 100], [255, 150, 35], [245, 80, 18], [170, 30, 8], [70, 14, 8]], 16));
-  const frostSpr = () => FROST || (FROST = ramp([[255, 255, 255], [215, 247, 255], [145, 220, 255], [80, 160, 255], [45, 90, 210]], 12));
-  function smokeSpr() {
-    if (SMOKE) return SMOKE;
-    const c = document.createElement('canvas');
-    c.width = c.height = 64;
-    const g = c.getContext('2d');
-    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gr.addColorStop(0, 'rgba(255,255,255,0.9)');
-    gr.addColorStop(0.5, 'rgba(255,255,255,0.4)');
-    gr.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = gr;
-    g.fillRect(0, 0, 64, 64);
-    SMOKE = c;
-    return c;
-  }
-  // tinted smoke sprites
-  const smokeCache = new Map();
-  function smokeTint(rgb) {
-    let c = smokeCache.get(rgb);
-    if (c) return c;
-    c = document.createElement('canvas');
-    c.width = c.height = 64;
-    const g = c.getContext('2d');
-    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gr.addColorStop(0, 'rgba(' + rgb + ',0.85)');
-    gr.addColorStop(0.55, 'rgba(' + rgb + ',0.35)');
-    gr.addColorStop(1, 'rgba(' + rgb + ',0)');
-    g.fillStyle = gr;
-    g.fillRect(0, 0, 64, 64);
-    smokeCache.set(rgb, c);
-    return c;
-  }
+  const FIRE = ramp([[255, 236, 120], [255, 196, 46], [255, 138, 29], [234, 74, 28], [150, 52, 40], [90, 80, 80]], 12);
+  const FROST = ramp([[214, 240, 255], [160, 214, 250], [104, 182, 240], [70, 150, 225]], 10);
+  function smokeSpr() { return glow('120,120,120', false); }
   SL.smokeSprite = smokeSpr;
+  function disc(ctx, x, y, r) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   const MAX = 2600;
 
@@ -183,41 +151,54 @@
         const p = P[i];
         if (p.layer !== layer) continue;
         const k = p.t / p.life;
-        if (p.add !== add) {
-          ctx.globalCompositeOperation = p.add ? 'lighter' : 'source-over';
-          add = p.add;
-        }
+        if (add === null) { ctx.globalCompositeOperation = 'source-over'; add = true; }
         const s = p.size + (p.size1 - p.size) * k;
         if (s <= 0.2) continue;
         switch (p.type) {
           case 'fire': {
-            const spr = fireSpr();
-            const img = spr[Math.min(spr.length - 1, (k * spr.length) | 0)];
-            ctx.globalAlpha = p.alpha * (k < 0.08 ? k / 0.08 : 1) * (1 - k * 0.5);
-            ctx.drawImage(img, p.x - s, p.y - s, s * 2, s * 2);
+            ctx.globalAlpha = p.alpha * (k > 0.8 ? (1 - k) / 0.2 : 1);
+            ctx.fillStyle = FIRE[Math.min(FIRE.length - 1, (k * FIRE.length) | 0)];
+            disc(ctx, p.x, p.y, s * 0.62);
             break;
           }
           case 'frost': {
-            const spr = frostSpr();
-            const img = spr[Math.min(spr.length - 1, (k * spr.length) | 0)];
-            ctx.globalAlpha = p.alpha * (1 - k);
-            ctx.drawImage(img, p.x - s, p.y - s, s * 2, s * 2);
+            ctx.globalAlpha = p.alpha * (1 - k) * 0.85;
+            ctx.fillStyle = FROST[Math.min(FROST.length - 1, (k * FROST.length) | 0)];
+            disc(ctx, p.x, p.y, s * 0.5);
             break;
           }
           case 'glow': {
-            ctx.globalAlpha = p.alpha * (1 - k);
-            ctx.drawImage(glow(p.color, false), p.x - s, p.y - s, s * 2, s * 2);
+            ctx.globalAlpha = p.alpha * (1 - k) * 0.3;
+            ctx.fillStyle = 'rgb(' + p.color + ')';
+            disc(ctx, p.x, p.y, s * 0.5);
             break;
           }
           case 'hot': {
-            ctx.globalAlpha = p.alpha * (1 - k);
-            ctx.drawImage(glow(p.color, true), p.x - s, p.y - s, s * 2, s * 2);
+            ctx.globalAlpha = p.alpha * (1 - k) * 0.85;
+            ctx.fillStyle = 'rgb(' + p.color + ')';
+            disc(ctx, p.x, p.y, s * 0.45);
             break;
           }
           case 'ember': {
-            const fl = 0.6 + 0.4 * Math.sin(p.t * 25 + p.seed);
-            ctx.globalAlpha = p.alpha * (1 - k) * fl;
-            ctx.drawImage(glow(p.color, true), p.x - s, p.y - s, s * 2, s * 2);
+            ctx.globalAlpha = p.alpha * (1 - k);
+            ctx.fillStyle = 'rgb(' + p.color + ')';
+            disc(ctx, p.x, p.y, s * 0.55);
+            break;
+          }
+          case 'star': {
+            // comic hit-star
+            ctx.globalAlpha = p.alpha * (k < 0.5 ? 1 : (1 - k) * 2);
+            ctx.fillStyle = 'rgb(' + p.color + ')';
+            ctx.beginPath();
+            const n = 9;
+            for (let j = 0; j < n * 2; j++) {
+              const a = p.rot + (j / (n * 2)) * Math.PI * 2;
+              const r = j % 2 ? s * 0.38 : s * (0.85 + 0.3 * Math.sin(p.seed + j));
+              const X = p.x + Math.cos(a) * r, Y = p.y + Math.sin(a) * r;
+              if (j === 0) ctx.moveTo(X, Y); else ctx.lineTo(X, Y);
+            }
+            ctx.closePath();
+            ctx.fill();
             break;
           }
           case 'spark': {
@@ -234,8 +215,9 @@
             break;
           }
           case 'smoke': {
-            ctx.globalAlpha = p.alpha * (1 - k) * (k < 0.15 ? k / 0.15 : 1);
-            ctx.drawImage(smokeTint(p.color), p.x - s, p.y - s, s * 2, s * 2);
+            ctx.globalAlpha = p.alpha * (1 - k) * 0.55;
+            ctx.fillStyle = 'rgb(' + p.color + ')';
+            disc(ctx, p.x, p.y, s * 0.6);
             break;
           }
           case 'shard': {
@@ -249,10 +231,10 @@
               if (j === 0) ctx.moveTo(X, Y); else ctx.lineTo(X, Y);
             }
             ctx.closePath();
-            ctx.fillStyle = p.fill || 'rgba(190,240,255,0.85)';
+            ctx.fillStyle = p.fill || '#bfe3fb';
             ctx.fill();
-            ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-            ctx.lineWidth = 1;
+            ctx.strokeStyle = '#3d8fd4';
+            ctx.lineWidth = 1.2;
             ctx.stroke();
             break;
           }
@@ -313,7 +295,7 @@
         const k = r.t / r.life;
         const e = U.ease.out(k);
         const rad = r.r0 + (r.r1 - r.r0) * e;
-        ctx.globalCompositeOperation = r.add ? 'lighter' : 'source-over';
+        ctx.globalCompositeOperation = 'source-over';
         ctx.globalAlpha = 1 - k;
         ctx.strokeStyle = 'rgb(' + r.color + ')';
         ctx.lineWidth = Math.max(0.5, r.w * (1 - k * 0.7));
@@ -323,16 +305,7 @@
       }
       // slashes
       for (const s of this.slashes) this.drawSlash(ctx, s);
-      // lights
-      ctx.globalCompositeOperation = 'lighter';
-      for (const l of this.lights) {
-        const k = l.t / l.life;
-        ctx.globalAlpha = l.i * (1 - k) * (1 - k);
-        const r = l.r * (0.8 + 0.4 * k);
-        ctx.drawImage(glow(l.color, false), l.x - r, l.y - r, r * 2, r * 2);
-      }
       ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'source-over';
       // floating texts
       for (const t of this.texts) {
         const k = t.t / t.life;
@@ -362,7 +335,6 @@
       ctx.scale(s.dir, 1);
       ctx.rotate(s.tilt);
       ctx.scale(1, s.flat);
-      ctx.globalCompositeOperation = 'lighter';
       const draw = (w, col, alpha) => {
         ctx.beginPath();
         for (let i = 0; i <= N; i++) {
@@ -382,9 +354,8 @@
         ctx.fillStyle = 'rgb(' + col + ')';
         ctx.fill();
       };
-      draw(s.w * 1.6, s.color, 0.35 * fade);
-      draw(s.w, s.color, 0.8 * fade);
-      draw(s.w * 0.4, s.core, 0.95 * fade);
+      draw(s.w * 1.15, s.color, 0.85 * fade);
+      draw(s.w * 0.35, '255,255,255', 0.9 * fade);
       ctx.restore();
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
@@ -394,46 +365,11 @@
       for (const d of this.decals) {
         const k = d.t / d.life;
         const a = k > 0.7 ? (1 - k) / 0.3 : 1;
-        if (d.type === 'scorch') {
-          ctx.globalAlpha = 0.75 * a;
-          const g = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, d.w);
-          g.addColorStop(0, 'rgba(10,4,2,0.95)');
-          g.addColorStop(0.6, 'rgba(25,8,4,0.6)');
-          g.addColorStop(1, 'rgba(25,8,4,0)');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.ellipse(d.x, d.y + 3, d.w, d.w * 0.16, 0, 0, Math.PI * 2);
-          ctx.fill();
-          // glowing embers in the crater
-          ctx.globalCompositeOperation = 'lighter';
-          const heat = Math.max(0, 1 - k * 2.2);
-          if (heat > 0) {
-            ctx.globalAlpha = heat * 0.8;
-            ctx.drawImage(glow('255,110,30', false), d.x - d.w * 0.7, d.y - d.w * 0.12, d.w * 1.4, d.w * 0.3);
-          }
-          ctx.globalCompositeOperation = 'source-over';
-        } else if (d.type === 'frost') {
-          ctx.globalAlpha = 0.7 * a;
-          const g = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, d.w);
-          g.addColorStop(0, 'rgba(235,252,255,0.95)');
-          g.addColorStop(0.6, 'rgba(160,220,255,0.55)');
-          g.addColorStop(1, 'rgba(160,220,255,0)');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.ellipse(d.x, d.y + 2, d.w, d.w * 0.12, 0, 0, Math.PI * 2);
-          ctx.fill();
-          // little crystal sparkles
-          const r = U.rng(d.seed | 0);
-          ctx.strokeStyle = 'rgba(255,255,255,0.8)';
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          for (let i = 0; i < 6; i++) {
-            const px = d.x + (r() - 0.5) * d.w * 1.4, h = 4 + r() * 12;
-            ctx.moveTo(px, d.y);
-            ctx.lineTo(px + (r() - 0.5) * 6, d.y - h);
-          }
-          ctx.stroke();
-        }
+        ctx.globalAlpha = (d.type === 'scorch' ? 0.35 : 0.5) * a;
+        ctx.fillStyle = d.type === 'scorch' ? '#3a2f2c' : '#9fd2f5';
+        ctx.beginPath();
+        ctx.ellipse(d.x, d.y + 2, d.w, d.w * 0.1, 0, 0, Math.PI * 2);
+        ctx.fill();
       }
       ctx.globalAlpha = 1;
     },
@@ -449,10 +385,10 @@
       }
       for (let i = 0; i < n * 0.6; i++) {
         const a = Math.random() * Math.PI * 2, s = (0.4 + Math.random()) * spd * 1.4;
-        this.add({ type: 'spark', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, ay: 500, drag: 2, life: U.rand(0.25, 0.6), size: U.rand(2, 5), color: '255,200,90' });
+        this.add({ type: 'spark', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, ay: 500, drag: 2, life: U.rand(0.25, 0.6), size: U.rand(2, 5), color: '255,150,30' });
       }
       for (let i = 0; i < n * 0.25; i++) {
-        this.add({ type: 'smoke', x: x + U.rand(-10, 10) * scale, y: y + U.rand(-10, 10) * scale, vx: U.rand(-60, 60), vy: U.rand(-120, -40), drag: 1.5, life: U.rand(0.8, 1.4), size: 14 * scale, size1: 40 * scale, color: '40,24,20', add: false, alpha: 0.55, layer: 0 });
+        this.add({ type: 'smoke', x: x + U.rand(-10, 10) * scale, y: y + U.rand(-10, 10) * scale, vx: U.rand(-60, 60), vy: U.rand(-120, -40), drag: 1.5, life: U.rand(0.8, 1.4), size: 14 * scale, size1: 40 * scale, color: '120,110,108', add: false, alpha: 0.5, layer: 0 });
       }
     },
     flame(x, y, scale, vx, vy, layer) {
@@ -469,14 +405,14 @@
       scale = scale || 1;
       for (let i = 0; i < n; i++) {
         const a = Math.random() * Math.PI * 2, s = (0.3 + Math.random() * 0.8) * spd;
-        this.add({ type: 'shard', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 120, ay: 1400, drag: 0.6, life: U.rand(0.5, 1.0), size: U.rand(5, 13) * scale, rot: Math.random() * 6, vr: U.rand(-14, 14), add: false, floor: 0, fill: Math.random() < 0.5 ? 'rgba(200,245,255,0.9)' : 'rgba(120,200,255,0.85)' });
+        this.add({ type: 'shard', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 120, ay: 1400, drag: 0.6, life: U.rand(0.5, 1.0), size: U.rand(5, 13) * scale, rot: Math.random() * 6, vr: U.rand(-14, 14), add: false, floor: 0, fill: Math.random() < 0.5 ? '#d6eefc' : '#8ccaf5' });
       }
       for (let i = 0; i < n * 0.8; i++) {
         const a = Math.random() * Math.PI * 2, s = Math.random() * spd * 0.6;
         this.add({ type: 'frost', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, drag: 3, life: U.rand(0.3, 0.7), size: U.rand(10, 22) * scale, size1: 4 });
       }
       for (let i = 0; i < n * 0.4; i++) {
-        this.add({ type: 'smoke', x: x + U.rand(-12, 12), y: y + U.rand(-12, 12), vx: U.rand(-50, 50), vy: U.rand(-40, 10), drag: 1.5, life: U.rand(0.7, 1.2), size: 14 * scale, size1: 38 * scale, color: '200,235,255', add: false, alpha: 0.35, layer: 0 });
+        this.add({ type: 'smoke', x: x + U.rand(-12, 12), y: y + U.rand(-12, 12), vx: U.rand(-50, 50), vy: U.rand(-40, 10), drag: 1.5, life: U.rand(0.7, 1.2), size: 14 * scale, size1: 38 * scale, color: '170,215,245', add: false, alpha: 0.4, layer: 0 });
       }
     },
     frostMist(x, y, n, spread) {
@@ -493,24 +429,24 @@
     },
     hitSpark(x, y, dir, rgb, power) {
       power = power || 1;
-      this.add({ type: 'hot', x, y, life: 0.16, size: 50 * power, size1: 70 * power, color: rgb });
-      this.sparks(x, y, Math.round(8 + 8 * power), '255,255,255', dir > 0 ? 0 : Math.PI, 0.9, 900 * power);
-      this.sparks(x, y, Math.round(5 + 6 * power), rgb, dir > 0 ? 0 : Math.PI, 1.3, 600 * power);
-      this.ring(x, y, { r0: 6, r1: 50 + 40 * power, life: 0.22, color: rgb, w: 5 });
-      // anime star-burst lines
-      for (let i = 0; i < 4 + power * 3; i++) {
+      this.add({ type: 'star', x, y, life: 0.14, size: 34 * power, size1: 52 * power, color: rgb, rot: Math.random() * 6 });
+      this.add({ type: 'star', x, y, life: 0.1, size: 16 * power, size1: 26 * power, color: '255,255,255', rot: Math.random() * 6 });
+      this.sparks(x, y, Math.round(5 + 5 * power), '28,27,31', dir > 0 ? 0 : Math.PI, 0.9, 900 * power);
+      this.sparks(x, y, Math.round(4 + 4 * power), rgb, dir > 0 ? 0 : Math.PI, 1.3, 600 * power);
+      // ink impact lines
+      for (let i = 0; i < 3 + power * 2; i++) {
         const a = Math.random() * Math.PI * 2;
-        this.add({ type: 'line', x: x + Math.cos(a) * 12, y: y + Math.sin(a) * 12, rot: a, len: U.rand(40, 90) * power, size: U.rand(2, 4), life: 0.12, color: '255,255,255' });
+        this.add({ type: 'line', x: x + Math.cos(a) * 18, y: y + Math.sin(a) * 18, rot: a, len: U.rand(30, 70) * power, size: U.rand(1.5, 3), life: 0.1, color: '28,27,31' });
       }
     },
     dust(x, y, n, dir) {
       for (let i = 0; i < n; i++) {
-        this.add({ type: 'smoke', x: x + U.rand(-14, 14), y: y - 4, vx: (dir || U.sign(Math.random() - 0.5)) * U.rand(30, 220), vy: U.rand(-60, -10), drag: 3, life: U.rand(0.35, 0.7), size: U.rand(6, 10), size1: U.rand(16, 26), color: '190,170,150', add: false, alpha: 0.45, layer: 0 });
+        this.add({ type: 'smoke', x: x + U.rand(-14, 14), y: y - 4, vx: (dir || U.sign(Math.random() - 0.5)) * U.rand(30, 220), vy: U.rand(-60, -10), drag: 3, life: U.rand(0.35, 0.7), size: U.rand(6, 10), size1: U.rand(16, 26), color: '160,155,148', add: false, alpha: 0.45, layer: 0 });
       }
     },
     steam(x, y, n) {
       for (let i = 0; i < n; i++) {
-        this.add({ type: 'smoke', x: x + U.rand(-20, 20), y: y + U.rand(-20, 20), vx: U.rand(-150, 150), vy: U.rand(-200, -40), drag: 2, life: U.rand(0.7, 1.4), size: U.rand(10, 18), size1: U.rand(40, 70), color: '235,240,245', add: false, alpha: 0.6 });
+        this.add({ type: 'smoke', x: x + U.rand(-20, 20), y: y + U.rand(-20, 20), vx: U.rand(-150, 150), vy: U.rand(-200, -40), drag: 2, life: U.rand(0.7, 1.4), size: U.rand(10, 18), size1: U.rand(40, 70), color: '200,205,210', add: false, alpha: 0.6 });
       }
     },
     debris(x, y, n, rgb) {

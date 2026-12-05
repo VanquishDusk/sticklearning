@@ -23,21 +23,29 @@
     if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 2; ctx.stroke(); }
   };
 
+  /**
+   * flat title text: solid fill, ink outline, white outer edge so it reads on any background.
+   * o.color sets the fill; o.grad (legacy) uses its last colour; default is ink.
+   */
   UI.title = function (ctx, str, x, y, size, o) {
     o = o || {};
+    const INK = SL.INK;
+    const fill = o.color || (o.grad ? o.grad[o.grad.length - 1][1] : INK);
     ctx.save();
     ctx.font = 'italic ' + size + 'px ' + UI.FONT;
     ctx.textAlign = o.align || 'center';
     ctx.lineJoin = 'round';
-    const g = ctx.createLinearGradient(0, y - size, 0, y);
-    (o.grad || [[0, '#fff7c2'], [0.5, '#ffc23a'], [1, '#ff5a1a']]).forEach(function (s) { g.addColorStop(s[0], s[1]); });
-    ctx.lineWidth = size * 0.2;
-    ctx.strokeStyle = o.outer || '#ffffff';
-    if (o.outer !== false) ctx.strokeText(str, x, y);
-    ctx.lineWidth = size * 0.12;
-    ctx.strokeStyle = o.stroke || '#1a0a14';
-    ctx.strokeText(str, x, y);
-    ctx.fillStyle = g;
+    if (o.outer !== false) {
+      ctx.lineWidth = size * (fill === INK ? 0.12 : 0.2);
+      ctx.strokeStyle = '#ffffff';
+      ctx.strokeText(str, x, y);
+    }
+    if (fill !== INK) {
+      ctx.lineWidth = size * 0.1;
+      ctx.strokeStyle = INK;
+      ctx.strokeText(str, x, y);
+    }
+    ctx.fillStyle = fill;
     ctx.fillText(str, x, y);
     ctx.restore();
   };
@@ -111,46 +119,27 @@
       return null;
     }
     draw(ctx) {
+      const INK = SL.INK;
       for (let i = 0; i < this.items.length; i++) {
         const it = this.items[i], r = this.rect(i), sel = i === this.i;
-        const off = sel ? 10 + this.hoverPulse * 6 : 0;
+        const off = sel ? 8 + this.hoverPulse * 6 : 0;
         ctx.save();
         ctx.translate(this.horizontal ? 0 : off, this.horizontal ? -off * 0.4 : 0);
         if (sel) {
-          const g = ctx.createLinearGradient(r.x, 0, r.x + r.w, 0);
-          g.addColorStop(0, this.accent[0]);
-          g.addColorStop(1, this.accent[1]);
-          UI.slant(ctx, r.x - 4, r.y - 3, r.w + 8, r.h + 6, 16, 'rgba(255,255,255,0.9)');
-          UI.slant(ctx, r.x, r.y, r.w, r.h, 14, g);
-          // glint
-          const gx = r.x + ((this.t * 420) % (r.w + 200)) - 100;
-          ctx.save();
-          UI.slant(ctx, r.x, r.y, r.w, r.h, 14);
-          ctx.clip();
-          ctx.fillStyle = 'rgba(255,255,255,0.35)';
-          ctx.beginPath();
-          ctx.moveTo(gx, r.y); ctx.lineTo(gx + 30, r.y); ctx.lineTo(gx + 10, r.y + r.h); ctx.lineTo(gx - 20, r.y + r.h);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
+          UI.slant(ctx, r.x + 5, r.y + 5, r.w, r.h, 14, this.accent[0]);
+          UI.slant(ctx, r.x, r.y, r.w, r.h, 14, INK, INK, 3);
         } else {
-          UI.slant(ctx, r.x, r.y, r.w, r.h, 14, it.disabled ? 'rgba(20,14,30,0.5)' : 'rgba(12,8,24,0.72)', 'rgba(255,255,255,0.22)', 1.5);
+          UI.slant(ctx, r.x, r.y, r.w, r.h, 14, it.disabled ? 'rgba(255,255,255,0.5)' : 'rgba(255,255,255,0.92)', it.disabled ? '#b9b4ab' : INK, 2.5);
         }
         ctx.font = 'italic ' + this.size + 'px ' + UI.FONT;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.lineJoin = 'round';
         const ty = r.y + r.h / 2 + 2 - (it.sub ? 7 : 0);
-        if (sel) {
-          ctx.strokeStyle = 'rgba(40,0,20,0.6)';
-          ctx.lineWidth = 5;
-          ctx.strokeText(it.label, r.x + r.w / 2, ty);
-        }
-        ctx.fillStyle = it.disabled ? 'rgba(255,255,255,0.3)' : '#fff';
+        ctx.fillStyle = it.disabled ? '#b9b4ab' : sel ? '#fff' : INK;
         ctx.fillText(it.label, r.x + r.w / 2, ty);
         if (it.sub) {
           ctx.font = '600 14px ' + UI.FONT2;
-          ctx.fillStyle = sel ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.55)';
+          ctx.fillStyle = sel ? 'rgba(255,255,255,0.8)' : '#77726a';
           ctx.fillText(it.sub, r.x + r.w / 2, r.y + r.h - 11);
         }
         ctx.textBaseline = 'alphabetic';
@@ -166,9 +155,8 @@
     ctx.textAlign = align || 'left';
     const w = ctx.measureText(text).width;
     const rx = align === 'right' ? x - w - 12 : align === 'center' ? x - w / 2 - 12 : x - 12;
-    ctx.fillStyle = 'rgba(0,0,0,0.45)';
-    UI.slant(ctx, rx, y - 20, w + 24, 30, 8, 'rgba(0,0,0,0.5)');
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    UI.slant(ctx, rx, y - 20, w + 24, 30, 8, 'rgba(255,255,255,0.85)', 'rgba(28,27,31,0.5)', 1.5);
+    ctx.fillStyle = SL.INK;
     ctx.fillText(text, x, y);
     return { x: rx, y: y - 20, w: w + 24, h: 30 };
   };
@@ -176,15 +164,15 @@
   /** speaker toggle in a corner; returns rect */
   UI.drawMute = function (ctx) {
     const r = { x: 1232, y: 12, w: 36, h: 32 };
-    ctx.fillStyle = 'rgba(0,0,0,0.4)';
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
     ctx.fillRect(r.x, r.y, r.w, r.h);
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = SL.INK;
     ctx.beginPath();
     ctx.moveTo(r.x + 8, r.y + 12); ctx.lineTo(r.x + 13, r.y + 12); ctx.lineTo(r.x + 19, r.y + 6);
     ctx.lineTo(r.x + 19, r.y + 26); ctx.lineTo(r.x + 13, r.y + 20); ctx.lineTo(r.x + 8, r.y + 20);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = '#fff';
+    ctx.strokeStyle = SL.INK;
     ctx.lineWidth = 2;
     ctx.beginPath();
     if (SL.Audio.muted) {
@@ -213,10 +201,7 @@
     ctx.save();
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
-    const g = ctx.createRadialGradient(x, y - r * 0.3, r * 0.1, x, y, r);
-    g.addColorStop(0, def.colors.light);
-    g.addColorStop(1, def.colors.dark);
-    ctx.fillStyle = g;
+    ctx.fillStyle = '#ffffff';
     ctx.fill();
     ctx.clip();
     if (!UI._pp) UI._pp = new Map();
@@ -235,7 +220,7 @@
     p.draw(ctx);
     ctx.restore();
     ctx.lineWidth = 3;
-    ctx.strokeStyle = '#fff';
+    ctx.strokeStyle = SL.INK;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.stroke();

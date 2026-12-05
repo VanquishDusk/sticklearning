@@ -4,11 +4,13 @@
   const SL = window.SL, U = SL.U, FX = SL.FX, Art = SL.Art, UI = SL.UI;
   const Au = () => SL.Audio;
 
-  const ELEM_RGB = { fire: '255,150,50', ice: '170,230,255' };
+  const ELEM_RGB = { fire: '242,106,27', ice: '45,142,230' };
+  const INK = SL.INK;
 
   class Match {
     /**
-     * o: { a: def, b: def, arena: id, humans: [bool,bool], levels: [lvl,lvl], label, mode, onEnd(res) }
+     * o: { a: def, b: def, arena: id, levels: [lvl,lvl], label, mode, onEnd(res) }
+     * Every fight is CPU vs CPU: the game is a spectator simulation.
      */
     constructor(o) {
       this.o = o;
@@ -21,10 +23,8 @@
       this.fighters[1].x = W / 2 + 340;
       this.fighters[0].facing = 1;
       this.fighters[1].facing = -1;
-      this.human = null;
       this.fighters.forEach((f, i) => {
-        if (o.humans && o.humans[i]) { f.ctrl = new SL.HumanController(f); this.human = this.human || f; }
-        else f.ctrl = new SL.AIController(f, (o.levels && o.levels[i]) || 'normal');
+        f.ctrl = new SL.AIController(f, (o.levels && o.levels[i]) || 'showcase');
         f.pup.place(f.x, f.y, f.facing, true);
         f.pup.update(1 / 60);
       });
@@ -61,8 +61,6 @@
       this.loser = null;
       this.resultMenu = null;
       this.ended = false;
-      if (this.human) SL.Input.setupTouch(this.human.def.abilities.length);
-      SL.Input.showTouch = !!this.human;
       Au().playMusic('battle');
     }
 
@@ -326,8 +324,7 @@
       if ((I.hit('pause') || pauseTap) && this.phase !== 'intro') {
         I.mouse.clicked = false;
         this.paused = true;
-        const pm = [{ label: 'RESUME', id: 'resume' }, { label: 'RESTART MATCH', id: 'restart' }, { label: 'QUIT TO TITLE', id: 'quit' }];
-        if (!this.human && this.o.mode === 'tournament') pm.splice(1, 1, { label: 'SKIP MATCH', id: 'skip' });
+        const pm = [{ label: 'RESUME', id: 'resume' }, { label: 'SKIP MATCH', id: 'skip', sub: 'decide the result instantly' }, { label: 'QUIT TO TITLE', id: 'quit' }];
         this.pauseMenu = new UI.Menu(pm, { x: 640, y: 330, w: 360 });
         Au().play('back');
         return;
@@ -374,7 +371,7 @@
       const [a, b] = this.fighters;
       const prev = this.pt;
       this.pt += dt;
-      if ((I.hit('confirm') || I.click() || I.hit('attack')) && this.pt < 2.9) { this.pt = 2.9; a.setState('idle', true); b.setState('idle', true); }
+      if ((I.hit('confirm') || I.click()) && this.pt < 2.9) { this.pt = 2.9; a.setState('idle', true); b.setState('idle', true); }
       const pt = this.pt;
       const cross = (t) => prev < t && pt >= t;
       if (cross(0.01)) { a.setState('intro', true); Au().play('whoosh'); }
@@ -442,13 +439,9 @@
     enterResult() {
       this.phase = 'result';
       this.rt = 0;
-      const mode = this.o.mode, humanLost = this.human && this.loser === this.human;
-      let items;
-      if (mode === 'tournament' && humanLost) items = [{ label: 'RETRY MATCH', id: 'retry' }, { label: 'ACCEPT FATE', id: 'continue', sub: 'tournament goes on without you' }];
-      else if (mode === 'quick') items = [{ label: 'REMATCH', id: 'rematch' }, { label: 'CHARACTER SELECT', id: 'select' }, { label: 'TITLE', id: 'menu' }];
-      else if (mode === 'watch') items = [{ label: 'WATCH AGAIN', id: 'rematch' }, { label: 'NEW MATCHUP', id: 'select' }, { label: 'TITLE', id: 'menu' }];
-      else items = [{ label: 'CONTINUE', id: 'continue' }];
-      this.resultMenu = new UI.Menu(items, { x: 960, y: 470, w: 380, h: 52, accent: [this.winner.def.colors.main, this.winner.def.colors.dark] });
+      this.anns.length = 0; // the result panel replaces the "X WINS!" banner
+      const items = [{ label: 'CONTINUE', id: 'continue' }, { label: 'QUIT TO TITLE', id: 'menu' }];
+      this.resultMenu = new UI.Menu(items, { x: 990, y: 490, w: 360, h: 52, accent: [this.winner.def.colors.main, this.winner.def.colors.dark] });
     }
     updateResult(dt) {
       this.rt += dt;
@@ -465,7 +458,6 @@
     finish(action) {
       if (this.ended) return;
       this.ended = true;
-      SL.Input.showTouch = false;
       if (this.o.onEnd) this.o.onEnd({ winner: this.winner ? this.winner.def : null, loser: this.loser ? this.loser.def : null, action, match: this });
     }
     updatePause(dt) {
@@ -474,7 +466,6 @@
       const it = this.pauseMenu.update(dt);
       if (!it) return;
       if (it.id === 'resume') this.paused = false;
-      else if (it.id === 'restart') this.finish('restart');
       else if (it.id === 'skip') this.finish('skip');
       else if (it.id === 'quit') this.finish('menu');
     }
@@ -571,6 +562,7 @@
       A.drawStage(ctx, cam, t, this.as);
       cam.world(ctx);
       FX.drawDecals(ctx);
+      this.drawShadows(ctx);
       if (A.reflect) this.drawReflections(ctx);
       this.drawGrade(ctx);
       cam.world(ctx);
@@ -592,7 +584,6 @@
       if (this.phase === 'intro') this.drawIntro(ctx);
       if (this.cut) this.drawCutIn(ctx);
       this.drawAnns(ctx);
-      if (SL.Input.touchMode && this.human && this.phase !== 'result' && !this.paused) this.drawTouch(ctx);
       if ((this.phase === 'fight' || this.phase === 'ult') && !this.paused) this.drawPauseBtn(ctx);
       if (this.phase === 'result') this.drawResult(ctx);
       if (this.paused) this.drawPause(ctx);
@@ -608,6 +599,18 @@
       for (const e of this.ents) {
         if ((e.layer || 'front') !== layer || e.dead) continue;
         e.draw(ctx, this);
+      }
+    }
+    /** flat ink ellipse under each fighter on whatever surface is below them */
+    drawShadows(ctx) {
+      for (const f of this.fighters) {
+        let gy = 0;
+        for (const p of this.arena.platforms) if (f.x > p.x - 6 && f.x < p.x + p.w + 6 && p.y >= f.y - 2 && p.y < gy) gy = p.y;
+        const h = gy - f.y, k = U.clamp(1 - h / 500, 0.25, 1);
+        ctx.fillStyle = 'rgba(28,27,31,' + 0.16 * k + ')';
+        ctx.beginPath();
+        ctx.ellipse(f.x, gy - (gy === 0 ? 0 : 12), 34 * k, 6 * k, 0, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
     drawReflections(ctx) {
@@ -644,7 +647,7 @@
       ctx.globalCompositeOperation = 'source-over';
       if (g.dark > 0.01) {
         ctx.globalAlpha = g.dark;
-        ctx.fillStyle = '#05030a';
+        ctx.fillStyle = INK;
         ctx.fillRect(0, 0, 1280, 720);
       }
       ctx.globalAlpha = 1;
@@ -653,28 +656,17 @@
       const cam = this.cam;
       const inv = Math.floor(this.impactT / 0.035) % 2 === 0;
       cam.screen(ctx);
-      ctx.fillStyle = inv ? '#000' : '#fff';
+      ctx.fillStyle = inv ? INK : '#fff';
       ctx.fillRect(0, 0, 1280, 720);
       const p = cam.toScreen(this.impactP.x, this.impactP.y);
-      Art.speedLines(ctx, p.x, p.y, 70, 0.9, inv ? '#ff3a3a' : '#000', 60);
+      Art.speedLines(ctx, p.x, p.y, 70, 0.9, inv ? '#fff' : INK, 60);
       cam.world(ctx);
-      for (const f of this.fighters) f.pup.draw(ctx, { sil: inv ? '#ffffff' : '#000000' });
-      cam.screen(ctx);
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = inv ? 0.9 : 0;
-      ctx.drawImage(SL.glow('255,255,255', true), p.x - 90, p.y - 90, 180, 180);
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'source-over';
+      for (const f of this.fighters) f.pup.draw(ctx, { sil: inv ? '#ffffff' : INK });
     }
     drawScreenFx(ctx) {
       if (this.lines > 0) {
         const p = this.linesP ? this.cam.toScreen(this.linesP.x, this.linesP.y) : { x: 640, y: 360 };
-        Art.speedLines(ctx, p.x, p.y, 46, Math.min(0.5, this.lines * 2.5), this.linesC, 260);
-      }
-      Art.vignette(ctx, 0.5);
-      const h = this.human;
-      if (h && h.hp > 0 && h.hp / h.maxHp < 0.25 && this.phase === 'fight') {
-        Art.vignette(ctx, 0.25 + 0.2 * Math.sin(this.t * 7), '200,0,0');
+        Art.speedLines(ctx, p.x, p.y, 40, Math.min(0.35, this.lines * 2), this.linesC === '#fff' ? INK : this.linesC, 300);
       }
       if (this.flashA > 0.01) {
         ctx.globalAlpha = Math.min(1, this.flashA);
@@ -684,7 +676,7 @@
       }
     }
 
-    // ---------------- HUD ----------------
+    // ---------------- HUD (flat: white panels, ink outlines) ----------------
     drawHUD(ctx) {
       this.cam.screen(ctx);
       for (let i = 0; i < 2; i++) this.drawBar(ctx, this.fighters[i], i);
@@ -692,27 +684,23 @@
       const tx = 640, ty = 50;
       ctx.save();
       ctx.translate(tx, ty);
-      ctx.fillStyle = 'rgba(10,6,20,0.82)';
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 2.5;
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 3;
+      ctx.lineJoin = 'round';
       ctx.beginPath();
       for (let k = 0; k < 6; k++) {
         const a = (k / 6) * Math.PI * 2 + Math.PI / 6;
-        ctx.lineTo(Math.cos(a) * 40, Math.sin(a) * 38);
+        ctx.lineTo(Math.cos(a) * 38, Math.sin(a) * 36);
       }
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
       ctx.restore();
       const secs = Math.ceil(this.timer);
-      Art.text(ctx, String(secs), tx, ty + 15, { size: 44, color: secs <= 10 ? '#ff5a5a' : '#fff', stroke: '#000', sw: 5 });
-      if (this.o.label) Art.text(ctx, this.o.label, tx, ty + 56, { size: 18, font: UI.FONT2, weight: '700', color: '#ffe9a8', stroke: 'rgba(0,0,0,0.8)', sw: 4 });
-      // ability bars
-      for (let i = 0; i < 2; i++) {
-        const f = this.fighters[i];
-        if (SL.Input.touchMode && this.human && this.phase !== 'result') continue;
-        this.drawAbilities(ctx, f, i);
-      }
+      Art.text(ctx, String(secs), tx, ty + 15, { size: 42, color: secs <= 10 ? '#d9362b' : INK });
+      if (this.o.label) Art.text(ctx, this.o.label, tx, ty + 56, { size: 18, font: UI.FONT2, weight: '700', color: INK, stroke: '#fff', sw: 4 });
+      for (let i = 0; i < 2; i++) this.drawAbilities(ctx, this.fighters[i], i);
       // combo counters
       for (let i = 0; i < 2; i++) {
         const f = this.fighters[i];
@@ -724,8 +712,8 @@
           ctx.translate(x, y);
           ctx.scale(pop, pop);
           ctx.transform(1, 0, -0.15, 1, 0, 0);
-          UI.title(ctx, String(f.combo), 0, 0, 72, { grad: [[0, '#fff'], [1, f.def.colors.main]] });
-          Art.text(ctx, 'HITS', 0, 30, { size: 30, color: '#fff', stroke: '#000', sw: 5, italic: true });
+          UI.title(ctx, String(f.combo), 0, 0, 72, { color: f.def.colors.main });
+          Art.text(ctx, 'HITS', 0, 30, { size: 28, color: INK, stroke: '#fff', sw: 5, italic: true });
           ctx.restore();
         }
       }
@@ -733,40 +721,34 @@
 
     drawBar(ctx, f, side) {
       const L = side === 0;
-      const bw = 460, bh = 24, by = 30;
+      const bw = 460, bh = 22, by = 32;
       const bx = L ? 116 : 1164 - bw;
       const t = this.t;
-      // frame
-      UI.slant(ctx, bx - 8, by - 7, bw + 16, bh + 14, 16, 'rgba(8,4,16,0.8)', 'rgba(255,255,255,0.85)', 2);
       ctx.save();
-      UI.slant(ctx, bx, by, bw, bh, 12);
+      UI.slant(ctx, bx, by, bw, bh, 10);
       ctx.clip();
-      ctx.fillStyle = 'rgba(60,10,20,0.9)';
+      ctx.fillStyle = '#ffffff';
       ctx.fillRect(bx, by, bw, bh);
       const fr = U.clamp(f.hp / f.maxHp, 0, 1), gr = U.clamp(f.hpGhost / f.maxHp, 0, 1);
-      // ghost (recent damage)
-      ctx.fillStyle = '#ff3b3b';
+      // recent damage
+      ctx.fillStyle = '#f2a093';
       if (L) ctx.fillRect(bx, by, bw * gr, bh); else ctx.fillRect(bx + bw * (1 - gr), by, bw * gr, bh);
       // life
       const low = fr < 0.25;
-      const g = ctx.createLinearGradient(0, by, 0, by + bh);
-      if (low && Math.sin(t * 12) > 0) { g.addColorStop(0, '#ffb0b0'); g.addColorStop(1, '#ff2020'); }
-      else { g.addColorStop(0, f.def.colors.light); g.addColorStop(0.5, f.def.colors.main); g.addColorStop(1, f.def.colors.dark); }
-      ctx.fillStyle = g;
+      ctx.fillStyle = low && Math.sin(t * 12) > 0 ? '#d9362b' : f.def.colors.main;
       if (L) ctx.fillRect(bx, by, bw * fr, bh); else ctx.fillRect(bx + bw * (1 - fr), by, bw * fr, bh);
-      ctx.fillStyle = 'rgba(255,255,255,0.35)';
-      ctx.fillRect(bx, by + 2, bw, 4);
-      ctx.fillStyle = 'rgba(0,0,0,0.35)';
-      for (let k = 1; k < 10; k++) ctx.fillRect(bx + (bw * k) / 10, by, 2, bh);
-      // ult threshold marker
-      ctx.fillStyle = '#fff';
+      ctx.fillStyle = 'rgba(28,27,31,0.18)';
+      for (let k = 1; k < 10; k++) ctx.fillRect(bx + (bw * k) / 10 - 1, by, 2, bh);
+      // ultimate threshold marker
+      ctx.fillStyle = INK;
       const mx = L ? bx + bw * SL.ULT_HP : bx + bw * (1 - SL.ULT_HP);
       ctx.fillRect(mx - 1.5, by, 3, bh);
       ctx.restore();
+      UI.slant(ctx, bx, by, bw, bh, 10, null, INK, 3);
       // portrait
       UI.portrait(ctx, f.def, L ? 62 : 1218, 58, 44, t, !L);
       // name
-      Art.text(ctx, f.def.name, L ? bx + 4 : bx + bw - 4, by + bh + 32, { size: 30, align: L ? 'left' : 'right', italic: true, color: '#fff', stroke: '#000', sw: 5 });
+      Art.text(ctx, f.def.name, L ? bx + 4 : bx + bw - 4, by + bh + 32, { size: 30, align: L ? 'left' : 'right', italic: true, color: INK, stroke: '#fff', sw: 5 });
       ctx.font = 'italic 30px ' + UI.FONT;
       const nw = ctx.measureText(f.def.name).width;
       // ultimate indicator
@@ -775,105 +757,67 @@
       ctx.save();
       ctx.translate(ix, iy);
       ctx.rotate(Math.PI / 4);
-      const pulse = ready ? 1 + 0.15 * Math.sin(t * 10) : 1;
+      const pulse = ready && !used ? 1 + 0.15 * Math.sin(t * 10) : 1;
       ctx.scale(pulse, pulse);
-      ctx.fillStyle = used ? '#444' : ready ? f.def.colors.light : 'rgba(255,255,255,0.15)';
-      ctx.strokeStyle = used ? '#777' : '#fff';
-      ctx.lineWidth = 2;
+      ctx.fillStyle = used ? '#b9b4ab' : ready ? f.def.colors.main : '#fff';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.5;
       ctx.fillRect(-9, -9, 18, 18);
       ctx.strokeRect(-9, -9, 18, 18);
       ctx.restore();
       let label, col;
-      if (used) { label = 'ULTIMATE SPENT'; col = 'rgba(255,255,255,0.4)'; }
-      else if (ready) { label = f === this.human ? 'ULTIMATE READY — [SPACE]' : 'ULTIMATE READY'; col = Math.sin(t * 10) > -0.3 ? '#fff6a0' : f.def.colors.light; }
-      else { label = 'ULTIMATE AWAKENS ≤50% HP'; col = 'rgba(255,255,255,0.55)'; }
-      Art.text(ctx, label, L ? ix + 18 : ix - 18, iy + 6, { size: 16, font: UI.FONT2, weight: '700', align: L ? 'left' : 'right', color: col, stroke: 'rgba(0,0,0,0.85)', sw: 4 });
-      if (ready && !used) {
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = 0.5 + 0.3 * Math.sin(t * 10);
-        ctx.drawImage(SL.glow(f.def.elementRGB, false), ix - 30, iy - 30, 60, 60);
-        ctx.globalAlpha = 1;
-        ctx.globalCompositeOperation = 'source-over';
-      }
+      if (used) { label = 'ULTIMATE SPENT'; col = '#8e897f'; }
+      else if (ready) { label = 'ULTIMATE READY'; col = Math.sin(t * 10) > -0.3 ? f.def.colors.main : INK; }
+      else { label = 'ULTIMATE AWAKENS ≤50% HP'; col = '#6b665e'; }
+      Art.text(ctx, label, L ? ix + 18 : ix - 18, iy + 6, { size: 16, font: UI.FONT2, weight: '700', align: L ? 'left' : 'right', color: col, stroke: '#fff', sw: 4 });
     }
 
     drawAbilities(ctx, f, side) {
-      const L = side === 0, n = f.cds.length, S = 46, gap = 7;
-      const total = n * (S + gap) + 58;
+      const L = side === 0, n = f.cds.length, S = 42, gap = 7;
+      const total = n * (S + gap) + 54;
       const x0 = L ? 22 : 1258 - total;
-      const y = 652;
-      const human = f === this.human;
+      const y = 656;
       for (let i = 0; i <= n; i++) {
         const ult = i === n;
-        const s = ult ? 54 : S;
+        const s = ult ? 50 : S;
         const x = x0 + i * (S + gap) + (ult ? 4 : 0), yy = ult ? y - 4 : y;
         const ab = ult ? f.def.ultimate : f.def.abilities[i];
         const cd = ult ? 0 : f.cds[i];
         const ready = ult ? f.ultUnlocked() && f.phaseOk !== false : cd <= 0;
         const used = ult && f.ultUsed;
+        const lit = ult && ready && !used;
         ctx.save();
         ctx.translate(x + s / 2, yy + s / 2);
-        const g = ctx.createLinearGradient(0, -s / 2, 0, s / 2);
-        g.addColorStop(0, used ? '#333' : f.def.colors.main);
-        g.addColorStop(1, used ? '#111' : f.def.colors.dark);
-        ctx.fillStyle = g;
-        ctx.globalAlpha = 0.92;
-        UI.slant(ctx, -s / 2, -s / 2, s, s, 6, g);
-        ctx.globalAlpha = 1;
-        ctx.strokeStyle = ready ? '#fff' : 'rgba(255,255,255,0.35)';
-        ctx.lineWidth = ready ? 2.2 : 1.2;
-        UI.slant(ctx, -s / 2, -s / 2, s, s, 6, null, ctx.strokeStyle, ctx.lineWidth);
-        ctx.fillStyle = ready ? '#fff' : 'rgba(255,255,255,0.5)';
-        ctx.strokeStyle = ctx.fillStyle;
+        UI.slant(ctx, -s / 2, -s / 2, s, s, 6, used ? '#d8d3ca' : lit ? f.def.colors.main : '#fff');
+        ctx.fillStyle = ctx.strokeStyle = lit ? '#fff' : ready ? f.def.colors.main : '#a9a39a';
         if (ab.icon) ab.icon(ctx, s * 0.62);
         if (!ult && cd > 0) {
-          ctx.fillStyle = 'rgba(0,0,0,0.6)';
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.arc(0, 0, s * 0.72, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (cd / ab.cd));
-          ctx.closePath();
           ctx.save();
           UI.slant(ctx, -s / 2, -s / 2, s, s, 6);
           ctx.clip();
+          ctx.fillStyle = 'rgba(28,27,31,0.28)';
           ctx.beginPath();
           ctx.moveTo(0, 0);
           ctx.arc(0, 0, s * 0.72, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (cd / ab.cd));
           ctx.closePath();
           ctx.fill();
           ctx.restore();
-          Art.text(ctx, cd.toFixed(cd < 1 ? 1 : 0), 0, 8, { size: 22, color: '#fff', stroke: '#000', sw: 4 });
+          Art.text(ctx, cd.toFixed(cd < 1 ? 1 : 0), 0, 8, { size: 20, color: INK, stroke: '#fff', sw: 4 });
         }
-        if (ult && !ready) {
-          ctx.fillStyle = 'rgba(0,0,0,0.55)';
-          UI.slant(ctx, -s / 2, -s / 2, s, s, 6, 'rgba(0,0,0,0.55)');
-          if (used) {
-            ctx.strokeStyle = '#ff5050';
-            ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.moveTo(-14, -14); ctx.lineTo(14, 14); ctx.moveTo(14, -14); ctx.lineTo(-14, 14); ctx.stroke();
-          } else {
-            ctx.fillStyle = '#fff';
-            ctx.fillRect(-7, -2, 14, 11);
-            ctx.strokeStyle = '#fff';
-            ctx.lineWidth = 2.2;
-            ctx.beginPath(); ctx.arc(0, -3, 5, Math.PI, 0); ctx.stroke();
-          }
+        if (ult && used) {
+          ctx.strokeStyle = '#d9362b';
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(-13, -13); ctx.lineTo(13, 13); ctx.moveTo(13, -13); ctx.lineTo(-13, 13); ctx.stroke();
+        } else if (ult && !ready) {
+          ctx.fillStyle = INK;
+          ctx.fillRect(-7, 0, 14, 10);
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.arc(0, -1, 5, Math.PI, 0); ctx.stroke();
         }
-        if (ult && ready) {
-          ctx.globalCompositeOperation = 'lighter';
-          ctx.globalAlpha = 0.5 + 0.4 * Math.sin(this.t * 9);
-          ctx.drawImage(SL.glow(f.def.elementRGB, false), -s, -s, s * 2, s * 2);
-          ctx.globalAlpha = 1;
-          ctx.globalCompositeOperation = 'source-over';
-        }
-        if (human) {
-          const key = ult ? 'SPC' : SL.Input.KEY_LABEL['ab' + i];
-          ctx.font = '700 13px ' + UI.FONT2;
-          ctx.textAlign = 'center';
-          ctx.fillStyle = 'rgba(0,0,0,0.75)';
-          ctx.fillRect(s / 2 - 22, -s / 2 - 8, 26, 15);
-          ctx.fillStyle = '#fff';
-          ctx.fillText(key, s / 2 - 9, -s / 2 + 4);
-        }
+        const pulse = lit ? 1 + 0.08 * Math.sin(this.t * 9) : 1;
+        ctx.scale(pulse, pulse);
+        UI.slant(ctx, -s / 2, -s / 2, s, s, 6, null, INK, ready ? 3 : 2);
         ctx.restore();
       }
     }
@@ -888,15 +832,10 @@
         ctx.globalAlpha = a;
         ctx.translate(U.clamp(p.x, 140, 1140), U.clamp(p.y, 140, 600));
         ctx.scale(inK, inK);
-        ctx.font = 'italic 30px ' + UI.FONT;
-        const w = ctx.measureText(c.name).width + 40;
-        const g = ctx.createLinearGradient(-w / 2, 0, w / 2, 0);
-        g.addColorStop(0, 'rgba(0,0,0,0)');
-        g.addColorStop(0.2, c.f.def.colors.dark);
-        g.addColorStop(0.8, c.f.def.colors.main);
-        g.addColorStop(1, 'rgba(0,0,0,0)');
-        UI.slant(ctx, -w / 2, -24, w, 36, 12, g);
-        Art.text(ctx, c.name, 0, 4, { size: 30, italic: true, color: '#fff', stroke: 'rgba(0,0,0,0.8)', sw: 5 });
+        ctx.font = 'italic 28px ' + UI.FONT;
+        const w = ctx.measureText(c.name).width + 36;
+        UI.slant(ctx, -w / 2, -23, w, 34, 10, c.f.def.colors.main, INK, 3);
+        Art.text(ctx, c.name, 0, 4, { size: 28, italic: true, color: '#fff' });
         ctx.restore();
       }
     }
@@ -911,11 +850,6 @@
         ctx.translate(640, a.y);
         ctx.scale(pop, pop);
         ctx.transform(1, 0, -0.18, 1, 0, 0);
-        // brush stroke behind text
-        ctx.fillStyle = 'rgba(0,0,0,0.55)';
-        ctx.beginPath();
-        ctx.ellipse(0, -a.size * 0.3, a.size * 2.6, a.size * 0.45, -0.04, 0, Math.PI * 2);
-        ctx.fill();
         UI.title(ctx, a.text, 0, 0, a.size, { grad: a.grad });
         ctx.restore();
       }
@@ -925,32 +859,22 @@
       const pt = this.pt;
       const show = (f, t0, t1, L) => {
         if (pt < t0 || pt > t1) return;
-        const k = (pt - t0) / (t1 - t0);
         const slide = U.ease.out(U.clamp((pt - t0) / 0.3, 0, 1));
         const out = U.clamp((pt - (t1 - 0.2)) / 0.2, 0, 1);
         ctx.save();
         ctx.globalAlpha = 1 - out;
         const x = L ? -500 + slide * 560 : 1780 - slide * 560;
-        const g = ctx.createLinearGradient(x - 300, 0, x + 300, 0);
-        g.addColorStop(0, L ? 'rgba(0,0,0,0)' : f.def.colors.main);
-        g.addColorStop(0.5, f.def.colors.dark);
-        g.addColorStop(1, L ? f.def.colors.main : 'rgba(0,0,0,0)');
-        UI.slant(ctx, x - 340, 470, 680, 130, 40, g);
-        ctx.fillStyle = 'rgba(255,255,255,0.9)';
-        ctx.fillRect(x - 330, 466, 660, 3);
-        ctx.fillRect(x - 360, 602, 660, 3);
-        UI.title(ctx, f.def.name, x + (L ? -20 : 20), 556, 84, { grad: [[0, '#fff'], [1, f.def.colors.light]] });
-        Art.text(ctx, f.def.title.toUpperCase(), x + (L ? -10 : 10), 588, { size: 22, font: UI.FONT2, weight: '700', color: '#fff', stroke: 'rgba(0,0,0,0.6)', sw: 3 });
-        Art.text(ctx, f.def.kanji, x + (L ? 230 : -230), 540, { size: 64, font: UI.JP, weight: '900', color: 'rgba(255,255,255,0.25)' });
+        UI.slant(ctx, x - 340, 480, 680, 112, 36, f.def.colors.main, INK, 4);
+        Art.text(ctx, f.def.kanji, x + (L ? 230 : -230), 556, { size: 64, font: UI.JP, weight: '900', color: 'rgba(255,255,255,0.3)' });
+        UI.title(ctx, f.def.name, x + (L ? -20 : 20), 556, 80, { color: '#fff' });
+        Art.text(ctx, f.def.title.toUpperCase(), x + (L ? -10 : 10), 582, { size: 20, font: UI.FONT2, weight: '700', color: '#fff' });
         ctx.restore();
-        return k;
       };
       show(this.fighters[0], 0.15, 1.45, true);
       show(this.fighters[1], 1.55, 2.85, false);
       if (pt < 2.9) {
-        // letterbox
-        ctx.fillStyle = '#000';
-        const lb = 60 * Math.min(1, pt * 3);
+        ctx.fillStyle = INK;
+        const lb = 56 * Math.min(1, pt * 3);
         ctx.fillRect(0, 0, 1280, lb);
         ctx.fillRect(0, 720 - lb, 1280, lb);
         UI.hint(ctx, 'ENTER / TAP — skip', 1250, 700, 'right');
@@ -963,7 +887,7 @@
       const inK = U.ease.out(U.clamp(t / 0.2, 0, 1));
       const outK = U.ease.in2(U.clamp((t - (dur - 0.25)) / 0.25, 0, 1));
       ctx.save();
-      ctx.fillStyle = 'rgba(0,0,0,' + 0.5 * (1 - outK) + ')';
+      ctx.fillStyle = 'rgba(28,27,31,' + 0.45 * (1 - outK) + ')';
       ctx.fillRect(0, 0, 1280, 720);
       ctx.translate(640, 360);
       ctx.rotate(-0.1);
@@ -974,14 +898,10 @@
       ctx.rect(-1000, -h / 2, 2000, h);
       ctx.save();
       ctx.clip();
-      const g = ctx.createLinearGradient(-900, 0, 900, 0);
-      g.addColorStop(0, def.colors.dark);
-      g.addColorStop(0.45, def.colors.main);
-      g.addColorStop(1, def.colors.dark);
-      ctx.fillStyle = g;
+      ctx.fillStyle = def.colors.main;
       ctx.fillRect(-1000, -h / 2, 2000, h);
       // streaming speed lines
-      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
       const r = U.rng(Math.floor(t * 30));
       for (let i = 0; i < 30; i++) {
         const yy = -h / 2 + r() * h, len = 200 + r() * 500, xx = 1000 - ((t * 3000 + r() * 2000) % 2400);
@@ -991,15 +911,22 @@
       const cp = this.cutPup;
       cp.place(-420, 600, 1, true);
       cp.update(1 / 60);
-      cp.draw(ctx);
-      // kanji + name
+      // ink silhouette with a white edge so the bust reads on the fighter's own colour
+      ctx.save();
+      for (const o of [[-5, 0], [5, 0], [0, -5], [0, 5]]) {
+        ctx.translate(o[0], o[1]);
+        cp.draw(ctx, { sil: '#fff' });
+        ctx.translate(-o[0], -o[1]);
+      }
+      ctx.restore();
+      cp.draw(ctx, { sil: INK });
       ctx.restore();
       const tx = 120 + (1 - inK) * 300;
-      Art.text(ctx, ult.kanji, tx, 10, { size: 120, font: UI.JP, weight: '900', color: '#fff', stroke: 'rgba(0,0,0,0.75)', sw: 10, align: 'center' });
-      UI.title(ctx, ult.name.toUpperCase(), tx, 80, 52, { grad: [[0, '#fff'], [1, def.colors.light]] });
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(-1000, -h / 2 - 6, 2000, 4);
-      ctx.fillRect(-1000, h / 2 + 2, 2000, 4);
+      Art.text(ctx, ult.kanji, tx, 10, { size: 120, font: UI.JP, weight: '900', color: '#fff', stroke: INK, sw: 8, align: 'center' });
+      UI.title(ctx, ult.name.toUpperCase(), tx, 80, 52, { color: '#fff' });
+      ctx.fillStyle = INK;
+      ctx.fillRect(-1000, -h / 2 - 5, 2000, 6);
+      ctx.fillRect(-1000, h / 2 - 1, 2000, 6);
       ctx.restore();
       if (t < 0.12) {
         ctx.fillStyle = 'rgba(255,255,255,' + (1 - t / 0.12) + ')';
@@ -1008,65 +935,44 @@
     }
 
     drawPauseBtn(ctx) {
-      ctx.globalAlpha = SL.Input.touchMode ? 0.75 : 0.35;
-      ctx.fillStyle = 'rgba(0,0,0,0.55)';
+      ctx.globalAlpha = SL.Input.touchMode ? 0.8 : 0.45;
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.arc(640, 134, 17, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#fff';
+      ctx.stroke();
+      ctx.fillStyle = INK;
       ctx.fillRect(633, 126, 5, 16);
       ctx.fillRect(642, 126, 5, 16);
       ctx.globalAlpha = 1;
-    }
-    drawTouch(ctx) {
-      const f = this.human;
-      for (const b of SL.Input.vbuttons) {
-        const on = SL.Input.vdown[b.act];
-        let ready = true, frac = 0;
-        if (b.ab !== undefined) { const cd = f.cds[b.ab]; ready = cd <= 0; frac = cd / f.def.abilities[b.ab].cd; }
-        if (b.ult) ready = f.canUlt();
-        ctx.globalAlpha = on ? 0.75 : 0.42;
-        ctx.fillStyle = b.ult && ready ? f.def.colors.main : 'rgba(20,20,40,0.85)';
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = ready ? '#fff' : 'rgba(255,255,255,0.3)';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        if (frac > 0) {
-          ctx.fillStyle = 'rgba(0,0,0,0.6)';
-          ctx.beginPath();
-          ctx.moveTo(b.x, b.y);
-          ctx.arc(b.x, b.y, b.r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
-          ctx.closePath();
-          ctx.fill();
-        }
-        ctx.globalAlpha = 0.95;
-        if (b.ab !== undefined) {
-          ctx.save();
-          ctx.translate(b.x, b.y);
-          ctx.fillStyle = ctx.strokeStyle = '#fff';
-          f.def.abilities[b.ab].icon(ctx, b.r * 1.1);
-          ctx.restore();
-        } else Art.text(ctx, b.label, b.x, b.y + 7, { size: b.r > 45 ? 26 : 20, color: '#fff' });
-        ctx.globalAlpha = 1;
-      }
     }
 
     drawResult(ctx) {
       const w = this.winner, k = U.ease.out(U.clamp(this.rt / 0.5, 0, 1));
       ctx.save();
       ctx.globalAlpha = k;
-      const g = ctx.createLinearGradient(700, 0, 1280, 0);
-      g.addColorStop(0, 'rgba(0,0,0,0)');
-      g.addColorStop(0.3, 'rgba(5,3,12,0.85)');
-      g.addColorStop(1, 'rgba(5,3,12,0.95)');
-      ctx.fillStyle = g;
-      ctx.fillRect(640, 0, 640, 720);
-      const x = 960 + (1 - k) * 200;
-      Art.text(ctx, 'WINNER', x, 120, { size: 40, font: UI.FONT2, weight: '700', color: 'rgba(255,255,255,0.7)' });
-      UI.title(ctx, w.def.name, x, 210, 96, { grad: [[0, '#fff'], [0.5, w.def.colors.light], [1, w.def.colors.main]] });
-      Art.text(ctx, w.def.title, x, 250, { size: 24, font: UI.FONT2, weight: '700', color: w.def.colors.light });
+      const px = 700 + (1 - k) * 200;
+      ctx.fillStyle = 'rgba(255,255,255,0.94)';
+      ctx.beginPath();
+      ctx.moveTo(px + 60, 0); ctx.lineTo(1290, 0); ctx.lineTo(1290, 720); ctx.lineTo(px, 720);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(px + 60, 0); ctx.lineTo(px, 720);
+      ctx.stroke();
+      ctx.fillStyle = w.def.colors.main;
+      ctx.beginPath();
+      ctx.moveTo(px + 66, 0); ctx.lineTo(px + 84, 0); ctx.lineTo(px + 24, 720); ctx.lineTo(px + 6, 720);
+      ctx.closePath();
+      ctx.fill();
+      const x = 990 + (1 - k) * 200;
+      Art.text(ctx, 'WINNER', x, 120, { size: 34, font: UI.FONT2, weight: '700', color: '#8e897f' });
+      UI.title(ctx, w.def.name, x, 210, 92, { color: w.def.colors.main });
+      Art.text(ctx, w.def.title, x, 250, { size: 24, font: UI.FONT2, weight: '700', color: INK });
       const stats = [
         ['MAX COMBO', w.maxCombo + ' HITS'],
         ['DAMAGE DEALT', String(w.dmgDealt)],
@@ -1078,23 +984,22 @@
       stats.forEach((s, i) => {
         const y = 300 + i * 30;
         ctx.textAlign = 'left';
-        ctx.fillStyle = 'rgba(255,255,255,0.6)';
+        ctx.fillStyle = '#8e897f';
         ctx.fillText(s[0], x - 170, y);
         ctx.textAlign = 'right';
-        ctx.fillStyle = '#fff';
+        ctx.fillStyle = INK;
         ctx.fillText(s[1], x + 170, y);
       });
-      if (this.timeOut) Art.text(ctx, 'decided on time', x, 450, { size: 18, font: UI.FONT2, weight: '700', color: '#ffb0b0' });
+      if (this.timeOut) Art.text(ctx, 'decided on time', x, 450, { size: 18, font: UI.FONT2, weight: '700', color: '#d9362b' });
       ctx.restore();
       if (this.resultMenu) this.resultMenu.draw(ctx);
     }
 
     drawPause(ctx) {
-      ctx.fillStyle = 'rgba(0,0,0,0.65)';
+      ctx.fillStyle = 'rgba(246,242,234,0.88)';
       ctx.fillRect(0, 0, 1280, 720);
       UI.title(ctx, 'PAUSED', 640, 250, 100);
       this.pauseMenu.draw(ctx);
-      SL.Scenes.drawControls(ctx, 640, 560, 0.8);
     }
   }
   SL.Match = Match;

@@ -123,7 +123,7 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = '#000';
+      ctx.fillStyle = '#1c1b1f';
       ctx.fillRect(0, 0, c.width, c.height);
       this.vt(ctx);
       if (this.scene) {
@@ -139,12 +139,12 @@
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
       if (this.fade > 0) {
-        ctx.fillStyle = 'rgba(0,0,0,' + this.fade + ')';
+        ctx.fillStyle = 'rgba(28,27,31,' + this.fade + ')';
         ctx.fillRect(-10, -10, VW + 20, VH + 20);
       }
       // letterbox: hide anything drawn outside the 16:9 stage
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.fillStyle = '#000';
+      ctx.fillStyle = '#1c1b1f';
       if (this.ox > 0) {
         ctx.fillRect(0, 0, Math.ceil(this.ox), c.height);
         ctx.fillRect(Math.floor(c.width - this.ox), 0, Math.ceil(this.ox) + 1, c.height);

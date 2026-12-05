@@ -43,33 +43,34 @@
     portrait: P(0.05, -0.05, 0.6, 0.9, -0.2, 0.4, 0.1, -0.05, -0.1, -0.05, 0, 0, 0, -0.6),
   };
 
-  const ICE = '170,230,255';
+  const ICE = '86,170,235';
+  const ICE_FILL = '#cfe9fb', ICE_LINE = '#3d8fd4';
 
   // ---------------- shared ice pieces ----------------
   function drawCrystal(ctx, x, y, w, h, lean, a) {
     if (h <= 1) return;
     ctx.globalAlpha = a === undefined ? 1 : a;
-    const g = ctx.createLinearGradient(x - w, y, x + w, y - h);
-    g.addColorStop(0, 'rgba(80,160,235,0.92)');
-    g.addColorStop(0.5, 'rgba(215,247,255,0.96)');
-    g.addColorStop(1, 'rgba(120,200,255,0.92)');
-    ctx.fillStyle = g;
+    ctx.fillStyle = ICE_FILL;
     ctx.beginPath();
     ctx.moveTo(x - w / 2, y);
     ctx.lineTo(x + lean - w * 0.08, y - h);
     ctx.lineTo(x + w / 2, y);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.95)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(30,80,150,0.3)';
+    ctx.fillStyle = '#a9d6f6';
     ctx.beginPath();
     ctx.moveTo(x, y);
     ctx.lineTo(x + lean - w * 0.08, y - h);
     ctx.lineTo(x + w / 2, y);
     ctx.closePath();
     ctx.fill();
+    ctx.strokeStyle = ICE_LINE;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(x - w / 2, y);
+    ctx.lineTo(x + lean - w * 0.08, y - h);
+    ctx.lineTo(x + w / 2, y);
+    ctx.stroke();
     ctx.globalAlpha = 1;
   }
 
@@ -84,21 +85,17 @@
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.rotate(a);
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = 0.6;
-        ctx.drawImage(SL.glow('120,200,255', false), -30, -16, 60, 32);
-        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 0.35;
+        ctx.fillStyle = ICE_FILL;
+        ctx.fillRect(-60, -3, 40, 6);
         ctx.globalAlpha = 1;
-        const g = ctx.createLinearGradient(-22, 0, 16, 0);
-        g.addColorStop(0, 'rgba(120,200,255,0.2)');
-        g.addColorStop(1, '#ffffff');
-        ctx.fillStyle = g;
+        ctx.fillStyle = ICE_FILL;
+        ctx.strokeStyle = ICE_LINE;
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.moveTo(18, 0); ctx.lineTo(0, -6); ctx.lineTo(-24, 0); ctx.lineTo(0, 6);
         ctx.closePath();
         ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-        ctx.lineWidth = 1;
         ctx.stroke();
         ctx.restore();
       },
@@ -166,7 +163,7 @@
     }
     draw(ctx) {
       const a = Math.min(1, this.t * 8) * (0.85 + 0.15 * Math.sin(this.t * 30));
-      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalCompositeOperation = 'source-over';
       SL.drawSil(ctx, this.J, 'rgb(120,200,255)', 9, 0.35 * a, true);
       ctx.globalCompositeOperation = 'source-over';
       SL.drawSil(ctx, this.J, 'rgba(225,248,255,0.95)', 5, 0.7 * a, true);
@@ -192,50 +189,39 @@
             ctx.save();
             ctx.translate(p.x, p.y);
             ctx.rotate(Math.atan2(p.vy, p.vx) - Math.PI / 2);
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.globalAlpha = 0.5;
-            ctx.drawImage(SL.glow('120,200,255', false), -16, -30, 32, 50);
-            ctx.globalAlpha = 1;
-            ctx.globalCompositeOperation = 'source-over';
-            const g = ctx.createLinearGradient(0, -30, 0, 14);
-            g.addColorStop(0, 'rgba(120,200,255,0.3)');
-            g.addColorStop(1, '#ffffff');
-            ctx.fillStyle = g;
+            ctx.fillStyle = ICE_FILL;
+            ctx.strokeStyle = ICE_LINE;
+            ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.moveTo(-6, -26); ctx.lineTo(6, -26); ctx.lineTo(0, 16);
             ctx.closePath();
             ctx.fill();
+            ctx.stroke();
             ctx.restore();
           },
           onUpdate(p) { if (Math.random() < 0.5) FX.add({ type: 'frost', x: p.x, y: p.y - 10, life: 0.2, size: 6, size1: 1 }); },
           onDie(p) { FX.iceBurst(p.x, p.y, 6, 200, 0.6); Au().play('shard'); },
         });
       }
-      if (Math.random() < dt * 30) FX.add({ type: 'flake', x: this.x + U.rand(-200, 200), y: this.y + 20, vx: U.rand(-20, 20), vy: U.rand(150, 260), life: 2.5, size: U.rand(1.5, 3), color: '235,248,255', add: false, layer: 0 });
+      if (Math.random() < dt * 30) FX.add({ type: 'flake', x: this.x + U.rand(-200, 200), y: this.y + 20, vx: U.rand(-20, 20), vy: U.rand(150, 260), life: 2.5, size: U.rand(1.5, 3), color: '120,180,230', add: false, layer: 0 });
       if (this.t > this.life) this.dead = true;
     }
     draw(ctx) {
+      // flat storm cloud: overlapping grey circles with an ink underline
       const k = U.clamp(this.t / 0.3, 0, 1) * U.clamp((this.life - this.t) / 0.4, 0, 1);
       const r = U.rng(5);
+      ctx.globalAlpha = 0.92 * k;
+      ctx.fillStyle = Math.sin(this.t * 23) > 0.92 ? '#c9e6fa' : '#8d929c';
+      ctx.beginPath();
       for (let i = 0; i < 9; i++) {
-        const cx = this.x + (r() - 0.5) * 380, cy = this.y + (r() - 0.5) * 50, rr = 50 + r() * 50;
-        ctx.globalAlpha = 0.85 * k;
-        ctx.drawImage(SL.smokeSprite(), cx - rr * 1.4, cy - rr, rr * 2.8, rr * 2);
+        const cx = this.x + (r() - 0.5) * 360, cy = this.y + (r() - 0.5) * 40, rr = 36 + r() * 34;
+        ctx.moveTo(cx + rr, cy);
+        ctx.arc(cx, cy, rr, 0, Math.PI * 2);
       }
-      ctx.globalCompositeOperation = 'multiply';
-      for (let i = 0; i < 9; i++) {
-        const r2 = U.rng(5 + i);
-        const cx = this.x + (r2() - 0.5) * 380, cy = this.y + (r2() - 0.5) * 50, rr = 50 + r2() * 50;
-        ctx.globalAlpha = 0.6 * k;
-        ctx.drawImage(SL.glow('80,110,170', false), cx - rr * 1.4, cy - rr, rr * 2.8, rr * 2);
-      }
-      ctx.globalCompositeOperation = 'lighter';
-      if (Math.sin(this.t * 23) > 0.92) {
-        ctx.globalAlpha = 0.7 * k;
-        ctx.drawImage(SL.glow('170,230,255', false), this.x - 200, this.y - 80, 400, 160);
-      }
+      ctx.fill();
+      ctx.fillStyle = '#6b707a';
+      ctx.fillRect(this.x - 200, this.y + 20, 400, 10);
       ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'source-over';
     }
   }
 
@@ -256,15 +242,11 @@
     draw(ctx) {
       const a = U.clamp((4.2 - this.t) / 0.8, 0, 1);
       const r = Math.min(this.r, 4000);
-      const g = ctx.createLinearGradient(this.x - r, 0, this.x + r, 0);
-      g.addColorStop(0, 'rgba(200,240,255,0)');
-      g.addColorStop(0.05, 'rgba(220,248,255,0.9)');
-      g.addColorStop(0.5, 'rgba(240,252,255,0.95)');
-      g.addColorStop(0.95, 'rgba(220,248,255,0.9)');
-      g.addColorStop(1, 'rgba(200,240,255,0)');
-      ctx.globalAlpha = a;
-      ctx.fillStyle = g;
-      ctx.fillRect(this.x - r, this.y - 26, r * 2, 40);
+      ctx.globalAlpha = a * 0.9;
+      ctx.fillStyle = ICE_FILL;
+      ctx.fillRect(this.x - r, this.y - 8, r * 2, 14);
+      ctx.fillStyle = ICE_LINE;
+      ctx.fillRect(this.x - r, this.y - 9, r * 2, 2);
       const rr = U.rng(4);
       for (let i = 0; i < 40; i++) {
         const x = this.x + (rr() - 0.5) * 2 * r, h = 10 + rr() * 34;
@@ -278,12 +260,8 @@
     update(dt) { this.t += dt; if (!this.on) this.dead = true; }
     draw(ctx) {
       const o = this.o, x = o.x, y = o.y, h = 230 * U.ease.outBack(Math.min(1, this.t / 0.25)), w = 130;
-      ctx.globalAlpha = 0.55;
-      const g = ctx.createLinearGradient(x - w, y - h, x + w, y);
-      g.addColorStop(0, 'rgba(235,252,255,0.85)');
-      g.addColorStop(0.5, 'rgba(140,210,255,0.5)');
-      g.addColorStop(1, 'rgba(70,150,230,0.8)');
-      ctx.fillStyle = g;
+      ctx.globalAlpha = 0.5;
+      ctx.fillStyle = '#bfe3fb';
       ctx.beginPath();
       ctx.moveTo(x - w / 2, y + 4);
       ctx.lineTo(x - w / 2 - 10, y - h * 0.7);
@@ -293,27 +271,24 @@
       ctx.closePath();
       ctx.fill();
       ctx.globalAlpha = 1;
-      ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+      ctx.strokeStyle = ICE_LINE;
       ctx.lineWidth = 2.5;
       ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,255,255,0.5)';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(x - 8, y - h); ctx.lineTo(x - 14, y + 4);
       ctx.moveTo(x - w / 2 - 10, y - h * 0.7); ctx.lineTo(x + 20, y - h * 0.4);
       ctx.stroke();
-      // glowing cut lines from the flurry
-      ctx.globalCompositeOperation = 'lighter';
+      // cut lines from the flurry
       ctx.lineCap = 'round';
+      ctx.strokeStyle = '#1c1b1f';
+      ctx.lineWidth = 2;
       for (const c of this.cuts) {
-        ctx.strokeStyle = 'rgba(200,245,255,0.9)';
-        ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.moveTo(x + Math.cos(c) * 120, y - 100 + Math.sin(c) * 120);
         ctx.lineTo(x - Math.cos(c) * 120, y - 100 - Math.sin(c) * 120);
         ctx.stroke();
       }
-      ctx.globalCompositeOperation = 'source-over';
     }
   }
 
@@ -476,14 +451,19 @@
                 const a = p.t * 12 + i * Math.PI;
                 FX.add({ type: 'frost', x: p.x + Math.cos(a) * 26, y: p.y + Math.sin(a) * 26, vx: -p.vx * 0.1, life: 0.3, size: 7, size1: 1 });
               }
-              if (Math.random() < 0.4) FX.add({ type: 'flake', x: p.x + U.rand(-20, 20), y: p.y + U.rand(-20, 20), vx: -p.vx * 0.2, vy: U.rand(-30, 30), life: 0.6, size: 1.8, color: '255,255,255', add: false });
+              if (Math.random() < 0.4) FX.add({ type: 'flake', x: p.x + U.rand(-20, 20), y: p.y + U.rand(-20, 20), vx: -p.vx * 0.2, vy: U.rand(-30, 30), life: 0.6, size: 1.8, color: '120,180,230', add: false });
             },
             render(ctx, p) {
-              ctx.globalCompositeOperation = 'lighter';
-              ctx.globalAlpha = 0.85;
-              ctx.drawImage(SL.glow('110,190,255', true), p.x - 60, p.y - 60, 120, 120);
-              ctx.globalCompositeOperation = 'source-over';
-              ctx.globalAlpha = 1;
+              // flat frost orb: pale disc, blue ring, spinning white snowflake
+              const pr = 24 + Math.sin(p.t * 10) * 2;
+              ctx.fillStyle = 'rgba(45,142,230,0.25)';
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, pr * 1.45, 0, TAU);
+              ctx.fill();
+              ctx.fillStyle = '#2d8ee6';
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, pr, 0, TAU);
+              ctx.fill();
               ctx.save();
               ctx.translate(p.x, p.y);
               ctx.rotate(p.t * 4);
@@ -603,7 +583,7 @@
         m.flash('210,245,255', 0.7);
         m.cam.shake(12);
         m.addEnt(new FreezeWave(f.x, f.onGround ? f.y : 0));
-        FX.ring(f.x, f.y, { r0: 20, r1: 600, life: 0.6, color: '220,248,255', w: 8, flat: 0.2 });
+        FX.ring(f.x, f.y, { r0: 20, r1: 600, life: 0.6, color: ICE, w: 6, flat: 0.2 });
         FX.decal(f.x, f.y, 300, 'frost', 12);
         m.grade.tint = '150,210,255';
         m.gradeT.tintA = 0.45;
@@ -642,7 +622,7 @@
         m.gradeT.tintA = 0.7;
         m.gradeT.dark = 0.25;
         m.flash('255,255,255', 0.5);
-        m.announce('TIME  FREEZE', { size: 54, life: 1.3, y: 140, grad: [[0, '#ffffff'], [1, '#8fdcff']] });
+        m.announce('TIME  FREEZE', { size: 54, life: 1.3, y: 140, grad: [[0, '#ffffff'], [1, '#2d8ee6']] });
       }
       const fl = ft - 0.35;
       if (fl < 1.4) {
@@ -706,7 +686,7 @@
         m.impact(o.x, o.y - 70, 0.15);
         m.flash('235,250,255', 0.95);
         FX.iceBurst(o.x, o.y - 90, 90, 900, 2);
-        FX.ring(o.x, o.y - 80, { r0: 20, r1: 380, life: 0.55, color: '220,248,255', w: 12 });
+        FX.ring(o.x, o.y - 80, { r0: 20, r1: 380, life: 0.55, color: ICE, w: 8 });
         FX.ring(o.x, o.y, { r0: 20, r1: 420, life: 0.6, color: ICE, w: 8, flat: 0.2 });
         m.gradeT.sat = 0;
         m.gradeT.tintA = 0;
@@ -773,15 +753,13 @@
     title: 'The Frozen Edge',
     kanji: '氷',
     element: 'ice',
-    elementRGB: '120,205,255',
-    ghostColor: 'rgb(110,200,255)',
-    trailRGB: '120,210,255',
-    trailCore: '240,252,255',
+    elementRGB: '45,142,230',
+    ghostColor: 'rgb(45,142,230)',
+    trailRGB: '45,142,230',
     bio: 'A silent swordsman from the Frozen North who speaks only through his blade. He entered the tournament for one reason — the Heart of Legends.',
-    style: { body: '#0a1628', bodyBack: '#142645', rim: '#86ddff', rimBack: '#3f7fb2', eye: '#f0fdff', eyeRGB: '170,235,255', glowRGB: '90,180,255', width: 5.0 },
-    colors: { main: '#3fa9ff', light: '#c4f2ff', dark: '#0b2a6b' },
+    style: { color: '#2d8ee6', colorBack: '#2272bf', glowRGB: '45,142,230', width: 6.2 },
+    colors: { main: '#2d8ee6', light: '#cfe6fb', dark: '#174f87' },
     stats: { hp: 1000, speed: 400, jump: 980 },
-    scarf: { n: 13, seg: 8, w: 7, c1: '#e8fbff', c2: 'rgba(90,170,255,0.2)', rim: 'rgba(10,40,90,0.6)', lift: 0.55 },
     blade: { len: 54, ang: 1.35 },
     ai: { range: [190, 480], abilityRate: 1.15, retreat: 0.55 },
     bounce: 4,
@@ -792,15 +770,12 @@
     ultimate,
     K,
     decor: {
-      back(ctx, pup, J, alpha) { if (pup.scarf) pup.scarf.draw(ctx, J.s, alpha); },
-      hair(ctx, pup, J, alpha) { SL.drawCrystalHair(ctx, pup, J, alpha); },
       weapon(ctx, pup, J, alpha) { SL.drawIceBlade(ctx, pup, J, alpha); },
     },
     ambient(f, dt) {
       const p = f.pup, J = p.J;
       if (f.state !== 'intro' && f.state !== 'ult' && p.bladeA < 1) p.bladeA = Math.min(1, p.bladeA + dt * 3);
       if (Math.random() < dt * 8 && p.bladeA > 0.5) FX.add({ type: 'frost', x: U.lerp(J.hF.x, J.tip.x, Math.random()), y: U.lerp(J.hF.y, J.tip.y, Math.random()), vy: U.rand(-30, 10), life: 0.5, size: 5, size1: 1 });
-      if (Math.random() < dt * 3) FX.add({ type: 'flake', x: J.head.x + U.rand(-20, 20), y: J.head.y + U.rand(-20, 0), vx: -f.facing * 30, vy: 20, life: 1.2, size: 1.5, color: '230,248,255', add: false });
     },
     dashFx(f) { FX.iceBurst(f.x, f.y - 50, 8, 200, 0.6); },
     dashTrail(f) { FX.add({ type: 'frost', x: f.x + U.rand(-15, 15), y: f.y - U.rand(20, 100), vx: -f.d.dir * 150, life: 0.3, size: 10, size1: 2 }); },
@@ -819,7 +794,7 @@
       SL.copyPose(tmp, t < 0.4 ? K.idle : K.victory);
       tmp[1] += Math.sin(t * 1.5) * 0.04;
       if (f.at(0.4)) { Au().play('block'); FX.frostMist(f.x, f.y - 60, 14, 40); }
-      if (Math.random() < 0.3) FX.add({ type: 'flake', x: f.x + U.rand(-120, 120), y: f.y - U.rand(150, 260), vx: U.rand(-20, 20), vy: U.rand(40, 90), life: 3, size: U.rand(1.5, 3), color: '235,248,255', add: false });
+      if (Math.random() < 0.3) FX.add({ type: 'flake', x: f.x + U.rand(-120, 120), y: f.y - U.rand(150, 260), vx: U.rand(-20, 20), vy: U.rand(40, 90), life: 3, size: U.rand(1.5, 3), color: '120,180,230', add: false });
     },
   };
 

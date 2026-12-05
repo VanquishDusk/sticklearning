@@ -67,18 +67,28 @@
     ctx.fillRect(x - 86 * s, y - 114 * s, 172 * s, 9 * s);
     ctx.fillRect(x - 40 * s, y - 8 * s, 80 * s, 8 * s);
     if (fire > 0) {
-      ctx.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < 9; i++) {
-        const n = U.noise(t * 5 + i * 2.1);
-        const fx = x + (i - 4) * 14 * s + n * 8 * s;
-        const h = (60 + 70 * Math.sin(i * 1.3) * Math.sin(i * 1.3)) * s * fire * (0.8 + 0.3 * n);
-        ctx.globalAlpha = 0.8;
-        ctx.drawImage(SL.glow(i % 3 === 0 ? '255,230,140' : '255,110,30', i % 3 === 0), fx - 30 * s, y - 112 * s - h, 60 * s, h + 30 * s);
+      // flat warm light pool + layered cartoon flames
+      ctx.fillStyle = 'rgba(255,150,60,' + 0.16 * fire + ')';
+      ctx.beginPath();
+      ctx.arc(x, y - 150 * s, 220 * s * (0.6 + 0.4 * fire), 0, Math.PI * 2);
+      ctx.fill();
+      const cols = ['#e8481a', '#ff9a1f', '#ffe878'];
+      for (let L = 0; L < 3; L++) {
+        ctx.fillStyle = cols[L];
+        const k = 1 - L * 0.28;
+        ctx.beginPath();
+        ctx.moveTo(x - 76 * s * k, y - 108 * s);
+        for (let i = 0; i <= 8; i++) {
+          const n = U.noise(t * 5 + i * 2.1 + L);
+          const fx = x + (i - 4) * 19 * s * k;
+          const h = (60 + 70 * Math.sin(i * 1.3) * Math.sin(i * 1.3)) * s * fire * (0.8 + 0.3 * n) * k;
+          ctx.lineTo(fx - 7 * s * k, y - 108 * s - h * 0.4);
+          ctx.lineTo(fx + n * 6 * s, y - 108 * s - h);
+        }
+        ctx.lineTo(x + 76 * s * k, y - 108 * s);
+        ctx.closePath();
+        ctx.fill();
       }
-      ctx.globalAlpha = 0.55 * fire;
-      ctx.drawImage(SL.glow('255,140,50', false), x - 260 * s, y - 380 * s, 520 * s, 520 * s);
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'source-over';
     }
   }
 

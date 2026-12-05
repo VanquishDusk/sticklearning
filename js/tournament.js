@@ -1,76 +1,40 @@
-/* Stick Legends — tournament bracket (works for any roster size) */
+/* Stick Legends — auto-built tournament bracket (works for any roster size).
+   Every fighter in SL.Roster is entered automatically; when the roster is not a power of two,
+   some fighters get a BYE straight into the next round. */
 (function () {
   'use strict';
   const SL = window.SL, U = SL.U, UI = SL.UI;
-
-  /**
-   * Shadow fighters are mirror copies used to fill empty bracket slots while the
-   * roster is small. Add more fighters to SL.Roster and they disappear naturally.
-   */
-  SL.makeShadow = function (def) {
-    const d = Object.assign({}, def);
-    d.id = 'shadow-' + def.id;
-    d.name = 'SHADOW ' + def.name;
-    d.title = 'Echo of ' + def.name.charAt(0) + def.name.slice(1).toLowerCase();
-    d.shadow = true;
-    d.base = def;
-    d.bio = 'A living echo of ' + def.name + ', born from the arena\'s memory of every battle fought there. It knows every move — and has no mercy.';
-    d.style = Object.assign({}, def.style, { body: '#07050c', bodyBack: '#120c1a', rim: '#b26bff', rimBack: '#5c2f8a', eye: '#ff6a9a', eyeRGB: '255,90,150', glowRGB: '150,70,255' });
-    d.colors = { main: '#9b5cff', light: '#e2c8ff', dark: '#24103f' };
-    d.scarf = def.scarf ? Object.assign({}, def.scarf, { c1: '#2a1040', c2: 'rgba(170,90,255,0.25)', rim: 'rgba(200,140,255,0.5)' }) : null;
-    d.ghostColor = 'rgb(160,90,255)';
-    d.ending = null;
-    return d;
-  };
+  const INK = SL.INK;
 
   const ARENA_ORDER = ['caldera', 'glacier'];
 
   class Tournament {
-    /** o: { player: def | null (spectate), level } */
-    constructor(o) {
-      this.player = o.player || null;
-      this.level = o.level || 'normal';
-      const roster = SL.Roster.slice();
-      let size = 4;
+    constructor() {
+      const roster = U.shuffle(SL.Roster.slice());
+      let size = 2;
       while (size < roster.length) size *= 2;
-      const entrants = U.shuffle(roster.slice());
-      const pool = U.shuffle(roster.slice());
+      const pairs = size / 2, fights = roster.length - pairs; // first-round matches that are real fights
+      const first = [];
       let k = 0;
-      while (entrants.length < size) entrants.push(SL.makeShadow(pool[k++ % pool.length]));
-      // spread the shadows so that two real fighters (if any) do not both face shadows of themselves
-      const reals = entrants.filter((d) => !d.shadow), shadows = entrants.filter((d) => d.shadow);
-      // the player always fights in the first match of the bracket
-      if (this.player && reals.indexOf(this.player) > 0) {
-        reals.splice(reals.indexOf(this.player), 1);
-        reals.unshift(this.player);
+      for (let i = 0; i < pairs; i++) {
+        const a = roster[k++];
+        const b = i < fights ? roster[k++] : null;
+        first.push({ a, b });
       }
-      const seeded = [];
-      while (reals.length || shadows.length) {
-        const r = reals.shift();
-        if (r) {
-          seeded.push(r);
-          // prefer a shadow of somebody else as first opponent
-          let si = shadows.findIndex((s) => s.base !== r);
-          if (si < 0) si = 0;
-          const s = shadows.splice(si, 1)[0] || reals.shift();
-          if (s) seeded.push(s);
-        } else seeded.push(shadows.shift());
-      }
+      // spread the byes through the bracket instead of bunching them on one side
+      const order = U.shuffle(first.slice());
       this.size = size;
       this.R = Math.log2(size);
-      this.rounds = [];
-      const first = [];
-      for (let i = 0; i < size; i += 2) first.push({ r: 0, i: i / 2, a: seeded[i], b: seeded[i + 1], w: null });
-      this.rounds.push(first);
+      this.rounds = [order.map((p, i) => ({ r: 0, i, a: p.a, b: p.b, w: null, bye: !p.b }))];
       for (let r = 1; r < this.R; r++) {
         const n = size >> (r + 1), arr = [];
         for (let i = 0; i < n; i++) arr.push({ r, i, a: null, b: null, w: null });
         this.rounds.push(arr);
       }
-      this.eliminated = false;
       this.champion = null;
-      this.arenaPick = 0;
+      for (const m of this.rounds[0]) if (m.bye) this.record(m, m.a, { bye: true });
     }
+    get entrants() { return this.rounds[0].reduce((n, m) => n + (m.b ? 2 : 1), 0); }
     roundName(r) {
       const left = this.R - r;
       if (left === 1) return 'GRAND FINAL';
@@ -88,23 +52,17 @@
       for (const round of this.rounds) for (const m of round) if (!m.w && m.a && m.b) return m;
       return null;
     }
-    isPlayer(d) { return !!d && !!this.player && d === this.player && !this.eliminated; }
-    involvesPlayer(m) { return this.isPlayer(m.a) || this.isPlayer(m.b); }
     record(m, w, info) {
       m.w = w;
       m.info = info || null;
-      const loser = w === m.a ? m.b : m.a;
-      if (this.player && loser === this.player) this.eliminated = true;
       if (m.r + 1 < this.R) {
         const nx = this.rounds[m.r + 1][m.i >> 1];
         if (m.i % 2 === 0) nx.a = w; else nx.b = w;
       } else this.champion = w;
     }
-    /** resolve a CPU-only match without watching it */
+    /** resolve a match instantly without watching it */
     simulate(m) {
-      // real fighters are slightly favoured over shadows
-      const pa = (m.a.shadow ? 0.42 : 0.5) / ((m.a.shadow ? 0.42 : 0.5) + (m.b.shadow ? 0.42 : 0.5));
-      const w = Math.random() < pa ? m.a : m.b;
+      const w = Math.random() < 0.5 ? m.a : m.b;
       this.record(m, w, { sim: true, hp: U.randi(8, 70), ult: Math.random() < 0.6 });
       return w;
     }
@@ -113,10 +71,10 @@
     // ---------------- drawing ----------------
     /** draw the bracket. hi = match to highlight */
     draw(ctx, t, hi) {
-      const R = this.R, half = this.size / 2;
-      const top = 196, bottom = 556;
+      const R = this.R;
+      const top = 200, bottom = 540;
       const colW = R > 2 ? 150 : 210;
-      const slotY = (r, j, n) => top + ((j + 0.5) / n) * (bottom - top);
+      const slotY = (j, n) => top + ((j + 0.5) / n) * (bottom - top);
       const lines = [];
       const boxes = [];
       for (let r = 0; r < R - 1; r++) {
@@ -124,19 +82,19 @@
         for (const m of round) {
           const side = m.i < n ? 0 : 1, j = side ? m.i - n : m.i;
           const x = side ? 1130 - r * colW : 150 + r * colW;
-          const y = slotY(r, j, n);
-          boxes.push({ m, x, y, side });
-          // connector to the next round
-          const nx = r + 1 < R - 1 ? (side ? 1130 - (r + 1) * colW : 150 + (r + 1) * colW) : 640;
-          const ny = r + 1 < R - 1 ? slotY(r + 1, j >> 1, n / 2) : 375;
-          lines.push({ x0: x + (side ? -95 : 95), y0: y, x1: nx + (side ? 95 : -95) * (r + 1 < R - 1 ? 1 : 1.25), y1: ny, lit: !!m.w, col: m.w ? m.w.colors.main : null });
+          const y = slotY(j, n);
+          boxes.push({ m, x, y });
+          const last = r + 1 >= R - 1;
+          const nx = last ? 640 : side ? 1130 - (r + 1) * colW : 150 + (r + 1) * colW;
+          const ny = last ? 390 : slotY(j >> 1, n / 2);
+          lines.push({ x0: x + (side ? -95 : 95), y0: y, x1: nx + (side ? 95 : -95) * (last ? 1.25 : 1), y1: ny, col: m.w ? m.w.colors.main : null });
         }
       }
-      // connectors
+      ctx.lineJoin = 'round';
       for (const L of lines) {
         const mx = (L.x0 + L.x1) / 2;
-        ctx.strokeStyle = L.lit ? L.col : 'rgba(255,255,255,0.22)';
-        ctx.lineWidth = L.lit ? 4 : 2;
+        ctx.strokeStyle = L.col || '#c9c2b6';
+        ctx.lineWidth = L.col ? 4 : 2.5;
         ctx.beginPath();
         ctx.moveTo(L.x0, L.y0);
         ctx.lineTo(mx, L.y0);
@@ -145,94 +103,119 @@
         ctx.stroke();
       }
       for (const b of boxes) this.drawMatch(ctx, b.m, b.x, b.y, t, b.m === hi);
-      // final
       const fm = this.rounds[R - 1][0];
       this.drawFinal(ctx, fm, t, fm === hi);
-      // round labels
       ctx.font = '700 16px ' + UI.FONT2;
       ctx.textAlign = 'center';
-      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.fillStyle = '#8e897f';
       for (let r = 0; r < R - 1; r++) {
-        ctx.fillText(this.roundName(r), 150 + r * colW, top - 34);
-        ctx.fillText(this.roundName(r), 1130 - r * colW, top - 34);
+        ctx.fillText(this.roundName(r), 150 + r * colW, top - 40);
+        ctx.fillText(this.roundName(r), 1130 - r * colW, top - 40);
       }
     }
-    drawEntry(ctx, d, x, y, w, state, t, align) {
-      // state: 'win' | 'lose' | 'pending' | 'empty'
-      const h = 44;
-      const fill = state === 'win' ? 'rgba(255,255,255,0.16)' : 'rgba(10,6,20,0.78)';
-      UI.slant(ctx, x - w / 2, y - h / 2, w, h, 10, fill, state === 'win' ? '#fff' : 'rgba(255,255,255,0.25)', state === 'win' ? 2.5 : 1.5);
-      if (!d) {
-        ctx.font = 'italic 24px ' + UI.FONT;
+    drawEntry(ctx, d, x, y, w, state, t) {
+      // state: 'win' | 'lose' | 'pending' | 'empty' | 'bye'
+      const h = 42;
+      const L = x - w / 2;
+      UI.slant(ctx, L, y - h / 2, w, h, 9, state === 'empty' || state === 'bye' ? 'rgba(255,255,255,0.5)' : '#fff', state === 'win' ? INK : '#a9a39a', state === 'win' ? 3.5 : 2);
+      if (state === 'win') UI.slant(ctx, L + 2, y - h / 2 + 2, 12, h - 4, 4, d.colors.main);
+      if (!d || state === 'bye') {
+        ctx.font = 'italic 20px ' + UI.FONT;
         ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(255,255,255,0.3)';
-        ctx.fillText('? ? ?', x, y + 8);
+        ctx.fillStyle = '#b9b4ab';
+        ctx.fillText(state === 'bye' ? 'BYE' : '? ? ?', x, y + 7);
         return;
       }
       ctx.globalAlpha = state === 'lose' ? 0.4 : 1;
-      UI.portrait(ctx, d, x - w / 2 + 28, y, 17, t, false);
+      UI.portrait(ctx, d, L + 32, y, 16, t, false);
       ctx.font = 'italic ' + (d.name.length > 10 ? 17 : 22) + 'px ' + UI.FONT;
       ctx.textAlign = 'left';
-      ctx.fillStyle = state === 'win' ? d.colors.light : '#fff';
-      ctx.fillText(d.name, x - w / 2 + 52, y + 7);
-      if (this.isPlayer(d) || (this.player === d)) {
-        ctx.font = '700 11px ' + UI.FONT2;
-        ctx.fillStyle = '#ffd36a';
-        ctx.fillText('YOU', x + w / 2 - 36, y - 10);
-      }
+      ctx.fillStyle = state === 'win' ? d.colors.main : INK;
+      ctx.fillText(d.name, L + 56, y + 7);
+      ctx.globalAlpha = 1;
       if (state === 'lose') {
-        ctx.strokeStyle = 'rgba(255,60,80,0.9)';
+        ctx.strokeStyle = '#d9362b';
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(x - w / 2 + 8, y + 4);
-        ctx.lineTo(x + w / 2 - 8, y - 4);
+        ctx.moveTo(L + 10, y + 4);
+        ctx.lineTo(L + w - 10, y - 4);
         ctx.stroke();
       }
-      ctx.globalAlpha = 1;
     }
     drawMatch(ctx, m, x, y, t, hi) {
       const w = 190;
-      if (hi) {
-        const p = 0.5 + 0.5 * Math.sin(t * 6);
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = 0.25 + 0.25 * p;
-        ctx.drawImage(SL.glow('255,200,90', false), x - 160, y - 90, 320, 180);
-        ctx.globalAlpha = 1;
-        ctx.globalCompositeOperation = 'source-over';
-      }
-      const st = (d) => (!m.w ? (d ? 'pending' : 'empty') : m.w === d ? 'win' : 'lose');
-      this.drawEntry(ctx, m.a, x, y - 26, w, st(m.a), t);
-      this.drawEntry(ctx, m.b, x, y + 26, w, st(m.b), t);
-      if (hi) {
-        ctx.font = 'italic 20px ' + UI.FONT;
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#ffd36a';
-        ctx.fillText('NEXT', x, y - 58);
-      }
+      if (hi) this.drawHi(ctx, x, y, w + 30, 120, t);
+      const st = (d) => (m.bye && !d ? 'bye' : !m.w ? (d ? 'pending' : 'empty') : m.w === d ? 'win' : 'lose');
+      this.drawEntry(ctx, m.a, x, y - 25, w, st(m.a), t);
+      this.drawEntry(ctx, m.b, x, y + 25, w, st(m.b), t);
+    }
+    /** dashed "up next" frame */
+    drawHi(ctx, x, y, w, h, t) {
+      ctx.save();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([10, 7]);
+      ctx.lineDashOffset = -t * 30;
+      ctx.strokeRect(x - w / 2, y - h / 2, w, h);
+      ctx.restore();
+      ctx.font = 'italic 20px ' + UI.FONT;
+      ctx.textAlign = 'center';
+      UI.slant(ctx, x - 36, y - h / 2 - 16, 72, 24, 6, INK);
+      ctx.fillStyle = '#fff';
+      ctx.fillText('NEXT', x, y - h / 2 + 3);
     }
     drawFinal(ctx, m, t, hi) {
-      const x = 640, y = 375;
-      // trophy
-      const ty = 235 + Math.sin(t * 2) * 5;
-      SL.Cine.heart(ctx, x, ty, 22, t, this.champion ? (this.champion.style.glowRGB || '255,200,90') : '255,200,90');
-      ctx.font = 'italic 34px ' + UI.FONT;
-      ctx.textAlign = 'center';
-      UI.title(ctx, this.champion ? 'CHAMPION' : 'GRAND FINAL', x, 312, 34, { grad: [[0, '#fff7c2'], [1, '#ffb02e']] });
-      if (hi) {
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = 0.25 + 0.25 * (0.5 + 0.5 * Math.sin(t * 6));
-        ctx.drawImage(SL.glow('255,200,90', false), x - 200, y - 110, 400, 260);
-        ctx.globalAlpha = 1;
-        ctx.globalCompositeOperation = 'source-over';
-      }
+      const x = 640, y = 390;
+      drawTrophy(ctx, x, 236 + Math.sin(t * 2) * 4, this.champion ? this.champion.colors.main : null);
+      UI.title(ctx, this.champion ? 'CHAMPION' : 'GRAND FINAL', x, 322, 34);
+      if (hi) this.drawHi(ctx, x, y + 40, 280, 160, t);
       const st = (d) => (!m.w ? (d ? 'pending' : 'empty') : m.w === d ? 'win' : 'lose');
       this.drawEntry(ctx, m.a, x, y, 230, st(m.a), t);
-      ctx.font = 'italic 30px ' + UI.FONT;
-      ctx.fillStyle = '#ffd36a';
+      ctx.font = 'italic 28px ' + UI.FONT;
+      ctx.fillStyle = INK;
       ctx.textAlign = 'center';
-      ctx.fillText('VS', x, y + 48);
+      ctx.fillText('VS', x, y + 50);
       this.drawEntry(ctx, m.b, x, y + 80, 230, st(m.b), t);
     }
   }
+
+  /** flat little trophy cup */
+  function drawTrophy(ctx, x, y, ribbon) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3;
+    // handles
+    ctx.beginPath();
+    ctx.arc(-24, -14, 11, Math.PI * 0.5, Math.PI * 1.5);
+    ctx.moveTo(24, -25);
+    ctx.arc(24, -14, 11, -Math.PI * 0.5, Math.PI * 0.5);
+    ctx.stroke();
+    // cup
+    ctx.beginPath();
+    ctx.moveTo(-26, -30);
+    ctx.lineTo(26, -30);
+    ctx.quadraticCurveTo(24, 6, 0, 10);
+    ctx.quadraticCurveTo(-24, 6, -26, -30);
+    ctx.closePath();
+    ctx.fillStyle = '#f2c14e';
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.rect(-4, 10, 8, 12);
+    ctx.rect(-18, 22, 36, 9);
+    ctx.fill();
+    ctx.stroke();
+    if (ribbon) {
+      ctx.fillStyle = ribbon;
+      ctx.beginPath();
+      ctx.arc(0, -12, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   SL.Tournament = Tournament;
 })();

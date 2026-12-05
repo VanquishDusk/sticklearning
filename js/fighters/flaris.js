@@ -61,16 +61,36 @@
         if (Math.random() < 0.3) FX.add({ type: 'ember', x: p.x, y: p.y, vx: U.rand(-80, 80) - p.vx * 0.2, vy: U.rand(-90, 30), life: 0.5, size: 2.5, color: '255,170,60' });
       },
       render(ctx, p) {
-        ctx.globalCompositeOperation = 'lighter';
-        const r = p.r * 3.4;
-        ctx.globalAlpha = 0.9;
-        ctx.drawImage(SL.glow('255,120,30', true), p.x - r, p.y - r, r * 2, r * 2);
-        for (let i = 0; i < 3; i++) {
-          const a = p.t * 18 + i * 2.1, rr = p.r * 0.9;
-          ctx.drawImage(SL.glow('255,200,80', false), p.x + Math.cos(a) * rr * 0.6 - rr, p.y + Math.sin(a) * rr * 0.6 - rr, rr * 2, rr * 2);
-        }
-        ctx.globalAlpha = 1;
-        ctx.globalCompositeOperation = 'source-over';
+        // flat cartoon fireball: teardrop tail + layered discs
+        const r = p.r * 1.25, a = Math.atan2(p.vy, p.vx);
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(a);
+        const wob = Math.sin(p.t * 40) * 0.12;
+        ctx.fillStyle = '#e8481a';
+        ctx.beginPath();
+        ctx.moveTo(-r * (3.2 + wob), 0);
+        ctx.quadraticCurveTo(-r * 0.8, -r * 1.4, r, -r * 0.2);
+        ctx.arc(0, 0, r * 1.05, -0.2, 0.2 + Math.PI * 0.0, false);
+        ctx.quadraticCurveTo(-r * 0.8, r * 1.4, -r * (3.2 + wob), 0);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 1.05, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = '#ff9a1f';
+        ctx.beginPath();
+        ctx.moveTo(-r * 2.1, 0);
+        ctx.quadraticCurveTo(-r * 0.6, -r * 0.95, r * 0.4, 0);
+        ctx.quadraticCurveTo(-r * 0.6, r * 0.95, -r * 2.1, 0);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.75, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = '#ffe878';
+        ctx.beginPath();
+        ctx.arc(r * 0.15, 0, r * 0.42, 0, TAU);
+        ctx.fill();
+        ctx.restore();
       },
       onDie(p, m, why) {
         FX.fireBurst(p.x, p.y, 14, 220, 0.8);
@@ -95,55 +115,69 @@
       },
       draw(ctx) {
         const k = 1 - this.t / this.life;
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = 0.6 * k;
-        ctx.drawImage(SL.glow('255,90,20', false), this.x - 60, this.y - 30, 120, 50);
+        // flat licking flames along the floor
+        ctx.globalAlpha = Math.min(1, k * 1.6);
+        const cols = ['#e8481a', '#ff9a1f', '#ffe878'];
+        for (let L = 0; L < 3; L++) {
+          ctx.fillStyle = cols[L];
+          const sc = 1 - L * 0.3;
+          ctx.beginPath();
+          ctx.moveTo(this.x - 40 * sc, this.y);
+          for (let i = 0; i <= 6; i++) {
+            const fx = this.x - 40 * sc + (i / 6) * 80 * sc;
+            const h = (14 + 10 * Math.sin(this.t * 16 + i * 1.7 + L)) * sc * (0.4 + 0.6 * k);
+            ctx.lineTo(fx - 4 * sc, this.y - h);
+            ctx.lineTo(fx + 4 * sc, this.y - h * 0.35);
+          }
+          ctx.lineTo(this.x + 40 * sc, this.y);
+          ctx.closePath();
+          ctx.fill();
+        }
         ctx.globalAlpha = 1;
-        ctx.globalCompositeOperation = 'source-over';
       },
     };
     m.addEnt(e);
     m.addHitbox({ owner: f, x, y: (y || 0) - 22, hw: 34, hh: 22, life, multi: 0.5, dmg: 6, kb: [0, 0], chip: true, burn: 1.5, element: 'fire', kbDir: 'away' });
   }
 
-  /** phoenix wings drawn around a point (additive fire) */
+  /** phoenix wings drawn around a point (flat layered flame shapes) */
+  function wingPath(ctx, L, s) {
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(L * 0.3 * s, -L * 0.55 * s, L * 0.75 * s, -L * 0.62 * s);
+    ctx.lineTo(L * s, -L * 0.5 * s);
+    const f = [[0.9, -0.22], [0.86, -0.38], [0.76, -0.06], [0.68, -0.24], [0.58, 0.08], [0.5, -0.12], [0.38, 0.14], [0.28, -0.02], [0.12, 0.16]];
+    for (const p of f) ctx.lineTo(L * p[0] * s, L * p[1] * s);
+    ctx.closePath();
+  }
   function drawWings(ctx, x, y, L, flap, alpha, sweep) {
     ctx.save();
     ctx.translate(x, y);
-    ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = alpha;
-    for (const side of [-1, 1]) {
-      ctx.save();
-      ctx.scale(side, 1);
-      ctx.rotate(-flap - sweep * 0.9);
-      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, L);
-      g.addColorStop(0, 'rgba(255,255,220,0.95)');
-      g.addColorStop(0.25, 'rgba(255,200,70,0.85)');
-      g.addColorStop(0.6, 'rgba(255,100,20,0.6)');
-      g.addColorStop(1, 'rgba(200,20,10,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(L * 0.3, -L * 0.55, L * 0.75, -L * 0.62);
-      ctx.lineTo(L, -L * 0.5);
-      const f = [[0.9, -0.22], [0.86, -0.38], [0.76, -0.06], [0.68, -0.24], [0.58, 0.08], [0.5, -0.12], [0.38, 0.14], [0.28, -0.02], [0.12, 0.16]];
-      for (const p of f) ctx.lineTo(L * p[0], L * p[1]);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    }
-    // tail plumes
+    // tail plumes (behind the wings)
     ctx.lineCap = 'round';
     for (let i = -1; i <= 1; i++) {
-      const g = ctx.createLinearGradient(0, 0, 0, L * 0.9);
-      g.addColorStop(0, 'rgba(255,220,120,0.8)');
-      g.addColorStop(1, 'rgba(255,60,10,0)');
-      ctx.strokeStyle = g;
-      ctx.lineWidth = L * 0.07;
+      ctx.strokeStyle = i ? '#e8481a' : '#ff9a1f';
+      ctx.lineWidth = L * 0.06;
       ctx.beginPath();
       ctx.moveTo(0, L * 0.1);
       ctx.quadraticCurveTo(i * L * 0.25 + Math.sin(flap * 3 + i) * 10, L * 0.5, i * L * 0.18, L * 0.95);
       ctx.stroke();
+    }
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.scale(side, 1);
+      ctx.rotate(-flap - sweep * 0.9);
+      ctx.fillStyle = '#e8481a';
+      wingPath(ctx, L, 1);
+      ctx.fill();
+      ctx.fillStyle = '#ff9a1f';
+      wingPath(ctx, L, 0.72);
+      ctx.fill();
+      ctx.fillStyle = '#ffe878';
+      wingPath(ctx, L, 0.42);
+      ctx.fill();
+      ctx.restore();
     }
     ctx.restore();
   }
@@ -511,28 +545,42 @@
     }
     draw(ctx, m) {
       const t = this.t;
-      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalCompositeOperation = 'source-over';
       if (t < 0.55) {
+        // warning: dashed ink ellipse + flickering orange marker
         const pulse = 0.6 + 0.4 * Math.sin(t * 40);
-        ctx.globalAlpha = 0.7 * pulse;
-        ctx.drawImage(SL.glow('255,110,30', false), this.x - 90, -30, 180, 50);
-        ctx.strokeStyle = 'rgba(255,180,80,' + pulse + ')';
-        ctx.lineWidth = 3;
+        const rw = 70 * Math.min(1, t * 4);
+        ctx.fillStyle = 'rgba(242,106,27,' + 0.35 * pulse + ')';
         ctx.beginPath();
-        ctx.ellipse(this.x, 4, 70 * Math.min(1, t * 4), 12, 0, 0, TAU);
+        ctx.ellipse(this.x, 4, rw, 12, 0, 0, TAU);
+        ctx.fill();
+        ctx.strokeStyle = '#e8481a';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([10, 8]);
+        ctx.lineDashOffset = -t * 60;
         ctx.stroke();
+        ctx.setLineDash([]);
       } else if (t < 1.4) {
         const k = U.clamp(1 - (t - 0.55) / 0.85, 0, 1);
         const w = 70 * k + 10, h = 640 * Math.min(1, (t - 0.55) * 8);
-        const g = ctx.createLinearGradient(this.x - w, 0, this.x + w, 0);
-        g.addColorStop(0, 'rgba(255,60,10,0)');
-        g.addColorStop(0.3, 'rgba(255,140,40,' + 0.7 * k + ')');
-        g.addColorStop(0.5, 'rgba(255,250,210,' + 0.95 * k + ')');
-        g.addColorStop(0.7, 'rgba(255,140,40,' + 0.7 * k + ')');
-        g.addColorStop(1, 'rgba(255,60,10,0)');
-        ctx.fillStyle = g;
-        ctx.globalAlpha = 1;
-        ctx.fillRect(this.x - w, -h, w * 2, h);
+        const cols = ['#e8481a', '#ff9a1f', '#ffe878'];
+        for (let L = 0; L < 3; L++) {
+          const ww = w * (1 - L * 0.32);
+          ctx.fillStyle = cols[L];
+          ctx.beginPath();
+          ctx.moveTo(this.x - ww, 0);
+          for (let i = 0; i <= 8; i++) {
+            const yy = -(i / 8) * h;
+            ctx.lineTo(this.x - ww + Math.sin(t * 30 + i * 1.3 + L) * 6, yy);
+          }
+          ctx.lineTo(this.x + ww + Math.sin(t * 28 + L) * 6, -h);
+          for (let i = 8; i >= 0; i--) {
+            const yy = -(i / 8) * h;
+            ctx.lineTo(this.x + ww + Math.sin(t * 30 + i * 1.7 + L) * 6, yy);
+          }
+          ctx.closePath();
+          ctx.fill();
+        }
       }
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
@@ -782,15 +830,13 @@
     title: 'The Blazing Fist',
     kanji: '炎',
     element: 'fire',
-    elementRGB: '255,130,40',
-    ghostColor: 'rgb(255,120,40)',
-    trailRGB: '255,130,40',
-    trailCore: '255,240,190',
+    elementRGB: '242,106,27',
+    ghostColor: 'rgb(242,106,27)',
+    trailRGB: '242,106,27',
     bio: 'A hot-blooded brawler from Ember Village whose fists burn hotter than the volcano he grew up beside. He fights for the people back home — and for the roar of a crowd.',
-    style: { body: '#1d0c08', bodyBack: '#2c140c', rim: '#ff7a2a', rimBack: '#b9461c', eye: '#fff4b8', eyeRGB: '255,210,90', glowRGB: '255,110,30', width: 5.2 },
-    colors: { main: '#ff6a1f', light: '#ffc15a', dark: '#7a1a08' },
+    style: { color: '#f26a1b', colorBack: '#d4540f', glowRGB: '242,106,27', width: 6.2 },
+    colors: { main: '#f26a1b', light: '#ffd9a8', dark: '#9a3a0c' },
     stats: { hp: 1000, speed: 420, jump: 1000 },
-    scarf: { n: 11, seg: 8, w: 7, c1: '#ff3d1f', c2: 'rgba(255,190,60,0.2)', rim: 'rgba(60,8,0,0.6)', lift: 0.6 },
     ai: { range: [50, 260], abilityRate: 1.0, retreat: 0.15 },
     bounce: 7,
     poses: { idle: K.idle, cutin: K.cutin, charge: K.charge, portrait: K.portrait, runArms: [0.5, 1.9, 0.2, 2.0] },
@@ -800,27 +846,9 @@
     ultimate,
     K,
     drawWings,
-    decor: {
-      back(ctx, pup, J, alpha) {
-        if (pup.scarf) pup.scarf.draw(ctx, J.s, alpha);
-      },
-      hair(ctx, pup, J, alpha) {
-        SL.drawFlameHair(ctx, pup, J, alpha, 1 + (pup.glow > 0.7 ? 0.25 : 0));
-      },
-      front(ctx, pup, J, alpha) {
-        ctx.globalCompositeOperation = 'lighter';
-        const fl = 0.75 + 0.25 * Math.sin(pup.t * 23);
-        ctx.globalAlpha = alpha * 0.85 * fl;
-        const r = 14 * J.s;
-        ctx.drawImage(SL.glow('255,140,40', true), J.hF.x - r, J.hF.y - r, r * 2, r * 2);
-        ctx.drawImage(SL.glow('255,140,40', true), J.hB.x - r * 0.8, J.hB.y - r * 0.8, r * 1.6, r * 1.6);
-        ctx.globalAlpha = 1;
-        ctx.globalCompositeOperation = 'source-over';
-      },
-    },
+    decor: {},
     ambient(f, dt) {
       const J = f.pup.J;
-      if (Math.random() < dt * 7) FX.add({ type: 'ember', x: J.head.x + U.rand(-8, 8), y: J.head.y - 10, vx: -f.facing * U.rand(20, 80), vy: U.rand(-120, -50), life: U.rand(0.5, 1), size: U.rand(1.5, 3), color: '255,160,60' });
       if (Math.random() < dt * 6) FX.flame(J.hF.x, J.hF.y, 0.5, 0, -30);
       if (f.state === 'run' && Math.random() < dt * 20) FX.add({ type: 'fire', x: f.x - f.facing * 10, y: f.y - 3, vx: -f.facing * 60, vy: -50, life: 0.3, size: 8, size1: 2, layer: 0 });
     },

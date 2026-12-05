@@ -655,7 +655,7 @@
       ctx.save();
       if (this.hitShake > 0) ctx.translate(U.rand(-3, 3), U.rand(-2, 2));
       if (this.ghosts.length) {
-        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalCompositeOperation = 'source-over';
         for (const g of this.ghosts) SL.drawSil(ctx, g.J, this.def.ghostColor, 4, 0.5 * (1 - g.t / 0.24), !!this.def.blade);
         ctx.globalCompositeOperation = 'source-over';
       }
@@ -678,11 +678,7 @@
     }
     x0 -= 16; x1 += 16; y0 -= 22; y1 += 6;
     const cx = (x0 + x1) / 2;
-    const g = ctx.createLinearGradient(x0, y0, x1, y1);
-    g.addColorStop(0, 'rgba(220,248,255,0.55)');
-    g.addColorStop(0.5, 'rgba(140,210,255,0.35)');
-    g.addColorStop(1, 'rgba(80,160,240,0.55)');
-    ctx.fillStyle = g;
+    ctx.fillStyle = 'rgba(190,226,250,0.72)';
     ctx.beginPath();
     ctx.moveTo(x0, y1);
     ctx.lineTo(x0 - 4, y0 + 20);
@@ -692,11 +688,12 @@
     ctx.lineTo(x1, y1);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#3d8fd4';
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = 'round';
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(x0 + 8, y0 + 30); ctx.lineTo(cx - 4, y0 + 14);
     ctx.moveTo(x1 - 6, y1 - 20); ctx.lineTo(x1 - 18, y0 + 40);
@@ -707,7 +704,7 @@
     const cx = f.x + f.facing * 26, cy = f.y - 56;
     const a = f.state === 'blockstun' ? 0.9 : 0.45 + 0.1 * Math.sin(f.m.t * 10);
     ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = 'source-over';
     ctx.translate(cx, cy);
     ctx.scale(f.facing, 1);
     ctx.globalAlpha = a;
@@ -723,21 +720,6 @@
     ctx.arc(-20, 0, 44, 1.0, -1.0, true);
     ctx.closePath();
     ctx.fill();
-    // hex pattern
-    ctx.globalAlpha = a * 0.6;
-    ctx.lineWidth = 1;
-    for (let i = -3; i <= 3; i++) {
-      const ang = i * 0.28;
-      const x = -20 + Math.cos(ang) * 51, y = Math.sin(ang) * 51;
-      ctx.beginPath();
-      for (let k = 0; k < 6; k++) {
-        const aa = (k / 6) * Math.PI * 2;
-        const px = x + Math.cos(aa) * 6, py = y + Math.sin(aa) * 6;
-        if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.stroke();
-    }
     ctx.restore();
   }
 
@@ -810,21 +792,4 @@
   }
   SL.Projectile = Projectile;
 
-  // ---------------------------------------------------------------
-  /** Keyboard/touch driven controller */
-  class HumanController {
-    constructor(f) { this.f = f; }
-    update() {
-      const I = SL.Input, inp = this.f.in;
-      inp.mx = (I.held('right') ? 1 : 0) - (I.held('left') ? 1 : 0);
-      inp.down = I.held('down');
-      inp.jump = I.hit('jump');
-      inp.attack = I.hit('attack');
-      inp.dash = I.hit('dash');
-      inp.ult = I.hit('ult');
-      inp.ab = -1;
-      for (let i = 0; i < 5; i++) if (I.hit('ab' + i)) inp.ab = i;
-    }
-  }
-  SL.HumanController = HumanController;
 })();

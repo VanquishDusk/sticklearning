@@ -107,7 +107,7 @@
       C.fx(ctx);
       ctx.restore();
       C.fall(ctx, S.snow, 1 / 60, t);
-      if (S.flash) C.wash(ctx, '230,248,255', S.flash * 0.6, 'lighter');
+      if (S.flash) C.wash(ctx, '230,248,255', S.flash * 0.6);
       Art.vignette(ctx, 0.6);
     },
   });
@@ -211,7 +211,7 @@
       ctx.restore();
       C.fall(ctx, S.snowA, 1 / 60, t);
       C.fall(ctx, S.snowB, 1 / 60, t);
-      C.wash(ctx, '200,225,255', 0.12, 'lighter');
+      C.wash(ctx, '200,225,255', 0.12);
       Art.vignette(ctx, 0.7, '10,20,40');
     },
   });
@@ -256,12 +256,8 @@
   // the crystal prison around the sister: cracks (0..1) and shards when broken
   function drawPillar(ctx, x, y, cracks, t, glowK) {
     const w = 150, h = 330;
-    ctx.globalAlpha = 0.5;
-    const g = ctx.createLinearGradient(x - w, y - h, x + w, y);
-    g.addColorStop(0, 'rgba(235,252,255,0.8)');
-    g.addColorStop(0.5, 'rgba(120,200,255,0.35)');
-    g.addColorStop(1, 'rgba(60,140,230,0.8)');
-    ctx.fillStyle = g;
+    ctx.globalAlpha = 0.55;
+    ctx.fillStyle = '#bfe0f7';
     ctx.beginPath();
     ctx.moveTo(x - w / 2, y);
     ctx.lineTo(x - w / 2 - 12, y - h * 0.75);
@@ -282,9 +278,8 @@
     ctx.stroke();
     if (cracks > 0) {
       const r = U.rng(42);
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.strokeStyle = 'rgba(255,240,200,0.95)';
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#fff6d8';
+      ctx.lineWidth = 3;
       ctx.beginPath();
       for (let i = 0; i < 12; i++) {
         let px = x - 10 + (r() - 0.5) * 30, py = y - h * 0.48 + (r() - 0.5) * 40;
@@ -299,7 +294,6 @@
       }
       ctx.stroke();
       C.bloom(ctx, x - 10, y - h * 0.48, 140 + 260 * cracks, '255,240,210', 0.4 + 0.6 * cracks * glowK);
-      ctx.globalCompositeOperation = 'source-over';
     }
   }
 
@@ -360,11 +354,9 @@
       cave(ctx, t, S.warm);
       if (S.broken) {
         // light rays streaming through the ceiling
-        ctx.globalCompositeOperation = 'lighter';
         for (let i = 0; i < 6; i++) {
           C.spot(ctx, 200 + i * 180, -40, 0.25 + Math.sin(t * 0.6 + i) * 0.06, 800, 70, '255,225,190', 0.12 * S.warm);
         }
-        ctx.globalCompositeOperation = 'source-over';
       }
       const sh = S.flash > 0.6 ? (Math.random() - 0.5) * 16 * S.flash : 0;
       ctx.save();
@@ -443,10 +435,7 @@
       ctx.save();
       ctx.translate(480, 568);
       ctx.rotate(0.12);
-      const g = ctx.createLinearGradient(0, -110, 0, 0);
-      g.addColorStop(0, '#ffffff');
-      g.addColorStop(1, '#7fd0ff');
-      ctx.fillStyle = g;
+      ctx.fillStyle = '#dff1fd';
       ctx.beginPath();
       ctx.moveTo(-3, 0); ctx.lineTo(-3, -95); ctx.lineTo(0, -110); ctx.lineTo(4, -95); ctx.lineTo(4, 0);
       ctx.fill();
@@ -484,10 +473,7 @@
       ctx.fillRect(0, 560, 1280, 300);
       // the blade, planted point-down in fresh snow
       C.bloom(ctx, 640, 480, 120, BLUE, 0.35);
-      const g = ctx.createLinearGradient(0, 446, 0, 566);
-      g.addColorStop(0, '#ffffff');
-      g.addColorStop(1, '#7fd0ff');
-      ctx.fillStyle = g;
+      ctx.fillStyle = '#dff1fd';
       ctx.beginPath();
       ctx.moveTo(634, 446); ctx.lineTo(647, 446); ctx.lineTo(647, 566); ctx.lineTo(634, 566);
       ctx.fill();

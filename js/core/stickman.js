@@ -16,6 +16,7 @@
   // 13 bl   extra wrist twist for a held weapon (added to the fighter's base blade angle)
   // Limb angles are measured from straight DOWN, positive rotating toward the facing direction.
   const NP = 14;
+  const INK = (SL.INK = '#1c1b1f');
   const P = (SL.P = function (tor, hd, af0, af1, ab0, ab1, lf0, lf1, lb0, lb1, rot, bx, by, bl) {
     return [tor, hd, af0, af1, ab0, ab1, lf0, lf1, lb0, lb1, rot || 0, bx || 0, by || 0, bl || 0];
   });
@@ -183,15 +184,14 @@
       while (this.pts.length && this.pts[0].t > this.life) this.pts.shift();
     }
     clear() { this.pts.length = 0; }
-    draw(ctx, rgb, core) {
+    draw(ctx, rgb) {
       const P = this.pts;
       if (P.length < 2) return;
-      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = 'rgb(' + rgb + ')';
       for (let i = 1; i < P.length; i++) {
         const a = P[i - 1], b = P[i];
         const k = 1 - b.t / this.life;
-        ctx.globalAlpha = Math.max(0, k) * 0.55;
-        ctx.fillStyle = 'rgb(' + rgb + ')';
+        ctx.globalAlpha = Math.max(0, k) * 0.38;
         ctx.beginPath();
         ctx.moveTo(a.ax, a.ay);
         ctx.lineTo(a.bx, a.by);
@@ -200,20 +200,7 @@
         ctx.closePath();
         ctx.fill();
       }
-      ctx.strokeStyle = 'rgb(' + (core || '255,255,255') + ')';
-      ctx.lineCap = 'round';
-      for (let i = 1; i < P.length; i++) {
-        const a = P[i - 1], b = P[i];
-        const k = 1 - b.t / this.life;
-        ctx.globalAlpha = Math.max(0, k) * 0.9;
-        ctx.lineWidth = 3 * k + 0.5;
-        ctx.beginPath();
-        ctx.moveTo(a.bx, a.by);
-        ctx.lineTo(b.bx, b.by);
-        ctx.stroke();
-      }
       ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'source-over';
     }
   }
   SL.Trail = Trail;
@@ -252,7 +239,7 @@
     if (blade) { ctx.moveTo(J.hF.x, J.hF.y); ctx.lineTo(J.tip.x, J.tip.y); }
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(J.head.x, J.head.y, SK.head * s, 0, Math.PI * 2);
+    ctx.arc(J.head.x, J.head.y, (SK.head + Math.max(0, width - 6) * 0.5) * s, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
   };
@@ -387,78 +374,61 @@
       J.rot = rot;
     }
 
-    /** draw. o: {sil: color, alpha, noDecor} */
+    /** draw in flat old-school stickman style. o: {sil: color, alpha, noDecor} */
     draw(ctx, o) {
       o = o || {};
       const J = this.J, st = this.style, s = J.s;
       const alpha = (o.alpha === undefined ? 1 : o.alpha) * this.alpha;
       if (alpha <= 0.01) return;
+      const blade = !!this.def.blade && this.bladeA > 0.1;
       if (o.sil) {
-        SL.drawSil(ctx, J, o.sil, st.width + 1.5, alpha, !!this.def.blade && this.bladeA > 0.1);
+        SL.drawSil(ctx, J, o.sil, st.width, alpha, blade);
         return;
       }
       const decor = this.def.decor || {};
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       if (decor.back && !o.noDecor) decor.back(ctx, this, J, alpha);
-      // aura glow
-      if (this.glow > 0.01) {
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = Math.min(1, this.glow) * 0.55 * alpha;
-        const cx = (J.hip.x + J.neck.x) / 2, cy = (J.hip.y + J.neck.y) / 2;
-        const R = 78 * s * (1 + this.glow * 0.3);
-        ctx.drawImage(SL.glow(st.glowRGB, false), cx - R, cy - R * 1.2, R * 2, R * 2.4);
-        ctx.globalCompositeOperation = 'source-over';
+      // powered-up: a soft flat halo of the fighter's own colour
+      if (this.glow > 0.7) {
+        SL.drawSil(ctx, J, st.color, st.width + 7 * Math.min(1, this.glow - 0.6), alpha * 0.18, false);
       }
-      ctx.globalAlpha = alpha;
       const fl = this.flash > 0;
-      const body = fl ? '#ffffff' : st.body, rim = fl ? '#ffffff' : st.rim;
-      const bodyB = fl ? '#ffffff' : st.bodyBack, rimB = fl ? '#ffe0e0' : st.rimBack;
-      const w = st.width * s, rw = w + 3.4 * s;
-      const limb = (a, b, c, rc, bc) => {
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y);
-        ctx.strokeStyle = rc; ctx.lineWidth = rw; ctx.stroke();
-        ctx.strokeStyle = bc; ctx.lineWidth = w; ctx.stroke();
-      };
-      limb(J.sh, J.eB, J.hB, rimB, bodyB);
-      limb(J.hip, J.kB, J.fB, rimB, bodyB);
-      // torso
-      ctx.beginPath();
-      ctx.moveTo(J.hip.x, J.hip.y); ctx.lineTo(J.neck.x, J.neck.y);
-      ctx.strokeStyle = rim; ctx.lineWidth = rw * 1.08; ctx.stroke();
-      ctx.strokeStyle = body; ctx.lineWidth = w * 1.1; ctx.stroke();
-      limb(J.hip, J.kF, J.fF, rim, body);
-      // head
-      if (decor.hair && !o.noDecor) decor.hair(ctx, this, J, alpha);
+      if (fl) SL.drawSil(ctx, J, INK, st.width + 2.6, alpha, false);
+      const col = fl ? '#ffffff' : st.color, colB = fl ? '#ffffff' : st.colorBack || st.color;
+      const w = st.width * s;
       ctx.globalAlpha = alpha;
-      ctx.fillStyle = rim;
-      ctx.beginPath(); ctx.arc(J.head.x, J.head.y, (SK.head + 1.8) * s, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = body;
-      ctx.beginPath(); ctx.arc(J.head.x, J.head.y, SK.head * s, 0, Math.PI * 2); ctx.fill();
-      // anime eye
-      const ex = J.head.x + J.fw.x * 4.2 * s - J.up.x * 0.6 * s, ey = J.head.y + J.fw.y * 4.2 * s - J.up.y * 0.6 * s;
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = alpha * Math.min(1, 0.5 * this.eyeGlow);
-      const gr = 13 * s * (0.7 + 0.4 * this.eyeGlow);
-      ctx.drawImage(SL.glow(st.eyeRGB, true), ex - gr, ey - gr, gr * 2, gr * 2);
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = alpha;
-      ctx.strokeStyle = st.eye;
-      ctx.lineWidth = 2.4 * s;
+      ctx.lineWidth = w;
+      // back limbs
+      ctx.strokeStyle = colB;
       ctx.beginPath();
-      ctx.moveTo(ex - J.fw.x * 2.8 * s + J.up.x * 1.3 * s, ey - J.fw.y * 2.8 * s + J.up.y * 1.3 * s);
-      ctx.lineTo(ex + J.fw.x * 2.6 * s - J.up.x * 0.2 * s, ey + J.fw.y * 2.6 * s - J.up.y * 0.2 * s);
+      ctx.moveTo(J.sh.x, J.sh.y); ctx.lineTo(J.eB.x, J.eB.y); ctx.lineTo(J.hB.x, J.hB.y);
+      ctx.moveTo(J.hip.x, J.hip.y); ctx.lineTo(J.kB.x, J.kB.y); ctx.lineTo(J.fB.x, J.fB.y);
       ctx.stroke();
-      // trails behind front arm
+      // torso + front leg + head
+      ctx.strokeStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(J.neck.x, J.neck.y); ctx.lineTo(J.hip.x, J.hip.y);
+      ctx.lineTo(J.kF.x, J.kF.y); ctx.lineTo(J.fF.x, J.fF.y);
+      ctx.stroke();
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(J.head.x, J.head.y, SK.head * s, 0, Math.PI * 2);
+      ctx.fill();
+      if (decor.hair && !o.noDecor) decor.hair(ctx, this, J, alpha);
       if (this.def.trailRGB) {
-        this.trailA.draw(ctx, this.def.trailRGB, this.def.trailCore);
-        this.trailB.draw(ctx, this.def.trailRGB, this.def.trailCore);
-        ctx.globalAlpha = alpha;
+        this.trailA.draw(ctx, this.def.trailRGB);
+        this.trailB.draw(ctx, this.def.trailRGB);
       }
-      if (decor.weapon && !o.noDecor) decor.weapon(ctx, this, J, alpha);
       ctx.globalAlpha = alpha;
-      limb(J.sh, J.eF, J.hF, rim, body);
+      if (decor.weapon && !o.noDecor) decor.weapon(ctx, this, J, alpha);
+      // front arm
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = w;
+      ctx.strokeStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(J.sh.x, J.sh.y); ctx.lineTo(J.eF.x, J.eF.y); ctx.lineTo(J.hF.x, J.hF.y);
+      ctx.stroke();
       if (decor.front && !o.noDecor) decor.front(ctx, this, J, alpha);
       ctx.globalAlpha = 1;
     }
@@ -466,98 +436,7 @@
   SL.Puppet = Puppet;
 
   // ---------------- shared decor helpers ----------------
-  /** flickering flame hair */
-  SL.drawFlameHair = function (ctx, pup, J, alpha, intensity) {
-    const s = J.s, t = pup.t, f = J.facing;
-    const hx = J.head.x, hy = J.head.y;
-    const inten = intensity || 1;
-    ctx.globalCompositeOperation = 'lighter';
-    const tongues = 5;
-    for (let i = 0; i < tongues; i++) {
-      const fi = i / (tongues - 1);
-      // spread from top-front to back
-      const ang = -0.25 - fi * 1.35;
-      const ca = Math.cos(ang), sa = Math.sin(ang);
-      // direction mixing up and backward
-      const dx = J.up.x * ca - J.fw.x * sa * -1, dy = J.up.y * ca - J.fw.y * sa * -1;
-      const bx = hx + dx * SK.head * 0.75 * s, by = hy + dy * SK.head * 0.75 * s;
-      const len = (15 + 10 * Math.sin(fi * 3.1) + 5 * U.noise(t * 7 + i * 3.3)) * s * inten;
-      const sway = U.noise(t * 6 + i * 1.7) * 5 * s;
-      // tongues lean back (away from facing) and up
-      const tx = bx + dx * len * 0.65 - f * len * 0.55 + sway, ty = by + dy * len * 0.65 - len * 0.45;
-      const px = -dy, py = dx;
-      const bw = 5 * s;
-      ctx.globalAlpha = alpha * 0.9;
-      const g = ctx.createLinearGradient(bx, by, tx, ty);
-      g.addColorStop(0, 'rgba(255,240,170,0.95)');
-      g.addColorStop(0.35, 'rgba(255,150,30,0.9)');
-      g.addColorStop(1, 'rgba(230,40,10,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.moveTo(bx + px * bw, by + py * bw);
-      ctx.quadraticCurveTo((bx + tx) / 2 + px * bw * 1.2, (by + ty) / 2 + py * bw * 1.2, tx, ty);
-      ctx.quadraticCurveTo((bx + tx) / 2 - px * bw * 0.6, (by + ty) / 2 - py * bw * 0.6, bx - px * bw, by - py * bw);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.globalAlpha = alpha * 0.5 * inten;
-    const R = 30 * s * inten;
-    ctx.drawImage(SL.glow('255,120,30', false), hx - R - f * 6 * s, hy - R - 8 * s, R * 2, R * 2);
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = alpha;
-  };
-
-  /** sharp crystal hair */
-  SL.drawCrystalHair = function (ctx, pup, J, alpha) {
-    const s = J.s, f = J.facing;
-    const hx = J.head.x, hy = J.head.y;
-    const shards = [
-      { a: -0.15, len: 15, w: 4.5 },
-      { a: -0.75, len: 22, w: 5.5 },
-      { a: -1.3, len: 19, w: 5 },
-      { a: -1.85, len: 13, w: 4 },
-    ];
-    ctx.globalAlpha = alpha;
-    for (const sh of shards) {
-      const ca = Math.cos(sh.a), sa = Math.sin(sh.a);
-      const dx = J.up.x * ca + J.fw.x * sa, dy = J.up.y * ca + J.fw.y * sa;
-      const bx = hx + dx * SK.head * 0.6 * s, by = hy + dy * SK.head * 0.6 * s;
-      const tx = bx + dx * sh.len * s - f * 3 * s, ty = by + dy * sh.len * s - 2 * s;
-      const px = -dy * sh.w * s, py = dx * sh.w * s;
-      const g = ctx.createLinearGradient(bx, by, tx, ty);
-      g.addColorStop(0, '#5fb8ff');
-      g.addColorStop(1, '#f4fdff');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.moveTo(bx + px, by + py);
-      ctx.lineTo(tx, ty);
-      ctx.lineTo(bx - px, by - py);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = 'rgba(20,60,120,0.35)';
-      ctx.beginPath();
-      ctx.moveTo(bx, by);
-      ctx.lineTo(tx, ty);
-      ctx.lineTo(bx - px, by - py);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-      ctx.lineWidth = 1.1 * s;
-      ctx.beginPath();
-      ctx.moveTo(bx + px, by + py);
-      ctx.lineTo(tx, ty);
-      ctx.lineTo(bx - px, by - py);
-      ctx.stroke();
-    }
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = alpha * 0.35;
-    const R = 26 * s;
-    ctx.drawImage(SL.glow('120,210,255', false), hx - R - f * 6 * s, hy - R - 6 * s, R * 2, R * 2);
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = alpha;
-  };
-
-  /** crystalline katana from front hand to tip */
+  /** classic stick sword: thin ink line with a light edge, guard and hilt */
   SL.drawIceBlade = function (ctx, pup, J, alpha) {
     const a = pup.bladeA * alpha;
     if (a <= 0.02) return;
@@ -565,43 +444,31 @@
     const hx = J.hF.x, hy = J.hF.y, tx = J.tip.x, ty = J.tip.y;
     const dx = tx - hx, dy = ty - hy, L = Math.hypot(dx, dy) || 1;
     const ux = dx / L, uy = dy / L, px = -uy, py = ux;
-    const bx = hx - ux * 7 * s, by = hy - uy * 7 * s; // hilt end
-    // hilt
     ctx.globalAlpha = a;
-    ctx.strokeStyle = '#0e2340';
-    ctx.lineWidth = 4 * s;
-    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(hx + ux * 3 * s, hy + uy * 3 * s); ctx.stroke();
+    ctx.lineCap = 'round';
+    if (pup.fx.bladeGlow) {
+      ctx.globalAlpha = a * 0.3;
+      ctx.strokeStyle = pup.style.color;
+      ctx.lineWidth = 9 * s;
+      ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
+      ctx.globalAlpha = a;
+    }
+    // hilt
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3.4 * s;
+    ctx.beginPath(); ctx.moveTo(hx - ux * 8 * s, hy - uy * 8 * s); ctx.lineTo(hx + ux * 3 * s, hy + uy * 3 * s); ctx.stroke();
     // guard
-    ctx.strokeStyle = '#bff0ff';
-    ctx.lineWidth = 3 * s;
+    ctx.lineWidth = 2.6 * s;
     ctx.beginPath();
     ctx.moveTo(hx + ux * 3 * s + px * 5 * s, hy + uy * 3 * s + py * 5 * s);
     ctx.lineTo(hx + ux * 3 * s - px * 5 * s, hy + uy * 3 * s - py * 5 * s);
     ctx.stroke();
-    // glow
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = a * (0.35 + 0.35 * (pup.fx.bladeGlow || 0));
-    const mx = (hx + tx) / 2, my = (hy + ty) / 2, R = L * 0.75;
-    ctx.drawImage(SL.glow('120,210,255', false), mx - R, my - R, R * 2, R * 2);
-    ctx.globalCompositeOperation = 'source-over';
-    // blade body
-    const b0x = hx + ux * 4 * s, b0y = hy + uy * 4 * s, w = 3.2 * s;
-    const g = ctx.createLinearGradient(b0x, b0y, tx, ty);
-    g.addColorStop(0, 'rgba(150,220,255,0.95)');
-    g.addColorStop(0.7, 'rgba(225,250,255,0.95)');
-    g.addColorStop(1, 'rgba(255,255,255,1)');
-    ctx.globalAlpha = a;
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.moveTo(b0x + px * w, b0y + py * w);
-    ctx.lineTo(tx - ux * 6 * s + px * w * 0.8, ty - uy * 6 * s + py * w * 0.8);
-    ctx.lineTo(tx, ty);
-    ctx.lineTo(b0x - px * w * 0.4, b0y - py * w * 0.4);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.95)';
-    ctx.lineWidth = 1 * s;
-    ctx.stroke();
+    // blade
+    ctx.lineWidth = 3 * s;
+    ctx.beginPath(); ctx.moveTo(hx + ux * 4 * s, hy + uy * 4 * s); ctx.lineTo(tx, ty); ctx.stroke();
+    ctx.strokeStyle = '#dff1fb';
+    ctx.lineWidth = 1.2 * s;
+    ctx.beginPath(); ctx.moveTo(hx + ux * 6 * s, hy + uy * 6 * s); ctx.lineTo(tx - ux * 3 * s, ty - uy * 3 * s); ctx.stroke();
     ctx.globalAlpha = 1;
   };
 })();

@@ -4,11 +4,17 @@
   const SL = window.SL, U = SL.U;
 
   const Art = (SL.Art = {
+    /** posterised sky: each gradient stop becomes a flat band (old flash-cartoon look) */
     sky(ctx, stops, y0, y1) {
-      const g = ctx.createLinearGradient(0, y0 === undefined ? 0 : y0, 0, y1 === undefined ? 720 : y1);
-      for (const s of stops) g.addColorStop(s[0], s[1]);
-      ctx.fillStyle = g;
+      y0 = y0 === undefined ? 0 : y0;
+      y1 = y1 === undefined ? 720 : y1;
+      ctx.fillStyle = stops[0][1];
       ctx.fillRect(-10, -10, 1300, 740);
+      for (let i = 1; i < stops.length; i++) {
+        const y = y0 + (y1 - y0) * (stops[i - 1][0] + stops[i][0]) / 2;
+        ctx.fillStyle = stops[i][1];
+        ctx.fillRect(-10, y, 1300, 760 - y);
+      }
     },
 
     stars(ctx, seed, n, t, x0, x1, y0, y1) {
@@ -23,54 +29,31 @@
       ctx.globalAlpha = 1;
     },
 
-    /** aurora: soft wavy curtains plus a few shimmering light rays */
+    /** aurora: a few flat translucent ribbons */
     aurora(ctx, t, x0, x1, y, h, colors, alpha) {
-      ctx.globalCompositeOperation = 'lighter';
-      const step = 28;
-      const top = (x, ci) => y - h + Math.sin(x * 0.004 + t * 0.35 + ci * 1.7) * 55 + Math.sin(x * 0.011 - t * 0.6 + ci) * 22 + ci * 30;
-      const len = (x) => h * (0.75 + 0.25 * Math.sin(x * 0.006 + t * 0.7));
+      const step = 32;
       colors.forEach(function (c, ci) {
-        const g = ctx.createLinearGradient(0, y - h, 0, y + h * 0.3);
-        g.addColorStop(0, 'rgba(' + c + ',0)');
-        g.addColorStop(0.55, 'rgba(' + c + ',' + 0.3 * alpha + ')');
-        g.addColorStop(0.8, 'rgba(' + c + ',' + 0.5 * alpha + ')');
-        g.addColorStop(1, 'rgba(' + c + ',0)');
-        ctx.fillStyle = g;
-        ctx.globalAlpha = 0.8;
+        const top = (x) => y - h + Math.sin(x * 0.004 + t * 0.35 + ci * 1.7) * 50 + ci * 34;
+        ctx.fillStyle = 'rgba(' + c + ',' + 0.35 * alpha + ')';
         ctx.beginPath();
-        ctx.moveTo(x0, top(x0, ci));
-        for (let x = x0 + step; x <= x1 + step; x += step) ctx.lineTo(x, top(x, ci));
-        for (let x = x1 + step; x >= x0; x -= step) ctx.lineTo(x, top(x, ci) + len(x));
+        ctx.moveTo(x0, top(x0));
+        for (let x = x0 + step; x <= x1 + step; x += step) ctx.lineTo(x, top(x));
+        for (let x = x1 + step; x >= x0; x -= step) ctx.lineTo(x, top(x) + h * 0.32 + Math.sin(x * 0.02 + t + ci) * 8);
         ctx.closePath();
         ctx.fill();
-        // rays
-        for (let x = x0 + ((ci * 37) % 40); x < x1; x += 40) {
-          const k = 0.5 + 0.5 * Math.sin(x * 0.013 + t * 0.9 + ci * 2.2);
-          if (k < 0.45) continue;
-          ctx.globalAlpha = (k - 0.45) * 1.2;
-          const w = 5 + 8 * k;
-          ctx.fillRect(x, top(x, ci), w, len(x));
-        }
       });
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'source-over';
     },
 
-    moon(ctx, x, y, r, glowRGB) {
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = 0.55;
-      ctx.drawImage(SL.glow(glowRGB || '150,200,255', false), x - r * 4, y - r * 4, r * 8, r * 8);
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = 1;
-      const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
-      g.addColorStop(0, '#ffffff');
-      g.addColorStop(1, '#bcd8f0');
-      ctx.fillStyle = g;
+    moon(ctx, x, y, r) {
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = 'rgba(28,27,31,0.25)';
+      ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = 'rgba(120,150,190,0.25)';
-      [[0.3, -0.2, 0.22], [-0.35, 0.25, 0.16], [0.1, 0.45, 0.12], [-0.2, -0.45, 0.1]].forEach(function (c) {
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(120,130,150,0.18)';
+      [[0.3, -0.2, 0.22], [-0.35, 0.25, 0.16], [0.1, 0.45, 0.12]].forEach(function (c) {
         ctx.beginPath();
         ctx.arc(x + c[0] * r, y + c[1] * r, c[2] * r, 0, Math.PI * 2);
         ctx.fill();
@@ -78,17 +61,17 @@
     },
 
     sun(ctx, x, y, r, inner, outer, glowRGB, stripes, skyCol) {
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = 0.8;
-      ctx.drawImage(SL.glow(glowRGB, false), x - r * 4.5, y - r * 4.5, r * 9, r * 9);
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = 1;
-      const g = ctx.createLinearGradient(0, y - r, 0, y + r);
-      g.addColorStop(0, inner);
-      g.addColorStop(1, outer);
-      ctx.fillStyle = g;
+      ctx.fillStyle = 'rgba(' + glowRGB + ',0.25)';
+      ctx.beginPath();
+      ctx.arc(x, y, r * 1.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = outer;
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = inner;
+      ctx.beginPath();
+      ctx.arc(x, y, r * 0.72, 0, Math.PI * 2);
       ctx.fill();
       if (stripes) {
         ctx.fillStyle = skyCol;
@@ -155,13 +138,10 @@
       }
     },
 
-    /** soft cloud bank made of overlapping circles */
+    /** flat cloud bank made of overlapping circles */
     cloud(ctx, x, y, w, h, top, bottom, seed) {
       const r = U.rng(seed);
-      const g = ctx.createLinearGradient(0, y - h, 0, y + h * 0.4);
-      g.addColorStop(0, top);
-      g.addColorStop(1, bottom);
-      ctx.fillStyle = g;
+      ctx.fillStyle = top;
       ctx.beginPath();
       const n = 7;
       for (let i = 0; i < n; i++) {
@@ -224,10 +204,10 @@
       }
     },
 
-    /** simple torch / brazier flame drawn with additive glows */
+    /** simple torch / brazier with a flat cartoon flame */
     brazier(ctx, x, y, t, scale) {
       const s = scale || 1;
-      ctx.fillStyle = '#2b1a10';
+      ctx.fillStyle = '#5a4a40';
       ctx.beginPath();
       ctx.moveTo(x - 16 * s, y - 16 * s);
       ctx.lineTo(x + 16 * s, y - 16 * s);
@@ -235,27 +215,11 @@
       ctx.lineTo(x - 8 * s, y);
       ctx.closePath();
       ctx.fill();
-      ctx.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < 5; i++) {
-        const fl = U.noise(t * 6 + i * 3 + x);
-        const fy = y - 16 * s - (8 + i * 7) * s - fl * 4;
-        const r = (16 - i * 2.4) * s * (1 + fl * 0.2);
-        ctx.globalAlpha = 0.7;
-        ctx.drawImage(SL.glow(i < 2 ? '255,170,60' : '255,90,20', i < 1), x + fl * 4 * s - r, fy - r, r * 2, r * 2);
-      }
-      ctx.globalAlpha = 0.35;
-      ctx.drawImage(SL.glow('255,140,40', false), x - 90 * s, y - 110 * s, 180 * s, 180 * s);
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'source-over';
+      if (SL.Arenas && SL.Arenas.flame) SL.Arenas.flame(ctx, x, y - 16 * s, s, t);
     },
 
-    vignette(ctx, a, color) {
-      const g = ctx.createRadialGradient(640, 360, 250, 640, 360, 820);
-      g.addColorStop(0, 'rgba(' + (color || '0,0,0') + ',0)');
-      g.addColorStop(1, 'rgba(' + (color || '0,0,0') + ',' + a + ')');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 1280, 720);
-    },
+    /** kept for compatibility: the flat style uses no vignettes */
+    vignette() {},
 
     /** anime speed lines radiating to a point */
     speedLines(ctx, cx, cy, n, alpha, color, inner) {

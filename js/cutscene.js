@@ -20,6 +20,13 @@
     },
   };
 
+  /** blend two #rrggbb colours (k = 0 -> a, 1 -> b) */
+  function mix(a, b, k) {
+    const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const A = p(a), B = p(b);
+    return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join('');
+  }
+
   // ---------------- actor: a puppet that can walk / run / pose in a shot ----------------
   class Actor {
     constructor(def, scale) {
@@ -80,18 +87,21 @@
       ctx.scale(z, z);
       ctx.translate(-x, -y);
     },
-    /** a plain stickman definition for extras (villagers, kids...) */
+    /** a plain stickman definition for extras (villagers, kids...): flat, tinted toward ink */
     civ(o) {
       o = o || {};
+      const tint = o.rim || '#9a948c';
       return {
         id: 'npc',
         style: {
-          body: o.body || '#1b1720', bodyBack: o.bodyBack || '#2a2530', rim: o.rim || '#c9b9a8', rimBack: o.rimBack || '#7a6d62',
-          eye: o.eye || '#ffffff', eyeRGB: o.eyeRGB || '255,240,220', glowRGB: o.glowRGB || '255,200,150', width: o.width || 4.6,
+          color: o.color || mix(tint, SL.INK, 0.45),
+          colorBack: o.colorBack || mix(tint, SL.INK, 0.62),
+          glowRGB: o.glowRGB || '255,200,150',
+          width: o.width || 4.6,
         },
         colors: { main: '#888', light: '#ccc', dark: '#333' },
         poses: {},
-        scarf: o.scarf || null,
+        scarf: null,
         decor: o.decor || null,
       };
     },
@@ -100,39 +110,34 @@
       FX.draw(ctx, 1);
       FX.drawOverlay(ctx);
     },
-    /** the tournament prize: a faceted gem that burns with the champion's colour */
+    /** the tournament prize: a flat faceted gem in the champion's colour */
     heart(ctx, x, y, r, t, rgb, alpha) {
       alpha = alpha === undefined ? 1 : alpha;
       const pulse = 1 + Math.sin(t * 5) * 0.06;
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = 0.75 * alpha;
-      ctx.drawImage(SL.glow(rgb, false), x - r * 5 * pulse, y - r * 5 * pulse, r * 10 * pulse, r * 10 * pulse);
-      ctx.globalAlpha = 0.9 * alpha;
-      ctx.drawImage(SL.glow(rgb, true), x - r * 2, y - r * 2, r * 4, r * 4);
-      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 0.22 * alpha;
+      ctx.fillStyle = 'rgb(' + rgb + ')';
+      ctx.beginPath();
+      ctx.arc(x, y, r * 2.2 * pulse, 0, Math.PI * 2);
+      ctx.fill();
       ctx.globalAlpha = alpha;
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(r / 20, r / 20);
-      const g = ctx.createLinearGradient(-20, -26, 20, 26);
-      g.addColorStop(0, '#ffffff');
-      g.addColorStop(0.45, 'rgb(' + rgb + ')');
-      g.addColorStop(1, '#2a0d3a');
-      ctx.fillStyle = g;
       ctx.beginPath();
       ctx.moveTo(0, -26); ctx.lineTo(20, -8); ctx.lineTo(12, 22); ctx.lineTo(0, 28); ctx.lineTo(-12, 22); ctx.lineTo(-20, -8);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-      ctx.lineWidth = 2;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = SL.INK;
+      ctx.lineWidth = 3;
       ctx.stroke();
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(-20, -8); ctx.lineTo(0, 0); ctx.lineTo(20, -8);
       ctx.moveTo(0, -26); ctx.lineTo(0, 28);
       ctx.moveTo(-12, 22); ctx.lineTo(0, 0); ctx.lineTo(12, 22);
       ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
       ctx.beginPath();
       ctx.moveTo(-14, -9); ctx.lineTo(-4, -20); ctx.lineTo(-6, -6);
       ctx.closePath();
@@ -186,39 +191,39 @@
       }
       ctx.globalAlpha = 1;
     },
-    /** soft spotlight cone */
+    /** flat translucent light cone */
     spot(ctx, x, y, ang, len, w, rgb, a) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(ang);
-      const g = ctx.createLinearGradient(0, 0, 0, len);
-      g.addColorStop(0, 'rgba(' + rgb + ',' + a + ')');
-      g.addColorStop(1, 'rgba(' + rgb + ',0)');
-      ctx.fillStyle = g;
-      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = 'rgba(' + rgb + ',' + a * 0.7 + ')';
       ctx.beginPath();
       ctx.moveTo(-6, 0); ctx.lineTo(6, 0); ctx.lineTo(w, len); ctx.lineTo(-w, len);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
     },
-    /** colour wash over the whole frame */
-    wash(ctx, rgb, a, op) {
+    /** flat colour wash over the whole frame */
+    wash(ctx, rgb, a) {
       if (a <= 0) return;
-      ctx.globalCompositeOperation = op || 'source-over';
-      ctx.globalAlpha = a;
+      ctx.globalAlpha = Math.min(1, a);
       ctx.fillStyle = 'rgb(' + rgb + ')';
       ctx.fillRect(0, 0, 1280, 720);
       ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'source-over';
     },
-    /** light bloom at a screen point */
+    /** a light source: two flat translucent discs */
     bloom(ctx, x, y, r, rgb, a) {
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = a;
-      ctx.drawImage(SL.glow(rgb, false), x - r, y - r, r * 2, r * 2);
+      if (a <= 0 || r <= 0) return;
+      ctx.fillStyle = 'rgb(' + rgb + ')';
+      ctx.globalAlpha = Math.min(1, a) * 0.16;
+      ctx.beginPath();
+      ctx.arc(x, y, r * 0.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = Math.min(1, a) * 0.22;
+      ctx.beginPath();
+      ctx.arc(x, y, r * 0.32, 0, Math.PI * 2);
+      ctx.fill();
       ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'source-over';
     },
     /** simple tiled-roof house silhouette */
     house(ctx, x, y, w, h, wall, roof, windowRGB, lit) {
@@ -235,27 +240,16 @@
         ctx.fillStyle = 'rgba(' + windowRGB + ',' + (0.25 + 0.75 * lit) + ')';
         ctx.fillRect(x - w * 0.3, y - h * 0.65, w * 0.18, h * 0.28);
         ctx.fillRect(x + w * 0.12, y - h * 0.65, w * 0.18, h * 0.28);
-        if (lit > 0.05) {
-          ctx.globalCompositeOperation = 'lighter';
-          ctx.globalAlpha = lit * 0.5;
-          ctx.drawImage(SL.glow(windowRGB, false), x - w * 0.7, y - h * 1.1, w * 1.4, h * 1.1);
-          ctx.globalAlpha = 1;
-          ctx.globalCompositeOperation = 'source-over';
-        }
       }
     },
     /** floating paper lantern */
     lantern(ctx, x, y, s, t, seed) {
       const fl = 0.85 + 0.15 * Math.sin(t * 9 + seed * 7);
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = 0.5 * fl;
-      ctx.drawImage(SL.glow('255,160,60', false), x - 26 * s, y - 30 * s, 52 * s, 60 * s);
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = 1;
-      const g = ctx.createLinearGradient(0, y - 11 * s, 0, y + 11 * s);
-      g.addColorStop(0, '#ffe08a');
-      g.addColorStop(1, '#ff7a2a');
-      ctx.fillStyle = g;
+      ctx.fillStyle = 'rgba(255,170,70,' + 0.22 * fl + ')';
+      ctx.beginPath();
+      ctx.arc(x, y, 20 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ff8a2a';
       ctx.beginPath();
       ctx.moveTo(x - 7 * s, y - 11 * s);
       ctx.lineTo(x + 7 * s, y - 11 * s);
@@ -263,6 +257,8 @@
       ctx.lineTo(x - 5 * s, y + 11 * s);
       ctx.closePath();
       ctx.fill();
+      ctx.fillStyle = '#ffd36a';
+      ctx.fillRect(x - 6 * s, y - 3 * s, 12 * s, 5 * s);
     },
   });
 
@@ -313,7 +309,7 @@
       this.T += dt;
       if (UI.muteClick()) return;
       if (this.state === 'play') {
-        const hold = I.held('confirm') || I.held('attack');
+        const hold = I.held('confirm');
         this.skipHold = hold ? this.skipHold + dt : Math.max(0, this.skipHold - dt * 3);
         const clickSkip = I.mouse.clicked && UI.inRect(I.mouse.x, I.mouse.y, { x: 1100, y: 70, w: 160, h: 36 });
         if (clickSkip) I.mouse.clicked = false;
@@ -335,10 +331,10 @@
         this.cardPup.update(dt);
         if (Math.random() < dt * 14) {
           const d = this.story.def;
-          FX.add({ type: d.element === 'fire' ? 'ember' : 'flake', x: U.rand(0, 1280), y: 740, vx: U.rand(-20, 20), vy: U.rand(-90, -40), life: 6, size: U.rand(1.5, 3.5), color: d.element === 'fire' ? '255,170,70' : '220,245,255', layer: 0, add: d.element === 'fire' });
+          FX.add({ type: d.element === 'fire' ? 'ember' : 'flake', x: U.rand(0, 1280), y: 740, vx: U.rand(-20, 20), vy: U.rand(-90, -40), life: 6, size: U.rand(1.5, 3.5), color: d.style.glowRGB, layer: 0, add: false, alpha: 0.7 });
         }
         FX.update(dt);
-        if (this.cardT > 1.4 && (I.hit('confirm') || I.click() || I.hit('back') || I.hit('attack'))) {
+        if (this.cardT > 1.4 && (I.hit('confirm') || I.click() || I.hit('back'))) {
           if (!this.done) {
             this.done = true;
             Au().play('select');
@@ -360,12 +356,12 @@
       const fo = sh.fadeOut === false ? 1 : U.clamp((sh.dur - t) / 0.55, 0, 1);
       const a = 1 - Math.min(fi, fo);
       if (a > 0.001) {
-        ctx.fillStyle = 'rgba(0,0,0,' + a + ')';
+        ctx.fillStyle = 'rgba(28,27,31,' + a + ')';
         ctx.fillRect(0, 0, 1280, 720);
       }
       // cinematic bars
       const bh = BAR * U.ease.out(Math.min(1, this.T * 1.5));
-      ctx.fillStyle = '#000';
+      ctx.fillStyle = SL.INK;
       ctx.fillRect(0, 0, 1280, bh);
       ctx.fillRect(0, 720 - bh, 1280, bh);
       this.drawCaption(ctx, sh, t, Math.min(fi, fo));
@@ -402,15 +398,12 @@
       }
       lines.push(line);
       const y0 = 720 - BAR - 18 - (lines.length - 1) * 30;
-      const g = ctx.createLinearGradient(0, y0 - 50, 0, 720 - BAR);
-      g.addColorStop(0, 'rgba(0,0,0,0)');
-      g.addColorStop(1, 'rgba(0,0,0,' + 0.55 * vis + ')');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, y0 - 50, 1280, 720 - BAR - y0 + 50);
+      ctx.fillStyle = 'rgba(28,27,31,' + 0.6 * vis + ')';
+      ctx.fillRect(0, y0 - 34, 1280, 720 - BAR - y0 + 34);
       ctx.globalAlpha = vis;
       lines.forEach(function (l, i) {
         ctx.lineJoin = 'round';
-        ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+        ctx.strokeStyle = SL.INK;
         ctx.lineWidth = 5;
         ctx.strokeText(l, 640, y0 + i * 30);
         ctx.fillStyle = '#fff';
@@ -420,19 +413,17 @@
     }
     drawCard(ctx) {
       const d = this.story.def, t = this.cardT;
-      const g = ctx.createLinearGradient(0, 0, 0, 720);
-      g.addColorStop(0, d.colors.dark);
-      g.addColorStop(1, '#05030a');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 1280, 720);
-      C.bloom(ctx, 980, 420, 520, d.style.glowRGB, 0.35 + 0.05 * Math.sin(t * 2));
-      // giant kanji
-      ctx.globalAlpha = 0.1 * Math.min(1, t);
+      SL.Scenes.bg(ctx, t, { c0: d.colors.main, c1: d.colors.main });
+      ctx.globalAlpha = 0.12 * Math.min(1, t);
       ctx.font = '900 520px ' + UI.JP;
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#fff';
+      ctx.fillStyle = d.colors.main;
       ctx.fillText(d.kanji, 980, 590);
       ctx.globalAlpha = 1;
+      ctx.fillStyle = 'rgba(28,27,31,0.12)';
+      ctx.beginPath();
+      ctx.ellipse(980, 602, 110, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
       FX.draw(ctx, 0);
       this.cardPup.draw(ctx);
       const k = U.ease.outBack(Math.min(1, t / 0.6));
@@ -440,23 +431,22 @@
       ctx.translate(90 - (1 - k) * 200, 0);
       ctx.font = '700 22px ' + UI.FONT2;
       ctx.textAlign = 'left';
-      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.fillStyle = '#77726a';
       ctx.fillText(d.name + ' — ENDING', 0, 230);
-      UI.title(ctx, this.story.title, 0, 310, 62, { align: 'left', grad: [[0, '#ffffff'], [0.5, d.colors.light], [1, d.colors.main]] });
+      UI.title(ctx, this.story.title, 0, 310, 62, { align: 'left', color: d.colors.main });
       ctx.font = 'italic 74px ' + UI.FONT;
-      ctx.fillStyle = 'rgba(255,255,255,' + U.clamp((t - 0.8) * 2, 0, 1) + ')';
+      ctx.fillStyle = 'rgba(28,27,31,' + U.clamp((t - 0.8) * 2, 0, 1) + ')';
       ctx.fillText('THE END', 0, 420);
       ctx.restore();
       if (t > 1.2) {
         ctx.globalAlpha = U.clamp((t - 1.2) * 2, 0, 1);
-        UI.slant(ctx, 80, 470, 470, 44, 12, 'rgba(0,0,0,0.45)', 'rgba(255,255,255,0.35)', 1.5);
+        UI.slant(ctx, 80, 470, 470, 44, 12, '#fff', SL.INK, 2.5);
         ctx.font = '700 19px ' + UI.FONT2;
-        ctx.fillStyle = '#ffe9a8';
+        ctx.fillStyle = SL.INK;
         ctx.textAlign = 'left';
-        ctx.fillText('★ ENDING UNLOCKED — rewatch it in the Gallery', 102, 499);
+        ctx.fillText('★ ENDING UNLOCKED — rewatch it in Endings', 102, 499);
         ctx.globalAlpha = 0.55 + 0.45 * Math.sin(t * 4);
         ctx.font = '700 20px ' + UI.FONT2;
-        ctx.fillStyle = '#fff';
         ctx.fillText(SL.Input.touchMode ? 'TAP TO CONTINUE' : 'PRESS ENTER TO CONTINUE', 90, 600);
         ctx.globalAlpha = 1;
       }

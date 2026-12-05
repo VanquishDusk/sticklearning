@@ -128,6 +128,12 @@ The Grand Final finale is shown in letterbox and ends on a big **終 FINAL BLOW*
 - **Settings** has four toggles (saved in the browser): hide the **ability icons and cooldowns** under the health bars, the **move names** that pop up over fighters' heads, the **CLASH!** text, and turn **fight dialogue** off.
 - **Fighters** shows how the tournament works plus each stickman's bio, abilities and ultimate.
 
+### Unlockable fighters
+
+Some fighters start **locked**. They aren't drawn into tournaments, and on the Fighters page they appear as an ink silhouette (a **? ? ?** tab) with a hint for how to earn them: things like *X wins a tournament*, *X beats Y*, or *X and Y meet in the Grand Final*. When a tournament ends, every fighter it earned gets a **NEW CHALLENGER!** reveal after the champion's ending. From then on they enter tournaments like everyone else (the unlock is saved in the browser).
+
+**Skipping forfeits unlocks.** Skipping any match in a tournament, from the bracket or from the pause menu, stamps that match with a small red cancel mark on the bracket. Nothing can be unlocked for the rest of that tournament, and its results don't count towards lifetime stats (titles won, wins, and so on). The SKIP button warns you before the first skip. Quitting a tournament also throws away anything it would have unlocked.
+
 **Basic attacks** all share one look: each swing leaves a smooth smear (ink rim, the fighter's colour and a hot white core) that tapers to a point. While the limb or blade moves fast it sheds a bit of its element: flames, frost glints, crackling arcs, pebbles, sound rings, gold motes, sand, ink flecks or crimson petals. A blow that lands bursts out along the direction it sends the foe, with a shock crescent and speed streaks. The last hit of a string glints as it winds up and lands with a bigger wave and a ring of ink speed lines. A blow caught on a guard flashes a shield arc in the defender's colour.
 
 Menus work with the keyboard (arrows + Enter, Esc to go back), the mouse, or touch. M mutes the sound.
@@ -168,6 +174,24 @@ When two **weapon** fighters (Cryonyx's katana, Sikle's knives, Orbit's staff) s
 5. Optional: add an ending in `js/endings/<name>-ending.js`. It's a list of cinematic shots played by `SL.Cutscene` (see the existing endings).
 6. Optional: give them a voice in `js/talk-lines.js`: a `temper` (`hot`, `cool`, `soft`, `dread` or `luck`), their taunts, replies, last stands, stakes and win lines (by round: `QF`, `SF`, `GF`), and a `P(...)` exchange against each other fighter. Without lines they still say a generic word or two.
 
+7. Optional: make them **unlockable** by adding an `unlock` block to the definition:
+   ```js
+   unlock: {
+     hint: 'Have Juko beat Valkyan in the Grand Final',   // shown on the locked page; secret: true shows ? ? ? instead
+     when: SL.Unlocks.when.beat('juko', 'valkyan', { final: true }),
+   },
+   ```
+   Ready-made conditions in `SL.Unlocks.when`:
+   - `champion(x)`
+   - `beat(x, y?, { round, final, perfect })`
+   - `dominate(x, hp)`: win with at least `hp` (0 to 1) of health left
+   - `finalists(x, y)`
+   - `titles(x, n)`: x has won n tournaments in total
+   - `tourneys(n)`
+   - `any(...)` and `all(...)` to combine them
+
+   `when` can also be any `(ev, stats) => boolean`. `ev` is a watched match (`{ type: 'match', winner, loser, round, final, perfect, hp, time }`) or the finished tournament (`{ type: 'tourney', champion, runnerUp, entrants, matches }`). `stats` holds the saved totals from clean tournaments. For testing, `SL.Unlocks.reset()` forgets every unlock, and `SL.Unlocks.give(id)` grants one.
+
 The tournament draw, HUD, AI, Fighters page and Endings gallery all pick up new fighters automatically.
 
 ## Project layout
@@ -187,6 +211,7 @@ js/fighters/          one file per stickman
 js/cutscene.js        ending player + cinematic drawing helpers
 js/endings/           one ending per stickman
 js/tournament.js      auto-built bracket (byes, simulation) and drawing
+js/unlocks.js         unlockable fighters: conditions, per-tournament tracking (skips forfeit), saved unlocks and stats
 js/scenes.js          title, bracket, VS splash, endings gallery, fighters page, game flow
 js/main.js            boot, scaling, fixed-step loop
 ```

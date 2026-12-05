@@ -1,0 +1,127 @@
+/* Stick Legends — unlockable fighters.
+
+   A fighter becomes unlockable by giving its definition an `unlock` block:
+
+     unlock: {
+       hint: 'Win a tournament with Juko',            // shown on the locked card (secret: true hides it)
+       when: SL.Unlocks.when.champion('juko'),        // or any (ev, stats) => true/false
+     }
+
+   It stays out of tournaments, the title screen and the endings gallery until it is unlocked.
+   Conditions are checked against events from the current tournament:
+     { type: 'match',   winner, loser, round, final, perfect, hp, time }   (ids; hp = winner's health left, 0..1)
+     { type: 'tourney', champion, runnerUp, entrants, matches }
+   and the saved lifetime stats ({ tourneys, titles: {id: n}, wins: {id: n}, beats: {'a>b': n} }).
+
+   Unlocks earned during a tournament are only handed out when it finishes, and only if every match was
+   watched: skipping a single match (from the bracket or the pause menu) forfeits them all for that run. */
+(function () {
+  'use strict';
+  const SL = window.SL;
+
+  const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
+  const blankStats = () => ({ tourneys: 0, titles: {}, wins: {}, beats: {} });
+
+  SL.Unlocks = {
+    KEY: 'sl_unlocks',
+    SKEY: 'sl_stats',
+
+    // ---------------- saved state ----------------
+    all() { return load(this.KEY, []); },
+    has(id) { return this.all().indexOf(id) >= 0; },
+    give(id) { const a = this.all(); if (a.indexOf(id) < 0) { a.push(id); save(this.KEY, a); } },
+    stats() { return Object.assign(blankStats(), load(this.SKEY, {})); },
+    /** forget every unlock and stat (for testing) */
+    reset() { try { localStorage.removeItem(this.KEY); localStorage.removeItem(this.SKEY); } catch (e) { /* */ } },
+
+    // ---------------- the roster as the player sees it ----------------
+    isLocked(d) { return !!(d && d.unlock) && !this.has(d.id); },
+    /** fighters that can be drawn into a tournament */
+    available() { return SL.Roster.filter((d) => !this.isLocked(d)); },
+    locked() { return SL.Roster.filter((d) => this.isLocked(d)); },
+    hint(d) { return d.unlock.secret ? '? ? ?' : d.unlock.hint || '? ? ?'; },
+
+    // ---------------- one tournament run ----------------
+    /** start tracking a tournament */
+    begin(T) { T.run = { clean: true, pending: [], matches: [] }; },
+    /** a match was skipped: nothing can be earned for the rest of this tournament */
+    taint(T) {
+      if (!T.run) this.begin(T);
+      T.run.clean = false;
+      T.run.pending.length = 0;
+    },
+    clean(T) { return !T.run || T.run.clean; },
+    /** a watched match finished. ev: { winner, loser, round, final, hp, time } (defs or ids) */
+    match(T, ev) {
+      if (!T.run) this.begin(T);
+      if (!T.run.clean) return;
+      const e = Object.assign({ type: 'match' }, ev, { winner: id(ev.winner), loser: id(ev.loser) });
+      e.perfect = e.hp >= 0.999;
+      T.run.matches.push(e);
+      this.check(e, this.stats(), T.run.pending);
+    },
+    /**
+     * the tournament is over: if it was clean, record the stats and hand out everything earned.
+     * Returns the fighter definitions unlocked just now (empty if none, or if a match was skipped)
+     */
+    finish(T) {
+      if (!T.run) this.begin(T);
+      const run = T.run;
+      if (run.done) return [];
+      run.done = true;
+      if (!run.clean) return [];
+      // lifetime stats only count clean tournaments
+      const S = this.stats();
+      S.tourneys++;
+      const champ = id(T.champion);
+      S.titles[champ] = (S.titles[champ] || 0) + 1;
+      for (const e of run.matches) {
+        S.wins[e.winner] = (S.wins[e.winner] || 0) + 1;
+        S.beats[e.winner + '>' + e.loser] = (S.beats[e.winner + '>' + e.loser] || 0) + 1;
+      }
+      save(this.SKEY, S);
+      const fin = T.rounds[T.R - 1][0];
+      const ev = {
+        type: 'tourney', champion: champ, runnerUp: id(fin.w === fin.a ? fin.b : fin.a),
+        entrants: T.rounds[0].reduce((a, m) => a.concat([m.a, m.b].filter(Boolean).map(id)), []), matches: run.matches,
+      };
+      this.check(ev, S, run.pending);
+      // stat milestones (win 3 titles...) can be reached by any event, so look once more with the new totals
+      for (const e of run.matches) this.check(e, S, run.pending);
+      const got = [];
+      for (const d of run.pending) if (!this.has(d.id)) { this.give(d.id); got.push(d); }
+      return got;
+    },
+    /** add every locked fighter whose condition this event meets to out */
+    check(ev, stats, out) {
+      for (const d of this.locked()) {
+        if (out.indexOf(d) >= 0 || typeof d.unlock.when !== 'function') continue;
+        let ok = false;
+        try { ok = !!d.unlock.when(ev, stats); } catch (e) { ok = false; }
+        if (ok) out.push(d);
+      }
+    },
+
+    // ---------------- ready-made conditions ----------------
+    when: {
+      /** X wins a tournament */
+      champion: (x) => (ev) => ev.type === 'tourney' && ev.champion === x,
+      /** X beats Y in a watched match. o: { round: 'GRAND FINAL', final: true, perfect: true } narrow it down */
+      beat: (x, y, o) => (ev) => ev.type === 'match' && ev.winner === x && (!y || ev.loser === y) &&
+        (!o || ((o.round === undefined || ev.round === o.round) && (o.final === undefined || ev.final === o.final) && (!o.perfect || ev.perfect))),
+      /** X wins with at least `hp` (0..1) of their health left */
+      dominate: (x, hp) => (ev) => ev.type === 'match' && ev.winner === x && ev.hp >= hp,
+      /** X has won `n` tournaments in all (clean ones only) */
+      titles: (x, n) => (ev, S) => (S.titles[x] || 0) >= n,
+      /** n clean tournaments finished, whoever won */
+      tourneys: (n) => (ev, S) => S.tourneys >= n,
+      /** X and Y meet in the Grand Final */
+      finalists: (x, y) => (ev) => ev.type === 'tourney' && ((ev.champion === x && ev.runnerUp === y) || (ev.champion === y && ev.runnerUp === x)),
+      any: (...c) => (ev, S) => c.some((f) => f(ev, S)),
+      all: (...c) => (ev, S) => c.every((f) => f(ev, S)),
+    },
+  };
+
+  function id(d) { return d && typeof d === 'object' ? d.id : d; }
+})();

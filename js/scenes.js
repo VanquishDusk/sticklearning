@@ -123,7 +123,7 @@
       this.p.place(x, y, facing, true);
       this.p.glow = 0.3;
       this.p.update(dt);
-      if (this.def.ambient) {
+      if (this.def.ambient && !this.quiet) {
         try { this.def.ambient(this, dt); } catch (e) { /* cosmetic */ }
       }
     }
@@ -144,14 +144,14 @@
       this.cam = new SL.Camera();
       this.cam.z = 0.72;
       this.cam.y = -300;
-      const r = SL.Roster;
+      const r = SL.Unlocks.available(), nLock = SL.Unlocks.locked().length;
       const pair = r.length > 2 ? U.shuffle(r.slice()).slice(0, 2) : r.slice(0, 2);
       this.left = new Showcase(pair[0], 2.5);
       this.right = new Showcase(pair[1] || pair[0], 2.5);
-      const n = SL.Endings.all().length, total = SL.Roster.filter((d) => d.ending).length;
+      const n = SL.Endings.all().length, total = r.filter((d) => d.ending).length;
       this.menu = new UI.Menu([
-        { label: 'START TOURNAMENT', sub: Math.min(SL.Roster.length, SL.TOURNEY_SIZE || 8) + ' of ' + SL.Roster.length + ' fighters · drawn at random', id: 'tour' },
-        { label: 'FIGHTERS', sub: 'Bios, abilities & ultimates', id: 'fighters' },
+        { label: 'START TOURNAMENT', sub: Math.min(r.length, SL.TOURNEY_SIZE || 8) + ' of ' + r.length + ' fighters · drawn at random', id: 'tour' },
+        { label: 'FIGHTERS', sub: 'Bios, abilities & ultimates' + (nLock ? ' · ' + nLock + ' locked' : ''), id: 'fighters' },
         { label: 'ENDINGS', sub: n + ' / ' + total + ' unlocked', id: 'gallery' },
         { label: 'SETTINGS', sub: 'Show or hide HUD icons & battle text', id: 'settings' },
       ], { x: 640, y: 330, w: 400, h: 60, gap: 12, size: 30 });
@@ -215,7 +215,7 @@
       UI.title(ctx, 'STICK LEGENDS', 0, 20, 112);
       ctx.restore();
       // one colour stripe per fighter in the roster
-      const R = SL.Roster, sw = 340 / R.length;
+      const R = SL.Unlocks.available(), sw = 340 / R.length;
       R.forEach(function (d, i) { ctx.fillStyle = d.colors.main; ctx.fillRect(470 + i * sw, 196, Math.ceil(sw), 6); });
       ctx.font = '700 20px ' + UI.FONT2;
       ctx.textAlign = 'center';
@@ -232,7 +232,8 @@
       ctx.font = '600 14px ' + UI.FONT2;
       ctx.textAlign = 'right';
       ctx.fillStyle = '#77726a';
-      ctx.fillText(SL.Roster.length + ' fighters · more coming soon', 1262, 706);
+      const nl = SL.Unlocks.locked().length;
+      ctx.fillText(R.length + ' fighters · ' + (nl ? nl + ' still to unlock' : 'more coming soon'), 1262, 706);
       UI.drawMute(ctx);
     }
   }
@@ -383,7 +384,7 @@
       this.m = m;
       let items;
       if (!m) items = [{ label: 'CONTINUE', sub: T.champion.ending ? 'to the champion\'s ending' : '', id: 'champ' }];
-      else items = [{ label: 'WATCH', sub: 'watch this match', id: 'watch' }, { label: 'SKIP', sub: 'simulate the result', id: 'sim' }, { label: 'QUIT', sub: 'back to title', id: 'quit' }];
+      else items = [{ label: 'WATCH', sub: 'watch this match', id: 'watch' }, { label: 'SKIP', sub: SL.Unlocks.clean(T) ? 'simulate · forfeits unlocks' : 'simulate the result', id: 'sim' }, { label: 'QUIT', sub: 'back to title', id: 'quit' }];
       this.menu = new UI.Menu(items, { x: 640, y: 618, w: 250, h: 58, gap: 18, horizontal: true, size: 30 });
     }
     update(dt) {
@@ -412,6 +413,14 @@
       Scenes.bg(ctx, t);
       header(ctx, 'TOURNAMENT OF LEGENDS', T.entrants + ' fighters entered');
       T.draw(ctx, t, this.m);
+      // a match was skipped: the run can't earn unlocks any more
+      if (!SL.Unlocks.clean(T)) {
+        SL.drawCancel(ctx, 1240, 72, 13);
+        ctx.font = '700 14px ' + UI.FONT2;
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#d9362b';
+        ctx.fillText('MATCH SKIPPED · NO UNLOCKS THIS TOURNAMENT', 1218, 77);
+      }
       if (T.champion) {
         const k = U.ease.outBack(Math.min(1, t / 0.6));
         ctx.save();
@@ -491,13 +500,88 @@
   Scenes.ChampionCard = ChampionCard;
 
   // =====================================================================
+  // NEW CHALLENGER: a fighter has just been unlocked
+  // =====================================================================
+  class NewChallenger {
+    constructor(def, then) {
+      this.def = def; this.then = then; this.t = 0; this.shown = false;
+      this.sc = new Showcase(def, 3.2);
+      this.sc.quiet = true;
+      FX.reset();
+      Au().playMusic('menu');
+      Au().play('ultStart');
+    }
+    update(dt) {
+      this.t += dt;
+      UI.muteClick();
+      const REV = 1.6;
+      if (!this.shown && this.t >= REV) {
+        this.shown = true;
+        this.sc.quiet = false;
+        Au().play('heavy');
+        Au().play('cheer');
+        FX.ring(860, 480, { r0: 30, r1: 420, life: 0.6, color: '255,255,255', w: 14 });
+        FX.sparks(860, 480, 40, this.def.elementRGB || '255,255,255', undefined, 0, 1100);
+      }
+      this.sc.update(dt, 860, 620, -1, this.shown ? (this.def.K && this.def.K.victory) || SL.POSES.castUp : null);
+      FX.update(dt);
+      const I = In();
+      if (this.t > REV + 0.8 && (I.hit('confirm') || I.click() || I.hit('back'))) { Au().play('select'); this.then(); }
+    }
+    draw(ctx) {
+      const d = this.def, t = this.t, REV = 1.6, on = t >= REV;
+      Scenes.bg(ctx, t, on ? { c0: d.colors.main, c1: d.colors.main } : { c0: '#1c1b1f', c1: '#1c1b1f' });
+      floorShadow(ctx, 860, 622, 110);
+      FX.draw(ctx, 0);
+      if (on) this.sc.draw(ctx); else this.sc.p.draw(ctx, { sil: INK });
+      FX.draw(ctx, 1);
+      // the flash as they step out of the dark
+      if (t > REV && t < REV + 0.35) { ctx.globalAlpha = 1 - (t - REV) / 0.35; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 1280, 720); ctx.globalAlpha = 1; }
+      const k = U.ease.outBack(Math.min(1, t / 0.5));
+      ctx.save();
+      ctx.translate(80, 200);
+      ctx.scale(k, k);
+      UI.title(ctx, 'NEW CHALLENGER!', 0, 0, 74, { align: 'left', color: '#d9362b' });
+      ctx.restore();
+      if (on) {
+        const k2 = U.ease.outBack(Math.min(1, (t - REV) / 0.45));
+        ctx.save();
+        ctx.translate(84, 290);
+        ctx.scale(k2, k2);
+        UI.title(ctx, d.name, 0, 0, 64, { align: 'left', color: d.colors.main });
+        ctx.restore();
+        ctx.font = '700 19px ' + UI.FONT2;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = INK;
+        ctx.fillText((d.title || '').toUpperCase() + (d.element ? '   ·   ' + String(d.element).toUpperCase() : ''), 88, 326);
+        ctx.font = '600 18px ' + UI.FONT2;
+        ctx.fillStyle = '#4d4943';
+        const y = wrap(ctx, 'Unlocked: ' + (d.unlock.hint || 'a secret condition'), 88, 372, 560, 23);
+        wrap(ctx, d.name + ' now enters tournaments, and has a page under FIGHTERS.', 88, y + 6, 560, 23);
+        ctx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 4);
+        ctx.font = '700 20px ' + UI.FONT2;
+        ctx.fillStyle = INK;
+        if (t > REV + 0.8) ctx.fillText(SL.Input.touchMode ? 'TAP TO CONTINUE' : 'PRESS ENTER', 88, 560);
+        ctx.globalAlpha = 1;
+      } else {
+        ctx.font = '700 22px ' + UI.FONT2;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = INK;
+        ctx.fillText('Someone has been watching the tournament...', 88, 290);
+      }
+      UI.drawMute(ctx);
+    }
+  }
+  Scenes.NewChallenger = NewChallenger;
+
+  // =====================================================================
   // GALLERY
   // =====================================================================
   class Gallery {
     constructor() {
       this.t = 0;
       this.cur = 0;
-      this.list = SL.Roster.filter((d) => d.ending);
+      this.list = SL.Unlocks.available().filter((d) => d.ending);
       this.msg = null;
       Au().playMusic('menu');
     }
@@ -642,8 +726,8 @@
     constructor() {
       this.t = 0;
       this.tab = 0; // 0 = rules, 1.. = fighters
-      this.tabs = ['THE RULES'].concat(SL.Roster.map((d) => d.name));
-      this.shows = SL.Roster.map((d) => new Showcase(d, 2.6));
+      this.tabs = ['THE RULES'].concat(SL.Roster.map((d) => (SL.Unlocks.isLocked(d) ? '? ? ?' : d.name)));
+      this.shows = SL.Roster.map((d) => { const s = new Showcase(d, 2.6); s.quiet = SL.Unlocks.isLocked(d); return s; });
       FX.reset();
     }
     tabRect(i) {
@@ -683,6 +767,7 @@
         ctx.fillText(this.tabs[i], r.x + r.w / 2, r.y + 30);
       }
       if (!d) this.drawRules(ctx);
+      else if (SL.Unlocks.isLocked(d)) this.drawLocked(ctx, d, this.shows[this.tab - 1]);
       else this.drawFighter(ctx, d, this.shows[this.tab - 1]);
       this.backRect = backHint(ctx);
       UI.drawMute(ctx);
@@ -710,6 +795,26 @@
         ctx.fillStyle = INK;
         wrap(ctx, tp[1], x, y + 20, 520, 19);
       });
+    }
+    /** a fighter not unlocked yet: an ink silhouette and how to earn them */
+    drawLocked(ctx, d, show) {
+      floorShadow(ctx, 1120, 602, 80);
+      show.p.draw(ctx, { sil: INK });
+      UI.title(ctx, 'LOCKED', 60, 250, 64, { align: 'left' });
+      ctx.font = '700 18px ' + UI.FONT2;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#77726a';
+      ctx.fillText('A NEW CHALLENGER IS WAITING', 64, 286);
+      UI.slant(ctx, 50, 330, 760, 110, 16, '#fff', INK, 2.5);
+      ctx.font = 'italic 26px ' + UI.FONT;
+      ctx.fillStyle = '#d9362b';
+      ctx.fillText('HOW TO UNLOCK', 76, 368);
+      ctx.font = '600 19px ' + UI.FONT2;
+      ctx.fillStyle = INK;
+      wrap(ctx, SL.Unlocks.hint(d), 76, 400, 700, 23);
+      ctx.font = '600 15px ' + UI.FONT2;
+      ctx.fillStyle = '#77726a';
+      wrap(ctx, 'It has to happen in a tournament where you watch every match: skipping any match forfeits that tournament\'s unlocks.', 60, 480, 760, 19);
     }
     drawFighter(ctx, d, show) {
       const t = this.t;
@@ -762,14 +867,27 @@
         onEnd(r) {
           if (r.action === 'menu') go(new Title());
           else if (r.action === 'skip') { T.simulate(m); go(new Bracket(T, m)); }
-          else { T.record(m, r.winner, { hp: r.match ? Math.round(r.match.winner.hp) : 0 }); go(new Bracket(T, m)); }
+          else {
+            T.record(m, r.winner, { hp: r.match ? Math.round(r.match.winner.hp) : 0 });
+            const wf = r.match && r.match.winner;
+            if (r.winner && r.loser) SL.Unlocks.match(T, { winner: r.winner, loser: r.loser, round: T.roundName(m.r), final: m.r === T.R - 1, hp: wf ? wf.hp / wf.maxHp : 0, time: r.match ? r.match.t : 0 });
+            go(new Bracket(T, m));
+          }
         },
       }))));
     },
     champion(T) {
       const c = T.champion;
-      if (c.ending) go(new Ending(c.ending, () => go(new Title())));
-      else go(new ChampionCard(c, () => go(new Title())));
+      // whatever this tournament unlocked is revealed after the champion's ending
+      const got = SL.Unlocks.finish(T);
+      const next = () => Flow.reveal(got, () => go(new Title()));
+      if (c.ending) go(new Ending(c.ending, next));
+      else go(new ChampionCard(c, next));
+    },
+    /** show each newly unlocked fighter in turn, then carry on */
+    reveal(list, then) {
+      if (!list.length) { then(); return; }
+      go(new NewChallenger(list[0], () => Flow.reveal(list.slice(1), then)));
     },
   });
 })();

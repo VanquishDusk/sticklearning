@@ -11,8 +11,8 @@
 
   class Tournament {
     constructor() {
-      // eight fighters per tournament, drawn at random from the whole roster
-      const roster = U.shuffle(SL.Roster.slice()).slice(0, SL.TOURNEY_SIZE);
+      // eight fighters per tournament, drawn at random from everyone who has been unlocked
+      const roster = U.shuffle(SL.Unlocks.available()).slice(0, SL.TOURNEY_SIZE);
       let size = 2;
       while (size < roster.length) size *= 2;
       const pairs = size / 2, fights = roster.length - pairs; // first-round matches that are real fights
@@ -34,6 +34,7 @@
         this.rounds.push(arr);
       }
       this.champion = null;
+      SL.Unlocks.begin(this);
       for (const m of this.rounds[0]) if (m.bye) this.record(m, m.a, { bye: true });
     }
     get entrants() { return this.rounds[0].reduce((n, m) => n + (m.b ? 2 : 1), 0); }
@@ -62,8 +63,9 @@
         if (m.i % 2 === 0) nx.a = w; else nx.b = w;
       } else this.champion = w;
     }
-    /** resolve a match instantly without watching it */
+    /** resolve a match instantly without watching it (forfeits this tournament's unlocks) */
     simulate(m) {
+      SL.Unlocks.taint(this);
       const w = Math.random() < 0.5 ? m.a : m.b;
       this.record(m, w, { sim: true, hp: U.randi(8, 70), ult: Math.random() < 0.6 });
       return w;
@@ -150,6 +152,8 @@
       const st = (d) => (m.bye && !d ? 'bye' : !m.w ? (d ? 'pending' : 'empty') : m.w === d ? 'win' : 'lose');
       this.drawEntry(ctx, m.a, x, y - 25, w, st(m.a), t);
       this.drawEntry(ctx, m.b, x, y + 25, w, st(m.b), t);
+      // a skipped match: a small cancel mark beside it (nothing could be earned from it)
+      if (m.info && m.info.sim) drawCancel(ctx, m.i < this.rounds[m.r].length / 2 ? x - w / 2 - 16 : x + w / 2 + 16, y, 11);
     }
     /** dashed "up next" frame */
     drawHi(ctx, x, y, w, h, t) {
@@ -178,8 +182,25 @@
       ctx.textAlign = 'center';
       ctx.fillText('VS', x, y + 50);
       this.drawEntry(ctx, m.b, x, y + 80, 230, st(m.b), t);
+      if (m.info && m.info.sim) drawCancel(ctx, x + 140, y + 40, 13);
     }
   }
+
+  /** the cancel mark: a red ring with a slash through it */
+  function drawCancel(ctx, x, y, r) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, r + 2.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#d9362b';
+    ctx.lineWidth = Math.max(2.5, r * 0.3);
+    ctx.beginPath(); ctx.arc(x, y, r * 0.72, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x - r * 0.5, y - r * 0.5); ctx.lineTo(x + r * 0.5, y + r * 0.5); ctx.stroke();
+    ctx.restore();
+  }
+  SL.drawCancel = drawCancel;
 
   /** flat little trophy cup */
   function drawTrophy(ctx, x, y, ribbon) {

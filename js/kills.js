@@ -1061,4 +1061,233 @@
       },
     },
   };
+
+  // =====================================================================
+  // MARROW — hollowed out
+  // =====================================================================
+  /** a little heap of bones with a skull on top */
+  function bonePile(x, n) {
+    const BK = SL.BoneKit, bones = [];
+    for (let i = 0; i < n; i++) bones.push({ x: x + U.rand(-40, 40), y: U.rand(-200, -80), vy: 0, a: U.rand(0, Math.PI), L: U.rand(14, 26), rest: -U.rand(3, 14), vr: U.rand(-8, 8) });
+    const skull = { x: x + U.rand(-10, 10), y: -150, vy: 0, rot: 0, rest: -16 };
+    return new Prop((ctx) => {
+      for (const b of bones) BK.drawBone(ctx, b.x - Math.cos(b.a) * b.L, b.y - Math.sin(b.a) * b.L, b.x + Math.cos(b.a) * b.L, b.y + Math.sin(b.a) * b.L, 5);
+      BK.drawSkull(ctx, skull.x, skull.y, 13, skull.rot);
+    }, (p, dt) => {
+      for (const b of bones.concat([skull])) {
+        if (b.y < b.rest || b.vy < 0) { b.vy += 2200 * dt; b.y += b.vy * dt; if (b.a !== undefined) b.a += b.vr * dt; else b.rot += dt * 4; if (b.y >= b.rest) { b.y = b.rest; b.vy = Math.abs(b.vy) > 300 ? -b.vy * 0.3 : 0; if (b.vr) b.vr *= 0.4; } }
+      }
+    }, 'back');
+  }
+  KILLS.marrow = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, BK = SL.BoneKit;
+        faceVictim(k);
+        if (k.t < 0.4) { victim(k, dt, m, PO.hurt); winner(k, dt, m, K.hunch, 10); focus(m, (f.x + o.x) / 2, -100, 1.4); return false; }
+        // he closes his hand, and pulls
+        winner(k, dt, m, k.t < 1.6 ? K.raise : K.idle, 10);
+        if (k.t < 1.4) {
+          o.vx = o.vy = 0;
+          o.y = U.damp(o.y, -24, 4, dt);
+          o.pup.set(ARMS_UP, 14);
+          o.kv.shake = 0.8;
+          o.kv.sil = BK.BONE; o.kv.silA = span(k, 0.5, 1.3);
+          if (Math.random() < dt * 16) Au().play('crunch', 0.5);
+          if (Math.random() < dt * 10) BK.shards(o.x + U.rand(-20, 20), o.y - U.rand(20, 110), 1, 200);
+          focus(m, o.x, -110, 1.5, 4);
+          return false;
+        }
+        // ...and they fall apart
+        if (at(k, 1.4)) {
+          o.kv.hide = true;
+          m.addEnt(bonePile(o.x, 9));
+          BK.shards(o.x, o.y - 60, 14, 300);
+          Au().play('crunch', 1.3);
+          Au().play('rock', 0.8);
+          m.cam.shake(6);
+        }
+        focus(m, (f.x + o.x) / 2, -100, 1.3, 3);
+        return k.t >= 2.6;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, BK = SL.BoneKit;
+        faceVictim(k);
+        if (at(k, 0.01)) {
+          epicStart(k, m, 0.6, '124,127,90', 0.2);
+          d.hands = [];
+          for (let i = 0; i < 6; i++) d.hands.push({ x: o.x + (i - 2.5) * 34 + U.rand(-8, 8), t0: 0.6 + i * 0.12 + Math.random() * 0.1, s: U.rand(0.45, 0.6), wy: 40 });
+          d.throne = 0;
+          m.addEnt(new Prop((ctx) => {
+            // the throne grows behind him
+            if (d.throne > 0.01) {
+              const x = d.tx, h = 150 * d.throne;
+              for (let i = -3; i <= 3; i++) BK.drawSpike(ctx, x + i * 22, h * (1 - Math.abs(i) * 0.12) + (i === 0 ? 50 * d.throne : 0), 22, i * 0.03);
+              for (let i = -2; i <= 2; i++) BK.drawSkull(ctx, x + i * 26, -h * 0.4, 12, 0);
+            }
+            for (const hd of d.hands) if (hd.wy < 30) BK.drawHand(ctx, hd.x, hd.wy, hd.s, hd.curl || 0, 'back');
+          }, null, 'back'));
+          m.addEnt(new Prop((ctx) => { for (const hd of d.hands) if (hd.wy < 30) BK.drawHand(ctx, hd.x, hd.wy, hd.s, hd.curl || 0, 'front'); }));
+        }
+        if (k.t <= 3.6) winner(k, dt, m, k.t < 0.6 ? K.plunge : K.raise, 8);
+        // the dead reach up out of the floor for them
+        for (const hd of d.hands) {
+          if (k.t > hd.t0) {
+            hd.wy = U.damp(hd.wy, k.t < 2.4 ? -60 + Math.sin(hd.t0 * 9) * 20 : 80, k.t < 2.4 ? 10 : 2.5, dt);
+            hd.curl = U.clamp((k.t - hd.t0 - 0.25) * 3, 0, 0.9);
+            if (at(k, hd.t0)) { FX.dust(hd.x, 0, 6); Au().play('crunch', 0.8); }
+          }
+        }
+        if (k.t < 1.4) victim(k, dt, m, PO.hurt);
+        else {
+          // dragged down into the floor
+          o.vx = o.vy = 0; o.y = 0;
+          o.pup.set(Math.floor(k.t * 6) % 2 ? ARMS_UP : WRITHE, 20);
+          const u = span(k, 1.5, 2.6);
+          o.kv.cx = o.x; o.kv.cy = 0; o.kv.sy = 1 - u; o.kv.sx = 1; o.kv.noShadow = u > 0.5;
+          o.kv.shake = 0.6;
+          if (u >= 1) o.kv.hide = true;
+          if (Math.random() < dt * 8) FX.dust(o.x + U.rand(-30, 30), 0, 2);
+        }
+        if (at(k, 2.6)) { m.cam.shake(10); Au().play('rock', 1); FX.decal(o.x, 0, 90, 'crack', 9); }
+        focus(m, (f.x + o.x) / 2, -120, k.t < 2.8 ? 1.2 : 1.0, 3);
+        // and a throne of bones for the king
+        if (k.t > 2.9) {
+          if (d.tx === undefined) { d.tx = f.x - f.facing * 10; Au().play('crunch', 1.3); Au().play('rock', 1); m.cam.shake(12); }
+          d.throne = U.damp(d.throne, 1, 3, dt);
+          if (k.t > 3.6) {
+            f.y = U.damp(f.y, -150 * d.throne + 30, 6, dt); f.vy = 0;
+            f.pup.set(K.throne, 6);
+          }
+          focus(m, d.tx, -170, 1.05, 3);
+        }
+        return k.t >= 5.6;
+      },
+    },
+  };
+
+  // =====================================================================
+  // SHIN — already over
+  // =====================================================================
+  KILLS.shin = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, SK = SL.ShinKit;
+        faceVictim(k);
+        if (k.t < 0.35) { victim(k, dt, m, PO.hurt); winner(k, dt, m, K.stance, 12); focus(m, (f.x + o.x) / 2, -100, 1.4); return false; }
+        // three strikes too fast to see, and he walks on past
+        if (at(k, 0.35)) { d.ox = o.x; d.dir = U.sign(o.x - f.x) || 1; }
+        if (k.t < 0.75) {
+          o.vx = o.vy = 0;
+          o.y = U.damp(o.y, 0, 12, dt);
+          o.pup.set(PO.hurt2, 20);
+          for (const tt of [0.4, 0.5, 0.6]) if (at(k, tt)) {
+            const c = o.center();
+            f.x = d.ox - d.dir * (tt === 0.5 ? -70 : 70); f.facing = U.sign(d.ox - f.x) || 1;
+            f.pup.snap(tt === 0.5 ? K.round : K.jab);
+            f.ghost(0.2);
+            FX.add({ type: 'star', x: c.x + U.rand(-10, 10), y: c.y + U.rand(-30, 30), size: 24, life: 0.12, color: '255,255,255', rot: 0, add: false });
+            SK.ink(c.x, c.y, f.facing, 5);
+            Au().play('palm', 0.8);
+          }
+          return false;
+        }
+        if (at(k, 0.75)) { f.x = d.ox + d.dir * 150; f.facing = d.dir; f.y = 0; f.pup.snap(K.stance); }
+        // his back to them, a bow... and only then do they fall
+        winner(k, dt, m, k.t < 1.2 ? K.stance : K.bow, 6);
+        o.pup.set(k.t < 1.7 ? PO.hurt2 : k.t < 2.2 ? PO.kneel : PO.down, k.t < 1.7 ? 10 : 6);
+        if (at(k, 1.7)) { Au().play('thunk', 0.8); FX.dust(o.x, 0, 4); }
+        if (at(k, 2.2)) { Au().play('thunk', 1); FX.dust(o.x, 0, 8); m.cam.shake(3); }
+        if (at(k, 1.2)) Au().play('bell', 0.8);
+        focus(m, (f.x + o.x) / 2, -90, 1.35, 3);
+        return k.t >= 3.0;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, SK = SL.ShinKit;
+        faceVictim(k);
+        if (at(k, 0.01)) {
+          epicStart(k, m, 0.15);
+          m.gradeT.sat = 1;
+          d.pts = [];
+          d.enso = 0;
+          m.addEnt(new Prop((ctx) => {
+            // the ensō: one brush stroke, one circle
+            if (d.enso > 0.01) {
+              ctx.save();
+              ctx.strokeStyle = INK; ctx.lineCap = 'round';
+              const cx = d.ex, cy = -200, R = 170;
+              for (let i = 0; i < 3; i++) {
+                ctx.globalAlpha = 0.85 - i * 0.25;
+                ctx.lineWidth = 26 - i * 8;
+                ctx.beginPath(); ctx.arc(cx + i * 2, cy + i, R - i * 3, -2.0, -2.0 + d.enso * 5.8); ctx.stroke();
+              }
+              ctx.restore();
+            }
+            // the seven points
+            for (const p of d.pts) {
+              const c = o.center(), x = c.x + p.x, y = c.y + p.y, a = Math.min(1, p.t * 6);
+              ctx.globalAlpha = a;
+              ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x, y, 9, 0, TAU); ctx.fill();
+              ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 5 + Math.sin(p.t * 12) * 1, 0, TAU); ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+          }, (p, dt2) => { for (const q of d.pts) q.t += dt2; }));
+        }
+        // stillness first
+        if (k.t < 0.9) {
+          victim(k, dt, m, PO.hurt);
+          winner(k, dt, m, K.stance, 8);
+          focus(m, (f.x + o.x) / 2, -100, 1.3, 3);
+          if (at(k, 0.3)) Au().play('bell', 1);
+          return false;
+        }
+        // seven points, one at a time
+        if (k.t < 3.1) {
+          o.vx = o.vy = 0; o.y = U.damp(o.y, 0, 10, dt);
+          o.pup.set(PO.hurt2, 10);
+          const n = Math.floor((k.t - 0.9) / 0.3);
+          if (n < 7 && n >= d.pts.length) {
+            const P2 = [[0, -55], [0, -20], [-10, 15], [12, 35], [-18, -35], [16, -5], [0, 50]];
+            const c = o.center();
+            d.pts.push({ x: P2[n][0], y: P2[n][1], t: 0 });
+            f.x = o.x - (U.sign(o.x - f.x) || 1) * 70;
+            f.pup.snap(n % 2 ? K.point2 : K.point);
+            f.ghost(0.1);
+            SK.ink(c.x + P2[n][0], c.y + P2[n][1], f.facing, 4);
+            Au().play('punch', 0.6);
+            if (n === 6) Au().play('bell', 1.2);
+            m.cam.zoomPunch(0.02);
+          }
+          focus(m, o.x, -90, 1.6, 4);
+          return false;
+        }
+        // one inch
+        if (k.t < 4.0) { f.pup.set(K.inch, 20); focus(m, (f.x + o.x) / 2, -90, 1.8, 4); if (at(k, 3.3)) Au().play('beat', 1.2); return false; }
+        if (at(k, 4.0)) {
+          const c = o.center(), dir = U.sign(o.x - f.x) || 1;
+          for (let i = 0; i < 5; i++) FX.ring(c.x, c.y, { r0: 10, r1: 200 + i * 110, life: 0.35 + i * 0.1, color: '28,27,31', w: 12 - i * 2, add: false });
+          SK.ink(c.x, c.y, dir, 30);
+          m.flash('255,255,255', 0.9);
+          m.impact(c.x, c.y, 0.18);
+          m.cam.shake(24);
+          Au().play('palm', 1.8);
+          Au().play('boom', 1);
+          d.pts.length = 0;
+          o.vx = dir * 1500; o.vy = -500;
+          d.ex = f.x;
+        }
+        victim(k, dt, m, PO.down);
+        winner(k, dt, m, k.t < 4.9 ? K.inch : K.bow, 5);
+        if (k.t > 4.9) d.enso = Math.min(1, d.enso + dt * 0.9);
+        if (at(k, 4.9)) Au().play('bell', 1);
+        for (let i = 0; i < dt * 14; i++) if (k.t > 4.4) FX.add({ type: 'petal', x: U.rand(f.x - 600, f.x + 600), y: -560, vx: U.rand(-60, 60), vy: U.rand(60, 140), life: 3, size: 6, color: '240,240,240' });
+        focus(m, k.t < 4.8 ? (f.x + o.x) / 2 : f.x, -150, 0.95, 2.5);
+        return k.t >= 6.6;
+      },
+    },
+  };
 })();

@@ -58,6 +58,8 @@
       this.decoy = null; // a fake target the CPU brain goes after (afterimage decoys)
       this.tsQ = []; // hits landed on this fighter while time was stopped, released all at once
       this.floatT = 0; this.crushT = 0; // gravity statuses: floating (zero-g) and crushed (heavy)
+      this.sealed = 0; // pressure points struck: no abilities until it wears off
+      this.spdMult = 1; this.takeMult = 1; // fighter-driven speed and damage-taken multipliers
       this.inv = 0; this.stun = 0; this.armor = 0; this.grav = 1;
       this.combo = 0; this.comboShow = 0; this.maxCombo = 0;
       this.dmgDealt = 0; this.abilitiesUsed = 0;
@@ -201,6 +203,7 @@
         if (this.bleedT <= 0) this.cuts = 0;
       }
       if (this.daze > 0) this.daze -= dt;
+      if (this.sealed > 0) this.sealed -= dt;
       // gravity statuses
       if (this.floatT > 0) {
         this.floatT -= dt;
@@ -217,7 +220,7 @@
         if (Math.random() < dt * 30) FX.add({ type: 'zap', x: this.x + U.rand(-20, 20), y: this.y - U.rand(10, 120), rot: Math.random() * 6.3, len: U.rand(16, 34), life: 0.08, size: 2.5, color: '255,230,90' });
       }
     }
-    speedMul() { return (this.crushT > 0 ? 0.65 : 1) * (this.chill > 0 ? 0.62 : 1) * (this.shock > 0 ? 0.85 : 1) * (this.charged > 0 ? 1.3 : 1); }
+    speedMul() { return (this.crushT > 0 ? 0.65 : 1) * (this.chill > 0 ? 0.62 : 1) * (this.shock > 0 ? 0.85 : 1) * (this.charged > 0 ? 1.3 : 1) * (this.spdMult || 1); }
 
     // ---------------- free movement ----------------
     free(dt) {
@@ -266,6 +269,7 @@
     abilityOK(i) {
       const ab = this.def.abilities[i];
       if (ab.ground && !this.onGround) return false;
+      if (this.sealed > 0) return false;
       return true;
     }
 
@@ -406,6 +410,11 @@
         FX.add({ type: 'star', x: px + U.rand(-10, 10), y: py + U.rand(-10, 10), size: 18, life: 0.25, color: '255,255,255', rot: Math.random() * 6, add: false });
         return 'hit';
       }
+      // some fighters can turn a blow aside on their own (a passive parry)
+      if (this.def.parry && !h.unblockable && !h.force) {
+        const r = this.def.parry(this, h, src, m, px, py);
+        if (r !== undefined) return r;
+      }
       // abilities can intercept incoming hits (counters, reflects): return a result to stop here
       if (this.state === 'ability' && this.ab && this.ab.onHitTaken) {
         const r = this.ab.onHitTaken(this, h, src, m, px, py);
@@ -461,10 +470,11 @@
       if (src.combo > src.maxCombo) src.maxCombo = src.combo;
       src.comboShow = 1.4;
       const scale = Math.max(0.55, 1 - (src.combo - 1) * 0.05);
-      dmg = Math.max(1, Math.round(dmg * scale * (this.def.stats.toughness || 1) * (src.dmgMult || 1)));
+      dmg = Math.max(1, Math.round(dmg * scale * (this.def.stats.toughness || 1) * (src.dmgMult || 1) * (this.takeMult || 1)));
       this.hp -= dmg;
       src.dmgDealt += dmg;
       if (src.def && src.def.onDealHit) src.def.onDealHit(src, this, h, dmg, m);
+      if (this.def.onHurt) this.def.onHurt(this, src, h, dmg, m);
       if (h.burn) { this.burn = Math.max(this.burn, h.burn); this.burnTick = Math.min(this.burnTick, 0.25); if (this.chill > 0) { this.chill = 0; FX.steam(this.x, this.y - 60, 6); } }
       if (h.chill) { this.chill = Math.max(this.chill, h.chill); if (this.burn > 0) { this.burn = 0; FX.steam(this.x, this.y - 60, 6); } }
       const wasShocked = this.shock > 0;
@@ -823,7 +833,7 @@
       else if (this.state === 'frozen' || (this.state === 'ultVictim' && this.iced)) drawIceBlock(ctx, this);
       if (this.state === 'ultVictim' && this.stoned) drawStoneBlock(ctx, this);
       if (this.state === 'block' || this.state === 'blockstun') drawBarrier(ctx, this);
-      if (this.res > 0 || this.cuts > 0 || this.daze > 0) drawStatus(ctx, this);
+      if (this.res > 0 || this.cuts > 0 || this.daze > 0 || this.sealed > 0) drawStatus(ctx, this);
       if (this.def.overlay) this.def.overlay(ctx, this);
       ctx.restore();
     }
@@ -940,6 +950,17 @@
         ctx.lineWidth = 2.2;
         ctx.beginPath(); ctx.moveTo(x - 7, y - 6 * d); ctx.lineTo(x + 7, y + 6 * d); ctx.stroke();
       }
+    }
+    if (f.sealed > 0) {
+      // sealed pressure points: small black-and-white marks on the body
+      ctx.globalAlpha = Math.min(1, f.sealed * 2);
+      const P = [[J.neck, J.hip, 0.15], [J.neck, J.hip, 0.55], [J.sh, J.eF, 0.6], [J.sh, J.eB, 0.6], [J.hip, J.kF, 0.55], [J.hip, J.kB, 0.55], [J.neck, J.head, 0.4]];
+      for (const q of P) {
+        const x = U.lerp(q[0].x, q[1].x, q[2]), y = U.lerp(q[0].y, q[1].y, q[2]);
+        ctx.fillStyle = '#1c1b1f'; ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 2.6 + Math.sin(t * 10) * 0.6, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
     }
     if (f.daze > 0 && f.isHit()) {
       ctx.globalAlpha = Math.min(1, f.daze * 3);

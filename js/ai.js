@@ -73,6 +73,7 @@
       const dist = Math.abs(o.x - f.x), dy = o.y - f.y;
       const opts = [];
       let total = 0;
+      if (f.sealed > 0) return -1;
       f.def.abilities.forEach(function (ab, i) {
         if (f.cds[i] > 0) return;
         const a = ab.ai || {};
@@ -113,7 +114,7 @@
         return;
       }
       // counter-stance fighters answer an incoming attack with it
-      if (free && threat && P.counter !== undefined && f.cds[P.counter] <= 0 && Math.random() < 0.45) {
+      if (free && threat && P.counter !== undefined && f.cds[P.counter] <= 0 && f.abilityOK(P.counter) && Math.random() < 0.45) {
         this.press('ab', P.counter);
         return;
       }

@@ -422,6 +422,20 @@
     jackpot(t, v) {
       [0, 4, 7, 12, 16, 19, 24].forEach(function (n, i) { T(t + i * 0.06, 0.5, { type: 'square', f0: 523 * Math.pow(2, n / 12), gain: 0.05 * (v || 1), lp: 5000, verb: 0.5 }); });
     },
+    crunch(t, v) {
+      // bone: a dry crack and a few splinters
+      v = v || 1;
+      N(t, 0.05, { type: 'highpass', f0: 1800, gain: 0.35 * v, attack: 0.002 });
+      for (let i = 0; i < 3; i++) N(t + 0.02 + i * 0.025, 0.025, { type: 'bandpass', f0: 2400 - i * 500, q: 5, gain: 0.25 * v });
+      T(t, 0.07, { f0: 260, f1: 90, gain: 0.2 * v });
+    },
+    palm(t, v) {
+      // a clean open-hand smack with a deep thump under it
+      v = v || 1;
+      N(t, 0.04, { type: 'bandpass', f0: 2600, q: 1.2, gain: 0.45 * v, attack: 0.001 });
+      T(t, 0.18, { f0: 140, f1: 45, gain: 0.45 * v });
+    },
+    bell(t, v) { T(t, 1.6, { type: 'sine', f0: 392, gain: 0.12 * (v || 1), verb: 0.7 }); T(t, 1.2, { type: 'sine', f0: 784 * 1.01, gain: 0.05 * (v || 1), verb: 0.7 }); },
     punch(t, v) { N(t, 0.05, { type: 'lowpass', f0: 2200, gain: 0.35 * (v || 1), attack: 0.002 }); T(t, 0.06, { f0: 200, f1: 70, gain: 0.3 * (v || 1) }); },
     ui(t) { T(t, 0.06, { type: 'square', f0: 880, gain: 0.05, lp: 3000 }); },
     select(t) {

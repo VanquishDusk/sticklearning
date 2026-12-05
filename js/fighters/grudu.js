@@ -1059,17 +1059,6 @@
     decor: {
       mid(ctx, pup, J, alpha) { ctx.globalAlpha = alpha; gauntlet(ctx, J.eB, J.hB, J.s, pup.fx.gs || 1.25, pup.flash > 0); },
       front(ctx, pup, J, alpha) { ctx.globalAlpha = alpha; gauntlet(ctx, J.eF, J.hF, J.s, pup.fx.gs || 1.25, pup.flash > 0); },
-      // a little topknot
-      hair(ctx, pup, J, alpha) {
-        const s = J.s, ux = J.up.x, uy = J.up.y, fx = J.fw.x, fy = J.fw.y;
-        const cx = J.head.x + (ux * 11 - fx * 4) * s, cy = J.head.y + (uy * 11 - fy * 4) * s;
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = INK;
-        ctx.beginPath(); ctx.arc(cx, cy, 5.2 * s, 0, TAU); ctx.fill();
-        ctx.strokeStyle = '#3f6f24';
-        ctx.lineWidth = 2.2 * s;
-        ctx.beginPath(); ctx.moveTo(cx - fx * 5 * s, cy - fy * 5 * s); ctx.lineTo(cx - fx * 12 * s + ux * 3 * s, cy - fy * 12 * s + uy * 3 * s); ctx.stroke();
-      },
     },
     jumpFx(f) {
       // a stepping stone pops out under his feet and crumbles

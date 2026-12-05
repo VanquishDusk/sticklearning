@@ -767,25 +767,7 @@
     abilities,
     ultimate,
     K,
-    decor: {
-      // spiky lightning hair
-      hair(ctx, pup, J, alpha) {
-        const s = J.s, hx = J.head.x, hy = J.head.y, ux = J.up.x, uy = J.up.y, fx = J.fw.x, fy = J.fw.y;
-        const Pt = (a, b) => [hx + (fx * a + ux * b) * s, hy + (fy * a + uy * b) * s];
-        const pts = [Pt(7, 7), Pt(1, 21), Pt(-3, 10), Pt(-13, 20), Pt(-9, 6), Pt(-23, 9), Pt(-10, -1), Pt(-17, -9), Pt(-8, -6)];
-        ctx.globalAlpha = alpha;
-        ctx.beginPath();
-        ctx.moveTo(pts[0][0], pts[0][1]);
-        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
-        ctx.closePath();
-        ctx.lineJoin = 'round';
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = 2.6 * s;
-        ctx.stroke();
-        ctx.fillStyle = pup.flash > 0 ? '#ffffff' : '#ffe14d';
-        ctx.fill();
-      },
-    },
+    decor: {},
     jumpFx(f) {
       FX.boltBurst(f.x, f.y - 5, 6, 260, 0.6);
       FX.arc(f.x - 30, f.y - 4, f.x + 30, f.y - 4, { life: 0.1, w: 3, jag: 0.4 });

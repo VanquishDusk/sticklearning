@@ -306,6 +306,44 @@
             ctx.stroke();
             break;
           }
+          case 'arcwave': {
+            // a sound-wave arc ")" facing p.rot, growing with the particle size
+            ctx.globalAlpha = p.alpha * (1 - k);
+            ctx.lineCap = 'round';
+            const half = (p.len > 1 ? p.len : 1.3) / 2;
+            ctx.strokeStyle = '#1c1b1f';
+            ctx.lineWidth = Math.max(2, (1 - k) * 7) + 2.5;
+            ctx.beginPath(); ctx.arc(p.x, p.y, s, p.rot - half, p.rot + half); ctx.stroke();
+            ctx.strokeStyle = 'rgb(' + p.color + ')';
+            ctx.lineWidth = Math.max(2, (1 - k) * 7);
+            ctx.beginPath(); ctx.arc(p.x, p.y, s, p.rot - half, p.rot + half); ctx.stroke();
+            break;
+          }
+          case 'note': {
+            // a little music note
+            ctx.globalAlpha = p.alpha * (k > 0.7 ? (1 - k) / 0.3 : 1);
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(Math.sin(p.t * 6 + p.seed) * 0.3);
+            ctx.fillStyle = 'rgb(' + p.color + ')';
+            ctx.strokeStyle = '#1c1b1f';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.ellipse(0, 0, s * 0.62, s * 0.45, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.moveTo(s * 0.55, -s * 0.1); ctx.lineTo(s * 0.55, -s * 1.9); ctx.lineTo(s * 1.2, -s * 1.4); ctx.stroke();
+            ctx.restore();
+            break;
+          }
+          case 'knife': {
+            // a small flat throwing knife
+            ctx.globalAlpha = p.alpha * (k > 0.75 ? (1 - k) / 0.25 : 1);
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            SL.drawKnife(ctx, s);
+            ctx.restore();
+            break;
+          }
           case 'line': {
             ctx.globalAlpha = p.alpha * (1 - k);
             ctx.strokeStyle = 'rgb(' + p.color + ')';
@@ -444,6 +482,31 @@
     },
 
     // ---------------- presets ----------------
+    /** sound burst: expanding arcs all round plus a few notes */
+    soundBurst(x, y, n, rgb, scale) {
+      scale = scale || 1;
+      rgb = rgb || '255,95,176';
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + Math.random() * 0.4;
+        this.add({ type: 'arcwave', x, y, rot: a, len: 1.1, size: 8 * scale, size1: U.rand(50, 90) * scale, life: U.rand(0.25, 0.4), color: rgb, add: false });
+      }
+      for (let i = 0; i < n * 0.5; i++) {
+        const a = Math.random() * Math.PI * 2, sp = U.rand(80, 220) * scale;
+        this.add({ type: 'note', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60, drag: 2.5, life: U.rand(0.5, 0.9), size: U.rand(6, 9), color: rgb, add: false });
+      }
+    },
+    /** red slash burst: a few crossing slash marks and droplets */
+    cutBurst(x, y, n, scale) {
+      scale = scale || 1;
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2, sp = U.rand(150, 420) * scale;
+        this.add({ type: 'ember', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80, ay: 1100, drag: 1.5, life: U.rand(0.3, 0.6), size: U.rand(2.5, 5) * scale, color: i % 3 ? '196,24,44' : '28,27,31', add: false });
+      }
+      for (let i = 0; i < Math.max(1, n / 5); i++) {
+        const a = Math.random() * Math.PI * 2;
+        this.add({ type: 'line', x: x - Math.cos(a) * 30 * scale, y: y - Math.sin(a) * 30 * scale, rot: a, len: 60 * scale, life: 0.14, size: 3, color: '224,40,61', add: false });
+      }
+    },
     fireBurst(x, y, n, spd, scale) {
       n = Math.round((n || 20) * this.quality);
       spd = spd || 300;

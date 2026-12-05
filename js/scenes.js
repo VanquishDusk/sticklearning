@@ -138,7 +138,7 @@
     constructor() {
       this.t = 0;
       this.ready = !!SL.Game.started;
-      this.arena = SL.Arenas.get('colosseum');
+      this.arena = SL.Arenas.get('plane');
       this.as = this.arena.init ? this.arena.init({}) : {};
       this.as.hype = 0.4;
       this.cam = new SL.Camera();
@@ -345,7 +345,6 @@
       ctx.font = '700 18px ' + UI.FONT2;
       ctx.textAlign = 'center';
       ctx.fillStyle = '#fff';
-      ctx.fillText('STAGE: ' + arenaName(this.arena).toUpperCase(), 640, 110);
       ctx.restore();
       if (t < 0.12) {
         ctx.fillStyle = 'rgba(255,255,255,' + (1 - t / 0.12) + ')';
@@ -424,7 +423,7 @@
         ctx.font = '700 18px ' + UI.FONT2;
         ctx.textAlign = 'center';
         ctx.fillStyle = INK;
-        ctx.fillText('NEXT: ' + this.m.a.name + '  vs  ' + this.m.b.name + '   ·   ' + T.roundName(this.m.r) + '   ·   ' + arenaName(T.arenaFor(this.m)), 640, 590);
+        ctx.fillText('NEXT: ' + this.m.a.name + '  vs  ' + this.m.b.name + '   ·   ' + T.roundName(this.m.r), 640, 590);
       }
       if (this.toast) {
         const a = Math.min(1, this.toast.t * 4) * Math.min(1, (3 - this.toast.t) * 2);
@@ -642,7 +641,11 @@
       this.shows = SL.Roster.map((d) => new Showcase(d, 2.6));
       FX.reset();
     }
-    tabRect(i) { return { x: 40 + i * 200, y: 128, w: 186, h: 42 }; }
+    tabRect(i) {
+      // tabs shrink to fit however many fighters there are
+      const n = this.tabs.length, gap = 12, w = Math.min(186, Math.floor((1200 - (n - 1) * gap) / n));
+      return { x: 40 + i * (w + gap), y: 128, w, h: 42 };
+    }
     update(dt) {
       this.t += dt;
       const I = In();
@@ -667,7 +670,9 @@
       for (let i = 0; i < this.tabs.length; i++) {
         const r = this.tabRect(i), sel = i === this.tab;
         UI.slant(ctx, r.x, r.y, r.w, r.h, 10, sel ? INK : '#fff', INK, 2.5);
-        ctx.font = 'italic 24px ' + UI.FONT;
+        let fs = 24;
+        ctx.font = 'italic ' + fs + 'px ' + UI.FONT;
+        while (fs > 14 && ctx.measureText(this.tabs[i]).width > r.w - 22) { fs--; ctx.font = 'italic ' + fs + 'px ' + UI.FONT; }
         ctx.textAlign = 'center';
         ctx.fillStyle = sel ? '#fff' : INK;
         ctx.fillText(this.tabs[i], r.x + r.w / 2, r.y + 30);

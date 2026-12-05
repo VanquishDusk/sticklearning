@@ -94,7 +94,9 @@
     think() {
       const f = this.f, o = f.opp, m = f.m, L = this.L, P = this.prof;
       if (!o || o.hp <= 0) return;
-      const dx = o.x - f.x, dist = Math.abs(dx), dy = o.y - f.y, dir = U.sign(dx);
+      // an afterimage decoy draws the CPU's attention away from the real fighter
+      const tx = o.decoy && !o.decoy.dead ? o.decoy.x : o.x;
+      const dx = tx - f.x, dist = Math.abs(dx), dy = o.y - f.y, dir = U.sign(dx);
       const free = f.isFree();
       // ---- defence ----
       const threat = (o.state === 'attack' || o.state === 'ability') && dist < 230;
@@ -102,6 +104,11 @@
       // fighters with a projectile answer (a wall...) use it on incoming shots
       if (free && proj && P.antiProj !== undefined && f.cds[P.antiProj] <= 0 && f.abilityOK(P.antiProj) && Math.random() < 0.75) {
         this.press('ab', P.antiProj);
+        return;
+      }
+      // counter-stance fighters answer an incoming attack with it
+      if (free && threat && P.counter !== undefined && f.cds[P.counter] <= 0 && Math.random() < 0.45) {
+        this.press('ab', P.counter);
         return;
       }
       if (free && (threat || proj)) {

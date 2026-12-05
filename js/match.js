@@ -571,7 +571,7 @@
       let y = -201 / z;
       y = Math.min(y, top + 262 / z);
       const hw = 640 / z;
-      x = U.clamp(x, -230 + hw, W + 230 - hw);
+      x = U.clamp(x, hw, W - hw);
       this.cam.follow(x, y, z, 4.5, dt);
     }
 

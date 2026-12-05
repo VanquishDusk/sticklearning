@@ -447,6 +447,24 @@
   SL.Puppet = Puppet;
 
   // ---------------- shared decor helpers ----------------
+  /** a flat throwing knife pointing along +x, s ~ length/2 (ink handle, steel blade with a red edge) */
+  SL.drawKnife = function (ctx, s) {
+    ctx.lineJoin = 'round';
+    ctx.fillStyle = INK;
+    ctx.fillRect(-s * 1.05, -s * 0.13, s * 0.75, s * 0.26);
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.32, -s * 0.24); ctx.lineTo(s * 1.05, 0); ctx.lineTo(-s * 0.32, s * 0.24);
+    ctx.closePath();
+    ctx.fillStyle = '#e9e6e1';
+    ctx.fill();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = Math.max(1.2, s * 0.12);
+    ctx.stroke();
+    ctx.strokeStyle = '#e0283d';
+    ctx.lineWidth = Math.max(1, s * 0.08);
+    ctx.beginPath(); ctx.moveTo(-s * 0.2, s * 0.12); ctx.lineTo(s * 0.85, s * 0.02); ctx.stroke();
+  };
+
   /** classic stick sword: thin ink line with a light edge, guard and hilt */
   SL.drawIceBlade = function (ctx, pup, J, alpha) {
     const a = pup.bladeA * alpha;

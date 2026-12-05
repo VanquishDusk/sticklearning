@@ -51,6 +51,9 @@
       this.dashCd = 0;
       this.ultUsed = false;
       this.burn = 0; this.burnTick = 0; this.chill = 0; this.frozen = 0; this.shock = 0; this.shockTick = 0; this.charged = 0;
+      // resonance: sound stacks (0..5) that some moves detonate; cuts: bleeding stacks (0..6) that tick damage
+      this.res = 0; this.resT = 0; this.cuts = 0; this.bleedT = 0; this.bleedTick = 0; this.daze = 0;
+      this.decoy = null; // a fake target the CPU brain goes after (afterimage decoys)
       this.inv = 0; this.stun = 0; this.armor = 0; this.grav = 1;
       this.combo = 0; this.comboShow = 0; this.maxCombo = 0;
       this.dmgDealt = 0; this.abilitiesUsed = 0;
@@ -150,6 +153,8 @@
       else if (I.jump) this.buf = { a: 'jump', t: 0.14 };
     }
 
+    addRes(n) { this.res = Math.min(5, this.res + n); this.resT = 4.5; }
+    addCuts(n) { this.cuts = Math.min(6, this.cuts + n); this.bleedT = 4; if (this.bleedTick <= 0) this.bleedTick = 0.3; }
     updateStatus(dt) {
       if (this.burn > 0) {
         this.burn -= dt;
@@ -175,6 +180,23 @@
         }
         if (Math.random() < dt * 22) FX.add({ type: 'zap', x: this.x + U.rand(-18, 18), y: this.y - U.rand(15, 110), rot: Math.random() * 6.3, len: U.rand(14, 30), life: 0.09, size: 2.5, color: '255,214,40' });
       }
+      // resonance fades a few seconds after the last sound that hit
+      if (this.res > 0) {
+        this.resT -= dt;
+        if (this.resT <= 0) { this.res = 0; }
+      }
+      // bleeding: every cut ticks a little damage, faster the more cuts there are
+      if (this.cuts > 0) {
+        this.bleedT -= dt;
+        this.bleedTick -= dt;
+        if (this.bleedTick <= 0) {
+          this.bleedTick = 0.5;
+          if (this.hp > 1 && this.state !== 'ko') this.hp = Math.max(1, this.hp - Math.max(1, Math.round(this.cuts * 1.6)));
+        }
+        if (Math.random() < dt * (4 + this.cuts * 3)) FX.add({ type: 'ember', x: this.x + U.rand(-12, 12), y: this.y - U.rand(30, 90), vx: U.rand(-30, 30), vy: U.rand(-60, 20), ay: 900, life: 0.5, size: U.rand(2.5, 4.5), color: '196,24,44', add: false, layer: 1 });
+        if (this.bleedT <= 0) this.cuts = 0;
+      }
+      if (this.daze > 0) this.daze -= dt;
       // charged (a self buff): faster, and every hit carries shock
       if (this.charged > 0) {
         this.charged -= dt;
@@ -364,6 +386,11 @@
       if (this.state === 'ko' || this.hp <= 0) return null;
       if (m.phase !== 'fight' && !h.force) return null;
       if (this.inv > 0 && !h.force) return null;
+      // abilities can intercept incoming hits (counters, reflects): return a result to stop here
+      if (this.state === 'ability' && this.ab && this.ab.onHitTaken) {
+        const r = this.ab.onHitTaken(this, h, src, m, px, py);
+        if (r !== undefined) return r;
+      }
       let dirX;
       if (h.kbDir === 'facing') dirX = src.facing;
       else if (typeof h.kbDir === 'number') dirX = h.kbDir;
@@ -375,6 +402,7 @@
       if ((this.state === 'block' || this.state === 'blockstun') && fromSide === this.facing && !h.unblockable) {
         const chip = Math.max(1, Math.round(h.dmg * 0.15));
         this.hp = Math.max(1, this.hp - chip);
+        if (h.res) this.addRes(h.res); // sound goes straight through a guard
         this.setState('blockstun', true);
         this.stun = 0.14 + h.dmg * 0.0016;
         this.vx = dirX * (140 + h.dmg * 3.5);
@@ -394,6 +422,8 @@
         if (h.burn) this.burn = Math.max(this.burn, h.burn);
         if (h.chill) this.chill = Math.max(this.chill, h.chill);
         if (h.shock) this.shock = Math.max(this.shock, h.shock);
+        if (h.res) this.addRes(h.res);
+        if (h.bleed) this.addCuts(h.bleed);
         this.pup.flash = 0.04;
         m.onHit(src, this, h, px, py, h.dmg, 'chip', false);
         return 'hit';
@@ -418,6 +448,8 @@
       if (h.chill) { this.chill = Math.max(this.chill, h.chill); if (this.burn > 0) { this.burn = 0; FX.steam(this.x, this.y - 60, 6); } }
       const wasShocked = this.shock > 0;
       if (h.shock) this.shock = Math.max(this.shock, h.shock);
+      if (h.res) this.addRes(h.res);
+      if (h.bleed) this.addCuts(h.bleed);
       this.pup.flash = 0.09;
       this.hitShake = 0.14;
       if (this.hp <= 0) {
@@ -450,6 +482,11 @@
         this.setState('hurt', true);
         this.stun = (h.stun || 0.3) * (wasShocked ? 1.25 : 1);
         this.hurtAlt = !this.hurtAlt;
+        if (h.daze) {
+          this.stun = Math.max(this.stun, h.daze);
+          this.daze = this.stun;
+          FX.text(this.x, this.y - 150, 'DAZED!', '#ffd1ea', 32);
+        }
       }
       m.onHit(src, this, h, px, py, dmg, 'hit', shatter);
       return 'hit';
@@ -719,11 +756,68 @@
       else if (this.state === 'frozen' || (this.state === 'ultVictim' && this.iced)) drawIceBlock(ctx, this);
       if (this.state === 'ultVictim' && this.stoned) drawStoneBlock(ctx, this);
       if (this.state === 'block' || this.state === 'blockstun') drawBarrier(ctx, this);
+      if (this.res > 0 || this.cuts > 0 || this.daze > 0) drawStatus(ctx, this);
       if (this.def.overlay) this.def.overlay(ctx, this);
       ctx.restore();
     }
   }
   SL.Fighter = Fighter;
+
+  /** resonance pips (pink sound rings round the head), cut marks (red slashes) and daze stars */
+  function drawStatus(ctx, f) {
+    const J = f.pup.J, t = f.m.t;
+    ctx.save();
+    ctx.lineCap = 'round';
+    if (f.res > 0) {
+      const fade = Math.min(1, f.resT / 0.6);
+      for (let i = 0; i < f.res; i++) {
+        const a = t * 2.4 + (i / f.res) * Math.PI * 2;
+        const x = J.head.x + Math.cos(a) * 26, y = J.head.y - 6 + Math.sin(a) * 8;
+        const r = 5 + 1.5 * Math.sin(t * 12 + i);
+        ctx.globalAlpha = fade * (Math.sin(a) < 0 ? 0.55 : 1);
+        ctx.strokeStyle = '#1c1b1f';
+        ctx.lineWidth = 4.5;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#ff5fb0';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+      }
+      if (f.res >= 3) {
+        ctx.globalAlpha = fade * (0.25 + 0.2 * Math.sin(t * 16));
+        ctx.strokeStyle = '#ff5fb0';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(f.x, f.y - 56, 40 + f.res * 3, 70 + f.res * 3, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+    if (f.cuts > 0) {
+      // short red gashes across the body, one per cut
+      const fade = Math.min(1, f.bleedT / 0.5);
+      ctx.globalAlpha = fade;
+      const pts = [[J.neck, J.hip, 0.3], [J.neck, J.hip, 0.65], [J.sh, J.eF, 0.5], [J.hip, J.kF, 0.5], [J.sh, J.eB, 0.6], [J.hip, J.kB, 0.4]];
+      for (let i = 0; i < f.cuts; i++) {
+        const q = pts[i], x = U.lerp(q[0].x, q[1].x, q[2]), y = U.lerp(q[0].y, q[1].y, q[2]);
+        const d = i % 2 ? 1 : -1;
+        ctx.strokeStyle = '#1c1b1f';
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(x - 7, y - 6 * d); ctx.lineTo(x + 7, y + 6 * d); ctx.stroke();
+        ctx.strokeStyle = '#e0283d';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(x - 7, y - 6 * d); ctx.lineTo(x + 7, y + 6 * d); ctx.stroke();
+      }
+    }
+    if (f.daze > 0 && f.isHit()) {
+      ctx.globalAlpha = Math.min(1, f.daze * 3);
+      for (let i = 0; i < 3; i++) {
+        const a = t * 5 + (i / 3) * Math.PI * 2;
+        const x = J.head.x + Math.cos(a) * 20, y = J.head.y - 20 + Math.sin(a) * 6;
+        ctx.fillStyle = '#1c1b1f';
+        ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffd1ea';
+        ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
 
   function drawIceBlock(ctx, f) {
     const J = f.pup.J;

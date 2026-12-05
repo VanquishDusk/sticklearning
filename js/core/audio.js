@@ -343,6 +343,36 @@
       T(t, 0.5, { f0: 130, f1: 55, gain: 0.8 * (v || 1), verb: 0.4 });
       N(t, 0.08, { type: 'lowpass', f0: 1200, gain: 0.3 * (v || 1) });
     },
+    sonic(t, v) {
+      T(t, 0.28, { type: 'sine', f0: 520, f1: 1500, gain: 0.14 * v, verb: 0.3 });
+      T(t, 0.28, { type: 'triangle', f0: 780, f1: 2200, gain: 0.06 * v, verb: 0.3 });
+      N(t, 0.2, { type: 'bandpass', f0: 1200, f1: 3200, q: 3, gain: 0.12 * v });
+    },
+    scream(t, v) {
+      T(t, 0.7 * v, { type: 'sawtooth', f0: 880, f1: 1300, gain: 0.09, lp: 3500, verb: 0.5, attack: 0.04 });
+      T(t, 0.7 * v, { type: 'square', f0: 1320, f1: 1760, gain: 0.04, lp: 4000, attack: 0.04 });
+      N(t, 0.7 * v, { type: 'bandpass', f0: 2400, f1: 1800, q: 1.2, gain: 0.3, attack: 0.04, verb: 0.4 });
+    },
+    beat(t, v) {
+      T(t, 0.32, { f0: 150, f1: 40, gain: 0.85 * (v || 1) });
+      N(t, 0.05, { type: 'highpass', f0: 2500, gain: 0.15 * (v || 1) });
+    },
+    bass(t, v) {
+      T(t, 1.1, { f0: 90, f1: 28, gain: 0.95 * (v || 1), verb: 0.3 });
+      T(t, 0.9, { type: 'sawtooth', f0: 60, f1: 30, gain: 0.18 * (v || 1), lp: 300 });
+      N(t, 0.4, { type: 'lowpass', f0: 800, f1: 100, gain: 0.4 * (v || 1) });
+    },
+    knife(t, v) {
+      T(t, 0.35, { type: 'triangle', f0: 3600, f1: 3000, gain: 0.08 * (v || 1), verb: 0.3 });
+      N(t, 0.12, { type: 'highpass', f0: 5000, gain: 0.22 * (v || 1) });
+    },
+    slice(t, v) {
+      N(t, 0.1, { type: 'bandpass', f0: 6000, f1: 2000, q: 1.5, gain: 0.4 * (v || 1), attack: 0.004 });
+      T(t, 0.08, { type: 'sawtooth', f0: 2200, f1: 900, gain: 0.05 * (v || 1), lp: 6000 });
+    },
+    throw(t, v) {
+      N(t, 0.18, { type: 'bandpass', f0: 2500, f1: 5000, q: 2, gain: 0.2 * (v || 1), attack: 0.01 });
+    },
     ui(t) { T(t, 0.06, { type: 'square', f0: 880, gain: 0.05, lp: 3000 }); },
     select(t) {
       T(t, 0.12, { type: 'square', f0: 660, gain: 0.06, lp: 3000 });

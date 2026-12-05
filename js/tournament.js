@@ -6,7 +6,7 @@
   const SL = window.SL, U = SL.U, UI = SL.UI;
   const INK = SL.INK;
 
-  const ARENA_ORDER = ['caldera', 'glacier'];
+  const ARENA_ORDER = ['plane'];
 
   class Tournament {
     constructor() {
@@ -43,7 +43,7 @@
       return 'ROUND ' + (r + 1);
     }
     arenaFor(m) {
-      if (m.r === this.R - 1) return 'colosseum';
+      if (m.r === this.R - 1) return 'plane';
       if (!m.arena) m.arena = ARENA_ORDER[(m.r + m.i) % ARENA_ORDER.length];
       return m.arena;
     }

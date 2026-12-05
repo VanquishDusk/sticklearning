@@ -55,7 +55,8 @@
           this.comboPress = 0.09;
           if (Math.random() < this.L.combo) {
             // finish strings with a special sometimes
-            if (f.atkI === f.def.combo.length - 1 && Math.random() < 0.55 * this.L.abil) {
+            const ender = this.prof.ender !== undefined ? this.prof.ender : f.def.combo.length - 1;
+            if (f.atkI === ender && Math.random() < (this.prof.enderRate || 0.55) * this.L.abil) {
               const ab = this.pickAbility(true);
               if (ab >= 0) { this.press('ab', ab); this.comboT = 0; return; }
             }
@@ -102,6 +103,42 @@
       return opts[0][0];
     }
 
+    /** answer a wind-up: hit them before it comes out, guard it, hop it, or get out of reach */
+    answer(W, dist, dir) {
+      const f = this.f, r = Math.random(), grounded = f.onGround || f.hovering();
+      if (dist < 120 && r < (W.interrupt ? 0.8 : 0.35)) {
+        this.press('attack');
+        this.mx = 0;
+        this.comboT = 0.6;
+        this.comboPress = 0.12;
+        return;
+      }
+      // a long wind-up: close the gap and hit them before it finishes
+      if (W.interrupt && dist < 300 && r < 0.6 && f.dashCd <= 0) {
+        this.mx = dir;
+        this.moveT = 0.3;
+        this.press('dash');
+        this.rushIn = this.f.opp.d;
+        return;
+      }
+      if (W.block && grounded && Math.random() < 0.55) {
+        this.blockT = W.t + 0.45;
+        this.mx = 0;
+        this.press('down', true);
+        return;
+      }
+      if (W.jump && f.onGround && Math.random() < 0.7) {
+        this.press('jump');
+        this.mx = -dir;
+        this.moveT = 0.5;
+        return;
+      }
+      this.mx = -dir;
+      this.moveT = 0.7;
+      if (f.dashCd <= 0) this.press('dash');
+      else if (f.onGround) this.press('jump');
+    }
+
     think() {
       const f = this.f, o = f.opp, m = f.m, L = this.lv(), P = this.prof;
       if (!o || o.hp <= 0) return;
@@ -112,6 +149,13 @@
       // ---- defence ----
       const threat = (o.state === 'attack' || o.state === 'ability') && dist < 230;
       const proj = this.incoming();
+      // a telegraphed move (a wind-up the whole arena can see coming): read it once, and answer it
+      const W = o.state === 'ability' && o.ab && o.ab.warn;
+      if (free && W && this.rushIn === o.d && o.st < W.t && dist < 125) { this.rushIn = null; this.press('attack'); this.mx = 0; this.comboT = 0.6; this.comboPress = 0.12; return; }
+      if (free && W && o.st < W.t && this.warnTok !== o.d) {
+        this.warnTok = o.d;
+        if (dist < W.range && Math.random() < (L.dodge + L.block * 0.6) * 0.55) { this.answer(W, dist, dir); return; }
+      }
       // fighters with a projectile answer (a wall...) use it on incoming shots
       if (free && proj && P.antiProj !== undefined && f.cds[P.antiProj] <= 0 && f.abilityOK(P.antiProj) && Math.random() < 0.75) {
         this.press('ab', P.antiProj);

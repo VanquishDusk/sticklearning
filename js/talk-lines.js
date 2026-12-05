@@ -223,9 +223,9 @@
   F.juko = {
     temper: 'cool',
     hello: ['...'],
-    taunt: ['...', '*SOVEREIGN waits, arms folded.*', '...Stay.'],
+    taunt: ['...', '*SOVEREIGN waits, arms folded.*', '...Stay.', '...I gave you time.'],
     reply: ['...', '*SOVEREIGN\'s eyes narrow.*', '...Noted.'],
-    hurt: ['...', '*SOVEREIGN steadies him with one giant hand.*', '...Hm.'],
+    hurt: ['...', '*SOVEREIGN steadies him with one giant hand.*', '...Hm.', '*SOVEREIGN flinches. So does Juko.*'],
     resolve: {
       QF: ['...Sovereign.', '*The light behind him burns brighter.*'],
       SF: ['...Not yet.'],

@@ -123,6 +123,8 @@
       return { x: this.x, y: this.y - 56, hw: 17, hh: 56 };
     }
     center() { return { x: this.x, y: this.y - 58 }; }
+    /** a second body that can be struck for this fighter (a spirit standing out in front of them): blows on it land on the fighter */
+    altHurt() { return this.def.altHurt ? this.def.altHurt(this) : null; }
 
     // ---------------- per-frame ----------------
     update(dt) {
@@ -461,7 +463,7 @@
       const fromSide = U.sign(fromX - this.x);
       // ---- block ----
       if ((this.state === 'block' || this.state === 'blockstun') && fromSide === this.facing && !h.unblockable) {
-        const chip = Math.max(1, Math.round(h.dmg * 0.15));
+        const chip = Math.max(1, Math.round(h.dmg * (h.chipK || 0.15)));
         this.hp = Math.max(1, this.hp - chip);
         if (h.res) this.addRes(h.res); // sound goes straight through a guard
         this.setState('blockstun', true);
@@ -579,8 +581,12 @@
       if (this.state === 'frozen') this.toFree();
       FX.hitSpark(x / n, y / n, dir, '255,255,255', 2.2);
       for (let i = 0; i < Math.min(n, 12); i++) FX.add({ type: 'star', x: x / n + U.rand(-50, 50), y: y / n + U.rand(-60, 60), size: 30, life: 0.2, color: '255,255,255', rot: Math.random() * 6, add: false });
-      this.takeHit({ dmg, kb: [Math.max(620, kx * 1.3), -720], launch: true, heavy: true, unblockable: true, stun: 0.7, kbDir: dir, element: src.def.element, x: x / n, y: y / n, force: true, clash: false }, src, x / n, y / n);
-      if (n >= 4) FX.text(this.x, this.y - 170, n + ' HITS AT ONCE!', '#ffffff', 34);
+      // a guard that was up when time stopped still holds, as long as the blows came from in front,
+      // but that many blows at once crush it
+      const guard = (this.state === 'block' || this.state === 'blockstun') && U.sign(src.x - this.x) === this.facing;
+      const res = this.takeHit({ dmg, kb: [Math.max(620, kx * 1.3), -720], launch: true, heavy: true, unblockable: !guard, guardBreak: guard, chipK: 0.35, stun: 0.7, kbDir: dir, element: src.def.element, x: guard ? src.x : x / n, y: y / n, force: true, clash: false }, src, x / n, y / n);
+      if (res === 'block') FX.text(this.x, this.y - 170, 'GUARDED!', '#ffffff', 34);
+      else if (n >= 4) FX.text(this.x, this.y - 170, n + ' HITS AT ONCE!', '#ffffff', 34);
     }
 
     koLaunch(vx, vy) {
@@ -1160,11 +1166,19 @@
       if (m.phase !== 'fight' || this.harmless) return;
       const o = m.opp(this.owner);
       if (!this.hit.has(o)) {
-        const hb = o.hurtbox();
-        const cx = U.clamp(this.x, hb.x - hb.hw, hb.x + hb.hw), cy = U.clamp(this.y, hb.y - hb.hh, hb.y + hb.hh);
-        const dx = this.x - cx, dy = this.y - cy;
-        if (dx * dx + dy * dy <= this.r * this.r) {
+        const touch = (hb) => {
+          if (!hb) return false;
+          const cx = U.clamp(this.x, hb.x - hb.hw, hb.x + hb.hw), cy = U.clamp(this.y, hb.y - hb.hh, hb.y + hb.hh);
+          const dx = this.x - cx, dy = this.y - cy;
+          return dx * dx + dy * dy <= this.r * this.r;
+        };
+        // a spirit standing out in front of its user can be struck too: the blow lands on the user
+        let alt = null, hit = touch(o.hurtbox());
+        if (!hit) { alt = o.altHurt(); hit = touch(alt); if (!hit) alt = null; }
+        if (hit) {
+          o.hitAlt = alt;
           const res = o.takeHit(this, this.owner, this.x, this.y);
+          o.hitAlt = null;
           if (res) {
             this.hit.set(o, m.t);
             if (this.onHit) this.onHit(this, o, res, m);

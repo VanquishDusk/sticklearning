@@ -801,11 +801,16 @@
         const tg = this.opp(h.owner);
         const last = h.hit.get(tg);
         if (last !== undefined && !(h.multi && this.t - last >= h.multi)) continue;
-        const hb = tg.hurtbox();
-        if (Math.abs(h.x - hb.x) < h.hw + hb.hw && Math.abs(h.y - hb.y) < h.hh + hb.hh) {
+        const over = (b) => b && Math.abs(h.x - b.x) < h.hw + b.hw && Math.abs(h.y - b.y) < h.hh + b.hh;
+        let hb = tg.hurtbox(), alt = null;
+        // a spirit standing out in front of its user can be struck too: the blow lands on the user
+        if (!over(hb)) { alt = tg.altHurt(); hb = over(alt) ? alt : null; }
+        if (hb) {
           const px = (Math.max(h.x - h.hw, hb.x - hb.hw) + Math.min(h.x + h.hw, hb.x + hb.hw)) / 2;
           const py = (Math.max(h.y - h.hh, hb.y - hb.hh) + Math.min(h.y + h.hh, hb.y + hb.hh)) / 2;
+          tg.hitAlt = alt;
           const res = tg.takeHit(h, h.owner, px, py);
+          tg.hitAlt = null;
           h.hit.set(tg, this.t);
           if (res) {
             if (h.onHit) h.onHit(tg, res, h, this);

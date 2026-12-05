@@ -173,39 +173,151 @@
   SL.Scarf = Scarf;
 
   // ---------------- motion trail (ribbon between two moving points) ----------------
+  /** a colour pushed most of the way to white: the hot core of a smear */
+  const coreCache = new Map();
+  function coreOf(rgb) {
+    let c = coreCache.get(rgb);
+    if (!c) {
+      const v = rgb.split(',').map(Number);
+      c = 'rgb(' + v.map((x) => Math.round(x + (255 - x) * 0.78)).join(',') + ')';
+      coreCache.set(rgb, c);
+    }
+    return c;
+  }
+  SL.coreOf = coreOf;
+
+  /** catmull-rom between b and c (a, d the neighbours) */
+  function cr(a, b, c, d, u) {
+    const u2 = u * u, u3 = u2 * u;
+    return 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (3 * b - a - 3 * c + d) * u3);
+  }
+
+  /**
+   * motion smear: the swept shape between two moving points (the limb, a blade). Drawn as one smooth,
+   * solid flash-style swoosh: an ink rim, a colour body that tapers to nothing at the tail, a hot core
+   * along the leading edge
+   */
   class Trail {
-    constructor(life) { this.pts = []; this.life = life || 0.13; }
-    push(ax, ay, bx, by) {
+    constructor(life) { this.pts = []; this.life = life || 0.16; this.S = []; }
+    /** (ax, ay) inner point, (bx, by) the leading tip; mw = least width across the path (a thrust still smears) */
+    push(ax, ay, bx, by, mw) {
       this.pts.push({ ax, ay, bx, by, t: 0 });
-      if (this.pts.length > 24) this.pts.shift();
+      if (mw !== undefined) this.mw = mw;
+      if (this.pts.length > 28) this.pts.shift();
     }
     update(dt) {
       for (const p of this.pts) p.t += dt;
       while (this.pts.length && this.pts[0].t > this.life) this.pts.shift();
     }
     clear() { this.pts.length = 0; }
+    /** smoothed samples, oldest first: { ax, ay, bx, by, k } (k = age 0 new .. 1 gone) */
+    samples() {
+      const P = this.pts, S = this.S, n = P.length, SUB = 3;
+      S.length = 0;
+      for (let i = 0; i < n - 1; i++) {
+        const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2;
+        // big jumps get more in-between points so a fast swing stays round
+        const jump = Math.abs(p2.bx - p1.bx) + Math.abs(p2.by - p1.by);
+        const sub = jump > 40 ? SUB + 2 : SUB;
+        for (let s = 0; s < sub; s++) {
+          const u = s / sub;
+          S.push({
+            ax: cr(p0.ax, p1.ax, p2.ax, p3.ax, u), ay: cr(p0.ay, p1.ay, p2.ay, p3.ay, u),
+            bx: cr(p0.bx, p1.bx, p2.bx, p3.bx, u), by: cr(p0.by, p1.by, p2.by, p3.by, u),
+            k: Math.min(1, (p1.t + (p2.t - p1.t) * u) / this.life),
+          });
+        }
+      }
+      const L = P[n - 1];
+      S.push({ ax: L.ax, ay: L.ay, bx: L.bx, by: L.by, k: Math.min(1, L.t / this.life) });
+      // across the path: keep the swept width, but never thinner than mw. A straight jab sweeps along
+      // its own forearm (no width at all), so it becomes a streak centred on the fist instead
+      const m = S.length, mw = this.mw || 12;
+      let side = 0;
+      for (let i = 0; i < m; i++) {
+        const p0 = S[Math.max(0, i - 1)], p1 = S[Math.min(m - 1, i + 1)];
+        let tx = p1.bx - p0.bx, ty = p1.by - p0.by;
+        const tl = Math.hypot(tx, ty);
+        if (tl < 0.01) { tx = 1; ty = 0; } else { tx /= tl; ty /= tl; }
+        const s = S[i];
+        s.nx = -ty; s.ny = tx;
+        s.pj = (s.ax - s.bx) * s.nx + (s.ay - s.by) * s.ny;
+        side += s.pj;
+      }
+      const sg = side < 0 ? -1 : 1;
+      for (let i = 0; i < m; i++) {
+        const s = S[i], pj = s.pj * sg, c = Math.max(0, mw - Math.abs(pj)) / 2, ex = Math.max(0, mw - pj) - c;
+        // outer edge (the leading tip) and inner edge (toward the limb)
+        s.ox = s.bx - s.nx * sg * c; s.oy = s.by - s.ny * sg * c;
+        s.ix = s.ax + s.nx * sg * ex; s.iy = s.ay + s.ny * sg * ex;
+      }
+      return S;
+    }
     draw(ctx, rgb) {
-      const P = this.pts;
-      if (P.length < 2) return;
-      ctx.fillStyle = 'rgb(' + rgb + ')';
-      for (let i = 1; i < P.length; i++) {
-        const a = P[i - 1], b = P[i];
-        const k = 1 - b.t / this.life;
-        ctx.globalAlpha = Math.max(0, k) * 0.38;
+      if (this.pts.length < 2) return;
+      const S = this.samples(), n = S.length;
+      // the whole smear fades once the limb stops feeding it
+      const fade = 1 - S[n - 1].k;
+      if (fade <= 0.02) return;
+      // body: from the outer edge in toward the limb, narrowing to a point at the tail. Built as one path of
+      // small quads all wound the same way, so a swing that crosses itself still fills as a clean union
+      const edge = (frac, kmax) => {
         ctx.beginPath();
-        ctx.moveTo(a.ax, a.ay);
-        ctx.lineTo(a.bx, a.by);
-        ctx.lineTo(b.bx, b.by);
-        ctx.lineTo(b.ax, b.ay);
-        ctx.closePath();
+        let any = false, px = 0, py = 0, qx = 0, qy = 0, have = false;
+        for (let i = 0; i < n; i++) {
+          const s = S[i];
+          if (s.k > kmax) { have = false; continue; }
+          // comet profile: a rounded head just behind the tip, widest a moment later, a point at the tail
+          const kk = s.k / kmax, w = Math.pow(1 - kk, 0.85) * Math.min(1, 0.6 + kk * 3) * frac;
+          const ix = s.ox + (s.ix - s.ox) * w, iy = s.oy + (s.iy - s.oy) * w;
+          if (have) {
+            // quad: prev outer, this outer, this inner, prev inner, wound counter-clockwise
+            const area = (s.ox - px) * (iy - py) - (ix - px) * (s.oy - py) + (ix - px) * (qy - py) - (qx - px) * (iy - py);
+            if (area >= 0) { ctx.moveTo(px, py); ctx.lineTo(s.ox, s.oy); ctx.lineTo(ix, iy); ctx.lineTo(qx, qy); }
+            else { ctx.moveTo(px, py); ctx.lineTo(qx, qy); ctx.lineTo(ix, iy); ctx.lineTo(s.ox, s.oy); }
+            ctx.closePath();
+            any = true;
+          }
+          px = s.ox; py = s.oy; qx = ix; qy = iy; have = true;
+        }
+        return any;
+      };
+      ctx.save();
+      ctx.lineJoin = 'round';
+      ctx.globalAlpha = Math.min(1, fade * 1.6);
+      if (edge(1, 1)) {
+        // the ink stroke runs round every quad; the colour fill then covers all but the rim of the union
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.fillStyle = 'rgb(' + rgb + ')';
         ctx.fill();
       }
-      ctx.globalAlpha = 1;
+      // the hot core rides the leading edge and burns out faster
+      if (edge(0.42, 0.62)) {
+        ctx.fillStyle = coreOf(rgb);
+        ctx.fill();
+      }
+      // a crisp white line right on the edge, newest part only
+      ctx.beginPath();
+      let on = false;
+      for (let i = 0; i < n; i++) {
+        if (S[i].k > 0.35) continue;
+        if (!on) { ctx.moveTo(S[i].ox, S[i].oy); on = true; } else ctx.lineTo(S[i].ox, S[i].oy);
+      }
+      if (on) {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+      }
+      ctx.restore();
     }
   }
   SL.Trail = Trail;
 
   const JN = ['hip', 'neck', 'sh', 'head', 'eF', 'hF', 'eB', 'hB', 'kF', 'fF', 'kB', 'fB', 'tip'];
+  const TJ = ['eF', 'hF', 'eB', 'hB', 'kF', 'fF', 'kB', 'fB', 'tip'];
   function makeJ() {
     const J = { s: 1, facing: 1, up: { x: 0, y: -1 }, fw: { x: 1, y: 0 } };
     for (const n of JN) J[n] = { x: 0, y: 0 };
@@ -264,8 +376,10 @@
       this.bladeAng = def.blade ? def.blade.ang : 0;
       this.bladeA = def.blade ? 1 : 0;
       this.trailOn = null;
-      this.trailA = new Trail(0.13);
-      this.trailB = new Trail(0.13);
+      this.trailA = new Trail(0.16);
+      this.trailB = new Trail(0.16);
+      this.hist = [];
+      this.trWas = null;
       this.glow = 0.35;
       this.flash = 0;
       this.alpha = 1;
@@ -292,19 +406,37 @@
       // trails
       this.trailA.update(dt);
       this.trailB.update(dt);
-      if (this.trailOn) {
-        const tr = this.trailOn;
-        if (tr === 'blade') this.trailA.push(J.hF.x, J.hF.y, J.tip.x, J.tip.y);
-        else if (tr === 'handF') this.trailA.push(U.lerp(J.eF.x, J.hF.x, 0.5), U.lerp(J.eF.y, J.hF.y, 0.5), J.hF.x, J.hF.y);
-        else if (tr === 'handB') this.trailA.push(U.lerp(J.eB.x, J.hB.x, 0.5), U.lerp(J.eB.y, J.hB.y, 0.5), J.hB.x, J.hB.y);
-        else if (tr === 'footF') this.trailA.push(U.lerp(J.kF.x, J.fF.x, 0.45), U.lerp(J.kF.y, J.fF.y, 0.45), J.fF.x, J.fF.y);
-        else if (tr === 'footB') this.trailA.push(U.lerp(J.kB.x, J.fB.x, 0.45), U.lerp(J.kB.y, J.fB.y, 0.45), J.fB.x, J.fB.y);
-        else if (tr === 'feet') {
-          this.trailA.push(U.lerp(J.kF.x, J.fF.x, 0.45), U.lerp(J.kF.y, J.fF.y, 0.45), J.fF.x, J.fF.y);
-          this.trailB.push(U.lerp(J.kB.x, J.fB.x, 0.45), U.lerp(J.kB.y, J.fB.y, 0.45), J.fB.x, J.fB.y);
+      const tr = this.trailOn;
+      if (tr) {
+        // a trail that just switched on starts from where the limb was a couple of frames ago, so the snap
+        // of a jab (which is over almost before the smear starts) still leaves a streak
+        if (tr !== this.trWas && this.hist.length) {
+          for (let i = this.hist.length - 1; i >= 0; i--) {
+            const H = this.hist[i];
+            this.trailFeed(tr, H, (i + 1) / 60);
+          }
         }
+        this.trailFeed(tr, J, 0);
       }
+      this.trWas = tr;
+      // the last two frames of the limbs a trail can follow
+      const keep = this.hist.length >= 2 ? this.hist.pop() : {};
+      for (const n of TJ) { const q = keep[n] || (keep[n] = { x: 0, y: 0 }); q.x = J[n].x; q.y = J[n].y; }
+      this.hist.unshift(keep);
       if (this.flash > 0) this.flash -= dt;
+    }
+
+    /** add a smear point for trail type tr from joints J (age in seconds) */
+    trailFeed(tr, J, age) {
+      const A = this.trailA, B = this.trailB;
+      const push = (T, a, b, k, mw) => { T.push(U.lerp(a.x, b.x, k), U.lerp(a.y, b.y, k), b.x, b.y, mw); T.pts[T.pts.length - 1].t = age; };
+      if (tr === 'blade') push(A, J.hF, J.tip, 0.4, 10);
+      else if (tr === 'handF') push(A, J.eF, J.hF, 0.5, 20);
+      else if (tr === 'handB') push(A, J.eB, J.hB, 0.5, 20);
+      else if (tr === 'footF') push(A, J.kF, J.fF, 0.45, 22);
+      else if (tr === 'footB') push(A, J.kB, J.fB, 0.45, 22);
+      else if (tr === 'hands') { push(A, J.eF, J.hF, 0.5, 20); push(B, J.eB, J.hB, 0.5, 20); }
+      else if (tr === 'feet') { push(A, J.kF, J.fF, 0.45, 22); push(B, J.kB, J.fB, 0.45, 22); }
     }
 
     solve(dt) {

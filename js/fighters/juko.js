@@ -152,8 +152,10 @@
     s.y = U.damp(s.y, ty, s.hold > 0 ? 26 : 9, dt);
     s.eye = Math.max(0, s.eye - dt * 2.2);
     s.pup.fx.eye = s.eye;
+    if (f.state !== 'attack') s.pup.trailOn = null;
     s.pup.place(s.x, s.y, f.facing, false);
     s.pup.update(dt);
+    if (s.pup.trailOn) SL.AtkFX.shed(f, dt, s.pup);
     f.pup.fx.stand = s;
     // out in front of him during a special move: SOVEREIGN can be struck, and Juko feels it
     s.ext = s.a > 0.5 && s.front && s.hold > 0 && U.sign(s.x - f.x) === f.facing && Math.abs(s.x - f.x) > 40 && f.state === 'ability';
@@ -803,8 +805,11 @@
   };
 
   // ---------------- basic combo (the spirit's fists) ----------------
-  const standHit = (pose, dx) => function (f, t) {
+  /** SOVEREIGN's fist leaves a smear of light while it is moving */
+  const standTrail = (f, on) => { const s = stand(f); s.pup.trailOn = on || null; };
+  const standHit = (pose, dx, hand) => function (f, t) {
     if (t < 0.18) outFront(f, dx || 66, -6, pose, 60);
+    standTrail(f, t > 0.01 && t < 0.12 ? hand || 'handF' : null);
     if (f.at(0.04)) { Au().play('punch', 0.9); FX.add({ type: 'line', x: f.x + f.facing * 90, y: f.y - 95, rot: f.facing > 0 ? Math.PI : 0, len: 50, life: 0.1, size: 3, color: SPIRIT, add: false }); }
   };
   const combo = [
@@ -818,7 +823,7 @@
       dur: 0.28, cancel: 0.13, lunge: 60,
       keys: [[0, K.point], [0.06, K.lean, U.ease.out], [0.28, K.idle]],
       hits: [{ t: 0.05, life: 0.06, ox: 86, oy: -80, hw: 64, hh: 48, dmg: 29, kb: [220, -40], stun: 0.32 }],
-      fx: standHit(S.punchB, 72),
+      fx: standHit(S.punchB, 72, 'handB'),
     },
     {
       dur: 0.55, cancel: 0.38, lunge: 80,
@@ -830,6 +835,7 @@
       fx(f, t) {
         if (t < 0.3) { const s = outFront(f, 76, -6, null); rushFrame(f, f.m, s.x + f.facing * 70, s.y - 85, 26); if (Math.floor(t / 0.055) !== f.d.pc) { f.d.pc = Math.floor(t / 0.055); Au().play('punch', 0.6); } }
         else if (t < 0.5) outFront(f, 84, -6, S.upper, 50);
+        standTrail(f, t > 0.27 && t < 0.42 ? 'handF' : null);
         if (f.at(0.32)) Au().play('heavy', 0.9);
       },
     },
@@ -840,6 +846,7 @@
     hits: [{ t: 0.08, life: 0.1, ox: 50, oy: 10, hw: 60, hh: 55, dmg: 26, kb: [200, 500], stun: 0.35 }],
     fx(f, t) {
       if (t < 0.3) out(f, f.x + f.facing * 40, f.y + 20, S.slam, 50);
+      standTrail(f, t > 0.02 && t < 0.16 ? 'handF' : null);
       if (f.at(0.06)) Au().play('punch', 1);
     },
   };

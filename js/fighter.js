@@ -374,13 +374,19 @@
         this.grav = A.grav === undefined ? 0.45 : A.grav;
       }
       Au().play('swing');
+      if (!air && i === this.def.combo.length - 1) SL.AtkFX.windup(this);
     }
     attackUpdate(dt) {
       const A = this.atk, t = this.st;
       this.pup.set(SL.samplePose(A.keys, t, this._tmp2), 48);
       if (!this.atkAir) this.vx = U.damp(this.vx, 0, A.fric || 9, dt);
-      for (const h of A.hits) {
-        if (this.at(h.t)) this.hitbox(Object.assign({ element: this.def.element, clash: true }, h));
+      for (let i = 0; i < A.hits.length; i++) {
+        const h = A.hits[i];
+        // basic: true picks the basic-attack impact; fin marks the blow that ends the string
+        if (this.at(h.t)) {
+          this.hitbox(Object.assign({ element: this.def.element, clash: true, basic: true, fin: !this.atkAir && this.atkI === this.def.combo.length - 1 && i === A.hits.length - 1 }, h));
+          if (i === 0 && this.pup.trailOn) SL.AtkFX.whoosh(this);
+        }
       }
       this.pup.trailOn = A.trail && t >= A.trailT[0] && t <= A.trailT[1] ? A.trail : null;
       if (A.fx) A.fx(this, t, dt);
@@ -834,6 +840,7 @@
       if (this.state === 'frozen') grounded = this.onGround;
       p.place(this.x, this.y, this.facing, grounded);
       p.update(dt);
+      if (this.state === 'attack' && p.trailOn) SL.AtkFX.shed(this, dt);
       // afterimages
       if (this.ghosting > 0) {
         this.ghosting -= dt;

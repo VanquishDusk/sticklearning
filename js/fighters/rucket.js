@@ -736,12 +736,14 @@
     {
       dur: 0.2, cancel: 0.1, lunge: 90,
       keys: [[0, K.idle], [0.05, K.shoot, U.ease.out], [0.2, K.shoot]],
+      trail: 'handF', trailT: [0.02, 0.1],
       hits: [{ t: 0.06, life: 0.05, ox: 48, oy: -78, hw: 42, hh: 16, dmg: 13, kb: [120, -20], stun: 0.28 }],
       fx(f) { if (f.at(0.06)) shoot(f, 'F', 22, { dmg: 11 }); },
     },
     {
       dur: 0.22, cancel: 0.11, lunge: 90,
       keys: [[0, K.shoot], [0.05, K.shootB, U.ease.out], [0.22, K.shootB]],
+      trail: 'handB', trailT: [0.02, 0.1],
       hits: [{ t: 0.06, life: 0.05, ox: 48, oy: -78, hw: 42, hh: 16, dmg: 13, kb: [140, -20], stun: 0.3 }],
       fx(f) { if (f.at(0.06)) shoot(f, 'B', 22, { dmg: 11 }); },
     },

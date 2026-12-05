@@ -654,6 +654,7 @@
       dur: 0.45, cancel: 0.3, lunge: 40,
       keys: [[0, K.windup], [0.08, K.fan, U.ease.out], [0.45, K.idle]],
       hits: [{ t: 0.08, life: 0.07, ox: 58, oy: -80, hw: 56, hh: 44, dmg: 30, kb: [380, -260], stun: 0.4 }],
+      trail: 'handF', trailT: [0.03, 0.16],
       fx(f, t) {
         if (f.at(0.08)) {
           const c = f.center();

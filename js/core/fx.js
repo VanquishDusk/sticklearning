@@ -391,6 +391,122 @@
             ctx.stroke();
             break;
           }
+          case 'spike': {
+            // the impact burst: a jagged star stretched along the blow, ink rim, colour body, white-hot heart
+            const pop = k < 0.22 ? U.ease.out(k / 0.22) : 1 + (k - 0.22) * 0.25;
+            ctx.globalAlpha = p.alpha * (k > 0.55 ? (1 - k) / 0.45 : 1);
+            const n = 11;
+            const shape = (sc, inner) => {
+              ctx.beginPath();
+              for (let j = 0; j < n * 2; j++) {
+                const a = (j / (n * 2)) * Math.PI * 2 + p.seed;
+                const d = Math.cos(a - p.rot - p.seed), bias = 1 + 1.1 * Math.pow(Math.max(0, d), 3);
+                const rr = j % 2 ? s * inner : s * (0.6 + 0.4 * Math.abs(Math.sin(p.seed * 7 + j * 2.3))) * bias;
+                const X = Math.cos(a) * rr * sc * pop, Y = Math.sin(a) * rr * sc * pop;
+                if (j === 0) ctx.moveTo(p.x + X, p.y + Y); else ctx.lineTo(p.x + X, p.y + Y);
+              }
+              ctx.closePath();
+              ctx.fill();
+            };
+            ctx.fillStyle = '#1c1b1f';
+            shape(1.14, 0.36);
+            ctx.fillStyle = 'rgb(' + p.color + ')';
+            shape(1, 0.3);
+            // the white heart burns out first
+            const hk = Math.max(0, 1 - k * 1.8);
+            if (hk > 0) { ctx.fillStyle = 'rgb(' + (p.fill || '255,255,255') + ')'; shape(0.58 * (0.5 + hk * 0.5), 0.24); }
+            break;
+          }
+          case 'crescent': {
+            // a shock wave: a fat crescent ')' that bows out along p.rot and thins as it grows
+            const e = U.ease.out(k);
+            const R = p.size + (p.size1 - p.size) * e, th = Math.max(1.5, (p.len || 14) * (1 - k) * (1 - k * 0.3));
+            const half = p.vr || 1.1;
+            ctx.globalAlpha = p.alpha * (k > 0.5 ? (1 - k) / 0.5 : 1);
+            const N = 14;
+            const cres = (r, w) => {
+              ctx.beginPath();
+              for (let j = 0; j <= N; j++) {
+                const a = p.rot - half + (2 * half * j) / N;
+                ctx.lineTo(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r);
+              }
+              for (let j = N; j >= 0; j--) {
+                const f = j / N, a = p.rot - half + 2 * half * f;
+                const rr = r - w * Math.sin(Math.PI * f);
+                ctx.lineTo(p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr);
+              }
+              ctx.closePath();
+              ctx.fill();
+            };
+            ctx.fillStyle = '#1c1b1f';
+            cres(R + 2.5, th + 5);
+            ctx.fillStyle = 'rgb(' + p.color + ')';
+            cres(R, th);
+            ctx.fillStyle = '#ffffff';
+            cres(R, th * 0.4);
+            break;
+          }
+          case 'streak': {
+            // a speed streak: a thin tapered dart flying along its velocity, ink edge and colour body
+            const sp = Math.hypot(p.vx, p.vy) || 1, ux = p.vx / sp, uy = p.vy / sp;
+            const L = p.len * (k < 0.3 ? 0.4 + k * 2 : 1 - (k - 0.3) * 1.1), w = s * (1 - k * 0.6);
+            if (L <= 1) break;
+            ctx.globalAlpha = p.alpha * (k > 0.6 ? (1 - k) / 0.4 : 1);
+            const dart = (ww, ll) => {
+              ctx.beginPath();
+              ctx.moveTo(p.x + ux * ww, p.y + uy * ww);
+              ctx.lineTo(p.x - uy * ww, p.y + ux * ww);
+              ctx.lineTo(p.x - ux * ll, p.y - uy * ll);
+              ctx.lineTo(p.x + uy * ww, p.y - ux * ww);
+              ctx.closePath();
+              ctx.fill();
+            };
+            if (!p.fill) { ctx.fillStyle = '#1c1b1f'; dart(w + 1.3, L + 2.5); }
+            ctx.fillStyle = 'rgb(' + p.color + ')';
+            dart(w, L);
+            break;
+          }
+          case 'flare': {
+            // a four-point glint: two crossed needles with a hot centre
+            const pop = k < 0.3 ? U.ease.out(k / 0.3) : 1 - (k - 0.3) / 0.7;
+            if (pop <= 0) break;
+            ctx.globalAlpha = p.alpha;
+            const rr = s * pop, w = Math.max(1.2, rr * 0.13);
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            const needles = (r, ww) => {
+              ctx.beginPath();
+              ctx.moveTo(r, 0); ctx.lineTo(0, ww); ctx.lineTo(-r, 0); ctx.lineTo(0, -ww); ctx.closePath();
+              ctx.moveTo(0, r * 0.7); ctx.lineTo(ww, 0); ctx.lineTo(0, -r * 0.7); ctx.lineTo(-ww, 0); ctx.closePath();
+              ctx.fill();
+            };
+            ctx.fillStyle = 'rgb(' + p.color + ')';
+            needles(rr, w * 1.9);
+            ctx.fillStyle = '#ffffff';
+            needles(rr * 0.75, w);
+            ctx.restore();
+            break;
+          }
+          case 'mote': {
+            // a little spinning diamond with an ink rim (spirit light, gravity specks, gold glints...)
+            ctx.globalAlpha = p.alpha * (k > 0.6 ? (1 - k) / 0.4 : 1);
+            const c = Math.cos(p.rot) * s, sn = Math.sin(p.rot) * s;
+            const dia = (g) => {
+              ctx.beginPath();
+              ctx.moveTo(p.x + c * g, p.y + sn * g);
+              ctx.lineTo(p.x - sn * 0.55 * g, p.y + c * 0.55 * g);
+              ctx.lineTo(p.x - c * g, p.y - sn * g);
+              ctx.lineTo(p.x + sn * 0.55 * g, p.y - c * 0.55 * g);
+              ctx.closePath();
+              ctx.fill();
+            };
+            ctx.fillStyle = '#1c1b1f';
+            dia(1.45);
+            ctx.fillStyle = 'rgb(' + p.color + ')';
+            dia(1);
+            break;
+          }
         }
       }
       ctx.globalAlpha = 1;
@@ -607,6 +723,50 @@
         const a = Math.random() * Math.PI * 2;
         this.add({ type: 'line', x: x + Math.cos(a) * 18, y: y + Math.sin(a) * 18, rot: a, len: U.rand(30, 70) * power, size: U.rand(1.5, 3), life: 0.1, color: '28,27,31' });
       }
+    },
+    /**
+     * a basic attack landing: a jagged burst stretched along the blow, a shock crescent bowing out the far side,
+     * speed streaks and sparks thrown the way the blow travels. o: { ang, fin (combo finisher), core, ground }
+     */
+    impact(x, y, dir, rgb, power, o) {
+      o = o || {};
+      power = power || 1;
+      const ang = o.ang !== undefined ? o.ang : (dir > 0 ? 0 : Math.PI);
+      const fin = !!o.fin, P = power * (fin ? 1.35 : 1);
+      this.add({ type: 'spike', x, y, rot: ang, life: fin ? 0.2 : 0.15, size: 24 * P, color: rgb, fill: o.core, add: false });
+      this.add({ type: 'flare', x, y, rot: ang + 0.4, life: 0.16, size: 46 * P, color: rgb, add: false });
+      this.add({ type: 'crescent', x: x - Math.cos(ang) * 14, y: y - Math.sin(ang) * 14, rot: ang, vr: 0.95, life: fin ? 0.26 : 0.18, size: 18 * P, size1: (fin ? 110 : 66) * P, len: (fin ? 20 : 13) * P, color: rgb, add: false });
+      // streaks fly on with the blow
+      const ns = Math.round((3 + 2.5 * P) * this.quality);
+      for (let i = 0; i < ns; i++) {
+        const a = ang + U.rand(-0.5, 0.5) * (i % 3 ? 1 : 0.4), sp = U.rand(1000, 1800) * (0.7 + P * 0.3);
+        this.add({ type: 'streak', x: x + Math.cos(a) * 20, y: y + Math.sin(a) * 20, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, drag: 9, life: U.rand(0.14, 0.22), size: U.rand(1.7, 2.8) * Math.min(1.4, P), len: U.rand(36, 80) * Math.min(1.7, P), color: i % 3 === 2 ? '255,255,255' : rgb, add: false });
+      }
+      this.sparks(x, y, Math.round(5 + 4 * P), rgb, ang, 0.8, 760 * P);
+      this.sparks(x, y, Math.round(3 + 2 * P), '255,255,255', ang, 0.5, 980 * P);
+      // a few comic ink ticks around the point of contact
+      for (let i = 0; i < 3; i++) {
+        const a = ang + Math.PI + U.rand(-1.2, 1.2);
+        this.add({ type: 'line', x: x + Math.cos(a) * 26 * P, y: y + Math.sin(a) * 26 * P, rot: a, len: U.rand(14, 30) * P, size: 2.5, life: 0.1, color: '28,27,31', add: false });
+      }
+      if (!fin) return;
+      // the finisher: a second, wider wave, a full manga burst of ink lines and a flash ring
+      this.add({ type: 'crescent', x: x - Math.cos(ang) * 24, y: y - Math.sin(ang) * 24, rot: ang, vr: 1.15, life: 0.3, size: 26 * P, size1: 120 * P, len: 9 * P, color: '255,255,255', add: false });
+      this.ring(x, y, { r0: 12, r1: 96 * P, life: 0.24, color: rgb, w: 4 });
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2 + U.rand(-0.2, 0.2), r0 = U.rand(70, 95) * P;
+        this.add({ type: 'streak', x: x + Math.cos(a) * r0, y: y + Math.sin(a) * r0, vx: Math.cos(a) * 1100, vy: Math.sin(a) * 1100, drag: 14, life: 0.16, size: U.rand(1.4, 2.2), len: U.rand(30, 60) * P, color: '28,27,31', fill: true, add: false });
+      }
+      if (o.ground !== undefined) this.dust(x, o.ground, 6, dir);
+    },
+    /** a blow caught on a guard: a bright shield arc facing the attacker, and sparks glancing off it */
+    guardSpark(x, y, dir, rgb, power) {
+      power = power || 1;
+      const ang = dir > 0 ? Math.PI : 0; // faces back toward the attacker
+      this.add({ type: 'crescent', x: x - Math.cos(ang) * 30, y, rot: ang, vr: 1.05, life: 0.2, size: 34, size1: 58 * power, len: 12 * power, color: rgb, add: false });
+      this.add({ type: 'flare', x, y, rot: 0.6, life: 0.14, size: 38 * power, color: rgb, add: false });
+      for (const side of [-1, 1]) this.sparks(x, y, 4, '255,255,255', ang + side * 0.9, 0.35, 700 * power);
+      this.sparks(x, y, 5, rgb, ang, 1.2, 520 * power);
     },
     dust(x, y, n, dir) {
       for (let i = 0; i < n; i++) {

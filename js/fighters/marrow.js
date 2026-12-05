@@ -467,12 +467,14 @@
     {
       dur: 0.3, cancel: 0.14, lunge: 60,
       keys: [[0, K.claw], [0.07, K.elbow, U.ease.out], [0.3, K.idle]],
+      trail: 'handF', trailT: [0.03, 0.12],
       hits: [{ t: 0.06, life: 0.07, ox: 56, oy: -90, hw: 50, hh: 44, dmg: 24, kb: [220, -80], stun: 0.32 }],
       fx(f) { if (f.at(0.06)) { const J = f.pup.J; shards(J.eF.x, J.eF.y, 3, 200); } },
     },
     {
       dur: 0.5, cancel: 0.32, lunge: 50,
       keys: [[0, K.wind], [0.1, K.skewer, U.ease.out], [0.5, K.idle]],
+      trail: 'handF', trailT: [0.05, 0.16],
       hits: [{ t: 0.1, life: 0.08, ox: 95, oy: -80, hw: 78, hh: 38, dmg: 34, kb: [480, -420], launch: true, heavy: true }],
       fx(f, t) {
         if (f.at(0.1)) { Au().play('crunch', 0.9); f.d.sk = 1; }
@@ -483,6 +485,7 @@
   const air = {
     dur: 0.42, cancel: 0.3, grav: 0.9,
     keys: [[0, K.air], [0.08, K.stomp, U.ease.out], [0.42, K.air]],
+    trail: 'feet', trailT: [0.03, 0.16],
     hits: [{ t: 0.08, life: 0.14, ox: 20, oy: 10, hw: 50, hh: 50, dmg: 24, kb: [180, 500], stun: 0.35 }],
   };
 

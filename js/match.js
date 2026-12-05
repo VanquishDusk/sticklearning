@@ -132,7 +132,8 @@
       const power = U.clamp(dmg / 45, 0.6, 2.2);
       const rgb = ELEM_RGB[h.element] || '255,255,255';
       const dir = U.sign(tgt.x - src.x) || 1;
-      FX.hitSpark(px, py, dir, rgb, power * 0.85);
+      if (h.basic) SL.AtkFX.hit(this, src, tgt, h, px, py, dmg);
+      else FX.hitSpark(px, py, dir, rgb, power * 0.85);
       const E = SL.Elements[h.element];
       if (E && E.hit) E.hit(px, py, power);
       if (h.shock && tgt.shock > 0 && !tgt.shockShown) {
@@ -163,8 +164,11 @@
       tgt.ghostDelay = 0.55;
     }
     onBlock(src, tgt, h, px, py) {
-      FX.sparks(px, py, 10, ELEM_RGB[tgt.def.element], U.sign(src.x - tgt.x) > 0 ? 0 : Math.PI, 1.0, 600);
-      FX.ring(tgt.x + tgt.facing * 22, tgt.y - 56, { r0: 20, r1: 70, life: 0.2, color: tgt.def.elementRGB, w: 4 });
+      if (h.basic) SL.AtkFX.block(this, src, tgt, h, px, py);
+      else {
+        FX.sparks(px, py, 10, ELEM_RGB[tgt.def.element], U.sign(src.x - tgt.x) > 0 ? 0 : Math.PI, 1.0, 600);
+        FX.ring(tgt.x + tgt.facing * 22, tgt.y - 56, { r0: 20, r1: 70, life: 0.2, color: tgt.def.elementRGB, w: 4 });
+      }
       this.hitstop = Math.max(this.hitstop, 0.04);
       this.cam.shake(3);
       Au().play('block');

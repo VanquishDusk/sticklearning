@@ -640,7 +640,7 @@
       fx(f) { if (f.at(0.1)) { visKick(f); copyHit(f, this.hits[0], visKick); } },
     },
     {
-      dur: 0.5, cancel: 0.32, lunge: 120,
+      dur: 0.5, cancel: 0.32, lunge: 120, trail: 'hands', trailT: [0.05, 0.2],
       keys: [[0, K.clap0], [0.12, K.clap0], [0.15, K.clap1, U.ease.in2], [0.36, K.clap1], [0.5, K.idle]],
       hits: [{ t: 0.15, life: 0.08, ox: 72, oy: -70, hw: 62, hh: 50, dmg: 42, kb: [640, -260], heavy: true, res: 1 }],
       fx(f, t, dt) {

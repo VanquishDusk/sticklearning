@@ -2145,4 +2145,426 @@
       },
     },
   };
+  // =====================================================================
+  // ZEPHRA — blown away
+  // =====================================================================
+  /** a sky above the clouds, over the whole view (the finale climbs up into it) */
+  function cloudSky(ctx, V, a, t) {
+    if (a <= 0.01) return;
+    ctx.globalAlpha = a;
+    const g = ctx.createLinearGradient(0, V.y0, 0, V.y1);
+    g.addColorStop(0, '#5fa8e8'); g.addColorStop(0.65, '#bfe2f7'); g.addColorStop(1, '#eaf6ff');
+    ctx.fillStyle = g; ctx.fillRect(V.x0 - 20, V.y0 - 20, V.x1 - V.x0 + 40, V.y1 - V.y0 + 40);
+    // the sun, and the cloud sea below
+    ctx.fillStyle = '#fff6d0'; ctx.beginPath(); ctx.arc(V.x1 - (V.x1 - V.x0) * 0.2, V.y0 + (V.y1 - V.y0) * 0.22, 60, 0, TAU); ctx.fill();
+    const cy = V.y0 + (V.y1 - V.y0) * 0.82;
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+    for (let i = 0; i < 16; i++) {
+      const x = V.x0 - 60 + ((i * 131 + t * 20) % (V.x1 - V.x0 + 160)), r = 50 + (i * 37) % 40;
+      ctx.beginPath(); ctx.arc(x, cy + (i % 3) * 14, r, Math.PI, 0); ctx.fill(); ctx.stroke();
+    }
+    ctx.fillRect(V.x0 - 20, cy + 10, V.x1 - V.x0 + 40, V.y1 - cy + 20);
+    ctx.globalAlpha = 1;
+  }
+  KILLS.zephra = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, ZK = SL.ZephraKit;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          d.x = o.x; d.h = 0; d.a = 0; d.dir = U.sign(o.x - f.x) || 1;
+          m.addEnt(new Prop((ctx, p) => ZK.drawFunnel(ctx, d.x, 4, d.h, 30, 90, p.t * 1.4, d.a), (p) => { if (k.done && d.a < 0.02) p.dead = true; }, 'back'));
+        }
+        // she spins the fans open; the leaves start to circle
+        if (k.t < 0.45) {
+          victim(k, dt, m, PO.hurt);
+          winner(k, dt, m, K.spread, 10);
+          if (Math.random() < dt * 30) { const a = Math.random() * TAU; ZK.gust(o.x + Math.cos(a) * 140, o.y - 70 + Math.sin(a) * 70, 1, a + Math.PI / 2, 0.1, 400); }
+          focus(m, (f.x + o.x) / 2, -120, 1.3, 3);
+          return false;
+        }
+        // a whirlwind wraps them and lifts them off their feet
+        if (at(k, 0.45)) { Au().play('whoosh', 1); ZK.leaves(o.x, -20, 10); }
+        if (k.t < 1.6) {
+          d.h = U.damp(d.h, 340, 6, dt); d.a = U.damp(d.a, 1, 6, dt);
+          o.vx = o.vy = 0; o.onGround = false;
+          o.y = U.damp(o.y, -170, 2.5, dt); o.x = U.damp(o.x, d.x + Math.sin(k.t * 8) * 16, 6, dt);
+          SL.copyPose(TMP, PO.launched); TMP[10] = (k.t - 0.45) * 10; o.pup.set(TMP, 30);
+          if (Math.random() < dt * 20) ZK.leaves(d.x, -U.rand(20, 300), 1, U.rand(-200, 200));
+          winner(k, dt, m, Math.floor(k.t * 6) % 2 ? K.fanA : K.fanB, 14);
+          focus(m, (f.x + o.x) / 2, -170, 1.15, 3);
+          return false;
+        }
+        // she snaps both fans shut: the wind takes them, up and away
+        if (at(k, 1.6)) { f.pup.snap(K.dualB); f.pup.fx.fan = 0.1; Au().play('whoosh', 1.4); Au().play('swing', 0.6); m.cam.shake(6); ZK.gust(o.x, o.y - 60, 14, -Math.PI / 2 + d.dir * 0.5, 0.3, 1200); }
+        if (!o.kv.hide) {
+          const u = span(k, 1.6, 2.5);
+          o.y = U.lerp(-170, -1100, u * u); o.x += d.dir * 380 * dt;
+          SL.copyPose(TMP, PO.launched); TMP[10] = k.t * 14; o.pup.set(TMP, 30);
+          o.kv.alpha = 1 - span(k, 2.1, 2.5);
+          if (k.t > 2.5) o.kv.hide = true;
+        }
+        d.h = U.damp(d.h, 0, 4, dt); d.a = U.damp(d.a, 0, 4, dt);
+        // and one leaf comes back down for her to catch
+        if (at(k, 2.3)) ZK.leaves(f.x + d.dir * 30, f.y - 260, 1, 0);
+        winner(k, dt, m, k.t < 2.6 ? K.dualB : K.victory, k.t < 2.6 ? 20 : 6);
+        focus(m, f.x + d.dir * 60, -170, 1.15, 2);
+        return k.t >= 3.1;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, ZK = SL.ZephraKit;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          epicStart(k, m, 0.5, '70,130,120', 0.16);
+          d.x = o.x; d.h = 0; d.a = 0; d.sky = 0; d.dir = U.sign(o.x - f.x) || 1;
+          m.addEnt(new Prop((ctx, p, mm) => { cloudSky(ctx, mm.cam.view(), d.sky, p.t); ZK.drawFunnel(ctx, d.x, 4, d.h, 70, 420, p.t * 1.6, d.a); }, (p) => { if (k.done && d.a < 0.02 && d.sky < 0.02) p.dead = true; }, 'back'));
+        }
+        // the wind gathers from everywhere at once
+        if (k.t < 0.9) {
+          victim(k, dt, m, KNEEL);
+          winner(k, dt, m, K.spread, 8);
+          const V = m.cam.view();
+          if (Math.random() < dt * 60) { const y = U.rand(V.y0, -20), s = Math.random() < 0.5 ? -1 : 1; ZK.gust(s < 0 ? V.x0 : V.x1, y, 1, s < 0 ? 0 : Math.PI, 0.05, 1200); }
+          d.a = U.damp(d.a, 0.3, 3, dt); d.h = U.damp(d.h, 300, 3, dt);
+          focus(m, (f.x + o.x) / 2, -150, 1.1, 3);
+          return false;
+        }
+        // a typhoon stands up out of the stage and takes them, and her with them
+        if (at(k, 0.9)) { Au().play('quake', 1); Au().play('whoosh', 1.4); m.cam.shake(12); m.flash('255,255,255', 0.3); }
+        if (k.t < 2.6) {
+          d.h = U.damp(d.h, 1400, 3, dt); d.a = U.damp(d.a, 1, 4, dt);
+          o.vx = o.vy = 0; o.onGround = false;
+          o.x = U.damp(o.x, d.x + Math.sin(k.t * 6) * 40, 4, dt); o.y = U.damp(o.y, -300, 1.6, dt);
+          SL.copyPose(TMP, PO.launched); TMP[10] = k.t * 11; o.pup.set(TMP, 30);
+          f.onGround = false; f.vy = 0; f.x = U.damp(f.x, d.x - d.dir * 240, 3, dt); f.y = U.damp(f.y, -220, 2, dt); f.pup.set(K.glide, 8);
+          if (Math.random() < dt * 30) ZK.leaves(d.x + U.rand(-200, 200), -U.rand(0, 400), 1, U.rand(-300, 300));
+          focus(m, d.x, -280, 0.78, 2);
+          return false;
+        }
+        // above the clouds: everything still, and very high up
+        if (k.t < 3.7) {
+          d.sky = U.damp(d.sky, 1, 6, dt); d.a = U.damp(d.a, 0, 5, dt);
+          if (at(k, 2.62)) { Au().play('chime', 0.8); m.flash('255,255,255', 0.5); }
+          o.x = U.damp(o.x, d.x, 2, dt); o.y = U.damp(o.y, -320 + Math.sin(k.t * 2) * 10, 2, dt);
+          SL.copyPose(TMP, PO.launched); TMP[10] = 1.2 + Math.sin(k.t) * 0.2; o.pup.set(TMP, 4);
+          f.x = U.damp(f.x, d.x - d.dir * 60, 3, dt); f.y = U.damp(f.y, -520, 3, dt); f.facing = d.dir; f.pup.set(K.spread, 5);
+          focus(m, d.x, -360, 0.95, 2);
+          return false;
+        }
+        // she dives and takes them all the way back down through the clouds
+        if (k.t < 4.5) {
+          const u = span(k, 3.7, 4.5);
+          if (at(k, 3.72)) Au().play('whoosh', 1.5);
+          d.sky = 1 - span(k, 3.9, 4.4);
+          f.y = U.lerp(-520, -40, u * u); o.y = Math.min(0, f.y + 60);
+          f.x = U.damp(f.x, o.x, 10, dt);
+          f.pup.set(K.dive, 30); f.ghost(0.1); o.pup.set(PO.launched, 20);
+          if (Math.random() < dt * 80) { const V = m.cam.view(); FX.add({ type: 'line', x: U.rand(V.x0, V.x1), y: V.y1, vx: 0, vy: -1800, rot: -Math.PI / 2, len: U.rand(40, 100), size: 2, life: 0.4, color: '255,255,255', add: false }); }
+          focus(m, o.x, U.lerp(-360, -140, u), 1.0, 8);
+          return false;
+        }
+        if (at(k, 4.5)) {
+          f.y = 0; o.y = 0; f.onGround = o.onGround = true;
+          FX.ring(o.x, -4, { r0: 10, r1: 320, life: 0.5, color: ZK.WIND, w: 8, add: false });
+          for (const s of [-1, 1]) ZK.gust(o.x, -14, 18, s > 0 ? 0 : Math.PI, 0.1, 1400);
+          FX.dust(o.x, 0, 20); ZK.leaves(o.x, -10, 24);
+          m.flash('255,255,255', 0.6); m.cam.shake(22); Au().play('boom', 1.2); Au().play('heavy', 1);
+          FX.decal(o.x, 0, 160, 'crack', 12);
+        }
+        // the wind dies; leaves come down all over the stage
+        victim(k, dt, m, PO.down, 20);
+        const V = m.cam.view();
+        if (k.t < 6 && Math.random() < dt * 14) ZK.leaves(U.rand(V.x0, V.x1), V.y0 + 40, 1, 40);
+        if (k.t > 4.7) { f.x = U.damp(f.x, o.x - d.dir * 110, 3, dt); f.facing = d.dir; }
+        winner(k, dt, m, k.t < 5.2 ? K.land : K.victory, 6);
+        focus(m, (f.x + o.x) / 2, -120, 1.2, 3);
+        return k.t >= 6.6;
+      },
+    },
+  };
+
+  // =====================================================================
+  // SUMI — painted out
+  // =====================================================================
+  KILLS.sumi = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, SK = SL.SumiKit;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          d.e = 0; d.pud = 0; d.x = o.x; d.a0 = U.rand(-2.6, -1.8);
+          m.addEnt(new Prop((ctx) => {
+            if (d.pud > 0.01) { ctx.globalAlpha = 0.95; ctx.fillStyle = SK.SUMI_HEX; ctx.beginPath(); ctx.ellipse(d.x, 1, 70 * d.pud, 9 * d.pud, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
+          }, (p) => { if (k.done && k.after > 1) p.dead = true; }, 'back'));
+          m.addEnt(new Prop((ctx) => { if (d.e > 0) SK.enso(ctx, d.x, -90, 120, 16, d.e, 1 - span(k, 2.2, 2.7), d.a0); }, (p) => { if (k.done) p.dead = true; }));
+        }
+        // the brush goes up
+        if (k.t < 0.35) { victim(k, dt, m, PO.hurt); winner(k, dt, m, K.raise, 10); focus(m, (f.x + o.x) / 2, -120, 1.3, 3); return false; }
+        // one circle round them, and they stop
+        if (k.t < 1.05) {
+          d.e = span(k, 0.35, 0.95);
+          if (at(k, 0.36)) Au().play('swing', 0.8);
+          o.vx = o.vy = 0; o.pup.set(PO.hurt, 4);
+          winner(k, dt, m, K.paint, 14);
+          focus(m, o.x, -110, 1.4, 3);
+          return false;
+        }
+        // the ink soaks into them: they turn into a painting of themselves
+        if (k.t < 1.7) {
+          o.kv.sil = SK.SUMI_HEX; o.kv.silA = span(k, 1.05, 1.5);
+          if (Math.random() < dt * 20) { const J = o.pup.J; SK.drops(J.hip.x + U.rand(-14, 14), J.hip.y, 1, 60, Math.PI / 2, 0.3); }
+          winner(k, dt, m, K.stampUp, 10);
+          focus(m, o.x, -110, 1.45, 3);
+          return false;
+        }
+        // the seal, and they run down into the floor
+        if (at(k, 1.7)) { m.addEnt(new SK.Stamp(o.x, o.y - 80, 26)); f.pup.snap(K.stamp); Au().play('thunk', 1); m.cam.shake(5); }
+        if (!o.kv.hide) {
+          const u = span(k, 1.9, 2.6);
+          o.kv.cy = 0; o.kv.sy = 1 - u; o.kv.sx = 1 + u * 0.6;
+          d.pud = u;
+          if (Math.random() < dt * 30) SK.drops(o.x + U.rand(-30, 30), -10, 1, 80);
+          if (k.t > 2.6) o.kv.hide = true;
+        }
+        winner(k, dt, m, k.t < 2.2 ? K.stamp : k.t < 2.7 ? K.idle : K.bow, k.t < 2.2 ? 30 : 6);
+        focus(m, (f.x + o.x) / 2, -100, 1.3, 2);
+        return k.t >= 3.3;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, SK = SL.SumiKit;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          epicStart(k, m, 0.1);
+          d.x = o.x; d.paper = 0; d.open = 0; d.roll = 0; d.strokes = []; d.si = -1; d.e = 0; d.seal = 0;
+          // the scroll: paper over the world, the painting on it, rolling up at the end
+          m.addEnt(new Prop((ctx, p, mm) => {
+            const V = mm.cam.view(), cx = (V.x0 + V.x1) / 2, full = V.x1 - V.x0 + 40;
+            const W = full * Math.min(1, d.open) * (1 - d.roll);
+            if (d.paper < 0.01 || W < 2) return;
+            ctx.save();
+            ctx.beginPath(); ctx.rect(cx - W / 2, V.y0 - 20, W, V.y1 - V.y0 + 40); ctx.clip();
+            ctx.globalAlpha = d.paper; ctx.fillStyle = SK.PAPER; ctx.fillRect(cx - W / 2, V.y0 - 20, W, V.y1 - V.y0 + 40);
+            ctx.globalAlpha = 1;
+            for (const s of d.strokes) s.draw(ctx, Math.min(1, (k.t - s.born) / 0.18), d.paper);
+            ctx.restore();
+            for (const s of [-1, 1]) { ctx.fillStyle = '#7a5a3a'; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.fillRect(cx + s * W / 2 - 10, V.y0 - 20, 20, V.y1 - V.y0 + 40); ctx.strokeRect(cx + s * W / 2 - 10, V.y0 - 20, 20, V.y1 - V.y0 + 40); }
+          }, (p) => { if (k.done) p.dead = true; }, 'back'));
+          m.addEnt(new Prop((ctx) => {
+            if (d.e > 0 && !o.kv.hide) SK.enso(ctx, d.x, -80, 140, 20, d.e, 1);
+            if (d.seal > 0 && !o.kv.hide) SK.seal(ctx, d.x + 120, -40, 22, d.seal, 0.08);
+          }, (p) => { if (k.done) p.dead = true; }));
+        }
+        // the scroll unrolls across the world
+        if (k.t < 0.8) {
+          d.paper = U.damp(d.paper, 1, 6, dt); d.open = U.ease.out(span(k, 0, 0.8));
+          if (at(k, 0.02)) Au().play('creak', 0.8);
+          victim(k, dt, m, KNEEL); winner(k, dt, m, K.raise, 8);
+          focus(m, (f.x + o.x) / 2, -180, 0.9, 3);
+          return false;
+        }
+        // he paints them a landscape to stand in
+        if (k.t < 3.0) {
+          const i = Math.floor((k.t - 0.8) / 0.24);
+          if (i !== d.si && i < 9) {
+            d.si = i;
+            const s = [() => SK.mountain(d.x - 160, 340, 260), () => SK.mountain(d.x + 240, 280, 200), () => SK.bamboo(d.x - 260, 420, 0.4),
+              () => SK.bamboo(d.x + 230, 460, -0.5), () => SK.bamboo(d.x - 340, 320, 0.2), () => SK.birds(d.x + 40, -470),
+              () => SK.bamboo(d.x + 330, 360, -0.2), () => SK.birds(d.x - 320, -520), () => SK.mountain(d.x, 460, 330)][i]();
+            s.born = k.t; d.strokes.push(s);
+            Au().play(i % 2 ? 'swing' : 'slash', 0.6);
+          }
+          o.vx = o.vy = 0; o.pup.set(KNEEL, 6);
+          o.kv.sil = SK.SUMI_HEX; o.kv.silA = span(k, 1.2, 2.6);
+          const side = d.si % 2 ? 1 : -1;
+          f.onGround = false; f.vy = 0;
+          f.x = U.damp(f.x, d.x + side * 200, 8, dt); f.y = U.damp(f.y, -60 - Math.abs(Math.sin(k.t * 4)) * 120, 6, dt);
+          f.facing = U.sign(d.x - f.x) || 1; f.ghost(0.1);
+          f.pup.set(((k.t - 0.8) % 0.24) < 0.1 ? K.raise : K.sweep, 30);
+          focus(m, d.x, -230, 0.78, 3);
+          return false;
+        }
+        // one circle round the figure in the middle of it, and the seal
+        if (k.t < 4.1) {
+          f.y = U.damp(f.y, 0, 8, dt); f.onGround = f.y > -2;
+          f.x = U.damp(f.x, d.x - 160, 6, dt); f.facing = 1;
+          d.e = span(k, 3.0, 3.6);
+          if (at(k, 3.02)) Au().play('swing', 1);
+          f.pup.set(k.t < 3.65 ? K.paint : K.stampUp, 12);
+          if (at(k, 3.85)) { d.seal = 1; f.pup.snap(K.stamp); Au().play('thunk', 1.2); m.cam.shake(6); m.flash(SK.SEAL_RGB, 0.25); }
+          focus(m, d.x, -160, 1.0, 3);
+          return false;
+        }
+        // and the scroll rolls up, with them in it
+        if (k.t < 5.3) {
+          d.roll = U.ease.inOut(span(k, 4.1, 5.1));
+          if (at(k, 4.12)) Au().play('creak', 1);
+          const V = m.cam.view(), half = ((V.x1 - V.x0 + 40) * (1 - d.roll)) / 2;
+          if (!o.kv.hide && Math.abs(o.x - (V.x0 + V.x1) / 2) > half - 30) o.kv.hide = true;
+          if (!o.kv.hide && d.roll > 0.85) o.kv.hide = true;
+          f.pup.set(K.idle, 6);
+          focus(m, d.x, -160, 1.0, 3);
+          return false;
+        }
+        // the world comes back. He tucks the scroll away, and bows
+        o.kv.hide = true;
+        d.paper = U.damp(d.paper, 0, 4, dt);
+        if (at(k, 5.3)) { m.gradeT.dark = 0; Au().play('bell', 0.5); }
+        winner(k, dt, m, k.t < 5.9 ? K.idle : K.bow, 5);
+        focus(m, f.x, -110, 1.3, 3);
+        return k.t >= 6.8;
+      },
+    },
+  };
+
+  // =====================================================================
+  // SOMNI — put to bed
+  // =====================================================================
+  /** a quilt over a body lying at (x, y), w long */
+  function quilt(ctx, x, y, w, a, dir) {
+    if (a <= 0.01) return;
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.scale(dir, 1);
+    ctx.beginPath(); ctx.moveTo(-w * 0.45, 2); ctx.quadraticCurveTo(-w * 0.5, -30, -w * 0.3, -34); ctx.quadraticCurveTo(0, -44, w * 0.4, -30); ctx.quadraticCurveTo(w * 0.55, -16, w * 0.5, 2); ctx.closePath();
+    ctx.fillStyle = '#c9b4e6'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.strokeStyle = '#9a78b8'; ctx.lineWidth = 2;
+    for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(i * w * 0.16, -36); ctx.lineTo(i * w * 0.16, 0); ctx.stroke(); }
+    ctx.fillStyle = '#fbf8ff'; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(-w * 0.58, -10, 26, 12, -0.1, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  /** a starry night over the view, with a moon */
+  function dreamNight(ctx, V, a, moonY, t) {
+    if (a <= 0.01) return;
+    ctx.globalAlpha = a;
+    const g = ctx.createLinearGradient(0, V.y0, 0, V.y1);
+    g.addColorStop(0, '#120c28'); g.addColorStop(1, '#3a2a62');
+    ctx.fillStyle = g; ctx.fillRect(V.x0 - 20, V.y0 - 20, V.x1 - V.x0 + 40, V.y1 - V.y0 + 40);
+    ctx.fillStyle = '#fff6d0';
+    for (let i = 0; i < 60; i++) { const x = V.x0 + ((i * 197) % (V.x1 - V.x0)), y = V.y0 + ((i * 113) % ((V.y1 - V.y0) * 0.8)), r = 1 + (i % 3) * 0.8 + Math.sin(t * 3 + i) * 0.6; ctx.beginPath(); ctx.arc(x, y, Math.max(0.5, r), 0, TAU); ctx.fill(); }
+    // a crescent moon
+    const mx = (V.x0 + V.x1) / 2 + 220, R = 90;
+    ctx.globalAlpha = a * a;
+    ctx.fillStyle = '#fff2b8'; ctx.beginPath(); ctx.arc(mx, moonY, R, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#1e1540'; ctx.beginPath(); ctx.arc(mx + 40, moonY - 24, R * 0.86, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 1;
+    return mx;
+  }
+  KILLS.somni = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, DK = SL.SomniKit;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          d.q = 0; d.dir = U.sign(o.x - f.x) || 1;
+          m.addEnt(new Prop((ctx) => quilt(ctx, o.x - d.dir * 6, -2, 130, d.q, -d.dir), (p) => { if (k.done && k.after > 1) p.dead = true; }));
+        }
+        // he yawns at them, and they catch it
+        if (k.t < 0.9) {
+          victim(k, dt, m, k.t < 0.4 ? PO.hurt : K.yawn, 6);
+          winner(k, dt, m, K.yawn, 8);
+          if (at(k, 0.3)) { m.addEnt(new DK.Zz(f.x, f.y - 150)); Au().play('bass', 0.4); }
+          if (at(k, 0.6)) m.addEnt(new DK.Zz(o.x, o.y - 150, '255,255,255', 1.2));
+          focus(m, (f.x + o.x) / 2, -120, 1.3, 3);
+          return false;
+        }
+        // they sit down, and lie down, right there on the stage
+        if (k.t < 1.6) { victim(k, dt, m, KNEEL, 6); winner(k, dt, m, K.idle, 6); focus(m, o.x, -90, 1.4, 3); return false; }
+        if (k.t < 2.0) { victim(k, dt, m, PO.down, 5); winner(k, dt, m, K.idle, 6); return false; }
+        // he sleepwalks over and tucks them in
+        victim(k, dt, m, PO.down, 8);
+        f.x = U.damp(f.x, o.x - d.dir * 90, 3, dt); f.facing = d.dir;
+        d.q = span(k, 2.1, 2.5);
+        if (at(k, 2.1)) Au().play('whoosh', 0.4);
+        if (at(k, 2.6)) { m.addEnt(new DK.Zz(o.x + d.dir * 30, o.y - 60, '255,255,255', 1.6)); DK.sparkles(o.x, o.y - 40, 6, 40); Au().play('chime', 0.5); }
+        winner(k, dt, m, k.t < 2.5 ? K.flopA : K.victory, 8);
+        focus(m, (f.x + o.x) / 2, -90, 1.35, 3);
+        return k.t >= 3.4;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, DK = SL.SomniKit;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          epicStart(k, m, 0.2);
+          d.night = 0; d.moonY = -250; d.bub = 0; d.n = 0; d.black = 0; d.mx = o.x + 220; d.dir = U.sign(o.x - f.x) || 1; d.bx = o.x; d.by = -100;
+          m.addEnt(new Prop((ctx, p, mm) => { const mx = dreamNight(ctx, mm.cam.view(), d.night, d.moonY, p.t); if (mx) d.mx = mx; }, (p) => { if (k.done) p.dead = true; }, 'back'));
+          m.addEnt(new Prop((ctx, p, mm) => {
+            // the dream bubble round them
+            if (d.bub > 0.01 && !o.kv.hide) {
+              ctx.globalAlpha = d.bub; ctx.fillStyle = 'rgba(210,190,255,0.22)'; ctx.beginPath(); ctx.arc(d.bx, d.by, 92, 0, TAU); ctx.fill();
+              ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(d.bx, d.by, 70, -2.5, -1.7); ctx.stroke();
+              ctx.globalAlpha = 1;
+            }
+            // sheep jumping over them, one after another
+            for (const s of d.sheep || []) { const u = (k.t - s.t0) / 0.7; if (u < 0 || u > 1) continue; DK.drawSheep(ctx, U.lerp(d.bx - 260, d.bx + 260, u), d.by - 40 - Math.sin(u * Math.PI) * 190, 1.4, 1, p.t, false, 1); }
+            // lights out
+            if (d.black > 0.01) { const V = mm.cam.view(); ctx.globalAlpha = d.black; ctx.fillStyle = '#05030a'; ctx.fillRect(V.x0 - 20, V.y0 - 20, V.x1 - V.x0 + 40, V.y1 - V.y0 + 40); ctx.globalAlpha = 1; }
+          }, (p) => { if (k.done) p.dead = true; }));
+        }
+        // night falls on the stage, and the moon comes up
+        if (k.t < 1.0) {
+          d.night = U.damp(d.night, 1, 4, dt); d.moonY = U.damp(d.moonY, -420, 3, dt);
+          if (at(k, 0.05)) Au().play('chime', 0.6);
+          victim(k, dt, m, KNEEL); winner(k, dt, m, K.idle, 6);
+          focus(m, (f.x + o.x) / 2, -200, 0.85, 3);
+          return false;
+        }
+        d.moonY = U.damp(d.moonY, -420, 3, dt);
+        // they float up, asleep, in a dream bubble
+        if (k.t < 2.0) {
+          d.bub = U.damp(d.bub, 1, 6, dt);
+          d.by = U.damp(d.by, -260, 2.5, dt);
+          o.onGround = false; o.vx = o.vy = 0; o.x = d.bx; o.y = d.by + 60;
+          o.pup.set(K.curl, 6);
+          winner(k, dt, m, K.stretch, 6);
+          focus(m, d.bx, -260, 0.85, 3);
+          return false;
+        }
+        // five sheep go over them, and each one sends them deeper
+        if (k.t < 4.2) {
+          if (!d.sheep) d.sheep = [];
+          const i = Math.floor((k.t - 2.0) / 0.42);
+          if (i < 5 && i >= d.sheep.length) {
+            d.sheep.push({ t0: k.t });
+            Au().play('boing', 0.8 + i * 0.12);
+            if (!SL.Settings.get('hideCallouts')) FX.text(d.bx, d.by - 160, String(i + 1), DK.STAR_HEX, 34);
+            DK.sparkles(d.bx, d.by - 60, 3, 40);
+          }
+          o.x = d.bx; o.y = d.by + 60 + Math.sin(k.t * 2) * 6; o.pup.set(K.curl, 6);
+          winner(k, dt, m, K.idle, 6);
+          focus(m, d.bx, -280, 0.85, 3);
+          return false;
+        }
+        // the bubble drifts off to the moon and settles there
+        if (k.t < 5.2) {
+          const u = U.ease.inOut(span(k, 4.2, 5.1));
+          o.x = U.damp(o.x, d.mx - 30, 2.5, dt); d.bx = o.x;
+          d.by = U.lerp(-260, -470, u); o.y = d.by + 60;
+          o.kv.alpha = 1 - span(k, 4.7, 5.1); d.bub = o.kv.alpha;
+          if (k.t > 5.1) o.kv.hide = true;
+          winner(k, dt, m, K.victory, 5);
+          focus(m, (f.x + o.x) / 2, -300, 0.8, 2);
+          return false;
+        }
+        // lights out
+        o.kv.hide = true;
+        if (k.t < 6.0) {
+          d.black = U.damp(d.black, 1, 10, dt);
+          if (at(k, 5.25)) { Au().play('tick', 0.8); m.addEnt(new DK.Zz(f.x, f.y - 150, '255,255,255', 1.6)); }
+          winner(k, dt, m, K.slump, 6);
+          return false;
+        }
+        // morning: just him, standing asleep
+        d.black = U.damp(d.black, 0, 4, dt); d.night = U.damp(d.night, 0, 4.5, dt);
+        if (at(k, 6.0)) { m.gradeT.dark = 0; Au().play('chime', 0.8); }
+        winner(k, dt, m, k.t < 6.4 ? K.stretch : K.victory, 5);
+        focus(m, f.x, -110, 1.3, 3);
+        return k.t >= 7.0;
+      },
+    },
+  };
 })();

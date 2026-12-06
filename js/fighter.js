@@ -214,7 +214,9 @@
       if (this.sealed > 0) this.sealed -= dt;
       if (this.mire > 0) {
         this.mire -= dt;
-        if (this.onGround && Math.random() < dt * 14) FX.add({ type: 'rock', x: this.x + U.rand(-16, 16), y: this.y - 2, vx: U.rand(-60, 60), vy: U.rand(-160, -60), ay: 1400, floor: 0, life: 0.4, size: U.rand(1.5, 3), color: '120,90,50', fill: '#d9b46a', add: false });
+        // sand by default; whatever mired them can colour it (mireRGB / mireFill), until it wears off
+        if (this.onGround && Math.random() < dt * 14) FX.add({ type: 'rock', x: this.x + U.rand(-16, 16), y: this.y - 2, vx: U.rand(-60, 60), vy: U.rand(-160, -60), ay: 1400, floor: 0, life: 0.4, size: U.rand(1.5, 3), color: this.mireRGB || '120,90,50', fill: this.mireFill || '#d9b46a', add: false });
+        if (this.mire <= 0) this.mireRGB = this.mireFill = null;
       }
       // gravity statuses
       if (this.floatT > 0) {

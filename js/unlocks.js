@@ -9,7 +9,8 @@
 
    It stays out of tournaments, the title screen and the endings gallery until it is unlocked.
    Conditions are checked against events from the current tournament:
-     { type: 'match',   winner, loser, round, final, perfect, hp, time }   (ids; hp = winner's health left, 0..1)
+     { type: 'match',   winner, loser, round, final, perfect, hp, time, clock }
+       (ids; hp = winner's health left, 0..1; clock = what the match clock showed at the KO)
      { type: 'tourney', champion, runnerUp, entrants, matches }
    and the saved lifetime stats ({ tourneys, titles: {id: n}, wins: {id: n}, beats: {'a>b': n} }).
 
@@ -52,7 +53,7 @@
       T.run.pending.length = 0;
     },
     clean(T) { return !T.run || T.run.clean; },
-    /** a watched match finished. ev: { winner, loser, round, final, hp, time } (defs or ids) */
+    /** a watched match finished. ev: { winner, loser, round, final, hp, time, clock } (defs or ids) */
     match(T, ev) {
       if (!T.run) this.begin(T);
       if (!T.run.clean) return;

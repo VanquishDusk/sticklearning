@@ -398,6 +398,70 @@
     },
   };
 
+  F.zephra = {
+    temper: 'cool',
+    hello: ['Nice breeze in here!', 'Hold onto something!'],
+    taunt: ['Stay down. I\'ll wave from up here.', 'You fight like a kite with no wind, {o}.', 'Floors are for other people, {o}. You can keep this one.', 'Is it windy up here, or are you just slow?'],
+    reply: ['Ha! Say that louder, the wind took it.', 'Sorry, couldn\'t hear you. Too high up.', 'Words are just air, {o}. And air is MINE.'],
+    hurt: ['Whoa! Okay, okay, that was a gust.', 'Ow! Still not touching the ground!', 'Bumpy air. That\'s all.'],
+    resolve: {
+      QF: ['Catch the updraft. Catch it.', 'Never once hit the ground. Not starting now.'],
+      SF: ['Higher. Just a little higher.'],
+      GF: ['Every kid in Highreach is watching. Time to fly.', 'Never hit the ground. NEVER.'],
+    },
+    stakes: {
+      SF: ['One more and I can see the top of this place.'],
+      GF: ['I promised the kids back home the biggest kite they\'d ever seen. It\'s going to need something special on the tail.'],
+    },
+    win: {
+      QF: ['Wheee! Next!', 'Blown away!', 'Bye, {o}! Mind the gust!'],
+      SF: ['The final! Somebody open a window!'],
+      GF: ['HIGHREACH! Did you SEE that?!', 'I won! I WON! I need to sit down. ...Nope, can\'t.'],
+    },
+  };
+  F.sumi = {
+    temper: 'soft',
+    hello: ['*He bows, and tucks a brush behind his ear.*', 'I\'ve painted you before. From much further away.'],
+    taunt: ['Stay down. Please. I\'m nearly finished.', 'Hold that pose, {o}. Just like that.', 'Wet ink everywhere, {o}, and you stepped in all of it.', 'You fall the same way every time. I\'ve painted it twice.'],
+    reply: ['...I\'ll paint that face you just made. It won\'t be flattering.', 'Hm. You\'re louder up close.', 'Words dry quickly. Ink doesn\'t.'],
+    hurt: ['Ah. Smudged.', 'That will need another layer.', 'Ink on the floor... that\'s mine. That\'s my ink.'],
+    resolve: {
+      QF: ['Steady hand. Steady hand.', 'One clean stroke.'],
+      SF: ['Closer than the cheap seats. Much closer.'],
+      GF: ['A whole wall of other people winning. I want one painting that\'s mine.', 'Breathe. Load the brush. Now.'],
+    },
+    stakes: {
+      SF: ['I used to watch the final from the back row. I could barely see it.'],
+      GF: ['If I win this, I don\'t know how to paint it. I\'ve never seen it from down here.'],
+    },
+    win: {
+      QF: ['*He stamps his seal in the air.* Done.', 'Thank you. Hold still a moment longer, I\'m sketching.', 'That one goes on the wall.'],
+      SF: ['The final... I should have brought a bigger scroll.'],
+      GF: ['*He sits down in the middle of the arena, and starts to paint.*', 'So this is what it looks like from down here.'],
+    },
+  };
+  F.somni = {
+    temper: 'dread',
+    hello: ['*Snore.*', 'Mmh... is it morning... no... *snore*'],
+    taunt: ['Shh... stay down... it\'s bedtime, {o}...', '*He mumbles.* ...five more minutes... then you\'re next...', '*He talks in his sleep.* ...counting... one {o}... two {o}...', 'Mm... you\'re in my dream now... you can\'t leave...'],
+    reply: ['*Without waking up, he turns his face toward you, and smiles.*', '...I can hear you... from in here... *snore*', '*In his sleep:* ...I know where you sleep, {o}...'],
+    hurt: ['*He frowns in his sleep.* ...bad dream...', '*Snork.* ...wha... *snore*', 'Mmh... that was rude...'],
+    resolve: {
+      QF: ['*He rolls his shoulders, still fast asleep.*', '...not waking up... not yet...'],
+      SF: ['...the dream\'s getting good now...'],
+      GF: ['*He mumbles.* ...this is the bit where I win...', '*For the first time all tournament, he stops snoring.*'],
+    },
+    stakes: {
+      SF: ['...nearly there... don\'t wake me...'],
+      GF: ['*In his sleep:* ...the Heart of Legends... it\'s so shiny in here...'],
+    },
+    win: {
+      QF: ['*Snore.*', '...g\'night, {o}...', '*He tucks his pillow under his arm and sleepwalks back to his corner.*'],
+      SF: ['...mmh... one more sheep...'],
+      GF: ['*He holds up the prize, and keeps on snoring.*', '...best... dream... ever...'],
+    },
+  };
+
   // =====================================================================================
   // EVERY MATCHUP: how they open, and what comes up mid-fight
   // =====================================================================================
@@ -840,5 +904,170 @@
     [['spindle', 'Somebody started making you and stopped halfway. I know the feeling.'], ['null', 'Did they ever come back to finish you?'], ['spindle', 'No, dear. I finished myself.']], { null: 'focused' },
     [['spindle', 'Ninety years in the wings. How long have you been waiting in the gaps?'], ['null', 'I don\'t know. Nobody saved the count.']], { spindle: 'rattled' });
 
+  // ---- Zephra ----
+  P('flaris', 'zephra',
+    [['flaris', 'Wind and fire! You know what that makes?'], ['zephra', 'A really nice bonfire. For about a second.']], null,
+    [['zephra', 'You keep throwing fireballs at the sky, Flaris. I LIVE up here.'], ['flaris', 'Then COME DOWN HERE!']], { flaris: 'enraged' });
+  P('cryonyx', 'zephra',
+    [['zephra', 'Brr! Is it always this cold around you?'], ['cryonyx', '...'], ['zephra', 'Great chat!']], null,
+    [['cryonyx', '*He waits on the ground, sword low. She does not come down.*'], ['zephra', 'You can wait all day! I\'m not landing!']], { cryonyx: 'focused' });
+  P('volt', 'zephra',
+    [['volt', 'Race you! To the end! Of the fight! GO!'], ['zephra', 'You\'re on the ground and I\'m in the air. That\'s not a race, that\'s a view.']], null,
+    [['volt', 'You\'re cheating! You\'re not even TOUCHING the floor!'], ['zephra', 'Floors are for other people!']], { volt: 'enraged' });
+  P('grudu', 'zephra',
+    [['grudu', 'The mountain says you have fallen off it many times.'], ['zephra', 'Tell the mountain I never once hit the bottom.']], null,
+    [['grudu', 'Everything that rises comes back to the stone in the end.'], ['zephra', 'Not me! Not yet!']], { zephra: 'focused' });
+  P('echo', 'zephra',
+    [['echo', 'You\'re so loud. All whoosh, no heartbeat.'], ['zephra', 'That\'s just the wind in your ears. Want some more?']], null,
+    [['echo', 'Stop WHISTLING! Every gust sounds like a kettle in here!'], ['zephra', '*She whistles louder.*']], { echo: 'enraged' });
+  P('sikle', 'zephra',
+    [['sikle', 'A blade should never be seen.'], ['zephra', 'Neither should the wind! See? We\'re basically the same.']], null,
+    [['sikle', '*His afterimage hangs in the air where she was a moment ago.*'], ['zephra', 'Ooh. You leave those everywhere? I just leave leaves.']], { sikle: 'focused' });
+  P('rucket', 'zephra',
+    [['rucket', 'Gerald, look! A KITE! Shoot the kite, Gerald!'], ['zephra', 'Rude!']], null,
+    [['zephra', 'Your bullets keep blowing back at you. Have you noticed that?'], ['rucket', 'Gerald has noticed. Gerald is VERY upset.']], { rucket: 'enraged' });
+  P('orbit', 'zephra',
+    [['orbit', 'You float too! What\'s your secret?'], ['zephra', 'Wind. What\'s yours?'], ['orbit', 'I don\'t know. I fell out of the sky and never quite landed.']], null,
+    [['zephra', 'Hey! Stop pulling me DOWN! That\'s cheating!'], ['orbit', 'It\'s not me, it\'s the moon. I\'ll ask it to stop.']], { zephra: 'rattled' });
+  P('dimmi', 'zephra',
+    [['dimmi', 'Odds on the kite girl hitting the ground? Long. Very long. I\'ll take that bet.'], ['zephra', 'You\'ll lose!']], null,
+    [['dimmi', 'The house always wins, sweetheart.'], ['zephra', 'The house just blew away.']], { dimmi: 'rattled' });
+  P('juko', 'zephra',
+    [['zephra', 'Whoa. Can your big glowing friend fly?'], ['juko', '*SOVEREIGN looks up at her, and then down at Juko.*']], null,
+    [['zephra', 'He can\'t follow me up here, can he? Not more than a few steps from you.'], ['juko', '...No. But I can stand under you.']], { zephra: 'rattled' });
+  P('marrow', 'zephra',
+    [['marrow', 'Such light little bones. Hollow, like a bird\'s.'], ['zephra', 'Ew! EW! Get out of my bones!']], { zephra: 'rattled' },
+    [['zephra', 'Hey, bone guy! Bet you can\'t grab me from down there!'], ['marrow', 'Everybody comes down eventually, little bird.']], { zephra: 'rattled' });
+  P('shin', 'zephra',
+    [['shin', '*He bows.*'], ['zephra', '*She bows back. Upside down. In mid-air.*']], null,
+    [['zephra', 'Don\'t you ever want to just... fly?'], ['shin', 'The wind goes where it is pushed. I go where I choose.']], { shin: 'focused' });
+  P('valkyan', 'zephra',
+    [['valkyan', 'You fly without wings.'], ['zephra', 'And you fly without smiling. Pick one thing to work on!']], null,
+    [['valkyan', 'I have watched your kites from above the clouds. You fly too low.'], ['zephra', 'Then let\'s go HIGHER!']], { zephra: 'focused' });
+  P('keni', 'zephra',
+    [['keni', 'Hey! Hey! Can you blow the sand back OUT of my village?'], ['zephra', 'I can blow it to the other side of the world!']], null,
+    [['keni', 'NOT INTO MY EYES!'], ['zephra', 'Sorry! Sorry! Wind doesn\'t really steer!']], { keni: 'enraged' });
+  P('spindle', 'zephra',
+    [['spindle', 'A kite. Held up by one string and a great deal of nerve. I know the feeling, dear.'], ['zephra', 'Except I cut mine. Like you!']], null,
+    [['spindle', 'Somebody on those cliffs always holds the other end of your string.'], ['zephra', '...Okay, that\'s actually kind of sweet.']], { zephra: 'focused' });
+  P('maren', 'zephra',
+    [['maren', 'Highreach! Your lot fly kites off the cliffs over my bay!'], ['zephra', 'Ha! THAT\'S where they go! Can we have them back?']], null,
+    [['maren', 'Stop blowing my waves the wrong way!'], ['zephra', 'They\'re SURFING! You\'re welcome!']], { maren: 'enraged' });
+  P('null', 'zephra',
+    [['null', 'Y-you never touch the ground? Me neither. Sometimes I fall through it.'], ['zephra', 'Ooh. Does it tickle?']], null,
+    [['zephra', 'Hold still! You keep blinking out of my updraft!'], ['null', 'S-sorry! I\'ll try to lag less!']], { null: 'rattled' });
+  P('sumi', 'zephra',
+    [['sumi', 'Hold still, please. I\'ve only ever painted you mid-air.'], ['zephra', 'That\'s because I\'m ALWAYS mid-air!']], null,
+    [['sumi', 'You blew my ink across the whole stage.'], ['zephra', 'Looks better that way. Like a storm!']], { sumi: 'rattled' });
+  P('somni', 'zephra',
+    [['zephra', 'Is he... asleep? Like, actually asleep?'], ['somni', '*Snore.*']], null,
+    [['zephra', 'WAKE UP! There\'s a GALE in here!'], ['somni', '...mmh... nice breeze... *snore*']], { zephra: 'rattled' });
+  // ---- Sumi ----
+  P('flaris', 'sumi',
+    [['sumi', 'I painted your first final. From the very back row. You were a red smudge.'], ['flaris', 'A HANDSOME red smudge?'], ['sumi', '...Yes.']], null,
+    [['flaris', 'Stop painting! Fight me!'], ['sumi', 'I\'m doing both.']], { flaris: 'enraged' });
+  P('cryonyx', 'sumi',
+    [['cryonyx', '...'], ['sumi', '*He bows. Cryonyx bows back, very slightly.*']], null,
+    [['sumi', 'Your cold freezes the ink on my brush. It\'s rather beautiful, actually.'], ['cryonyx', '*He lowers his sword half an inch, and looks.*']], { cryonyx: 'focused' });
+  P('sumi', 'volt',
+    [['volt', 'You\'re the painting guy! You never get me right! I\'m always a blur!'], ['sumi', 'You ARE always a blur.']], null,
+    [['volt', 'Wait, you painted me again? When? I didn\'t see!'], ['sumi', 'Neither did I. I guessed.']], { volt: 'rattled' });
+  P('grudu', 'sumi',
+    [['grudu', 'The mountain likes your paintings. It says you get the slopes right.'], ['sumi', '*He bows, very low.* Thank you. And thank the mountain.']], null,
+    [['sumi', 'I\'ve painted a hundred mountains. None of them ever punched back.'], ['grudu', 'Then you painted the wrong mountains.']], { sumi: 'rattled' });
+  P('echo', 'sumi',
+    [['echo', 'Your brush. It sounds like rain on a roof.'], ['sumi', 'That\'s the nicest review I\'ve ever had.']], null,
+    [['echo', 'Your heart\'s pounding. You\'re scared up close.'], ['sumi', '...I always sat at the back for a reason.']], { sumi: 'rattled' });
+  P('sikle', 'sumi',
+    [['sikle', 'You paint what you see. You will not see me.'], ['sumi', 'I painted your afterimage once. It was red. Red is expensive.']], null,
+    [['sumi', '*A red afterimage hangs in the air. He paints it before it fades.*'], ['sikle', '...Burn that.']], { sikle: 'rattled' });
+  P('rucket', 'sumi',
+    [['rucket', 'You never paint Gerald! Not ONCE!'], ['sumi', 'He was always out of frame. He\'s very large.']], { rucket: 'enraged' },
+    [['rucket', 'Paint THIS!'], ['sumi', '*He paints a neat little circle round every bullet hole.*']], null);
+  P('orbit', 'sumi',
+    [['orbit', 'You painted the night sky once. You put the stars in the wrong places.'], ['sumi', 'Then show me where they go.']], null,
+    [['sumi', 'My ink is floating up off the paper.'], ['orbit', 'Sorry. It wanted to go home.']], { sumi: 'rattled' });
+  P('dimmi', 'sumi',
+    [['dimmi', 'Fifty chips for a portrait. Make me look lucky.'], ['sumi', 'I only paint what\'s true.'], ['dimmi', '...Then make me look rich.']], null,
+    [['dimmi', 'Every chip I win off you, I want it in the painting.'], ['sumi', 'Then you\'ll only need a very small scroll.']], { dimmi: 'enraged' });
+  P('juko', 'sumi',
+    [['sumi', 'I\'ve never been able to paint him. Light won\'t sit still on paper.'], ['juko', '*SOVEREIGN holds very still, just for a moment.*']], null,
+    [['juko', 'He likes your circle.'], ['sumi', 'Tell him... thank you.']], { sumi: 'focused' });
+  P('marrow', 'sumi',
+    [['marrow', 'An artist! Paint my collection. All of it. Every bone.'], ['sumi', 'I don\'t have that much black.']], null,
+    [['marrow', 'Ink in your veins... I wonder what colour your bones are.'], ['sumi', '*His brush hand shakes, just slightly.*']], { sumi: 'rattled' });
+  P('shin', 'sumi',
+    [['shin', '*He bows.*'], ['sumi', '*He bows back. They both hold it for a long time.*']], null,
+    [['sumi', 'One stroke, no wasted movement. You fight like a good brush.'], ['shin', 'And you paint like a good fist.']], { sumi: 'focused' });
+  P('sumi', 'valkyan',
+    [['valkyan', 'I have seen your paintings. You always paint from very far away.'], ['sumi', 'So do you. Just from higher up.']], null,
+    [['valkyan', 'Up close, you are smaller than your brush.'], ['sumi', 'Most painters are.']], { valkyan: 'focused' });
+  P('keni', 'sumi',
+    [['keni', 'Can you paint me with my dunes? Make them look really big!'], ['sumi', 'They ARE really big.']], null,
+    [['keni', 'You got ink in my sand!'], ['sumi', 'And you got sand in my ink. It\'s a lovely texture.']], { keni: 'enraged' });
+  P('spindle', 'sumi',
+    [['spindle', 'An artist in the stands every night. I know the type, dear. Always watching, never on.'], ['sumi', '...I\'m on now.']], null,
+    [['spindle', 'I could sew your hand to the brush. It would never shake again.'], ['sumi', 'No. The shaking is how I know it\'s mine.']], { sumi: 'focused' });
+  P('maren', 'sumi',
+    [['maren', 'You painted my lighthouse! There\'s a print of it in Emberfall!'], ['sumi', 'You saw that? I painted it in the rain.']], null,
+    [['maren', 'Why do you always paint me SECOND?!'], ['sumi', 'You were always second. I paint what\'s there.']], { maren: 'enraged' });
+  P('null', 'sumi',
+    [['null', 'C-could you paint me? So there\'s a copy somewhere?'], ['sumi', 'Hold still, then.'], ['null', 'I c-can\'t. That\'s the problem.']], null,
+    [['sumi', 'There. My seal is on you. You\'re signed for.'], ['null', '*For a moment, his outline holds as steady as the ink.*']], { null: 'focused' });
+  P('somni', 'sumi',
+    [['sumi', 'He\'s asleep. Should I... wait?'], ['somni', '*Snore.*']], null,
+    [['sumi', 'He has the most peaceful face I\'ve ever painted.'], ['somni', '*Without waking, he pillow-whacks the brush clean out of Sumi\'s hand.*']], { sumi: 'rattled' });
+  // ---- Somni ----
+  P('flaris', 'somni',
+    [['flaris', 'Hey! HEY! Wake UP! It\'s a fight!'], ['somni', '*Snore.*']], { flaris: 'enraged' },
+    [['flaris', 'How are you WINNING?! You\'re ASLEEP!'], ['somni', '...mmh... it\'s a very good dream...']], { flaris: 'enraged' });
+  P('cryonyx', 'somni',
+    [['cryonyx', '...'], ['somni', '*Snore.*']], null,
+    [['somni', '*He mumbles.* ...cold... somebody close the window...'], ['cryonyx', '*He glances round for a window. There isn\'t one.*']], { cryonyx: 'rattled' });
+  P('somni', 'volt',
+    [['volt', 'Is he asleep? He\'s ASLEEP! How?! I haven\'t slept in four years!'], ['somni', '...shh...']], null,
+    [['volt', 'Stop yawning! It\'s catching! I can\'t... *yawn*... I can\'t be TIRED!'], ['somni', '*Snore.*']], { volt: 'rattled' });
+  P('grudu', 'somni',
+    [['grudu', 'The mountain also sleeps. A thousand years at a time.'], ['somni', '...mmh... nice mountain...']], null,
+    [['grudu', 'Strange. I am... yawning.'], ['somni', '...sleep... sleep, mountain...']], { grudu: 'rattled' });
+  P('echo', 'somni',
+    [['echo', 'Finally. Someone quiet. ...Oh no.'], ['somni', '*SNOOOORE.*']], { echo: 'enraged' },
+    [['echo', 'His heartbeat is so slow. He\'s REALLY asleep.'], ['somni', '...shh... you\'ll wake me...']], { echo: 'rattled' });
+  P('sikle', 'somni',
+    [['sikle', 'Don\'t blink.'], ['somni', '*He doesn\'t. His eyes are already shut.*']], null,
+    [['sikle', 'He dodges without looking. How?'], ['somni', '*In his sleep:* ...I saw you in a dream once... all red...']], { sikle: 'rattled' });
+  P('rucket', 'somni',
+    [['rucket', 'Gerald, keep it down. The big guy\'s sleeping.'], ['somni', '*Snore.*']], null,
+    [['rucket', 'Okay, Gerald, NOW we can be loud!'], ['somni', '*He rolls over, and whacks Gerald with his pillow.*']], { rucket: 'enraged' });
+  P('orbit', 'somni',
+    [['orbit', 'You\'re floating! Just a little, in your sleep.'], ['somni', '...flying dream... my favourite...']], null,
+    [['orbit', 'Where do you go, when you sleep?'], ['somni', '...the stars... I\'ll show you where they went...']], { orbit: 'focused' });
+  P('dimmi', 'somni',
+    [['dimmi', 'Odds he wakes up before the bell? A hundred to one.'], ['somni', '*Snore.*'], ['dimmi', '...I\'ll take it.']], null,
+    [['dimmi', 'Come on, wake up, I\'ve got money on this!'], ['somni', '...the house... always... sleeps...']], { dimmi: 'rattled' });
+  P('juko', 'somni',
+    [['juko', '...'], ['somni', '*Snore.*']], null,
+    [['juko', 'SOVEREIGN wants to know if he can tuck you in.'], ['somni', '...yes please...']], { juko: 'focused' });
+  P('marrow', 'somni',
+    [['marrow', 'So still. So peaceful. You\'d make such a lovely skeleton.'], ['somni', '*In his sleep:* ...you\'re in the bad dream... I remember you...']], { marrow: 'rattled' },
+    [['marrow', 'Wake up. I want you to watch.'], ['somni', '...no.']], { marrow: 'enraged' });
+  P('shin', 'somni',
+    [['shin', '*He bows.*'], ['somni', '*He bows too, and just keeps leaning, and snores.*']], null,
+    [['shin', 'He moves without thought. Truly without thought.'], ['somni', '...thinking is for when you\'re awake...']], { shin: 'focused' });
+  P('somni', 'valkyan',
+    [['valkyan', 'I am watching.'], ['somni', '...me too... from in here...']], null,
+    [['valkyan', 'Your eyes are closed. Yet you see me.'], ['somni', '*In his sleep:* ...you circle... and circle... and circle...']], { valkyan: 'rattled' });
+  P('keni', 'somni',
+    [['keni', 'Shh! Everybody shh! He\'s sleeping!'], ['somni', '*Snore.*']], null,
+    [['keni', 'Hey! You can\'t sleep through my SANDSTORM!'], ['somni', '...mmh... the sandman\'s here...']], { keni: 'enraged' });
+  P('somni', 'spindle',
+    [['spindle', 'A sleepwalker. Oh, I know that one, dear. All that moving, and nobody home.'], ['somni', '...somebody\'s home... just in another room...']], { spindle: 'rattled' },
+    [['spindle', 'Let me guide your hands. You won\'t even notice.'], ['somni', '*In his sleep, he swats the string away like a fly.*']], { spindle: 'enraged' });
+  P('maren', 'somni',
+    [['maren', 'Is he asleep? I can\'t hit somebody who\'s ASLEEP!'], ['somni', '*Snore.*'], ['maren', '...Okay, I can. WAKE UP!']], null,
+    [['maren', 'Cold water! Right in the face! That always works!'], ['somni', '*He shivers, pulls up a blanket that isn\'t there, and keeps snoring.*']], { maren: 'enraged' });
+  P('null', 'somni',
+    [['null', 'Y-you\'re asleep? Can I be in your dream? I don\'t get dreams.'], ['somni', '...you\'re already in it...']], { null: 'focused' },
+    [['null', 'Is it a nice dream? Do I get to stay?'], ['somni', '...as long as you like...']], { null: 'focused' });
   SL.TalkData = { fighters: F, pairs };
 })();

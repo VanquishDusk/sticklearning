@@ -1732,4 +1732,417 @@
       },
     },
   };
+  // =====================================================================
+  // MAREN — swallowed by the sea
+  // =====================================================================
+  /** a column of water standing up off the floor, the victim held inside it */
+  function waterColumn(ctx, x, h, w, t, a) {
+    if (h < 3 || a <= 0.01) return;
+    const MK = SL.MarenKit;
+    ctx.globalAlpha = 0.5 * a;
+    ctx.beginPath();
+    ctx.moveTo(x - w * 1.25, 3);
+    for (let i = 0; i <= 10; i++) { const u = i / 10; ctx.lineTo(x - w * (1.25 - u * 0.3) + Math.sin(t * 9 + i * 1.3) * 5, -h * u); }
+    for (let i = 10; i >= 0; i--) { const u = i / 10; ctx.lineTo(x + w * (1.25 - u * 0.3) + Math.sin(t * 8 + i * 1.9) * 5, -h * u); }
+    ctx.closePath();
+    ctx.fillStyle = MK.WATER_HEX; ctx.fill();
+    ctx.globalAlpha = a;
+    ctx.strokeStyle = INK; ctx.lineWidth = 3.5; ctx.stroke();
+    // streaks of foam running up it
+    ctx.strokeStyle = MK.FOAM; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    for (let i = 0; i < 3; i++) {
+      const xx = x + (i - 1) * w * 0.7, y0 = -((t * 260 + i * 90) % h);
+      ctx.beginPath(); ctx.moveTo(xx, y0); ctx.lineTo(xx + Math.sin(t * 6 + i) * 4, Math.max(-h, y0 - 40)); ctx.stroke();
+    }
+    // the boiling crown
+    ctx.fillStyle = MK.FOAM; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    for (let i = 0; i < 6; i++) { const u = i / 5, r = 10 + (i % 2) * 6; ctx.beginPath(); ctx.arc(x - w + u * w * 2, -h - Math.sin(u * Math.PI) * 10 + Math.sin(t * 20 + i) * 3, r, 0, TAU); ctx.fill(); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+  }
+  /** the floodwater over the whole view, surface at L */
+  function flood(ctx, V, L, t, bub) {
+    const MK = SL.MarenKit;
+    if (L > -2) return;
+    ctx.globalAlpha = 0.42;
+    ctx.fillStyle = MK.WATER_HEX;
+    ctx.beginPath();
+    ctx.moveTo(V.x0 - 20, V.y1 + 20);
+    for (let x = V.x0 - 20; x <= V.x1 + 40; x += 40) ctx.lineTo(x, L + Math.sin(x * 0.02 + t * 3) * 9);
+    ctx.lineTo(V.x1 + 40, V.y1 + 20);
+    ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 0.14; ctx.fillStyle = '#ffffff';
+    for (let i = 0; i < 5; i++) {
+      const x = V.x0 + ((i * 337 + t * 30) % (V.x1 - V.x0 + 200)) - 100;
+      ctx.beginPath(); ctx.moveTo(x, L); ctx.lineTo(x + 60, L); ctx.lineTo(x - 80, 0); ctx.lineTo(x - 160, 0); ctx.closePath(); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    for (let x = V.x0 - 20; x <= V.x1 + 40; x += 40) { const y = L + Math.sin(x * 0.02 + t * 3) * 9; x === V.x0 - 20 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+    ctx.stroke();
+    ctx.strokeStyle = MK.FOAM; ctx.lineWidth = 2; ctx.stroke();
+    if (bub) { ctx.strokeStyle = MK.FOAM; ctx.lineWidth = 1.6; for (const b of bub) if (b.y > L) { ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, TAU); ctx.stroke(); } }
+  }
+  /** a whirlpool, seen from the side: rings closing in on a point */
+  function whirl(ctx, x, y, r, t, a) {
+    if (a <= 0.01) return;
+    const MK = SL.MarenKit;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 4; i++) {
+      const k = ((t * 0.9 + i / 4) % 1), rr = r * (1 - k);
+      ctx.globalAlpha = a * (0.25 + 0.75 * k);
+      ctx.strokeStyle = i % 2 ? MK.FOAM : MK.DEEP; ctx.lineWidth = 3 + 3 * k;
+      ctx.beginPath(); ctx.ellipse(x, y, rr, rr * 0.32, 0, t * 4 + i, t * 4 + i + 4.4); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  /** a lighthouse beam swinging out of the dark from somewhere off the left of the view */
+  function beam(ctx, V, ang, a) {
+    if (a <= 0.01) return;
+    const ox = V.x0 - (V.x1 - V.x0) * 0.08, oy = V.y0 + (V.y1 - V.y0) * 0.18, L = (V.x1 - V.x0) * 1.6, w = 0.075;
+    const g = ctx.createLinearGradient(ox, oy, ox + Math.cos(ang) * L, oy + Math.sin(ang) * L);
+    g.addColorStop(0, 'rgba(255,246,206,' + 0.75 * a + ')');
+    g.addColorStop(1, 'rgba(255,246,206,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(ox, oy);
+    ctx.lineTo(ox + Math.cos(ang - w) * L, oy + Math.sin(ang - w) * L);
+    ctx.lineTo(ox + Math.cos(ang + w) * L, oy + Math.sin(ang + w) * L);
+    ctx.closePath(); ctx.fill();
+  }
+  KILLS.maren = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, MK = SL.MarenKit;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          d.dir = U.sign(o.x - f.x) || 1; d.col = 0; d.colA = 1; d.wH = 0; d.wx = o.x; d.x = o.x;
+          m.addEnt(new Prop((ctx, p) => {
+            waterColumn(ctx, d.x, d.col, 46, p.t, d.colA);
+            if (d.wH > 3) MK.drawWave(ctx, d.wx, d.dir, d.wH, d.wH * 1.5, p.t, 1);
+          }, (p) => { if (k.done && d.wH < 4) p.dead = true; }));
+        }
+        // the floor darkens under them, and she lifts her hand
+        if (k.t < 0.4) {
+          victim(k, dt, m, PO.hurt);
+          winner(k, dt, m, K.palmUp, 10);
+          if (Math.random() < dt * 30) MK.bubbles(o.x, -4, 1, 30);
+          focus(m, (f.x + o.x) / 2, -110, 1.35, 3);
+          return false;
+        }
+        // a column of sea stands up and takes them
+        if (at(k, 0.4)) { MK.splash(o.x, -6, 18, 560); Au().play('boom', 0.5); Au().play('whoosh', 1); m.cam.shake(8); }
+        if (k.t < 1.65) {
+          d.col = U.damp(d.col, 270, 14, dt);
+          o.vx = o.vy = 0; o.onGround = false;
+          o.x = U.damp(o.x, d.x, 6, dt);
+          o.y = U.damp(o.y, -120 + Math.sin(k.t * 3) * 6, 5, dt);
+          o.pup.set(Math.floor(k.t * 4) % 2 ? MK.FLAIL : MK.CURL, 6);
+          o.kv.sil = MK.DEEP; o.kv.silA = span(k, 0.5, 1.5) * 0.65;
+          if (Math.random() < dt * 14) { const J = o.pup.J; MK.bubbles(J.head.x, J.head.y, 1, 6); }
+          if (Math.random() < dt * 20) FX.add({ type: 'hot', x: d.x + U.rand(-40, 40), y: -d.col, vx: U.rand(-200, 200), vy: -U.rand(100, 280), ay: 1500, floor: 0, life: 0.6, size: U.rand(4, 7), size1: 2, color: Math.random() < 0.5 ? MK.FOAM_RGB : MK.WATER, add: false });
+          winner(k, dt, m, k.t < 1.2 ? K.raise : K.whipA, 10);
+          focus(m, (f.x + o.x) / 2, -150, 1.25, 3);
+          return false;
+        }
+        // one sweep of her arm: the column falls over into a wave, and the wave takes them away
+        if (at(k, 1.65)) { f.pup.snap(K.whipB); Au().play('whoosh', 1.2); Au().play('crumble', 0.5); m.cam.shake(6); d.wx = d.x; }
+        d.col = U.damp(d.col, 0, 9, dt); d.colA = U.damp(d.colA, 0, 6, dt);
+        const go = span(k, 1.65, 2.6);
+        d.wH = k.t < 2.5 ? U.damp(d.wH, 190, 10, dt) : U.damp(d.wH, 0, 5, dt);
+        d.wx += d.dir * U.lerp(200, 900, go) * dt;
+        if (Math.random() < dt * 30) MK.spray(d.wx, -d.dir, 2);
+        if (!o.kv.hide) {
+          o.x = d.wx - d.dir * 30; o.y = U.damp(o.y, -90, 6, dt);
+          SL.copyPose(TMP, MK.CURL); TMP[10] = (k.t - 1.65) * 9 * d.dir; o.pup.set(TMP, 30);
+          o.kv.alpha = 1 - span(k, 1.9, 2.4);
+          if (k.t > 2.4) o.kv.hide = true;
+        }
+        if (at(k, 2.0)) FX.decal(d.x, 0, 120, 'wet', 10);
+        winner(k, dt, m, k.t < 2.3 ? K.whipB : K.victory, k.t < 2.3 ? 20 : 6);
+        focus(m, U.lerp((f.x + o.x) / 2, (f.x + d.wx) / 2, go * 0.5), -120, 1.2, 3);
+        return k.t >= 3.0;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, MK = SL.MarenKit;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          epicStart(k, m, 0.62, '40,110,200', 0.14);
+          d.L = 0; d.bub = []; d.wa = 0; d.beam = 0; d.ang = -0.25; d.dir = U.sign(o.x - f.x) || 1;
+          d.wx = o.x; d.wy = -150; d.sink = 0; d.out = 0;
+          // the lighthouse beam (on the back layer, so it stays lit), and the sea (in front)
+          m.addEnt(new Prop((ctx, p, mm) => beam(ctx, mm.cam.view(), d.ang, d.beam), null, 'back'));
+          m.addEnt(new Prop((ctx, p, mm) => {
+            const V = mm.cam.view();
+            whirl(ctx, d.wx, d.wy, 90, p.t, d.wa);
+            flood(ctx, V, d.L, p.t, d.bub);
+            // the sea leaving: a wave rushing off each side
+            if (d.out > 0.01 && d.out < 1) {
+              const H = 260 * (1 - d.out), cx = (V.x0 + V.x1) / 2, W = (V.x1 - V.x0) * 0.6 * d.out;
+              MK.drawWave(ctx, cx - W, -1, H, H * 1.3, p.t, 1);
+              MK.drawWave(ctx, cx + W, 1, H, H * 1.3, p.t, 1);
+            }
+          }, (p, dt2, mm) => {
+            const V = mm.cam.view();
+            if (d.L < -20 && Math.random() < dt2 * 40) d.bub.push({ x: U.rand(V.x0, V.x1), y: 0, r: U.rand(3, 8), v: U.rand(80, 220) });
+            for (const b of d.bub) b.y -= b.v * dt2;
+            d.bub = d.bub.filter((b) => b.y > d.L);
+          }));
+        }
+        // the ground shakes; water wells up out of the floor
+        if (k.t < 0.9) {
+          victim(k, dt, m, KNEEL);
+          winner(k, dt, m, k.t < 0.3 ? K.idle : K.raise, 8);
+          d.L = U.damp(d.L, -12, 3, dt);
+          if (Math.random() < dt * 30) MK.bubbles(U.rand(o.x - 300, o.x + 300), -4, 1, 10);
+          if (at(k, 0.3)) { Au().play('quake', 0.6); m.cam.shake(6); }
+          focus(m, (f.x + o.x) / 2, -130, 1.2, 3);
+          return false;
+        }
+        // HIGH TIDE: the sea comes in over everything. She rides the surface up
+        if (k.t < 2.7) {
+          if (at(k, 0.9)) { Au().play('boom', 0.8); Au().play('whoosh', 1.2); m.flash('86,178,236', 0.25); FX.text(f.x, -240, 'HIGH TIDE', MK.WATER_HEX, 40); }
+          d.L = U.damp(d.L, -340, 2.6, dt);
+          f.vx = f.vy = 0; f.onGround = false;
+          f.y = d.L + 2; f.pup.set(K.surf, 8);
+          o.vx = o.vy = 0; o.onGround = false;
+          o.y = U.damp(o.y, -100, 2.5, dt);
+          o.pup.set(Math.floor(k.t * 3) % 2 ? MK.FLAIL : MK.CURL, 5);
+          o.kv.sil = MK.DEEP; o.kv.silA = span(k, 1.2, 2.6) * 0.4;
+          if (Math.random() < dt * 10) { const J = o.pup.J; MK.bubbles(J.head.x, J.head.y, 1, 6); }
+          if (Math.random() < dt * 6) Au().play('whoosh', 0.3);
+          focus(m, (f.x + o.x) / 2, -250, 0.85, 2.5);
+          return false;
+        }
+        // a whirlpool opens under them and drags them down into the deep
+        if (k.t < 4.1) {
+          f.y = d.L + 2; f.pup.set(k.t < 3.1 ? K.portrait : K.palmUp, 8);
+          d.wa = Math.min(1, d.wa + dt * 3);
+          d.wx = o.x; d.wy = U.damp(d.wy, -40, 2, dt);
+          if (at(k, 2.75)) { Au().play('whoosh', 1); Au().play('bass', 0.6); }
+          d.sink = span(k, 2.9, 3.9);
+          d.spin = (d.spin || 0) + dt * U.lerp(3, 16, d.sink);
+          SL.copyPose(TMP, MK.CURL); TMP[10] = d.spin; o.pup.set(TMP, 30);
+          o.y = U.lerp(-100, -30, d.sink);
+          o.kv.sx = o.kv.sy = 1 - d.sink * 0.8; o.kv.cy = o.y - 58;
+          o.kv.alpha = 1 - span(k, 3.4, 3.95);
+          if (at(k, 3.95)) { o.kv.hide = true; MK.bubbles(o.x, -40, 12, 30); }
+          focus(m, (f.x + o.x) / 2, -230, 0.9, 2.5);
+          return false;
+        }
+        // ...then the tide goes out, all at once, and she comes down with it
+        d.wa = U.damp(d.wa, 0, 6, dt);
+        if (k.t < 5.0) {
+          if (at(k, 4.1)) { Au().play('whoosh', 1.3); Au().play('crumble', 0.6); m.cam.shake(10); }
+          d.L = U.damp(d.L, 0, 5, dt); if (d.L > -6) d.L = 0;
+          d.out = Math.min(1, d.out + dt * 1.3);
+          f.y = Math.min(0, d.L + 2); f.onGround = f.y >= -1;
+          f.pup.set(f.onGround ? K.land : K.surf, 10);
+          if (at(k, 4.6)) { FX.decal(o.x, 0, 160, 'wet', 12); FX.decal(f.x, 0, 120, 'wet', 12); }
+          focus(m, (f.x + o.x) / 2, -120, 1.1, 2.5);
+          return false;
+        }
+        // the dark, and one light, coming round: the lighthouse finds her
+        d.out = 1; f.y = 0; f.onGround = true;
+        d.beam = Math.min(1, d.beam + dt * 1.5);
+        const V = m.cam.view(), ox = V.x0 - (V.x1 - V.x0) * 0.08, oy = V.y0 + (V.y1 - V.y0) * 0.18;
+        const want = Math.atan2(f.y - 80 - oy, f.x - ox);
+        d.ang = k.t < 5.9 ? U.lerp(-0.35, want, span(k, 5.0, 5.9)) : want;
+        if (at(k, 5.2)) Au().play('bell', 0.8);
+        f.facing = -1;
+        winner(k, dt, m, k.t < 5.9 ? K.idle : K.victory, 6);
+        focus(m, f.x, -110, 1.3, 2.5);
+        return k.t >= 6.8;
+      },
+    },
+  };
+  // =====================================================================
+  // NULL — deleted
+  // =====================================================================
+  /** the victim's body, coming apart into blocks: n of them, scattered over their joints */
+  function blocks(ctx, o, n, seed, spread) {
+    const NK = SL.NullKit, J = o.pup.J, pts = [J.head, J.neck, J.hip, J.eF, J.eB, J.hF, J.hB, J.kF, J.kB, J.fF, J.fB];
+    const col = (o.def.colors && o.def.colors.main) || '#888888';
+    for (let i = 0; i < n; i++) {
+      const q = pts[(i * 7 + seed) % pts.length];
+      const h = ((i * 73 + seed * 31) % 97) / 97, s = 6 + h * 9;
+      const x = q.x + (h - 0.5) * 30 * (spread || 1), y = q.y + (((i * 37) % 11) - 5) * 3 * (spread || 1);
+      ctx.fillStyle = h < 0.3 ? NK.CYAN_HEX : h < 0.55 ? NK.MAG_HEX : col;
+      ctx.fillRect(x - s / 2, y - s / 2, s, s);
+      ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.strokeRect(x - s / 2, y - s / 2, s, s);
+    }
+  }
+  /** screen space: (x, y) in 1280x720 terms, mapped into the camera's view */
+  function scr(ctx, V, fn) {
+    const k = (V.x1 - V.x0) / 1280;
+    ctx.save(); ctx.translate(V.x0, V.y0); ctx.scale(k, k); fn(); ctx.restore();
+  }
+  KILLS.null = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, NK = SL.NullKit;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          d.split = 0; d.blk = 0; d.box = 0; d.win = 0; d.ok = 0; d.x = o.x;
+          m.addEnt(new Prop((ctx, p) => {
+            if (!o.kv.hide) {
+              if (d.split > 0.01) NK.fringe(ctx, o.pup.J, (o.def.style && o.def.style.width) || 6, 0.6 * Math.min(1, d.split), 3 + d.split * 9 + Math.random() * 3);
+              if (d.blk > 0) blocks(ctx, o, Math.round(d.blk * 40), Math.floor(p.t * 14), 1 + d.blk);
+            }
+            if (d.box > 0.01) NK.marquee(ctx, d.x - 50, o.y - 160, d.x + 50, o.y + 6, p.t, d.box);
+            if (d.win > 0.01) NK.drawWindow(ctx, d.x, -150, 150, 70, 0, 1.7 * Math.min(1, d.win * 1.2) * (1 - d.ok * 0.9), 1 - d.ok, o.def.name.toLowerCase() + '.chr', 'file not found');
+          }, (p) => { if (k.done && p.t > 4) p.dead = true; }));
+          Au().play('crackle', 0.7);
+        }
+        // the picture freezes on them, and the signal starts to split
+        if (k.t < 1.25) {
+          victim(k, dt, m, PO.hurt);
+          if (k.t > 0.15) { o.vx = 0; o.pup.set(PO.hurt2, 2); }
+          d.box = k.t < 0.6 ? Math.min(1, k.t * 5) : Math.max(0, d.box - dt * 6);
+          d.split = span(k, 0.35, 1.2);
+          o.kv.shake = 0.3 + d.split;
+          if (Math.random() < dt * 20) NK.tears(o.x, o.y - 60, 2, 50);
+          if (Math.random() < dt * 10) Au().play('tick', U.rand(0.8, 1.5));
+          winner(k, dt, m, k.t < 0.6 ? K.point : K.type, 10);
+          focus(m, (f.x + o.x) / 2, -110, 1.4, 3);
+          return false;
+        }
+        // ...then it breaks up into blocks, and the blocks fall
+        if (k.t < 1.9) {
+          d.blk = span(k, 1.25, 1.75);
+          o.kv.alpha = 1 - d.blk;
+          if (at(k, 1.3)) { Au().play('crunch', 1); m.cam.shake(5); }
+          if (at(k, 1.75)) {
+            o.kv.hide = true;
+            for (const pt of bodyPts(o, 46)) FX.add({ type: 'pixel', x: pt.x, y: pt.y, vx: U.rand(-90, 90), vy: U.rand(-160, 20), ay: 1500, floor: 0, life: U.rand(0.9, 1.4), size: U.rand(5, 10), color: U.pick([NK.CYAN, NK.MAG, NK.hexRGB((o.def.colors && o.def.colors.main) || '#888')]), add: false });
+            Au().play('crumble', 0.8);
+          }
+          winner(k, dt, m, K.type, 10);
+          focus(m, (f.x + o.x) / 2, -100, 1.4, 3);
+          return false;
+        }
+        // where they stood: an error. He clicks OK
+        d.win = Math.min(1, d.win + dt * 6);
+        if (at(k, 1.95)) Au().play('clang', 0.4);
+        if (k.t > 2.55) d.ok = Math.min(1, d.ok + dt * 8);
+        if (at(k, 2.55)) Au().play('tick', 1.6);
+        winner(k, dt, m, k.t < 2.45 ? K.idle : k.t < 2.75 ? K.point : K.idle, 10);
+        focus(m, (f.x + o.x) / 2, -110, 1.35, 3);
+        return k.t >= 3.1;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, NK = SL.NullKit;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          epicStart(k, m, 0.8);
+          d.x = o.x; d.box = 0; d.ui = 0; d.yes = 0; d.no = 1; d.bar = 0; d.pct = 0; d.black = 0; d.txt = 0; d.tear = 0; d.split = 0; d.blk = 0;
+          m.addEnt(new Prop((ctx, p, mm) => {
+            const V = mm.cam.view();
+            if (!o.kv.hide) {
+              if (d.split > 0.01) NK.fringe(ctx, o.pup.J, (o.def.style && o.def.style.width) || 6, 0.6 * Math.min(1, d.split), 3 + d.split * 8 + Math.random() * 3);
+              if (d.blk > 0) blocks(ctx, o, Math.round(d.blk * 46), Math.floor(p.t * 14), 1);
+            }
+            if (d.box > 0.01) NK.marquee(ctx, d.x - 54, o.y - 166, d.x + 54, o.y + 8, p.t, d.box);
+            // tearing bands
+            if (d.tear > 0.01) {
+              for (let i = 0; i < 6; i++) {
+                const y = V.y0 + ((i * 151 + Math.floor(p.t * 18) * 61) % 720) * (V.x1 - V.x0) / 1280;
+                ctx.globalAlpha = 0.3 * d.tear; ctx.fillStyle = i % 2 ? 'rgb(' + NK.CYAN + ')' : 'rgb(' + NK.MAG + ')';
+                ctx.fillRect(V.x0, y, V.x1 - V.x0, 8 + (i * 5) % 14);
+              }
+              ctx.globalAlpha = 1;
+            }
+            scr(ctx, V, () => {
+              if (d.ui > 0.01) {
+                ctx.save(); ctx.translate(640, 200); ctx.scale(d.ui * 1.15, d.ui * 1.15);
+                if (d.bar <= 0) NK.dialog(ctx, 'NULL.EXE', ['DELETE ' + o.def.name + '?', 'This cannot be undone.'], d.yes, d.no, p.t);
+                else NK.progress(ctx, 0, 0, 460, d.pct, d.pct >= 1 ? o.def.name + ' DELETED' : 'DELETING ' + o.def.name + '... ' + Math.floor(d.pct * 100) + '%');
+                ctx.restore();
+              }
+              // the whole thing goes black, and comes back up
+              if (d.black > 0.01) {
+                ctx.globalAlpha = d.black; ctx.fillStyle = '#0b0b0f'; ctx.fillRect(-10, -10, 1300, 740);
+                ctx.globalAlpha = Math.min(1, d.black * 1.5);
+                ctx.fillStyle = '#e9e7f2'; ctx.font = 'bold 30px monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+                ctx.fillText('SYSTEM RESTART' + (Math.floor(p.t * 3) % 2 ? '_' : ''), 90, 600);
+                ctx.globalAlpha = 1;
+              }
+              if (d.txt > 0.01) {
+                ctx.globalAlpha = d.txt;
+                ctx.font = 'bold 36px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.lineWidth = 8; ctx.strokeStyle = '#ffffff'; ctx.strokeText('1 FILE DELETED', 640, 150);
+                ctx.fillStyle = INK; ctx.fillText('1 FILE DELETED', 640, 150);
+                ctx.globalAlpha = 1;
+              }
+            });
+          }));
+          Au().play('crackle', 1);
+        }
+        // the picture tears; he selects them
+        if (k.t < 0.8) {
+          victim(k, dt, m, KNEEL);
+          winner(k, dt, m, k.t < 0.3 ? K.glitch : K.point, 10);
+          d.tear = Math.min(1, k.t * 3);
+          d.box = span(k, 0.3, 0.45);
+          if (at(k, 0.3)) Au().play('tick', 1.2);
+          focus(m, (f.x + o.x) / 2, -120, 1.2, 3);
+          return false;
+        }
+        // a box asks the question. NO won't hold still
+        if (k.t < 2.0) {
+          victim(k, dt, m, KNEEL);
+          d.tear = U.damp(d.tear, 0.2, 4, dt);
+          d.ui = U.damp(d.ui, 1, 10, dt);
+          if (at(k, 0.82)) Au().play('clang', 0.4);
+          if (k.t > 1.1) d.no = Math.max(0, d.no - dt * 2.2);
+          if (k.t > 1.1 && Math.random() < dt * 10) Au().play('tick', 1.8);
+          if (at(k, 1.65)) { d.yes = 1; Au().play('tick', 1.6); Au().play('clang', 0.5); }
+          o.pup.set(k.t > 1.65 ? PO.hurt : PO.look, 8);
+          winner(k, dt, m, K.point, 10);
+          focus(m, (f.x + o.x) / 2, -130, 1.2, 3);
+          return false;
+        }
+        // DELETING: they come apart into blocks, floating up and away
+        if (k.t < 3.6) {
+          if (at(k, 2.0)) { d.bar = 1; d.box = 0; Au().play('crackle', 0.8); }
+          d.pct = span(k, 2.05, 3.3);
+          d.split = Math.min(1, d.split + dt * 3);
+          d.blk = d.pct;
+          o.vx = o.vy = 0; o.onGround = false;
+          o.y = U.damp(o.y, -40 * d.pct, 3, dt);
+          o.pup.set(Math.floor(k.t * 8) % 2 ? PO.hurt : WRITHE, 30);
+          o.kv.alpha = 1 - d.pct * 0.95; o.kv.shake = 0.6;
+          if (Math.random() < dt * 40) { const pt = bodyPts(o, 1)[0]; FX.add({ type: 'pixel', x: pt.x, y: pt.y, vx: U.rand(-30, 30), vy: -U.rand(120, 320), drag: 0.6, life: U.rand(0.8, 1.4), size: U.rand(5, 10), color: U.pick([NK.CYAN, NK.MAG, NK.hexRGB((o.def.colors && o.def.colors.main) || '#888')]), add: false }); }
+          if (Math.random() < dt * 12) Au().play('tick', 1 + d.pct);
+          if (at(k, 3.3)) { o.kv.hide = true; NK.pixels(o.x, o.y - 60, 30, 380); Au().play('crunch', 1.2); }
+          winner(k, dt, m, K.type, 10);
+          focus(m, (f.x + o.x) / 2, -130, 1.2, 3);
+          return false;
+        }
+        // SYSTEM RESTART
+        if (k.t < 4.8) {
+          d.ui = U.damp(d.ui, 0, 12, dt);
+          d.black = k.t < 3.75 ? span(k, 3.6, 3.75) : 1;
+          if (at(k, 3.62)) { Au().play('bass', 0.8); FX.P.length = 0; FX.texts.length = 0; }
+          if (at(k, 4.4)) Au().play('tick', 1);
+          // behind the black, the stage quietly goes back to normal
+          m.gradeT.dark = 0.15; d.tear = 0;
+          winner(k, dt, m, K.idle, 20);
+          focus(m, f.x, -120, 1.25, 8);
+          return false;
+        }
+        // ...and back up. Just him, now
+        d.black = Math.max(0, d.black - dt * 2.2);
+        d.txt = k.t < 6.2 ? Math.min(1, d.txt + dt * 3) : Math.max(0, d.txt - dt * 3);
+        if (at(k, 4.85)) Au().play('bell', 0.6);
+        f.facing = U.sign(d.x - f.x) || f.facing;
+        winner(k, dt, m, k.t < 5.6 ? K.hunch : K.victory, 5);
+        focus(m, f.x, -120, 1.3, 3);
+        return k.t >= 6.6;
+      },
+    },
+  };
 })();

@@ -76,12 +76,31 @@
     if (line) ctx.fillText(line, x, yy);
     return yy + lh;
   }
+  /** wrap text into a card: the biggest of a few sizes that keeps it inside the card's lines */
+  function fitWrap(ctx, text, x, y, w, font) {
+    const sizes = [[14, 15, 3], [13, 14, 3], [12, 13, 3], [11.5, 12.5, 3], [11.5, 12, 4], [11, 11.5, 4]];
+    for (let k = 0; k < sizes.length; k++) {
+      const [px, lh, max] = sizes[k];
+      ctx.font = '500 ' + px + 'px ' + font;
+      let n = 1, line = '';
+      for (const wd of text.split(' ')) { const test = line ? line + ' ' + wd : wd; if (ctx.measureText(test).width > w && line) { n++; line = wd; } else line = test; }
+      // a fourth line only fits if the block starts a little higher
+      if (n <= max || k === sizes.length - 1) return wrap(ctx, text, x, y - (n > 3 ? 3 : 0), w, lh);
+    }
+  }
+  /** a fighter's colour for text and icons on a white card: a very pale main colour falls back to its dark one */
+  function inkCol(def) {
+    const h = String(def.colors.main).replace('#', '');
+    if (h.length !== 6) return def.colors.main;
+    const v = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+    return 0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2] > 0.72 ? def.colors.dark : def.colors.main;
+  }
   function arenaName(id) { const a = SL.Arenas.get(id); return a ? a.name : ''; }
   function abilityIcon(ctx, def, ab, x, y, s, ult) {
     ctx.save();
     ctx.translate(x, y);
-    UI.slant(ctx, -s / 2, -s / 2, s, s, 5, ult ? def.colors.main : '#fff', INK, 2.5);
-    ctx.fillStyle = ctx.strokeStyle = ult ? '#fff' : def.colors.main;
+    UI.slant(ctx, -s / 2, -s / 2, s, s, 5, ult ? inkCol(def) : '#fff', INK, 2.5);
+    ctx.fillStyle = ctx.strokeStyle = ult ? '#fff' : inkCol(def);
     if (ab.icon) ab.icon(ctx, s * 0.62);
     ctx.restore();
   }
@@ -828,25 +847,26 @@
       ctx.textAlign = 'left';
       ctx.fillStyle = INK;
       ctx.fillText(d.title.toUpperCase() + '   ·   ' + String(d.element).toUpperCase(), 172, 270);
-      ctx.font = '500 16px ' + UI.FONT2;
       ctx.fillStyle = '#4d4943';
-      wrap(ctx, d.bio || '', 60, 312, 860, 19);
+      ctx.font = '500 16px ' + UI.FONT2;
+      // a long bio drops a size so its third line stays clear of the cards
+      if (ctx.measureText(d.bio || '').width > 860 * 1.9) { ctx.font = '500 14px ' + UI.FONT2; wrap(ctx, d.bio || '', 60, 306, 860, 16); }
+      else wrap(ctx, d.bio || '', 60, 312, 860, 19);
       const rows = d.abilities.map((a, i) => ({ a, n: i + 1 })).concat([{ a: d.ultimate, ult: true }]);
       rows.forEach(function (r, i) {
         const col = i % 2, row = Math.floor(i / 2);
-        const x = 60 + col * 470, y = 372 + row * 96;
-        UI.slant(ctx, x - 14, y - 22, 456, 86, 12, '#fff', r.ult ? d.colors.main : INK, r.ult ? 3.5 : 2);
+        const x = 60 + col * 470, y = 370 + row * 106;
+        UI.slant(ctx, x - 14, y - 22, 456, 100, 12, '#fff', r.ult ? inkCol(d) : INK, r.ult ? 3.5 : 2);
         abilityIcon(ctx, d, r.a, x + 24, y + 20, 42, r.ult);
         ctx.textAlign = 'left';
         ctx.font = 'italic 23px ' + UI.FONT;
-        ctx.fillStyle = r.ult ? d.colors.main : INK;
+        ctx.fillStyle = r.ult ? inkCol(d) : INK;
         ctx.fillText(r.a.name + (r.ult ? '  ' + r.a.kanji : ''), x + 56, y + 6);
         ctx.font = '700 12px ' + UI.FONT2;
         ctx.fillStyle = '#8e897f';
         ctx.fillText(r.ult ? 'ULTIMATE · ONCE PER MATCH' : 'ABILITY ' + r.n + ' · COOLDOWN ' + r.a.cd + 's', x + 56, y + 22);
-        ctx.font = '500 14px ' + UI.FONT2;
         ctx.fillStyle = '#4d4943';
-        wrap(ctx, r.a.desc || '', x + 56, y + 40, 370, 16);
+        fitWrap(ctx, r.a.desc || '', x + 56, y + 40, 370, UI.FONT2);
       });
     }
   }

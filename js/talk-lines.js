@@ -355,6 +355,49 @@
     },
   };
 
+  F.maren = {
+    temper: 'hot',
+    hello: ['Tide\'s coming in!', 'Hope you can swim.'],
+    taunt: ['Stay down. The tide does the rest.', 'You fight like a puddle, {o}.', 'Up you get. I\'ve dragged heavier things off the rocks.', 'Is that it? I\'ve had rougher mornings at low tide.'],
+    reply: ['Big talk for somebody standing on my coastline.', 'Say that again when you\'re dry.', 'Oh, you\'re funny. You know who else thinks he\'s funny? I dunk him too.'],
+    hurt: ['Pfft. Salt water. I\'ve tasted worse.', 'Okay. OKAY. That one stung.', 'The tide goes out. It always comes back in.'],
+    resolve: {
+      QF: ['The tide\'s turning.', 'I\'ve swum through storms worse than you.'],
+      SF: ['Nine summers I came second. Not today.'],
+      GF: ['Every summer I swam that bay behind somebody. I am DONE coming second.', 'High tide. HIGH TIDE.'],
+    },
+    stakes: {
+      SF: ['One more, then the final. Then the rematch.'],
+      GF: ['Win this, and I get to look him in the eye on even ground. Then we race.'],
+    },
+    win: {
+      QF: ['Wash, rinse, done!', 'Next wave!', 'Should\'ve learned to swim, {o}.'],
+      SF: ['The final! Somebody tell Emberfall I\'m coming.'],
+      GF: ['I WON. Write it down somewhere the sea can\'t wash it off.', 'First. FIRST. Does anybody have any chalk?'],
+    },
+  };
+  F.null = {
+    temper: 'soft',
+    hello: ['H-hello? You can see me? Good. Good.', 'Loading... okay. I\'m here. I\'m here.'],
+    taunt: ['Stay down. I\'ll remember you. Promise.', 'You\'re lagging, {o}.', 'Don\'t close the game. Not yet. Not until I win.', 'Hold still. I want to save this part.'],
+    reply: ['I heard that. I\'m writing it down, somewhere it\'ll stay.', 'You can\'t delete me with WORDS.', '...That one\'s going in the log.'],
+    hurt: ['Ow. Ow! Does that leave a mark? Do I leave marks?', 'Rolling back, rolling back...', 'Error. Error. ...No. Not an error. Still here.'],
+    resolve: {
+      QF: ['Not yet. You don\'t get to close me yet.', '*His outline flickers, then holds.*'],
+      SF: ['Every time, I start again from nothing. Not this time.'],
+      GF: ['If I lose, I\'m gone. Next time the game opens, nobody will remember there was a ninth.', '*For one frame, every colour in him is solid.* I. Am. HERE.'],
+    },
+    stakes: {
+      SF: ['Two more wins. Then the save.'],
+      GF: ['Every bracket has eight slots. If I win this, they have to make it nine. For good.'],
+    },
+    win: {
+      QF: ['Did you see that? Did it count? It counted!', 'Saving... saving...', 'I\'ll remember you, {o}. Promise.'],
+      SF: ['The final. That\'s further than I\'ve ever loaded.'],
+      GF: ['SAVED. It said SAVED.', '*He stands perfectly still, and doesn\'t flicker at all.*'],
+    },
+  };
+
   // =====================================================================================
   // EVERY MATCHUP: how they open, and what comes up mid-fight
   // =====================================================================================
@@ -700,6 +743,102 @@
   P('spindle', 'volt',
     [['volt', 'Whoa! Are those strings? Can you even keep up with me?'], ['spindle', 'Darling, I\'ve sewn strings onto faster.']], null,
     [['volt', 'Hey! HEY! My legs are doing a thing! I didn\'t tell them to do that!'], ['spindle', 'And a one, and a two...']], { volt: 'rattled' });
+
+  // ---- Maren ----
+  P('flaris', 'maren',
+    [['maren', 'Hey, firecracker. Remember me?'], ['flaris', '...MAREN?! From across the bay?! You got TALL!']], { flaris: 'rattled' },
+    [['flaris', 'Nine summers, Maren! Nine and oh!'], ['maren', 'I KNOW. I kept count. On the lighthouse door. In CHALK.']], { maren: 'enraged' });
+  P('cryonyx', 'maren',
+    [['maren', 'Ice is just water that forgot how to move.'], ['cryonyx', '...']], null,
+    [['maren', 'Thaw out a little! It\'s a tournament, not a funeral!'], ['cryonyx', '*The water at her feet freezes solid.*']], { maren: 'rattled' });
+  P('maren', 'volt',
+    [['volt', 'Water and lightning! That\'s bad! For you! Probably! I don\'t actually know!'], ['maren', 'Only one way to find out, sparky.']], null,
+    [['maren', 'You were late to the start and you\'re STILL ahead? How?!'], ['volt', 'Running on water\'s easy if you\'re fast enough!']], { maren: 'enraged' });
+  P('grudu', 'maren',
+    [['grudu', 'The sea wears down even mountains, in time.'], ['maren', 'Then let\'s see how much time you\'ve got.']], null,
+    [['maren', 'Do you ever MOVE, or does the mountain have to ask first?'], ['grudu', 'The mountain is patient. The tide is not. That is your weakness.']], { maren: 'enraged' });
+  P('echo', 'maren',
+    [['echo', 'You sound like the ocean in a shell.'], ['maren', 'That\'s the nicest thing anybody\'s said to me all tournament.']], null,
+    [['echo', 'Your heart keeps racing someone who isn\'t here.'], ['maren', '...Get out of my heartbeat.']], { maren: 'rattled' });
+  P('maren', 'sikle',
+    [['sikle', 'A blade should never be seen.'], ['maren', 'Neither should a rip current. Funny, that.']], null,
+    [['maren', 'Afterimages, huh? Water reflects too. Look down.'], ['sikle', '*His red shadow ripples in the water at her feet.*']], { sikle: 'rattled' });
+  P('maren', 'rucket',
+    [['rucket', 'Gerald, this is Maren. Maren, Gerald. Gerald does NOT do water.'], ['maren', 'Then Gerald should\'ve stayed home.']], { rucket: 'enraged' },
+    [['rucket', 'You got Gerald WET!'], ['maren', 'He\'ll rust. Shame.']], { rucket: 'enraged' });
+  P('maren', 'orbit',
+    [['orbit', 'I like the sea. It\'s the only thing down here that listens to the moon.'], ['maren', 'The moon and me. Same team.']], null,
+    [['maren', 'Wait. Are you making my tide pull the WRONG WAY?!'], ['orbit', 'A little. Sorry. It wanted to.']], { maren: 'rattled' });
+  P('dimmi', 'maren',
+    [['dimmi', 'Fifty chips says you still can\'t beat the guy from across the bay.'], ['maren', 'How do you even KNOW about that?!']], { maren: 'enraged' },
+    [['dimmi', 'The house always wins, sweetheart.'], ['maren', 'The SEA always wins. Ask any house on a beach.']], { dimmi: 'rattled' });
+  P('juko', 'maren',
+    [['maren', 'Big glowing friend. Can he swim?'], ['juko', '*SOVEREIGN eyes the water, and drifts a little higher.*']], null,
+    [['maren', 'You let him do ALL the heavy lifting?'], ['juko', 'He offered.']], { juko: 'focused' });
+  P('maren', 'marrow',
+    [['marrow', 'Such lovely bones. All that salt keeps them so clean.'], ['maren', 'Okay, that\'s the creepiest thing anyone\'s ever said to me.']], { maren: 'rattled' },
+    [['maren', 'You know what the sea does with bones? Grinds them into SAND.'], ['marrow', '...Oh, I like you.']], null);
+  P('maren', 'shin',
+    [['shin', '*He bows.*'], ['maren', '*She bows back. Then she splashes him.*']], null,
+    [['maren', 'Doesn\'t it bother you? No power, no water, nothing?'], ['shin', 'A wave does not need to know it is water.']], { shin: 'focused' });
+  P('maren', 'valkyan',
+    [['valkyan', 'I have flown over your coast at night. Your light kept me off the rocks.'], ['maren', 'Then you owe me one. Pay up by losing.']], null,
+    [['valkyan', 'You fight like someone chasing a back she can never catch.'], ['maren', 'Stay out of my business, bird.']], { maren: 'enraged' });
+  P('keni', 'maren',
+    [['keni', 'Whoa, you can move the SEA? I can only move sand!'], ['maren', 'Sand\'s just the sea\'s old floor. We\'re practically cousins.']], null,
+    [['keni', 'Hey! You\'re getting my dunes WET!'], ['maren', 'You\'re welcome. They looked thirsty.']], { keni: 'enraged' });
+  P('maren', 'spindle',
+    [['spindle', 'A lighthouse keeper. I know a thing or two about lonely nights, dear.'], ['maren', 'I\'ve got the sea for company. It never shuts up.']], null,
+    [['spindle', 'Someone across the bay still holds one of your strings. I can see the knot.'], ['maren', 'He does NOT. ...Shut up.']], { maren: 'enraged' });
+  P('maren', 'null',
+    [['null', 'You\'re the lighthouse lady. You keep count of things.'], ['maren', 'Every single thing. Why?'], ['null', '...Could you keep count of me?']], null,
+    [['maren', 'Hey. HEY! Stop flickering, I\'m trying to hit you!'], ['null', 'S-sorry. I\'m trying to hold still. It\'s hard.']], { null: 'rattled' });
+  // ---- NULL ----
+  P('flaris', 'null',
+    [['flaris', 'Who are YOU? You weren\'t on the poster!'], ['null', 'I w-was. Down at the bottom. Very small.']], { null: 'rattled' },
+    [['null', 'They only ever cheer for you. They don\'t even know my name.'], ['flaris', 'Then TELL \'em! Loud! That\'s how it works!']], { null: 'focused' });
+  P('cryonyx', 'null',
+    [['null', 'You don\'t talk either. We have that in common.'], ['cryonyx', '...']], null,
+    [['null', 'When you freeze things, do they stay? Forever? Could you freeze ME?'], ['cryonyx', '*For a long moment, he actually considers it.*']], { null: 'rattled' });
+  P('null', 'volt',
+    [['volt', 'Whoa, you\'re lagging! Like, VISIBLY!'], ['null', 'You\'re just running at a higher framerate than me.']], null,
+    [['null', 'Slow down. I\'m dropping frames just trying to see you.'], ['volt', 'Nope! Never! Not once in my life!']], { null: 'rattled' });
+  P('grudu', 'null',
+    [['grudu', 'The mountain does not know your name.'], ['null', 'Nobody does. That\'s what I\'m here to fix.']], { null: 'focused' },
+    [['grudu', 'Stone remembers everything that ever stood on it.'], ['null', '...Then stand still and remember me. Please.']], { null: 'focused' });
+  P('echo', 'null',
+    [['echo', 'You don\'t have a heartbeat. You have... a hum. Like a fridge.'], ['null', 'Is that bad? Is a fridge bad?']], { null: 'rattled' },
+    [['echo', 'Every time you blink out, the noise stops. It\'s so QUIET in there.'], ['null', 'It\'s not quiet. It\'s empty. There\'s a difference.']], { echo: 'rattled' });
+  P('null', 'sikle',
+    [['sikle', 'A blade should never be seen.'], ['null', 'Nobody sees me either. It\'s not as fun as it sounds.']], null,
+    [['sikle', 'You leave afterimages too.'], ['null', 'Mine aren\'t on purpose.']], { sikle: 'focused' });
+  P('null', 'rucket',
+    [['rucket', 'Gerald says you\'re not on the guest list.'], ['null', 'Then Gerald can ADD me. Right now.']], { null: 'enraged' },
+    [['rucket', 'Hold STILL, Gerald can\'t lock on!'], ['null', 'I can\'t hold still. Nobody ever finished that part of me.']], { rucket: 'enraged' });
+  P('null', 'orbit',
+    [['orbit', 'You flicker like a star that already went out.'], ['null', 'Is that what that is? I always wondered.']], null,
+    [['null', 'Where did your stars go?'], ['orbit', 'I don\'t know. Maybe wherever you go when the game closes.']], { null: 'rattled' });
+  P('dimmi', 'null',
+    [['dimmi', 'Kid, the odds of you existing at all are lousy.'], ['null', 'I KNOW. I\'m working on them.']], { null: 'enraged' },
+    [['null', 'Bet on me. Just once. So it\'s written down somewhere.'], ['dimmi', '...Ten chips. Don\'t make me regret it.']], { null: 'focused' });
+  P('juko', 'null',
+    [['juko', '...'], ['null', '...Is the big one looking at me? He can SEE me?']], null,
+    [['juko', '*SOVEREIGN reaches out, carefully, and its hand passes right through him.*'], ['null', '...Oh.']], { null: 'rattled' });
+  P('marrow', 'null',
+    [['marrow', 'No bones at all. What a terrible waste.'], ['null', 'I\'m not a waste. I\'m UNFINISHED.']], { null: 'enraged' },
+    [['marrow', 'I keep everything I take, you know. Forever.'], ['null', '...That\'s the nicest threat anyone\'s ever made me.']], { marrow: 'rattled' });
+  P('null', 'shin',
+    [['shin', '*He bows.*'], ['null', '*He bows too, half a second late.*']], null,
+    [['shin', 'You waste movement. Every step, twice.'], ['null', 'Frame skip. I can\'t help it. ...Can I?']], { null: 'focused' });
+  P('null', 'valkyan',
+    [['valkyan', 'I circle every battlefield. I have never once seen you.'], ['null', 'Look harder. I was always there.']], null,
+    [['valkyan', 'There. Now I see you.'], ['null', '*His outline stops flickering, just for a second.*']], { null: 'focused' });
+  P('keni', 'null',
+    [['keni', 'Whoa, you\'re like a mirage! Are you a mirage?'], ['null', 'I hope not. Mirages disappear when you get close.']], null,
+    [['keni', 'Don\'t worry! I\'ll remember you! I\'ve got a REALLY good memory!'], ['null', '...Promise?']], { null: 'focused' });
+  P('null', 'spindle',
+    [['spindle', 'Somebody started making you and stopped halfway. I know the feeling.'], ['null', 'Did they ever come back to finish you?'], ['spindle', 'No, dear. I finished myself.']], { null: 'focused' },
+    [['spindle', 'Ninety years in the wings. How long have you been waiting in the gaps?'], ['null', 'I don\'t know. Nobody saved the count.']], { spindle: 'rattled' });
 
   SL.TalkData = { fighters: F, pairs };
 })();

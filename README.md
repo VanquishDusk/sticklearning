@@ -98,7 +98,18 @@ To run it locally, open `index.html` in a browser, or run any static server in t
 | Ability 5 | **Cat's Cradle**: casts a web of string that swallows shots; a foe it catches is wrapped up and held (+2 strings) |
 | **Ultimate** | **Final Act 終幕**: the house lights go down, velvet curtains sweep in and strings drop from the dark onto the foe. They dance, hit themselves and are slammed into the stage again and again, then the strings are cut and the curtain falls |
 
-Element effects: fire **burns**, ice **chills** and **freezes** (a frozen fighter **shatters** for bonus damage when hit), lightning **shocks** (slower movement, longer stuns, small damage ticks), earth **petrifies** (shatters like ice) and **crushes guards** (long blockstun), sound builds **Resonance** (pink rings round the head, passes through guards), blades make the foe **bleed** (red cuts that tick damage, stacking up to 6), gravity makes the foe **float** (weightless, drifting upward) or **crushes** them (falls fast, moves slowly, can barely jump), luck is whatever Dimmi's chips say it is, bone costs Marrow his own health, crimson makes the foe **bleed**, sand leaves a fighter **stuck** (slower, lower jumps), a **sealed** fighter (Shin's Seven Points) can't use abilities until the seal wears off, and string leaves a fighter **strung**: while Spindle pulls the strings, their body is his (no guarding, no escaping) until the strings snap.
+| | **MAREN**, The Turning Tide 潮 *(unlockable)* | **NULL**, The Ninth Seed 欠 *(unlockable)* |
+|---|---|---|
+| Unlock | Flaris has to win a tournament (one you watch all the way through) | Watch a match won by a hair: the winner left on 3% health or less |
+| Style | Lighthouse keeper from the Salt Coast who moves the sea like breathing. Her power rises and falls with the **TIDE**, a slow 14-second swell shown as water round her shins. At **HIGH TIDE** she hits harder and her water moves get bigger; at **LOW TIDE** she's quicker and the undertow pulls harder. Landing hits hurries the tide along | A fighter the tournament started writing and never finished, drawn with the red-and-cyan fringes of a bad signal. **DESYNC**: he's never quite where he's drawn, so now and then a blow passes straight through him (**MISS**) and he blinks aside. He keeps a **buffer** of the last few seconds of himself |
+| Ability 1 | **Riptide**: lashes a whip of seawater and drags the foe back to her; at low tide the undertow pulls them off their feet into a rising palm | **Frame Skip**: stutters, then the frames in between just aren't there. He's on the far side of the foe, and they took every hit along the way |
+| Ability 2 | **Geyser**: the floor under the foe darkens, then a geyser launches them; at high tide three erupt, one after another | **Lag Spike**: a packet of broken data. Hit, the foe **lags**: stuck in place, stuttering, ping climbing, until the connection catches up all at once (**RESYNC**) |
+| Ability 3 | **Breaker**: rides the crest of a rising wave across the stage, through the foe, swallowing shots on the way | **Copy/Paste**: a dashed selection box goes round the foe, then copies of them are pasted down on top of them from a great height |
+| Ability 4 | **Bubble Trap**: a big bubble drifts after the foe; caught inside, they float up helplessly until it pops | **Rollback**: plays his buffer backwards to where he stood a moment ago, shaking off burns, chills and cuts and getting back part of the health he lost |
+| Ability 5 | **Seawall**: a standing wall of seawater swallows shots and shoves back anyone who walks into it, then falls forward as a wave | **Stack Overflow**: error windows pop open all over the foe, one after another, until the stack overflows and they all slam into them at once |
+| **Ultimate** | **Tsunami 津波**: the sea draws back, she rides a towering wave in and it crashes over the stage. Underwater, the foe tumbles while she strikes again and again, then the water drains and a geyser throws them out | **FATAL ERROR 致命**: the picture tears and a box asks DELETE (foe)? The NO button won't hold still. A progress bar fills while the foe comes apart block by block, then they're restored, badly |
+
+Element effects: fire **burns**, ice **chills** and **freezes** (a frozen fighter **shatters** for bonus damage when hit), lightning **shocks** (slower movement, longer stuns, small damage ticks), earth **petrifies** (shatters like ice) and **crushes guards** (long blockstun), sound builds **Resonance** (pink rings round the head, passes through guards), blades make the foe **bleed** (red cuts that tick damage, stacking up to 6), gravity makes the foe **float** (weightless, drifting upward) or **crushes** them (falls fast, moves slowly, can barely jump), luck is whatever Dimmi's chips say it is, bone costs Marrow his own health, crimson makes the foe **bleed**, sand leaves a fighter **stuck** (slower, lower jumps), water traps a fighter in a **bubble** (floating helplessly until it pops), glitch makes a fighter **lag** (frozen in place, stuttering, until the hit lands all at once), a **sealed** fighter (Shin's Seven Points) can't use abilities until the seal wears off, and string leaves a fighter **strung**: while Spindle pulls the strings, their body is his (no guarding, no escaping) until the strings snap.
 
 **Stopped time** (Juko): the world turns grey, everything but Juko freezes (the other fighter, their projectiles, the clock) and every blow he lands is marked on the frozen foe with a white star. When time resumes, they all land at once as one big launching hit, unless the foe was guarding (facing him) when time stopped: then the guard holds, but all those blows at once crush it (heavy chip damage and a broken guard). It's short and he has to walk, so a foe who got far enough away during the wind-up is safe.
 
@@ -129,12 +140,14 @@ Whoever lands the last blow finishes the foe in their own style:
 | Valkyan | Runs them through and lifts them high on her spear; they turn ink-black and burst into a cloud of feathers | A crimson moon rises; she carries them up across it and hurls them down, then throws a giant javelin of red light that pins them in a cross of light. They dissolve into feathers that drift up to her |
 | Keni | Stamps; sand climbs up them and turns them to sand, one kick, and the wind blows the pile away | A quicksand pit swallows them, a pyramid rises over the spot, a sandstorm blows through, and he walks away |
 | Spindle | Strings go out to their hands and feet; they're hoisted up and made to dance while they turn to wood, then the strings snap and they clatter to the floor in pieces | Curtains and a spotlight; strings from the rafters hoist them up into the dark. The rest of the company (other fighters, carved in wood) is lowered in with them, a new wooden puppet in the middle, and everyone takes a bow as the curtain falls |
+| Maren | A column of sea stands up under them and holds them; one sweep of her arm and it falls over into a wave that carries them off | HIGH TIDE: the sea comes in over the whole stage while she rides the surface, a whirlpool drags them down into the deep, the tide goes out all at once, and in the dark a lighthouse beam comes round and finds her |
+| NULL | The picture freezes on them and the signal splits red and cyan; they break up into blocks that fall to the floor, and an error box pops up where they stood: *file not found*. He clicks OK | He selects them, and a box asks DELETE (foe)? YES. They come apart into blocks that float away while a progress bar fills, the screen goes black for SYSTEM RESTART, and when it comes back up there's only him: *1 FILE DELETED* |
 
 The Grand Final finale is shown in letterbox and ends on a big **終 FINAL BLOW**.
 
 ## How it works
 
-- **Start Tournament** always has **8 fighters**: it draws 8 at random from the whole roster (there are 15 stickmen right now, one of them unlockable) and seeds them into a random bracket, so each tournament has a different line-up. The limit is `SL.TOURNEY_SIZE` in `js/tournament.js`.
+- **Start Tournament** always has **8 fighters**: it draws 8 at random from the whole roster (there are 17 stickmen right now, three of them unlockable) and seeds them into a random bracket, so each tournament has a different line-up. The limit is `SL.TOURNEY_SIZE` in `js/tournament.js`.
 - Before each match, choose **WATCH** to see the fight or **SKIP** to have the result decided instantly. You can also pause mid-fight (Esc, P or the ❚❚ button) and skip from there.
 - The champion's ending plays after the Grand Final and is saved to the **Endings** gallery. Not every champion is a good one: some endings are dark (see Marrow's or Valkyan's).
 - **Settings** has four toggles (saved in the browser): hide the **ability icons and cooldowns** under the health bars, the **move names** that pop up over fighters' heads, the **CLASH!** text, and turn **fight dialogue** off.
@@ -144,7 +157,11 @@ The Grand Final finale is shown in letterbox and ends on a big **終 FINAL BLOW*
 
 Some fighters start **locked**. They aren't drawn into tournaments, and on the Fighters page they appear as an ink silhouette (a **? ? ?** tab) with a hint for how to earn them: things like *X wins a tournament*, *X beats Y*, or *X and Y meet in the Grand Final*. When a tournament ends, every fighter it earned gets a **NEW CHALLENGER!** reveal after the champion's ending. From then on they enter tournaments like everyone else (the unlock is saved in the browser).
 
-The first one is **SPINDLE**, a marionette who only comes down from the rafters for an audience that stays for the whole show: watch one whole tournament without skipping a match.
+There are three so far:
+
+- **SPINDLE**, a marionette who only comes down from the rafters for an audience that stays for the whole show: watch one whole tournament without skipping a match.
+- **MAREN**, the lighthouse keeper from across the bay, who has been keeping score on Flaris since they were kids: watch Flaris win a tournament.
+- **NULL**, the ninth seed, who lives in the gaps of the scoreboard: watch a match that's won by a hair, with the winner left on 3% health or less.
 
 **Skipping forfeits unlocks.** Skipping any match in a tournament, from the bracket or from the pause menu, stamps that match with a small red cancel mark on the bracket. Nothing can be unlocked for the rest of that tournament, and its results don't count towards lifetime stats (titles won, wins, and so on). The SKIP button warns you before the first skip. Quitting a tournament also throws away anything it would have unlocked.
 
@@ -156,10 +173,10 @@ Menus work with the keyboard (arrows + Enter, Esc to go back), the mouse, or tou
 
 The stickmen talk to each other, in speech bubbles over their heads. They don't talk all the time: a few lines per match, at moments that matter.
 
-- **Before the fight**, after the entrances, the two fighters trade words. Every one of the 91 possible matchups has its own exchange (Flaris and Cryonyx are fire and ice, Rucket keeps trying to rename Juko's spirit, Marrow knows a little too much about everyone's home town...), and a second exchange comes up **mid-fight** in a lull.
+- **Before the fight**, after the entrances, the two fighters trade words. Every one of the 136 possible matchups has its own exchange (Flaris and Cryonyx are fire and ice, Rucket keeps trying to rename Juko's spirit, Marrow knows a little too much about everyone's home town, Maren has been keeping score on Flaris since they were kids...), and a second exchange comes up **mid-fight** in a lull.
 - When someone gets **knocked down**, the one standing gets a word in, and the reply depends on who they said it to.
 - Surviving an **ultimate** gets a reaction. The **winner** gets the last word.
-- In the **semifinal** and the **Grand Final** they know what's at stake: each says what they're fighting for (a cold village, a sister asleep in the ice, a dry valley, freedom from an Order...), and at low health they make a **last stand** on it.
+- In the **semifinal** and the **Grand Final** they know what's at stake: each says what they're fighting for (a cold village, a sister asleep in the ice, a dry valley, freedom from an Order, a rematch across a bay, a ninth slot in the bracket...), and at low health they make a **last stand** on it.
 
 Words change the fight. A line can leave a fighter in a **mood** for a few seconds (shown under their health bar):
 
@@ -170,7 +187,7 @@ Words change the fight. A line can leave a fighter in a **mood** for a few secon
 | **RATTLED** | hits 12% softer, takes 10% more damage, reacts slower |
 | **RESOLVE** | the last stand at 30% health: hits harder, takes 20% less damage. Sometimes in early rounds, likely in the semifinal, always in the Grand Final |
 
-How a taunt lands depends on who hears it: hot-heads (Flaris, Volt, Rucket, Keni, Echo) get **enraged**, calm fighters (Cryonyx, Shin, Juko, Grudu, Orbit, Sikle) shrug it off and get **focused**, Dimmi flips a coin, and taunting Marrow, Valkyan or Spindle backfires: their answer leaves *you* **rattled**. Some matchup exchanges set a mood before the first punch. Pressing Enter during the pre-fight talk skips it (the moods still apply).
+How a taunt lands depends on who hears it: hot-heads (Flaris, Volt, Rucket, Keni, Echo, Maren) get **enraged**, calm fighters (Cryonyx, Shin, Juko, Grudu, Orbit, Sikle) shrug it off and get **focused**, Dimmi flips a coin, NULL just gets **rattled**, and taunting Marrow, Valkyan or Spindle backfires: their answer leaves *you* **rattled**. Some matchup exchanges set a mood before the first punch. Pressing Enter during the pre-fight talk skips it (the moods still apply).
 
 ## The arena
 

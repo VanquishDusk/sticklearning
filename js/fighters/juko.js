@@ -418,7 +418,7 @@
   const abilities = [
     {
       id: 'rush', name: 'Spirit Rush', cd: 3.5,
-      desc: 'SOVEREIGN draws its fists back, eyes flaring (it shields Juko from one blow while it does), then fills the space in front of him with punches. It only creeps forward at a walk: block it, back off, or stay past the glowing edge of its reach. If the last blows land it ends in an uppercut; if they miss, it is left wide open.',
+      desc: 'SOVEREIGN draws back (blocking one blow), then fills the space ahead with punches as it creeps forward. Block, back off or stay past its glowing reach. If the last blows land it ends in an uppercut; if they miss, it is left wide open.',
       icon: ICONS.rush,
       // only at a foe standing on the floor (it can't reach anyone in the air), mostly after a jab lands
       ai: { range: [0, 150], w: 1.3, cond: (f, o, d, dy) => standing(o) && Math.abs(dy) < 40 && (o.state === 'hurt' || o.state === 'blockstun' || ((o.state === 'idle' || o.state === 'land' || o.state === 'run') && d < 130)) },
@@ -631,7 +631,7 @@
     },
     {
       id: 'stop', name: 'Stopped Time', cd: 11,
-      desc: 'A clock face swells behind Juko and colour drains from the world. Hit him before its hand reaches twelve, or get far away. Then time stops for about a second: Juko can only walk, and every blow SOVEREIGN lands hits at once when time resumes. A raised guard still holds, though it gets crushed. It leaves him winded.',
+      desc: 'A clock swells behind Juko. Hit him before it strikes twelve, or get far away: then time stops for a second. Juko can only walk, and every blow SOVEREIGN lands hits at once when time resumes. A guard still holds, but gets crushed.',
       icon: ICONS.stop,
       ai: { range: [150, 330], w: 0.8, ground: true, cond: (f, o) => standing(o) && !busy(o) },
       warn: { t: STOP_T, range: 540, interrupt: true },

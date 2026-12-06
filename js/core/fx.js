@@ -266,6 +266,16 @@
             ctx.stroke();
             break;
           }
+          case 'pixel': {
+            // a square block of a broken image (NULL)
+            ctx.globalAlpha = p.alpha * (k > 0.7 ? (1 - k) / 0.3 : 1);
+            ctx.fillStyle = p.fill || 'rgb(' + p.color + ')';
+            ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
+            ctx.strokeStyle = 'rgba(28,27,31,0.9)';
+            ctx.lineWidth = 1.2;
+            ctx.strokeRect(p.x - s / 2, p.y - s / 2, s, s);
+            break;
+          }
           case 'flake': {
             ctx.globalAlpha = p.alpha * (1 - k * k);
             ctx.fillStyle = 'rgb(' + p.color + ')';

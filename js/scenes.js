@@ -605,11 +605,11 @@
       Au().playMusic('menu');
     }
     rect(i) {
-      // one row of cards; past six, two rows
-      const n = this.list.length, rows = n > 6 ? 2 : 1, cols = Math.ceil(n / rows);
+      // one row of cards; past six, two rows; past sixteen, three
+      const n = this.list.length, rows = n > 16 ? 3 : n > 6 ? 2 : 1, cols = Math.ceil(n / rows);
       const row = Math.floor(i / cols), inRow = row < rows - 1 ? cols : n - cols * (rows - 1), col = i - row * cols;
-      const gap = cols > 3 ? 24 : 40, w = Math.min(330, Math.floor((1200 - (cols - 1) * gap) / cols)), h = rows > 1 ? 250 : 360, total = inRow * w + (inRow - 1) * gap;
-      return { x: 640 - total / 2 + col * (w + gap), y: rows > 1 ? 140 + row * 278 : 170, w, h };
+      const gap = cols > 3 ? 24 : 40, w = Math.min(330, Math.floor((1200 - (cols - 1) * gap) / cols)), h = rows > 2 ? 168 : rows > 1 ? 250 : 360, total = inRow * w + (inRow - 1) * gap;
+      return { x: 640 - total / 2 + col * (w + gap), y: rows > 2 ? 118 + row * 184 : rows > 1 ? 140 + row * 278 : 170, w, h };
     }
     open(i) {
       const d = this.list[i];
@@ -648,22 +648,22 @@
         if (sel) UI.slant(ctx, r.x + 8, r.y + 8, r.w, r.h, 20, un ? d.colors.main : '#b9b4ab');
         UI.slant(ctx, r.x, r.y, r.w, r.h, 20, '#fff', INK, sel ? 4 : 2.5);
         ctx.globalAlpha = un ? 1 : 0.3;
-        const sm = r.h < 300;
-        UI.portrait(ctx, d, r.x + r.w / 2, r.y + (sm ? 78 : 120), sm ? 58 : 78, t, false);
+        const sm = r.h < 300, tiny = r.h < 200;
+        UI.portrait(ctx, d, r.x + r.w / 2, r.y + (tiny ? 54 : sm ? 78 : 120), tiny ? 40 : sm ? 58 : 78, t, false);
         ctx.globalAlpha = 1;
-        ctx.font = 'italic ' + (sm ? 28 : 34) + 'px ' + UI.FONT;
+        ctx.font = 'italic ' + (tiny ? 24 : sm ? 28 : 34) + 'px ' + UI.FONT;
         ctx.textAlign = 'center';
         ctx.fillStyle = un ? d.colors.main : '#9a958c';
-        ctx.fillText(d.name, r.x + r.w / 2, r.y + (sm ? 170 : 248));
+        ctx.fillText(d.name, r.x + r.w / 2, r.y + (tiny ? 116 : sm ? 170 : 248));
         const title = un ? '“' + d.ending.title + '”' : '?  ?  ?';
-        let fs = 18;
+        let fs = tiny ? 15 : 18;
         ctx.font = '700 ' + fs + 'px ' + UI.FONT2;
-        while (fs > 12 && ctx.measureText(title).width > r.w - 24) { fs--; ctx.font = '700 ' + fs + 'px ' + UI.FONT2; }
+        while (fs > 11 && ctx.measureText(title).width > r.w - 20) { fs--; ctx.font = '700 ' + fs + 'px ' + UI.FONT2; }
         ctx.fillStyle = un ? INK : '#9a958c';
-        ctx.fillText(title, r.x + r.w / 2, r.y + (sm ? 200 : 282));
-        ctx.font = '700 15px ' + UI.FONT2;
+        ctx.fillText(title, r.x + r.w / 2, r.y + (tiny ? 138 : sm ? 200 : 282));
+        ctx.font = '700 ' + (tiny ? 13 : 15) + 'px ' + UI.FONT2;
         ctx.fillStyle = un ? d.colors.main : '#9a958c';
-        ctx.fillText(un ? '▶ WATCH ENDING' : 'LOCKED', r.x + r.w / 2, r.y + (sm ? 232 : 330));
+        ctx.fillText(un ? '▶ WATCH ENDING' : 'LOCKED', r.x + r.w / 2, r.y + (tiny ? 158 : sm ? 232 : 330));
         ctx.restore();
       }
       if (this.msg) {
@@ -750,9 +750,10 @@
       FX.reset();
     }
     tabRect(i) {
-      // tabs shrink to fit however many fighters there are
-      const n = this.tabs.length, gap = 12, w = Math.min(186, Math.floor((1200 - (n - 1) * gap) / n));
-      return { x: 40 + i * (w + gap), y: 128, w, h: 42 };
+      // tabs shrink to fit however many fighters there are (two rows once there are a lot)
+      const n = this.tabs.length, rows = n > 12 ? 2 : 1, per = Math.ceil(n / rows), gap = rows > 1 ? 8 : 12;
+      const w = Math.min(186, Math.floor((1200 - (per - 1) * gap) / per)), row = Math.floor(i / per), col = i % per;
+      return rows > 1 ? { x: 40 + col * (w + gap), y: 112 + row * 36, w, h: 30, small: true } : { x: 40 + i * (w + gap), y: 128, w, h: 42 };
     }
     update(dt) {
       this.t += dt;
@@ -778,12 +779,12 @@
       for (let i = 0; i < this.tabs.length; i++) {
         const r = this.tabRect(i), sel = i === this.tab;
         UI.slant(ctx, r.x, r.y, r.w, r.h, 10, sel ? INK : '#fff', INK, 2.5);
-        let fs = 24;
+        let fs = r.small ? 19 : 24;
         ctx.font = 'italic ' + fs + 'px ' + UI.FONT;
-        while (fs > 14 && ctx.measureText(this.tabs[i]).width > r.w - 22) { fs--; ctx.font = 'italic ' + fs + 'px ' + UI.FONT; }
+        while (fs > 12 && ctx.measureText(this.tabs[i]).width > r.w - 22) { fs--; ctx.font = 'italic ' + fs + 'px ' + UI.FONT; }
         ctx.textAlign = 'center';
         ctx.fillStyle = sel ? '#fff' : INK;
-        ctx.fillText(this.tabs[i], r.x + r.w / 2, r.y + 30);
+        ctx.fillText(this.tabs[i], r.x + r.w / 2, r.y + (r.small ? 22 : 30));
       }
       if (!d) this.drawRules(ctx);
       else if (SL.Unlocks.isLocked(d)) this.drawLocked(ctx, d, this.shows[this.tab - 1]);

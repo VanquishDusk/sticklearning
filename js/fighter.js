@@ -63,6 +63,7 @@
       this.floatT = 0; this.crushT = 0; // gravity statuses: floating (zero-g) and crushed (heavy)
       this.sealed = 0; // pressure points struck: no abilities until it wears off
       this.mire = 0; // stuck in sand: slower, jumps lower
+      this.blind = 0; this.blindX = 0; // blinded by a glare: can't guard, and the CPU loses track of the foe (swings at blindX)
       this.mood = null; // what was said to them: { id, t, dur } (see talk.js)
       this.hoverY = def.fly ? def.fly.y : 0; // flyers: the altitude they hold (the CPU moves it)
       this.spdMult = 1; this.takeMult = 1; // fighter-driven speed and damage-taken multipliers
@@ -212,6 +213,10 @@
       }
       if (this.daze > 0) this.daze -= dt;
       if (this.sealed > 0) this.sealed -= dt;
+      if (this.blind > 0) {
+        this.blind -= dt;
+        if (this.state === 'block') this.setState('idle', true);
+      }
       if (this.mire > 0) {
         this.mire -= dt;
         // sand by default; whatever mired them can colour it (mireRGB / mireFill), until it wears off
@@ -278,7 +283,7 @@
           if (this.def.takeoffFx) this.def.takeoffFx(this);
           return;
         }
-        if (I.down) {
+        if (I.down && this.blind <= 0) {
           this.setState('block');
           this.vx = U.damp(this.vx, 0, 18, dt);
         } else {
@@ -471,7 +476,7 @@
       const fromX = h.attach === src || h.kind === 'proj' ? (h.kind === 'proj' ? h.x - h.vx * 0.05 : src.x) : h.x;
       const fromSide = U.sign(fromX - this.x);
       // ---- block ----
-      if ((this.state === 'block' || this.state === 'blockstun') && fromSide === this.facing && !h.unblockable) {
+      if ((this.state === 'block' || this.state === 'blockstun') && fromSide === this.facing && !h.unblockable && this.blind <= 0) {
         const chip = Math.max(1, Math.round(h.dmg * (h.chipK || 0.15)));
         this.hp = Math.max(1, this.hp - chip);
         if (h.res) this.addRes(h.res); // sound goes straight through a guard
@@ -896,7 +901,7 @@
       else if (this.state === 'frozen' || (this.state === 'ultVictim' && this.iced)) drawIceBlock(ctx, this);
       if (this.state === 'ultVictim' && this.stoned) drawStoneBlock(ctx, this);
       if (this.state === 'block' || this.state === 'blockstun') drawBarrier(ctx, this);
-      if (this.res > 0 || this.cuts > 0 || this.daze > 0 || this.sealed > 0) drawStatus(ctx, this);
+      if (this.res > 0 || this.cuts > 0 || this.daze > 0 || this.sealed > 0 || this.blind > 0) drawStatus(ctx, this);
       if (this.def.overlay) this.def.overlay(ctx, this);
       ctx.restore();
     }
@@ -1022,6 +1027,22 @@
         const x = U.lerp(q[0].x, q[1].x, q[2]), y = U.lerp(q[0].y, q[1].y, q[2]);
         ctx.fillStyle = '#1c1b1f'; ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 2.6 + Math.sin(t * 10) * 0.6, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (f.blind > 0) {
+      // blinded: a hot white glare over the eyes, and squint marks
+      const k = Math.min(1, f.blind * 3), hx = J.head.x + J.fw.x * 4 * J.s, hy = J.head.y + J.fw.y * 4 * J.s;
+      ctx.globalAlpha = k * (0.55 + 0.2 * Math.sin(t * 14));
+      ctx.fillStyle = '#fff6cf';
+      ctx.beginPath(); ctx.arc(hx, hy, 15 * J.s, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = k;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(hx, hy, 8 * J.s, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#1c1b1f'; ctx.lineWidth = 2.4;
+      for (let i = 0; i < 4; i++) {
+        const a = t * 1.5 + (i / 4) * Math.PI * 2, r0 = 19 * J.s, r1 = 27 * J.s;
+        ctx.beginPath(); ctx.moveTo(hx + Math.cos(a) * r0, hy + Math.sin(a) * r0); ctx.lineTo(hx + Math.cos(a) * r1, hy + Math.sin(a) * r1); ctx.stroke();
       }
       ctx.globalAlpha = 1;
     }

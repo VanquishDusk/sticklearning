@@ -2567,4 +2567,245 @@
       },
     },
   };
+  // =====================================================================
+  // SOLIS — high noon
+  // =====================================================================
+  /** a column of light straight down out of the sky onto x */
+  function noonColumn(ctx, V, x, w, a, t) {
+    if (a <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = a * 0.35;
+    ctx.fillStyle = '#ffe9a0';
+    ctx.fillRect(x - w * 1.6, V.y0 - 20, w * 3.2, -V.y0 + 20);
+    ctx.globalAlpha = a;
+    ctx.fillStyle = SL.INK; ctx.fillRect(x - w / 2 - 3, V.y0 - 20, w + 6, -V.y0 + 20);
+    ctx.fillStyle = '#ffc93a'; ctx.fillRect(x - w / 2, V.y0 - 20, w, -V.y0 + 20);
+    const cw = w * (0.45 + 0.08 * Math.sin(t * 40));
+    ctx.fillStyle = '#fff7d8'; ctx.fillRect(x - cw / 2, V.y0 - 20, cw, -V.y0 + 20);
+    ctx.beginPath(); ctx.ellipse(x, -2, w * 1.1, 14, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  KILLS.solis = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, SK = SL.SolisKit;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          d.a = 0; d.x = o.x;
+          o.blind = 2;
+          m.addEnt(new Prop((ctx, p, mm) => noonColumn(ctx, mm.cam.view(), d.x, 90, d.a, p.t), (p) => { if (k.done && d.a < 0.02) p.dead = true; }, 'front'));
+          Au().play('charge', 0.8);
+        }
+        // he raises a palm to the sky
+        if (k.t < 0.45) {
+          victim(k, dt, m, PO.hurt);
+          winner(k, dt, m, K.point, 12);
+          if (Math.random() < dt * 20) SK.glint(f.pup.J.hF.x + U.rand(-8, 8), f.pup.J.hF.y + U.rand(-8, 8), 14);
+          focus(m, (f.x + o.x) / 2, -120, 1.35, 3);
+          return false;
+        }
+        // noon comes straight down on them
+        if (at(k, 0.45)) { d.x = o.x; m.flash('255,250,220', 0.7); m.cam.shake(12); Au().play('boom', 0.8); Au().play('fire', 0.8); SK.burst(o.x, -20, 160, 14); }
+        if (k.t < 1.5) {
+          d.a = U.damp(d.a, 1, 14, dt);
+          o.kv.sil = '#fff6d0'; o.kv.silA = span(k, 0.45, 1.1);
+          o.vx = o.vy = 0; o.onGround = false; o.y = U.damp(o.y, -40, 3, dt);
+          o.pup.set(ARMS_UP, 6);
+          if (Math.random() < dt * 30) { const q = bodyPts(o, 1)[0]; FX.add({ type: 'mote', x: q.x, y: q.y, vx: U.rand(-30, 30), vy: -U.rand(120, 260), life: 0.7, size: 3, rot: Math.random() * 6, vr: 8, color: '255,236,160', add: false }); }
+          winner(k, dt, m, K.pull, 10);
+          focus(m, o.x, -150, 1.2, 3);
+          return false;
+        }
+        // the light lifts; they drop, scorched
+        d.a = U.damp(d.a, 0, 6, dt);
+        if (at(k, 1.5)) { o.kv.sil = SL.INK; o.kv.silA = 0.85; ash(bodyPts(o, 14), 0, '80,60,40'); FX.decal(o.x, 0, 110, 'scorch', 10); }
+        o.kv.silA = Math.max(0, 0.85 - span(k, 1.6, 2.4) * 0.5);
+        victim(k, dt, m, PO.down, 10);
+        if (at(k, 1.9)) Au().play('chime', 0.5);
+        winner(k, dt, m, k.t < 1.9 ? K.pull : K.bow, 8);
+        focus(m, (f.x + o.x) / 2, -110, 1.3, 3);
+        return k.t >= 2.8;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, SK = SL.SolisKit;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          epicStart(k, m, 0.2);
+          Object.assign(d, { night: 0, sun: 0, sx: o.x + k.sd * 140, sy: 260, sr: 150, x: o.x });
+          m.addEnt(new Prop((ctx, p, mm) => {
+            const V = mm.cam.view();
+            if (d.night > 0.01) {
+              ctx.globalAlpha = d.night;
+              const g = ctx.createLinearGradient(0, V.y0, 0, 0);
+              g.addColorStop(0, '#120e22'); g.addColorStop(1, '#3a2a4a');
+              ctx.fillStyle = g; ctx.fillRect(V.x0 - 20, V.y0 - 20, V.x1 - V.x0 + 40, -V.y0 + 20);
+              ctx.globalAlpha = d.night * d.sun * 0.8;
+              const g2 = ctx.createLinearGradient(0, -460, 0, 0);
+              g2.addColorStop(0, 'rgba(255,160,60,0)'); g2.addColorStop(1, 'rgba(255,160,60,0.9)');
+              ctx.fillStyle = g2; ctx.fillRect(V.x0 - 20, -460, V.x1 - V.x0 + 40, 460);
+              ctx.globalAlpha = 1;
+            }
+            if (d.sun > 0.01) {
+              // only above the horizon
+              ctx.save();
+              ctx.beginPath(); ctx.rect(V.x0 - 20, V.y0 - 20, V.x1 - V.x0 + 40, -V.y0 + 20); ctx.clip();
+              ctx.globalAlpha = d.sun * 0.25; ctx.fillStyle = '#ffe9a0';
+              ctx.beginPath(); ctx.arc(d.sx, d.sy, d.sr * 2.1, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+              SK.drawSun(ctx, d.sx, d.sy, d.sr, p.t * 0.3, d.sun, 16);
+              ctx.restore();
+            }
+          }, (p) => { if (k.done && d.night < 0.02 && d.sun < 0.02) p.dead = true; }, 'back'));
+          Au().stopMusic(0.3);
+          Au().play('bell', 1);
+        }
+        // night falls on the arena
+        if (k.t < 0.9) {
+          d.night = U.damp(d.night, 1, 4, dt);
+          victim(k, dt, m, KNEEL, 8);
+          winner(k, dt, m, K.bow, 8);
+          focus(m, (f.x + o.x) / 2, -130, 1.1, 3);
+          return false;
+        }
+        // the sun comes up behind them; they're only a shadow against it
+        if (k.t < 2.4) {
+          if (at(k, 0.95)) Au().play('charge', 1.1);
+          d.sun = U.damp(d.sun, 1, 3, dt);
+          d.sy = U.lerp(260, -150, U.ease.out(span(k, 0.9, 2.2)));
+          o.kv.sil = SL.INK; o.kv.silA = span(k, 1.2, 1.9);
+          victim(k, dt, m, ARMS_UP, 5);
+          winner(k, dt, m, K.cutin, 6);
+          focus(m, (f.x + o.x) / 2, -170, 0.95, 2);
+          return false;
+        }
+        // he points: they rise toward it, and turn to light
+        if (k.t < 4.4) {
+          if (at(k, 2.4)) { Au().play('chime', 0.9); m.flash('255,250,220', 0.3); }
+          const u = span(k, 2.4, 4.2);
+          o.vx = o.vy = 0; o.onGround = false;
+          o.x = U.damp(o.x, U.lerp(d.x, d.sx, 0.5), 1.2, dt); o.y = U.lerp(0, -200, U.ease.inOut(u));
+          o.pup.set(ARMS_UP, 4);
+          o.kv.sil = u < 0.35 ? SL.INK : '#fff6d0'; o.kv.silA = u < 0.35 ? 1 - u / 0.35 * 0.6 : Math.min(1, (u - 0.35) * 3);
+          o.kv.alpha = 1 - span(k, 3.5, 4.3);
+          if (k.t > 3.0 && Math.random() < dt * 60) { const q = bodyPts(o, 1)[0]; const ang = Math.atan2(d.sy - q.y, d.sx - q.x); FX.add({ type: 'mote', x: q.x, y: q.y, vx: Math.cos(ang) * 220, vy: Math.sin(ang) * 220, life: 1.1, size: 3.5, rot: Math.random() * 6, vr: 8, color: '255,236,160', add: false }); }
+          winner(k, dt, m, K.point, 6);
+          focus(m, U.lerp(f.x, d.sx, 0.4), -220, 0.95, 2);
+          return false;
+        }
+        o.kv.hide = true;
+        // and the sun goes down, taking them with it
+        if (k.t < 5.6) {
+          if (at(k, 4.45)) Au().play('bell', 0.8);
+          d.sy = U.lerp(-150, 320, U.ease.in(span(k, 4.4, 5.5)));
+          d.night = U.damp(d.night, 0.6, 2, dt);
+          winner(k, dt, m, K.bow, 5);
+          focus(m, U.lerp(f.x, d.sx, 0.3), -160, 1.0, 2);
+          return false;
+        }
+        d.sun = U.damp(d.sun, 0, 6, dt); d.night = U.damp(d.night, 0, 2.5, dt);
+        if (at(k, 5.6)) m.gradeT.dark = 0;
+        winner(k, dt, m, k.t < 6.0 ? K.bow : K.stance, 5);
+        focus(m, f.x, -110, 1.3, 2);
+        return k.t >= 6.6;
+      },
+    },
+  };
+
+  // =====================================================================
+  // KARI — reaped
+  // =====================================================================
+  KILLS.kari = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, KK = SL.KariKit;
+        if (at(k, 0.01)) { faceVictim(k); f.pup.fx.hookTo = o; Au().play('throw', 0.9); Au().play('clang', 0.6); }
+        // the chain round their ankle...
+        if (k.t < 0.3) {
+          victim(k, dt, m, PO.hurt);
+          winner(k, dt, m, K.throwB, 20);
+          focus(m, (f.x + o.x) / 2, -110, 1.35, 3);
+          return false;
+        }
+        // ...and their feet go out from under them
+        if (at(k, 0.3)) { Au().play('whoosh', 1); d.x0 = o.x; KK.chaff(o.x, -10, 6); }
+        if (k.t < 0.9) {
+          const u = span(k, 0.3, 0.9);
+          o.vx = o.vy = 0; o.onGround = false;
+          o.x = U.lerp(d.x0, U.lerp(d.x0, f.x, 0.4), u); o.y = -Math.sin(u * Math.PI) * 190;
+          SL.copyPose(TMP, PO.launched); TMP[10] = -k.sd * u * 4.2; o.pup.set(TMP, 40);
+          winner(k, dt, m, K.whirl, 20);
+          focus(m, (f.x + o.x) / 2, -150, 1.2, 3);
+          return false;
+        }
+        if (at(k, 0.9)) { o.y = 0; o.onGround = true; f.pup.fx.hookTo = null; FX.dust(o.x, 0, 14); FX.decal(o.x, 0, 80, 'crack', 8); m.cam.shake(14); Au().play('heavy', 1); KK.chaff(o.x, -10, 10); KK.sparks(o.x, -20, 8); }
+        victim(k, dt, m, PO.down, 30);
+        // she shoulders the sickle
+        winner(k, dt, m, k.t < 1.5 ? K.slam : K.shoulder, 8);
+        if (at(k, 1.6)) Au().play('clack', 0.6);
+        focus(m, (f.x + o.x) / 2, -100, 1.3, 3);
+        return k.t >= 2.6;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, KK = SL.KariKit;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          epicStart(k, m, 0.15);
+          Object.assign(d, { field: 0, moon: 0, sky: 0, split: 0, mx: (f.x + o.x) / 2 + k.sd * 60, my: -330, mr: 115 });
+          m.addEnt(new KK.Field(k, d));
+          Au().stopMusic(0.3);
+        }
+        // dusk; the wheat comes up out of the stage, and the moon with it
+        if (k.t < 1.2) {
+          d.sky = U.damp(d.sky, 1, 3, dt); d.field = U.damp(d.field, 1, 2.5, dt); d.moon = U.damp(d.moon, 1, 2, dt);
+          victim(k, dt, m, KNEEL, 6);
+          winner(k, dt, m, K.idle, 6);
+          focus(m, (f.x + o.x) / 2, -150, 1.0, 2);
+          return false;
+        }
+        // she walks to them through the field, sickle low
+        if (k.t < 2.6) {
+          if (at(k, 1.25)) Au().play('sand', 0.4);
+          const tx = o.x - k.sd * 70;
+          f.x = U.damp(f.x, tx, 1.6, dt);
+          SL.copyPose(TMP, K.idle); TMP[6] += Math.sin(k.t * 7) * 0.35; TMP[8] -= Math.sin(k.t * 7) * 0.35; f.pup.set(TMP, 10);
+          victim(k, dt, m, KNEEL, 6);
+          focus(m, (f.x + o.x) / 2, -140, 1.15, 2);
+          return false;
+        }
+        // stillness. Then one cut
+        if (k.t < 3.2) { winner(k, dt, m, K.reapA, 8); victim(k, dt, m, KNEEL, 6); focus(m, o.x, -120, 1.35, 3); return false; }
+        if (at(k, 3.2)) {
+          f.pup.snap(K.reapB); f.pup.trailOn = 'handF';
+          KK.crescent(o.x, o.y - 70, k.sd > 0 ? -1.0 : Math.PI + 1.0, 200, 0.45);
+          m.flash('255,255,255', 0.8); m.cam.shake(12);
+          Au().play('slash', 1.5); Au().play('heavy', 0.6);
+          d.split = 0.01;
+        }
+        if (k.t < 4.4) {
+          d.split = Math.min(1, d.split + dt * 2);
+          if (at(k, 3.5)) f.pup.trailOn = null;
+          // a beat... then the field around them falls, and so do they
+          if (at(k, 3.7)) { d.cutX = o.x; d.cutR = 150; KK.chaff(o.x, -40, 30); o.kv.cuts = [0.4]; o.kv.sep = 0; FX.cutBurst(o.x, o.y - 60, 16, 1.4); Au().play('slice', 1.1); }
+          if (k.t > 3.7) { o.kv.sep = 22 * span(k, 3.7, 4.1); o.kv.drop = 60 * span(k, 3.8, 4.2); o.kv.prot = 0.45 * span(k, 3.75, 4.2); }
+          winner(k, dt, m, K.reapB, 10);
+          victim(k, dt, m, KNEEL, 6);
+          focus(m, o.x, -120, 1.3, 2);
+          return false;
+        }
+        // the wheat closes over them; she shoulders the sickle and walks off
+        o.kv.alpha = 1 - span(k, 4.4, 5.2);
+        if (k.t > 5.2) o.kv.hide = true;
+        d.cutR = U.damp(d.cutR, 0, 0.8, dt);
+        if (k.t > 4.8) { f.facing = -k.sd; f.x += -k.sd * 70 * dt; SL.copyPose(TMP, K.shoulder); TMP[6] += Math.sin(k.t * 6) * 0.3; TMP[8] -= Math.sin(k.t * 6) * 0.3; f.pup.set(TMP, 8); }
+        else winner(k, dt, m, K.shoulder, 6);
+        if (at(k, 5.0)) Au().play('clack', 0.5);
+        focus(m, (f.x + o.x) / 2, -150, 1.05, 2);
+        if (k.t > 6.0) { d.sky = U.damp(d.sky, 0, 2, dt); d.field = U.damp(d.field, 0, 2, dt); d.moon = U.damp(d.moon, 0, 2, dt); if (at(k, 6.0)) m.gradeT.dark = 0; }
+        return k.t >= 6.8;
+      },
+    },
+  };
 })();

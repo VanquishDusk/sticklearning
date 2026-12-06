@@ -65,7 +65,8 @@
         }
       }
       if (this.next > 0) return;
-      this.next = this.lv().react * U.rand(0.7, 1.3);
+      // blinded: slow to react, and fighting by guesswork
+      this.next = this.lv().react * U.rand(0.7, 1.3) * (f.blind > 0 ? 1.8 : 1);
       this.think();
     }
 
@@ -142,15 +143,17 @@
     think() {
       const f = this.f, o = f.opp, m = f.m, L = this.lv(), P = this.prof;
       if (!o || o.hp <= 0) return;
-      // an afterimage decoy draws the CPU's attention away from the real fighter
-      const tx = o.decoy && !o.decoy.dead ? o.decoy.x : o.x;
+      // an afterimage decoy draws the CPU's attention away from the real fighter;
+      // blinded, they swing at where the foe stood when the light hit them
+      const blind = f.blind > 0;
+      const tx = blind ? f.blindX : o.decoy && !o.decoy.dead ? o.decoy.x : o.x;
       const dx = tx - f.x, dist = Math.abs(dx), dy = o.y - f.y, dir = U.sign(dx);
       const free = f.isFree();
       // ---- defence ----
-      const threat = (o.state === 'attack' || o.state === 'ability') && dist < 230;
-      const proj = this.incoming();
+      const threat = !blind && (o.state === 'attack' || o.state === 'ability') && dist < 230;
+      const proj = blind ? null : this.incoming();
       // a telegraphed move (a wind-up the whole arena can see coming): read it once, and answer it
-      const W = o.state === 'ability' && o.ab && o.ab.warn;
+      const W = !blind && o.state === 'ability' && o.ab && o.ab.warn;
       if (free && W && this.rushIn === o.d && o.st < W.t && dist < 125) { this.rushIn = null; this.press('attack'); this.mx = 0; this.comboT = 0.6; this.comboPress = 0.12; return; }
       if (free && W && o.st < W.t && this.warnTok !== o.d) {
         this.warnTok = o.d;
@@ -210,7 +213,7 @@
         return;
       }
       // ---- abilities ----
-      if (Math.random() < L.aggr * (P.abilityRate || 1) * L.abil * 0.75) {
+      if (Math.random() < L.aggr * (P.abilityRate || 1) * L.abil * 0.75 * (blind ? 0.35 : 1)) {
         const ab = this.pickAbility(false);
         if (ab >= 0) { this.press('ab', ab); return; }
       }

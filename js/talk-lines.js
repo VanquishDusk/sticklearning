@@ -462,6 +462,48 @@
     },
   };
 
+  F.solis = {
+    temper: 'hot',
+    hello: ['GOOD MORNING!', 'Ah! Lovely day for it, isn\'t it?', '*He shades his eyes with one hand, and beams.*'],
+    taunt: ['Stay down! Get some sun on your face, {o}!', 'You look a bit pale, {o}. Let me help with that.', 'Squinting already, {o}? We\'ve barely started!', 'Rise and shine, {o}! ...Oh. You can\'t.'],
+    reply: ['HA! That\'s the spirit! Now say it to the sun!', 'Oh, don\'t be gloomy, {o}! It doesn\'t suit you!', 'Rude! The sun heard that, you know.'],
+    hurt: ['Ow! Cloud! Just a little cloud!', 'Hah! Good one! ...Ow.', 'Bit of an eclipse there.'],
+    resolve: {
+      QF: ['Keep shining. Keep shining.', 'Every morning of my life. Not stopping now.'],
+      SF: ['Higher. The sun\'s still climbing.'],
+      GF: ['Somebody has to ring the gong tomorrow. It\'s going to be me.', 'High noon. HIGH NOON!'],
+    },
+    stakes: {
+      SF: ['One more, and I\'ll be able to see the whole world from up here.'],
+      GF: ['Nine hundred and ninety-nine steps up to my gong. I\'d love to carry something shiny up them.'],
+    },
+    win: {
+      QF: ['GOOD NIGHT, {o}!', 'Sunburnt! Put something on that!', '*He bows to the crowd, and then, separately, to the sky.*'],
+      SF: ['The final! And the sun\'s right overhead!'],
+      GF: ['HIGH NOON! It\'s high noon FOREVER!', 'Did you see the sun?! It came out to WATCH!'],
+    },
+  };
+  F.kari = {
+    temper: 'cool',
+    hello: ['*She tips her hat.*', 'Mm. Let\'s get this done before dark.'],
+    taunt: ['Stay down. I\'ve a field to get back to.', 'You stand like wheat, {o}. You lean whichever way the wind goes.', 'That\'s the chain, {o}. It goes as far as I say.', 'Done. Next row.'],
+    reply: ['Mm.', '*She doesn\'t look up. She\'s coiling the chain.*', 'Talk all you like, {o}. The harvest won\'t wait for it.'],
+    hurt: ['Hn.', 'Fair.', '*She spits, and tightens her grip on the chain.*'],
+    resolve: {
+      QF: ['One row at a time.', 'Steady. Like cutting.'],
+      SF: ['Half the field\'s done. Keep going.'],
+      GF: ['Six generations on that terrace. Not one of them owned it.', 'Last row. Then home.'],
+    },
+    stakes: {
+      SF: ['Two more. Then I can go home.'],
+      GF: ['There\'s a landlord in my valley with a ledger, and my family\'s name on one page of it. That page goes today.'],
+    },
+    win: {
+      QF: ['*She shoulders the sickle.* Next.', 'Cut.', 'Harvest\'s in.'],
+      SF: ['*She checks the sky.* Still light. Good.'],
+      GF: ['*For the first time all tournament, she takes off her hat.*', 'Paid. ...It\'s paid.'],
+    },
+  };
   // =====================================================================================
   // EVERY MATCHUP: how they open, and what comes up mid-fight
   // =====================================================================================
@@ -1069,5 +1111,130 @@
   P('null', 'somni',
     [['null', 'Y-you\'re asleep? Can I be in your dream? I don\'t get dreams.'], ['somni', '...you\'re already in it...']], { null: 'focused' },
     [['null', 'Is it a nice dream? Do I get to stay?'], ['somni', '...as long as you like...']], { null: 'focused' });
+  // ---- Solis ----
+  P('flaris', 'solis',
+    [['flaris', 'Ha! Another fire guy?! Let\'s see who burns brighter!'], ['solis', 'My friend, a fire is just a very small sun. I say that with love.']], { flaris: 'enraged' },
+    [['flaris', 'Okay, I\'m sweating. Why am I sweating? I don\'t SWEAT!'], ['solis', 'That\'s the sun, friend! It\'s on my side today!']], { flaris: 'rattled' });
+  P('cryonyx', 'solis',
+    [['solis', 'GOOD MORNING!'], ['cryonyx', '...'], ['solis', 'A man of few words! Wonderful! I\'ll talk for both of us!']], null,
+    [['solis', 'Your sword\'s dripping, friend. Is it... melting?'], ['cryonyx', '*He looks down at the blade, and for the first time all tournament, frowns.*']], { cryonyx: 'rattled' });
+  P('solis', 'volt',
+    [['volt', 'Hey! Sun guy! What time is it? I\'m late, aren\'t I. I\'m always late.'], ['solis', 'It\'s exactly noon, my friend. It\'s always noon when I\'m around.']], null,
+    [['volt', 'Light\'s faster than lightning?! Since WHEN?!'], ['solis', 'Since always! Keep up!']], { volt: 'enraged' });
+  P('grudu', 'solis',
+    [['grudu', 'The mountain knows you. You wake it every morning.'], ['solis', 'Ha! Tell it I\'m sorry about the noise!']], null,
+    [['grudu', 'The stone grows warm. It likes you.'], ['solis', 'Everybody does, eventually!']], { grudu: 'focused' });
+  P('echo', 'solis',
+    [['solis', 'GOOD MORNING!'], ['echo', 'Why. Why are you SHOUTING.']], { echo: 'enraged' },
+    [['echo', 'Your heartbeat is like a drum. A BIG drum.'], ['solis', 'A gong, actually! I ring one every morning!']], { echo: 'rattled' });
+  P('sikle', 'solis',
+    [['sikle', 'Don\'t blink.'], ['solis', 'Ha! You first.']], null,
+    [['sikle', 'There\'s nowhere dark left to stand.'], ['solis', 'That\'s the idea, friend! No shadows at noon!']], { sikle: 'rattled' });
+  P('rucket', 'solis',
+    [['rucket', 'Gerald, sunglasses. GERALD. Sunglasses.'], ['solis', 'Hello, Gerald! Lovely to meet you!']], null,
+    [['rucket', 'Gerald says you\'re overheating his barrels!'], ['solis', 'Tell Gerald to stand in the shade! ...Oh. There isn\'t any.']], { rucket: 'enraged' });
+  P('orbit', 'solis',
+    [['orbit', 'You\'re a star! Well. You work for one.'], ['solis', 'We\'re very close! I wake it up every morning!']], null,
+    [['orbit', 'Do you know where the stars go in the daytime?'], ['solis', 'They\'re still there! The sun\'s just louder. Like me!']], { orbit: 'focused' });
+  P('dimmi', 'solis',
+    [['dimmi', 'Odds the sun comes up tomorrow?'], ['solis', 'A hundred percent! I\'ll be there to make sure!']], null,
+    [['dimmi', 'Can\'t read the cards. Too much glare.'], ['solis', 'Ha! Then stop reading cards and FIGHT!']], { dimmi: 'rattled' });
+  P('juko', 'solis',
+    [['solis', 'What a glow on your friend! Is he related to the sun?'], ['juko', '...']], null,
+    [['juko', 'SOVEREIGN says your light is too bright.'], ['solis', 'Tell him I\'ll take that as a compliment!']], { juko: 'focused' });
+  P('marrow', 'solis',
+    [['marrow', 'Such a warm one. I wonder how long you\'d last in the dark.'], ['solis', 'Ha! I\'ve never been in it long enough to find out!']], null,
+    [['marrow', 'Every sun sets, little gong-ringer.'], ['solis', 'And comes up again in the morning! Every time! That\'s the trick!']], { marrow: 'enraged' });
+  P('shin', 'solis',
+    [['shin', '*He bows.*'], ['solis', '*He bows back, much too low, and nearly falls over.*']], null,
+    [['shin', 'You fight with your whole heart. And no plan at all.'], ['solis', 'The sun doesn\'t plan! It just comes up!']], { shin: 'focused' });
+  P('solis', 'valkyan',
+    [['valkyan', 'I am watching.'], ['solis', 'So am I! From the very top of the sky! Hello up there!']], null,
+    [['valkyan', 'You will not hide from me.'], ['solis', 'Hide?! I\'ve never hidden in my life! Look how bright I am!']], { valkyan: 'rattled' });
+  P('keni', 'solis',
+    [['keni', 'Ugh. More sun. I grew up with WAY too much sun.'], ['solis', 'Oh. Oh, I\'m sorry. That might have been me.']], { keni: 'enraged' },
+    [['keni', 'Sandstorm! Let\'s see you shine through THAT!'], ['solis', 'Oh, I always get through in the end!']], { keni: 'rattled' });
+  P('solis', 'spindle',
+    [['spindle', 'A spotlight! Oh, how lovely, dear. I always wanted one of my own.'], ['solis', 'It\'s not a spotlight, it\'s the sun! But you can borrow it!']], null,
+    [['spindle', 'Hold still, dear. I\'m sewing a string to your sunbeam.'], ['solis', 'Ha! You can\'t sew light! ...Can you?!']], { solis: 'rattled' });
+  P('maren', 'solis',
+    [['maren', 'A lighthouse with legs! Okay. I like you.'], ['solis', 'A lighthouse keeper! We\'re in the same business, friend!']], null,
+    [['maren', 'Tide\'s coming in! Even the sun can\'t stop it!'], ['solis', 'That\'s the moon\'s job! Take it up with her!']], { maren: 'enraged' });
+  P('null', 'solis',
+    [['null', 'Y-you\'re very bright. I keep... flickering...'], ['solis', 'Then stand in my light, friend! Nobody will miss you there!']], { null: 'focused' },
+    [['null', 'Does the sun remember everybody it shines on?'], ['solis', 'Every single one! Every morning!']], { null: 'focused' });
+  P('solis', 'zephra',
+    [['zephra', 'Perfect flying weather! Did you do that?'], ['solis', 'I like to think so!']], null,
+    [['zephra', 'Hey! Get out of the sun! I can\'t see the updrafts!'], ['solis', 'I AM the sun! Where would I go?!']], { zephra: 'enraged' });
+  P('solis', 'sumi',
+    [['sumi', '*He squints at you.* Too bright to paint. Could you hold still?'], ['solis', 'Paint me with the sun behind me! That\'s my good side!']], null,
+    [['sumi', 'The ink keeps drying on the brush. That\'s your fault.'], ['solis', 'Sorry! Sorry! I can\'t turn it down!']], { sumi: 'rattled' });
+  P('solis', 'somni',
+    [['solis', 'GOOD MORNING!'], ['somni', '*Snore.*'], ['solis', 'GOOD! MORNING!']], { solis: 'enraged' },
+    [['somni', '*He pulls a pillow over his face.* ...too bright... close the curtains...'], ['solis', 'There ARE no curtains, friend! It\'s DAWN!']], { somni: 'rattled' });
+  P('kari', 'solis',
+    [['solis', 'Good morning! Lovely day for a harvest!'], ['kari', 'Mm. Every day\'s a day for a harvest.']], null,
+    [['kari', 'Keep it shining. The wheat likes you.'], ['solis', 'I know! It always turns round to look at me!']], { kari: 'focused' });
+  // ---- Kari ----
+  P('flaris', 'kari',
+    [['flaris', 'Nice hat! Let\'s give \'em a show!'], ['kari', 'I\'m not here for a show.']], { flaris: 'enraged' },
+    [['flaris', 'Will you SAY something?!'], ['kari', '*She yanks the chain.* There.']], { flaris: 'enraged' });
+  P('cryonyx', 'kari',
+    [['cryonyx', '...'], ['kari', '...'], ['cryonyx', '*He nods, once.*']], { cryonyx: 'focused', kari: 'focused' },
+    [['kari', 'Frost on the chain. You\'d have killed my whole crop.'], ['cryonyx', '*He lowers his blade a fraction. An apology.*']], { cryonyx: 'rattled' });
+  P('kari', 'volt',
+    [['volt', 'Hiya! You\'re slow, right? You look slow. No offence!'], ['kari', 'None taken. The chain\'s fast.']], null,
+    [['volt', 'Hey! HEY! Let go of my ANKLE!'], ['kari', 'No.']], { volt: 'enraged' });
+  P('grudu', 'kari',
+    [['grudu', 'I know your terraces. The mountain holds them up.'], ['kari', 'My family cut them. Six generations.']], null,
+    [['grudu', 'When this is done, the mountain would like its rain back.'], ['kari', 'Tell it the wheat says thank you.']], { grudu: 'focused' });
+  P('echo', 'kari',
+    [['echo', 'Finally. Someone who doesn\'t talk.'], ['kari', 'Mm.'], ['echo', 'Perfect.']], { echo: 'focused' },
+    [['echo', 'Your chain RATTLES. Every link. All of them.'], ['kari', '*She shakes it, slowly, right by your ear.*']], { echo: 'enraged' });
+  P('kari', 'sikle',
+    [['sikle', 'Don\'t blink.'], ['kari', 'You\'re called Sikle, and you don\'t even carry one.']], { sikle: 'enraged' },
+    [['sikle', 'A farm tool. Against my blade.'], ['kari', 'It cuts wheat. It\'ll cut you.']], { sikle: 'rattled' });
+  P('kari', 'rucket',
+    [['rucket', 'Gerald, she\'s got a chain. Should we be worried?'], ['kari', 'Yes.']], null,
+    [['rucket', 'HEY! That\'s Gerald\'s barrel you\'ve got hooked!'], ['kari', 'Then tell Gerald to come here.']], { rucket: 'enraged' });
+  P('kari', 'orbit',
+    [['orbit', 'You keep looking at the sky. Are you looking for the stars too?'], ['kari', 'Rain.']], null,
+    [['orbit', 'How are you pulling me DOWN? Nothing pulls me down!'], ['kari', 'The chain doesn\'t care what you agree with.']], { orbit: 'rattled' });
+  P('dimmi', 'kari',
+    [['dimmi', 'Place your bets.'], ['kari', 'I don\'t gamble. I\'ve seen what the landlord does to people who gamble.']], null,
+    [['dimmi', 'Double or nothing?'], ['kari', 'Nothing. Hold still.']], { dimmi: 'rattled' });
+  P('juko', 'kari',
+    [['juko', '...'], ['kari', '...']], null,
+    [['kari', 'Your big friend. Can he carry sheaves?'], ['juko', 'SOVEREIGN says... maybe. Later.']], { juko: 'focused' });
+  P('kari', 'marrow',
+    [['marrow', 'A reaper! Oh, we\'re practically colleagues.'], ['kari', 'I cut wheat. You\'re something else.']], null,
+    [['marrow', 'Lovely tool. Imagine what it could do to a ribcage.'], ['kari', 'I don\'t imagine. I work.']], { marrow: 'rattled' });
+  P('kari', 'shin',
+    [['shin', '*He bows.*'], ['kari', '*She tips her hat. That\'s all she\'s got.*']], null,
+    [['shin', 'You don\'t waste a movement either.'], ['kari', 'Waste a swing at harvest and you\'re cutting till midnight.']], { shin: 'focused', kari: 'focused' });
+  P('kari', 'valkyan',
+    [['valkyan', 'I am watching.'], ['kari', 'Crows watch too. I chase them off the field.']], { valkyan: 'enraged' },
+    [['valkyan', 'You cannot reach me up here.'], ['kari', '*She swings the chain twice round her head.* Can\'t I.']], { valkyan: 'rattled' });
+  P('kari', 'keni',
+    [['keni', 'A farmer! Hey, where I\'m from, the desert ate all the farms.'], ['kari', '...I\'m sorry. Mine just has a landlord.']], null,
+    [['keni', 'Sand in your wheat! Sand in your hat! Sand EVERYWHERE!'], ['kari', 'You\'re sweeping that up after.']], { keni: 'enraged' });
+  P('kari', 'spindle',
+    [['spindle', 'Ooh, a chain. Strings for people who don\'t mind getting hurt, dear.'], ['kari', 'Your strings are thread. This is iron.']], null,
+    [['spindle', 'Let me take the chain, dear. You\'ll dance so much better.'], ['kari', '*She hooks his string, and pulls. Hard.*']], { spindle: 'enraged' });
+  P('kari', 'maren',
+    [['maren', 'Tide\'s coming in!'], ['kari', 'Good. The terraces need the water.']], null,
+    [['maren', 'You\'re soaked! How are you still so CALM?!'], ['kari', 'Wet seasons are the good ones.']], { maren: 'enraged' });
+  P('kari', 'null',
+    [['null', 'Y-you\'re not going to forget me, are you?'], ['kari', 'I\'ve got you on a chain. You\'re not going anywhere.']], { null: 'focused' },
+    [['null', 'The chain\'s holding me together. Th-thank you?'], ['kari', 'Don\'t thank me yet.']], { null: 'rattled' });
+  P('kari', 'zephra',
+    [['zephra', 'Bet you can\'t catch me!'], ['kari', '*She swings the chain, very slowly, in a circle.*']], null,
+    [['zephra', 'HEY! I\'m a person, not a KITE!'], ['kari', 'You\'re on a string. You\'re a kite.']], { zephra: 'enraged' });
+  P('kari', 'sumi',
+    [['sumi', 'I painted the terraces once. From a long way off. They were very beautiful.'], ['kari', 'Up close they\'re mud and backache.']], null,
+    [['sumi', 'Hold that swing a moment? I want to get the arc right.'], ['kari', 'No.']], { sumi: 'rattled' });
+  P('kari', 'somni',
+    [['kari', 'He\'s asleep.'], ['somni', '*Snore.*'], ['kari', 'Fine. Less talking.']], { kari: 'focused' },
+    [['somni', '...mmh... harvest dream... all golden...'], ['kari', 'Wake up and help, then.']], { somni: 'rattled' });
   SL.TalkData = { fighters: F, pairs };
 })();

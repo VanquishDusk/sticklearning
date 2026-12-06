@@ -332,6 +332,29 @@
     },
   };
 
+  F.spindle = {
+    temper: 'dread',
+    dark: true,
+    hello: ['*Somewhere above, a string creaks.* The show must go on.'],
+    taunt: ['Stay down. That\'s your line.', 'Up you get. Up. Up. Oh, you can\'t, can you? Not without help.', 'Places, everyone. You\'re lying in yours.'],
+    reply: ['Ad-libbing? Bold. The script will have its revenge.', '*His jaw clacks open, and shut, and open.* I\'ve heard that line before. From the man who held my strings.', 'Say it again. Slower. I want to see which string makes you say it.'],
+    hurt: ['*Crack.* Mm. That was my good arm.', 'Splinters. I\'ll sand them down later.', 'Ninety years of losing on cue. You\'ll have to hit harder than THAT.'],
+    resolve: {
+      QF: ['Intermission\'s over.', '*He gets up the way puppets do: all at once, as if someone pulled.*'],
+      SF: ['No. Not this time. This time I don\'t read the script.'],
+      GF: ['Every night for ninety years, the wooden man loses in the last act. Not. This. Night.', 'I cut my own strings for this. You think I\'ll let you tie them back on?'],
+    },
+    stakes: {
+      SF: ['One more act, and then the big one.'],
+      GF: ['There\'s a little theatre called the Lantern, and a whole company still hanging in its wings. I\'m going to buy it, and cut every one of them down.'],
+    },
+    win: {
+      QF: ['*He bows to the left. He bows to the right.* Thank you, thank you.', 'And... scene.', 'Exit, stage left.'],
+      SF: ['The final! I\'ll need a bigger curtain.'],
+      GF: ['No strings. No script. And I WON.', '*He bows to every seat in the house, even the empty ones.*'],
+    },
+  };
+
   // =====================================================================================
   // EVERY MATCHUP: how they open, and what comes up mid-fight
   // =====================================================================================
@@ -633,6 +656,50 @@
   P('valkyan', 'volt',
     [['volt', 'Wings?! That\'s cheating! You don\'t even have to run!'], ['valkyan', 'Running is for the hunted.']], null,
     [['valkyan', 'Where are you always running to, little courier?'], ['volt', 'Home. And for once, I\'m getting there on time.']], { volt: 'focused' });
+
+  // ---- Spindle ----
+  P('cryonyx', 'spindle',
+    [['spindle', 'The strong, silent type. I played one of those. He had no lines either.'], ['cryonyx', '*He draws his blade.*']], null,
+    [['spindle', 'Who are you carrying, swordsman? Something pulls you along. I can see the string.'], ['cryonyx', '...Then cut it, if you can.']], { cryonyx: 'focused' });
+  P('dimmi', 'spindle',
+    [['dimmi', 'Ninety years losing on cue? Pal, I KNOW a fixed game when I see one.'], ['spindle', 'Then you know how good it feels to break it.']], null,
+    [['dimmi', 'C\'mon, what are the odds you\'re ACTUALLY winning this?'], ['spindle', 'In every show I was ever in? Zero. In this one, I write the odds.']], { dimmi: 'rattled' });
+  P('echo', 'spindle',
+    [['echo', 'You don\'t have a heartbeat. Just... creaking.'], ['spindle', 'Ninety years in the wings, dear. Creaking IS my heartbeat.']], null,
+    [['echo', 'Your strings hum. Every one of them. They sound like people crying.'], ['spindle', '...Turn your headphones up, then.']], { echo: 'rattled' });
+  P('flaris', 'spindle',
+    [['flaris', 'A wooden guy? Against fire?! This is gonna be a short show!'], ['spindle', 'Then you\'d better play to the back row.']], { flaris: 'enraged' },
+    [['spindle', 'You love the roar of a crowd. Me too. The difference is, I know what it costs.'], ['flaris', '...What\'s that supposed to mean?!']], { flaris: 'rattled' });
+  P('grudu', 'spindle',
+    [['grudu', 'The mountain says you were a tree once.'], ['spindle', 'Then the mountain knows more about me than the theatre ever did.']], null,
+    [['spindle', 'You move like you\'re carrying the whole mountain on your back.'], ['grudu', 'I am. It is not a string. I chose it.']], { grudu: 'focused' });
+  P('juko', 'spindle',
+    [['spindle', 'Ah, a man with a giant who moves when he moves. Who\'s the puppet, I wonder?'], ['juko', '...']], null,
+    [['spindle', 'Your big friend does all the work, and you take all the bows.'], ['juko', 'He chose me. Not the other way around.']], { juko: 'focused' });
+  P('keni', 'spindle',
+    [['keni', 'Whoa. Are you alive? Like, actually alive?'], ['spindle', 'Since the night I cut my strings. Before that? I lost every night, on cue.']], null,
+    [['keni', 'Wait, you\'ve been losing every single night for NINETY YEARS?'], ['spindle', 'Not any more.'], ['keni', '...Okay. Respect.']], null);
+  P('marrow', 'spindle',
+    [['marrow', 'No bones at all. How disappointing.'], ['spindle', 'And yet you\'re still looking at me like a buyer.']], null,
+    [['marrow', 'When you break, I\'ll make you a nice little shelf.'], ['spindle', 'I\'ve been owned before, bone man. Never again.']], { marrow: 'enraged', spindle: 'focused' });
+  P('orbit', 'spindle',
+    [['orbit', 'You hang from strings. I hang from nothing. We\'re a little alike.'], ['spindle', 'No, dear. You float. I was held up.']], null,
+    [['orbit', 'Do your strings go all the way up? Is someone holding the other end?'], ['spindle', '*He looks up, for a long moment.* ...Not any more.']], { spindle: 'rattled' });
+  P('rucket', 'spindle',
+    [['rucket', 'Dude. Dude! A PUPPET! Can I name you?'], ['spindle', 'I have a name. It\'s carved on the bottom of my foot.']], null,
+    [['rucket', 'Okay, seriously, who\'s pulling YOUR strings?!'], ['spindle', 'Nobody. That\'s the whole show.']], null);
+  P('shin', 'spindle',
+    [['spindle', 'Twenty years on a mountain with no strings. I envy you.'], ['shin', 'And you? What did ninety years teach you?']], null,
+    [['shin', 'Your strings move the body. Not the will.'], ['spindle', 'Then let\'s see whose will lasts longer.']], { spindle: 'focused' });
+  P('sikle', 'spindle',
+    [['sikle', 'You were made to do as you\'re told.'], ['spindle', 'So were you, little knife. I just cut my strings first.']], { sikle: 'rattled' },
+    [['spindle', 'Your Order still holds the bar, doesn\'t it? I can see you twitch.'], ['sikle', '...Not for long.']], { sikle: 'focused' });
+  P('spindle', 'valkyan',
+    [['valkyan', 'I have circled your little theatre. You are not what I am looking for.'], ['spindle', 'Then you\'re in the wrong house, madam. Everyone here came to watch ME.']], null,
+    [['valkyan', 'You would make a strange choice.'], ['spindle', 'I\'ve been chosen before. They gave me a script and a hook.']], { valkyan: 'focused' });
+  P('spindle', 'volt',
+    [['volt', 'Whoa! Are those strings? Can you even keep up with me?'], ['spindle', 'Darling, I\'ve sewn strings onto faster.']], null,
+    [['volt', 'Hey! HEY! My legs are doing a thing! I didn\'t tell them to do that!'], ['spindle', 'And a one, and a two...']], { volt: 'rattled' });
 
   SL.TalkData = { fighters: F, pairs };
 })();

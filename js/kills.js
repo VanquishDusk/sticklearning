@@ -1539,4 +1539,197 @@
       },
     },
   };
+
+  // =====================================================================
+  // SPINDLE — strings attached
+  // =====================================================================
+  /** a stand-in wooden body, wearing the colours of the fighter it was made from */
+  function woodCopy(def) {
+    const SK = SL.SpindleKit, c = (def.colors && def.colors.main) || (def.style && def.style.color) || SK.PINE;
+    const main = SK.mix(c, SK.PINE, 0.55), back = SK.mix(main, '#000000', 0.18);
+    return new SL.Puppet(SK.woodDef(main, back), 1);
+  }
+  /** ball joints over a body the wood is creeping into */
+  function woodJoints(ctx, o, a) {
+    if (a <= 0.02) return;
+    const SK = SL.SpindleKit, J = o.pup.J;
+    ctx.globalAlpha = Math.min(1, a);
+    for (const n of ['eB', 'kB', 'sh', 'hip', 'eF', 'kF']) SK.ball(ctx, J[n], J.s, '#e4c393');
+    ctx.globalAlpha = 1;
+    if (a > 0.6) SK.jaw(ctx, o.pup, J, Math.min(1, (a - 0.6) * 2.5));
+  }
+  KILLS.spindle = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, SK = SL.SpindleKit, FOE = SK.FOE;
+        faceVictim(k);
+        if (at(k, 0.01)) {
+          if (f.strings) f.strings.clear();
+          d.drop = [0, 0, 0, 0]; d.held = true; d.wood = 0;
+          // four strings from his bar to their limbs
+          m.addEnt(new Prop((ctx) => {
+            if (!d.held) return;
+            const G = SK.barGeom(f.pup);
+            SK.LIMBS.forEach((L, i) => {
+              const u = d.drop[i];
+              if (u <= 0.01) return;
+              const A = G[L], T = o.pup.J[L];
+              const P2 = SK.threadAt(A.x, A.y, T.x, T.y, 0, u);
+              SK.thread(ctx, A.x, A.y, P2.x, P2.y, (1 - u) * 30 + 6 * Math.sin(m.t * 9 + i), 1, 1.8);
+              if (u >= 1) SK.knot(ctx, T.x, T.y, 3.2, 1);
+            });
+            woodJoints(ctx, o, d.wood);
+          }));
+        }
+        // he takes up the bar...
+        if (k.t < 0.4) { victim(k, dt, m, PO.hurt); winner(k, dt, m, K.work, 10); focus(m, (f.x + o.x) / 2, -110, 1.35, 3); return false; }
+        // ...and the strings go out, one to each limb
+        for (let i = 0; i < 4; i++) {
+          const t0 = 0.4 + i * 0.1;
+          if (k.t > t0) d.drop[i] = Math.min(1, d.drop[i] + dt * 7);
+          if (at(k, t0 + 0.15)) { const T = o.pup.J[SK.LIMBS[i]]; FX.add({ type: 'flare', x: T.x, y: T.y, rot: Math.random(), life: 0.24, size: 18, color: SK.GOLD, add: false }); Au().play('pluck', 0.8 + i * 0.15); }
+        }
+        if (k.t < 2.05) {
+          // hoisted up off the floor and made to dance, while the wood takes them
+          f.vx = 0;
+          const jig = k.t > 1.35;
+          f.pup.set(k.t < 0.9 ? K.work : jig ? (Math.floor(k.t * 7) % 2 ? K.workL : K.workR) : K.yankB, jig ? 30 : 12);
+          f.pup.fx.barA = jig ? Math.sin(k.t * 22) * 0.35 : U.damp(f.pup.fx.barA || 0, -0.3, 6, dt);
+          o.vx = o.vy = 0; o.onGround = false;
+          o.y = U.damp(o.y, k.t < 0.9 ? -6 : -52 + (jig ? Math.abs(Math.sin(k.t * 11)) * -22 : 0), 7, dt);
+          o.pup.set(k.t < 0.9 ? PO.hurt : jig ? FOE.JIG[Math.floor(k.t * 7) % 4] : FOE.DANGLE, jig ? 26 : 10);
+          o.kv.sil = SK.PINE; o.kv.silA = span(k, 0.9, 1.8);
+          d.wood = span(k, 1.0, 1.8);
+          if (at(k, 0.95)) { Au().play('creak', 1); m.cam.shake(3); }
+          if (jig && Math.random() < dt * 9) Au().play('clack', 0.4);
+          if (Math.random() < dt * 14 && k.t > 1.0) { const p = bodyPts(o, 1)[0]; FX.add({ type: 'rock', x: p.x, y: p.y, vx: U.rand(-40, 40), vy: U.rand(-60, 20), ay: 900, floor: 0, life: 0.5, size: 1.6, color: '28,27,31', fill: SK.PINE, add: false }); }
+          focus(m, (f.x + o.x) / 2, -120, 1.4, 3);
+          return false;
+        }
+        // one flick of the wrist, and the strings come away
+        if (at(k, 2.05)) {
+          const G = SK.barGeom(f.pup);
+          for (const L of SK.LIMBS) SK.snapBits(G[L].x, G[L].y, o.pup.J[L].x, o.pup.J[L].y, 5);
+          d.held = false;
+          o.kv.hide = true;
+          m.addEnt(new SK.Planks(o.pup.J, U.sign(o.x - f.x) || 1, SK.PINE, SK.PINE_B, 0.55, 4));
+          SK.splinters(o.x, o.y - 60, 12, 300);
+          Au().play('snap', 1.2); Au().play('clack', 1);
+          m.cam.shake(5);
+          f.pup.snap(K.flickB);
+        }
+        f.pup.fx.barA = U.damp(f.pup.fx.barA || 0, 0, 6, dt);
+        winner(k, dt, m, k.t < 2.3 ? K.flickB : K.bow, k.t < 2.3 ? 20 : 6);
+        if (at(k, 2.4)) Au().play('creak', 0.7);
+        focus(m, (f.x + o.x) / 2, -90, 1.3, 3);
+        return k.t >= 3.1;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, SK = SL.SpindleKit, FOE = SK.FOE;
+        faceVictim(k);
+        if (at(k, 0.01)) {
+          if (f.strings) f.strings.clear();
+          epicStart(k, m, 0.72, '154,29,51', 0.12);
+          d.x = o.x; d.frame = 0; d.shut = 0; d.spot = 0; d.spotW = 0.8; d.hold = 0; d.wood = 0; d.lift = 0;
+          // the rest of the company: every other fighter, carved in wood
+          const others = SL.Roster.filter((x) => x.id !== f.def.id && x.id !== o.def.id && x.K);
+          for (let i = others.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [others[i], others[j]] = [others[j], others[i]]; }
+          const pick = others.slice(0, 4);
+          const gap = 84, xs = [-2, -1, 1, 2];
+          d.troupe = pick.map((def, i) => ({ p: woodCopy(def), dx: xs[i] * gap, y: -620 - Math.random() * 60, t0: 2.45 + Math.abs(xs[i]) * 0.14 + (xs[i] > 0 ? 0.07 : 0), ph: Math.random() * 6, bow: 0 }));
+          d.me = { p: woodCopy(o.def), dx: 0, y: -620, t0: 2.3, ph: 0, bow: 0 };
+          d.cx = U.clamp((f.x + o.x) / 2, 360, m.arena.width - 360); d.face = f.facing;
+          d.all = d.troupe.concat([d.me]);
+          for (const q of d.all) q.p.snap(FOE.DANGLE);
+          // the spotlight (on the back layer, so it stays lit against the dark)
+          m.addEnt(new Prop((ctx, p, mm) => { SK.drawSpot(ctx, mm.cam.view(), d.sx === undefined ? d.x : d.sx, d.spot, d.spotW); }, null, 'back'));
+          // strings from the rafters, the puppets, and the curtains
+          m.addEnt(new Prop((ctx, p, mm) => {
+            const V = mm.cam.view(), top = V.y0 - 10;
+            if (d.hold > 0.01 && !o.kv.hide) {
+              for (const L of SK.LIMBS) {
+                const T = o.pup.J[L], y1 = U.lerp(top, T.y, d.hold);
+                SK.thread(ctx, T.x, top, T.x, y1, 0, 1, 1.6);
+                if (d.hold >= 1) SK.knot(ctx, T.x, T.y, 3, 1);
+              }
+              woodJoints(ctx, o, d.wood);
+            }
+            for (const q of d.all) {
+              if (k.t < q.t0) continue;
+              const J = q.p.J;
+              for (const L of SK.LIMBS.concat(['head'])) { const T = J[L]; SK.thread(ctx, T.x, top, T.x, T.y, 0, 0.95, 1.4); }
+              q.p.draw(ctx);
+            }
+            SK.drawCurtains(ctx, V, d.frame, d.shut, mm.t);
+          }));
+        }
+        // the house lights go down and the curtains frame the stage
+        d.frame = U.damp(d.frame, 1, 3, dt);
+        d.spot = U.damp(d.spot, k.t > 0.2 ? 1 : 0, 5, dt);
+        if (at(k, 0.25)) { Au().play('boom', 0.5); Au().play('creak', 0.8); }
+        if (k.t < 0.6) { victim(k, dt, m, KNEEL); winner(k, dt, m, K.idle, 8); focus(m, (f.x + o.x) / 2, -120, 1.2, 3); return false; }
+        // strings come down from the dark and take hold
+        if (k.t < 2.3) {
+          d.hold = Math.min(1, d.hold + dt * 3.2);
+          if (at(k, 0.75)) Au().play('pluck', 1.2);
+          if (at(k, 0.85)) Au().play('pluck', 1.4);
+          o.vx = o.vy = 0; o.onGround = false;
+          winner(k, dt, m, k.t < 1.1 ? K.idle : K.portrait, 6);
+          if (k.t < 1.1) { o.pup.set(KNEEL, 10); o.y = 0; }
+          else {
+            // hoisted up past the light, the wood creeping over them on the way
+            d.lift += dt * U.lerp(40, 600, span(k, 1.1, 2.2));
+            o.y = -d.lift;
+            o.pup.set(FOE.HOIST, 8);
+            o.kv.sil = SK.PINE; o.kv.silA = span(k, 1.1, 1.9); o.kv.shake = 0.4;
+            d.wood = span(k, 1.2, 1.9);
+            if (at(k, 1.15)) { Au().play('creak', 1.2); m.cam.shake(4); }
+          }
+          if (at(k, 2.2)) o.kv.hide = true;
+          focus(m, d.x, -150, 1.15, 2.5);
+          return false;
+        }
+        // ...and the company comes down: the old cast, and the newest member, in the middle
+        d.spotW = U.damp(d.spotW, 1.9, 3, dt);
+        d.sx = U.damp(d.sx === undefined ? d.x : d.sx, d.cx, 2.5, dt);
+        for (const q of d.all) {
+          if (k.t < q.t0) continue;
+          if (!q.in) { q.in = true; Au().play('creak', 0.5); }
+          const rest = -168 + Math.sin(q.ph) * 8 + (q === d.me ? 14 : 0);
+          q.y = U.damp(q.y, rest, q.y < rest - 40 ? 4.5 : 9, dt);
+          if (q.y > rest - 5 && !q.thud) { q.thud = true; Au().play('clack', 0.6); }
+          const sway = Math.sin(m.t * 2.2 + q.ph);
+          if (k.t > 4.1 && !q.bowed) { q.bowed = true; q.p.set(FOE.BOW, 12); }
+          else if (!q.bowed) { SL.copyPose(TMP, FOE.DANGLE); TMP[0] += sway * 0.06; TMP[2] += sway * 0.1; TMP[4] -= sway * 0.1; TMP[10] = sway * 0.05; q.p.set(TMP, 8); }
+          q.p.place(d.cx + q.dx, q.y, d.face, false);
+          q.p.update(dt);
+        }
+        if (at(k, 2.3)) Au().play('pluck', 1.0);
+        // he walks out under them, to the middle of the light, and they all take a bow together
+        f.pup.fx.barA = U.damp(f.pup.fx.barA || 0, 0, 4, dt);
+        if (Math.abs(f.x - d.cx) > 6 && k.t < 3.9) {
+          d.wph = (d.wph || 0) + dt * 7;
+          SL.walkPose(TMP, d.wph);
+          f.pup.set(TMP, 999);
+          f.facing = U.sign(d.cx - f.x);
+          f.x += f.facing * Math.min(150 * dt, Math.abs(d.cx - f.x));
+        } else {
+          f.facing = d.face;
+          winner(k, dt, m, k.t < 4.0 ? K.portrait : K.bow, k.t < 4.0 ? 8 : 5);
+        }
+        if (at(k, 4.05)) { Au().play('applause', 1); Au().play('creak', 1); }
+        if (k.t > 4.05 && k.t < 5.4 && Math.random() < dt * 18) {
+          const V = m.cam.view();
+          FX.add({ type: 'petal', x: U.rand(V.x0, V.x1), y: V.y0 - 10, vx: U.rand(-40, 40), vy: U.rand(80, 160), life: 2.2, size: 5, rot: Math.random() * 6, vr: U.rand(-4, 4), color: Math.random() < 0.5 ? '232,184,72' : '194,58,79', add: false, floor: 0 });
+        }
+        // and the curtain comes down on them
+        if (k.t > 4.9) d.shut = U.damp(d.shut, 1, 2.6, dt);
+        if (at(k, 4.95)) Au().play('whoosh', 0.8);
+        focus(m, d.cx, -150, 1.3, 2.2);
+        return k.t >= 6.4;
+      },
+    },
+  };
 })();

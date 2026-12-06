@@ -8,7 +8,8 @@
   const GRAV = 2700;
   SL.ULT_HP = 0.5; // ultimate unlocks at or below 50% HP, once per match
 
-  const HIT = { hurt: 1, launched: 1, down: 1, getup: 1, frozen: 1, blockstun: 1, ultVictim: 1, ko: 1 };
+  // strung: held on someone else's strings (Spindle). The holder's ability poses and moves them; their own input is ignored
+  const HIT = { hurt: 1, launched: 1, down: 1, getup: 1, frozen: 1, blockstun: 1, ultVictim: 1, strung: 1, ko: 1 };
   const FREE = { idle: 1, run: 1, air: 1, land: 1, block: 1 };
   // flyers (def.fly) hold their altitude in these states instead of falling
   const HOVER = { idle: 1, run: 1, air: 1, land: 1, block: 1, blockstun: 1, attack: 1, hurt: 1 };

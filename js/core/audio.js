@@ -458,6 +458,38 @@
     cheer(t) {
       for (let i = 0; i < 4; i++) N(t + i * 0.05, 1.2, { type: 'bandpass', f0: 900 + Math.random() * 600, q: 0.6, gain: 0.06, attack: 0.3 });
     },
+    /** a plucked thread: a bright twang that rings for a moment */
+    pluck(t, v) {
+      v = v || 1;
+      const f0 = 392 * Math.pow(2, [0, 2, 4, 7, 9, 12][(Math.random() * 6) | 0] / 12);
+      T(t, 0.5, { type: 'triangle', f0, f1: f0 * 0.985, gain: 0.12 * v, verb: 0.35 });
+      T(t, 0.18, { type: 'square', f0: f0 * 2, gain: 0.025 * v, lp: 3200 });
+      N(t, 0.03, { type: 'highpass', f0: 4000, gain: 0.12 * v });
+    },
+    /** a string snapping: a whip-crack and a falling twang */
+    snap(t, v) {
+      v = v || 1;
+      N(t, 0.05, { type: 'highpass', f0: 3000, gain: 0.35 * v });
+      T(t, 0.16, { type: 'square', f0: 1700, f1: 420, gain: 0.05 * v, lp: 3000 });
+    },
+    /** old wood creaking */
+    creak(t, v) {
+      v = v || 1;
+      T(t, 0.2, { type: 'sawtooth', f0: 120, f1: 95, gain: 0.07 * v, lp: 900 });
+      T(t + 0.13, 0.24, { type: 'sawtooth', f0: 92, f1: 128, gain: 0.06 * v, lp: 800 });
+    },
+    /** wood knocking on wood */
+    clack(t, v) {
+      v = v || 1;
+      T(t, 0.07, { type: 'triangle', f0: 860, f1: 520, gain: 0.22 * v });
+      N(t, 0.04, { type: 'bandpass', f0: 2200, q: 3, gain: 0.28 * v });
+    },
+    /** a theatre's worth of applause */
+    applause(t, v) {
+      v = v || 1;
+      N(t, 2.2, { type: 'bandpass', f0: 1300, q: 0.5, gain: 0.05 * v, attack: 0.35 });
+      for (let i = 0; i < 46; i++) N(t + Math.random() * 1.9, 0.03, { type: 'bandpass', f0: 1400 + Math.random() * 1400, q: 1.6, gain: 0.09 * v });
+    },
     chime(t) {
       [0, 4, 7, 12].forEach(function (n, i) { T(t + i * 0.08, 1.2, { type: 'sine', f0: 880 * Math.pow(2, n / 12), gain: 0.07, verb: 0.8 }); });
     },

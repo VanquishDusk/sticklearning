@@ -609,7 +609,7 @@
     bio: 'Fell out of the night sky as a child and has never quite agreed with gravity since. Calm, curious, and always a little bit floating. Fights to find out where the stars went.',
     style: { color: '#7b52e0', colorBack: '#5d3bb8', glowRGB: VIO, width: 6.0 },
     colors: { main: '#7b52e0', light: '#e2d8ff', dark: '#3e2685' },
-    stats: { hp: 900, speed: 500, jump: 1080 },
+    stats: { hp: 930, speed: 500, jump: 1080 },
     blade: { len: 62, ang: 1.35 },
     weapon: 'staff',
     ai: { range: [140, 460], abilityRate: 1.6, retreat: 0.35, antiProj: 3, think },

@@ -776,7 +776,7 @@
     bio: 'A silent swordsman from the Frozen North who speaks only through his blade. He entered the tournament for one reason — the Heart of Legends.',
     style: { color: '#2d8ee6', colorBack: '#2272bf', glowRGB: '45,142,230', width: 6.2 },
     colors: { main: '#2d8ee6', light: '#cfe6fb', dark: '#174f87' },
-    stats: { hp: 1120, speed: 400, jump: 980 },
+    stats: { hp: 1170, speed: 400, jump: 980 },
     blade: { len: 54, ang: 1.35 },
     ai: { range: [190, 480], abilityRate: 1.15, retreat: 0.55, think },
     bounce: 4,

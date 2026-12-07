@@ -774,7 +774,7 @@
     bio: 'A field hand from the terraced valleys. Learned the sickle before she could write her name, and the chain because a sickle on its own never reached far enough. Quiet, patient, and done with the conversation before you are.',
     style: { color: BODY, colorBack: BODY_B, glowRGB: STEEL, width: 6 },
     colors: { main: BODY, light: '#dbe6f0', dark: '#2a3646' },
-    stats: { hp: 1470, speed: 510, jump: 1000, toughness: 0.88 },
+    stats: { hp: 1360, speed: 510, jump: 1000, toughness: 0.88 },
     dash: { speed: 1400, dur: 0.17, cd: 0.48 },
     ai: { range: [80, 320], abilityRate: 1.0, retreat: 0.2, dashRate: 1.1, antiProj: 3, ender: 2, enderRate: 0.6, think },
     poses: { idle: K.idle, cutin: K.cutin, charge: K.whirl, portrait: K.portrait, victory: K.victory, runArms: [1.2, 1.0, -0.3, 1.4] },

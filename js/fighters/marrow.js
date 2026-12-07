@@ -518,7 +518,7 @@
     bio: 'A soft-spoken bone-setter from nowhere in particular. He bends bone like clay, his own included, and every bone he tears out of himself grows back. He says he entered the tournament to see the finest fighters alive, up close.',
     style: { color: '#7c7f5a', colorBack: '#5e6143', glowRGB: BONE_RGB, width: 6 },
     colors: { main: '#7c7f5a', light: BONE, dark: '#45472f' },
-    stats: { hp: 1210, speed: 430, jump: 960 },
+    stats: { hp: 1170, speed: 430, jump: 960 },
     dash: { speed: 1150, dur: 0.2, cd: 0.65, air: 1 },
     ai: { range: [90, 360], abilityRate: 1.4, retreat: 0.2, antiProj: 3, think },
     poses: { idle: K.idle, cutin: K.raise, charge: K.tear, portrait: K.portrait, victory: K.raise, runArms: [0.7, 0.9, -0.2, 1.3] },

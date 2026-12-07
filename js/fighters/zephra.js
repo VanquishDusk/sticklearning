@@ -526,7 +526,7 @@
     style: { color: MINT, colorBack: MINT_B, glowRGB: GUST, width: 6 },
     colors: { main: MINT, light: '#dcf5e8', dark: '#24583f' },
     scarf: { n: 12, seg: 8, w: 7, c1: '#ffd34e', c2: '#ff6a3d', lift: 0.5 },
-    stats: { hp: 1415, speed: 560, jump: 1080, toughness: 0.85, jumps: 3 },
+    stats: { hp: 1460, speed: 560, jump: 1080, toughness: 0.85, jumps: 3 },
     dash: { speed: 1450, dur: 0.17, cd: 0.45, air: 2 },
     ai: { range: [50, 240], abilityRate: 1.05, retreat: 0.2, dashRate: 1.3, antiProj: 4, think },
     poses: { idle: K.idle, cutin: K.cutin, charge: K.spread, portrait: K.portrait, victory: K.victory, runArms: [1.2, 1.0, -0.4, 1.3] },

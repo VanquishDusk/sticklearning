@@ -15,6 +15,8 @@
   const HALF = Math.PI / 2;
   const INK = SL.INK;
   const WINE = '214,72,120';
+  /** balance: a flat damage multiplier on everything the kit does (tuned against the whole roster) */
+  const KIT = 1.1;
   const GOLD = '255,206,96';
   const WOOD = '#a0683a', SHAFT = '#dcb47c', STRING = '#f6efe0', STEEL = '#cfd4dc', BRASS = '#e8b84a';
   const LEATHER = '#7a4a2a', HAIR = '#3a2219', CREAM = '#f6efe0';
@@ -1210,7 +1212,7 @@
     bio: 'Star of a travelling fairground show: she splits apples, snuffs candles and once shot the hat off the ringmaster from a moving carousel. She has never fired a plain arrow when a silly one would do, and she takes a bow after every single shot.',
     style: { color: '#a62f5e', colorBack: '#82224a', glowRGB: WINE, width: 6.0 },
     colors: { main: '#a62f5e', light: '#f6c8d8', dark: '#55132f' },
-    stats: { hp: 1380, speed: 560, jump: 1200, jumps: 3 },
+    stats: { hp: 1475, speed: 560, jump: 1200, jumps: 3 },
     dash: { speed: 1400, dur: 0.2, cd: 0.5, air: 1 },
     ai: { range: [260, 640], abilityRate: 2.0, retreat: 0.6, dashRate: 1.0, poke: [160, 760], think },
     bouncy: true,
@@ -1231,6 +1233,7 @@
     ambient(f) {
       const fx = f.pup && f.pup.fx;
       if (!fx) return;
+      f.dmgMult = KIT;
       // nothing on the string unless she's shooting
       const busy = f.state === 'ability' || f.state === 'ult' || f.state === 'attack' || f.state === 'intro' || f.state === 'victory';
       if (!busy) { fx.draw = 0; fx.nock = null; fx.bowS = 1; }

@@ -16,6 +16,8 @@
   const HALF = Math.PI / 2;
   const INK = SL.INK;
   const OLIVE = '150,166,40';
+  /** balance: a flat damage multiplier on everything the kit does (tuned against the whole roster) */
+  const KIT = 1.6;
   const BRONZE_RGB = '240,190,84';
   const BRONZE = '#d29a3a', BRONZE_D = '#8a5a1e', EDGE = '#f1ead8', WRAP = '#5a3a22', BEANIE = '#e0a634', BEANIE_B = '#f4ead2';
   const PARTY = ['255,111,177', '255,210,58', '74,227,255', '142,224,74', '255,138,58'];
@@ -898,7 +900,7 @@
     bio: 'A street juggler who has never once dropped anything: not a ring, not a plate, not a conversation. Everything he throws comes back to him. He swears that includes the money he lent his cousin, and he is still waiting.',
     style: { color: '#7d8b23', colorBack: '#5f6a18', glowRGB: OLIVE, width: 6.0 },
     colors: { main: '#7d8b23', light: '#e3ebb0', dark: '#3b430c' },
-    stats: { hp: 1400, speed: 560, jump: 1200, jumps: 3 },
+    stats: { hp: 1680, speed: 560, jump: 1200, jumps: 3 },
     dash: { speed: 1400, dur: 0.2, cd: 0.5, air: 1 },
     ai: { range: [220, 560], abilityRate: 2.0, retreat: 0.55, dashRate: 1.0, poke: [140, 620], think },
     bouncy: true,
@@ -929,6 +931,7 @@
     ambient(f) {
       const fx = f.pup && f.pup.fx;
       if (!fx) return;
+      f.dmgMult = KIT;
       if (fx.outF && fx.outF.dead) fx.outF = null;
       if (fx.outB && fx.outB.dead) fx.outB = null;
       if (f.state !== 'ult') { fx.rings = true; fx.giant = 0; }

@@ -934,6 +934,8 @@
       UI.drawMute(ctx);
     }
     prio(f) {
+      // an ultimate or a kill can ask to be drawn behind its victim (a giant holding them up in front of himself)
+      if (f.drawBehind) return -1;
       if (f.state === 'ult') return 3;
       if (f.state === 'attack' || f.state === 'ability') return 2;
       if (f.state === 'ko') return 0;

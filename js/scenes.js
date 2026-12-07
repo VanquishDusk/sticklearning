@@ -464,7 +464,7 @@
     draw(ctx) {
       const t = this.t, n = this.list.length;
       Scenes.bg(ctx, t);
-      header(ctx, 'PLACE YOUR BET', 'who wins it all? pick a fighter to back');
+      header(ctx, 'MAKE YOUR PLEDGE', 'who wins it all? pick a fighter to stand behind');
       this.list.forEach((d, i) => {
         const r = this.rect(i), on = i === this.sel, picked = i === this.pick, dim = this.pick !== null && !picked;
         const lift = on || picked ? -6 : 0, x = r.x + r.w / 2, k = U.ease.outBack(U.clamp((t - i * 0.03) / 0.3, 0, 1));
@@ -505,12 +505,12 @@
       ctx.font = 'italic 26px ' + UI.FONT;
       ctx.textAlign = 'center';
       ctx.fillStyle = non ? '#fff' : INK;
-      ctx.fillText('NO BET', nr.x + nr.w / 2, nr.y + 32);
+      ctx.fillText('NO PLEDGE', nr.x + nr.w / 2, nr.y + 32);
       const S = SL.Unlocks.stats();
       ctx.font = '700 15px ' + UI.FONT2;
       ctx.textAlign = 'right';
       ctx.fillStyle = '#77726a';
-      ctx.fillText('BETS WON  ' + (S.betWins || 0) + ' / ' + (S.bets || 0) + (SL.Unlocks.locked().length ? '   ·   a good bet can unlock a fighter' : ''), 1250, 646);
+      ctx.fillText('PLEDGES KEPT  ' + (S.betWins || 0) + ' / ' + (S.bets || 0) + (SL.Unlocks.locked().length ? '   ·   a good pledge can unlock a fighter' : ''), 1250, 646);
       this.backRect = backHint(ctx);
       UI.drawMute(ctx);
     }
@@ -535,13 +535,13 @@
     betToast(m) {
       const b = this.T.bet;
       if (!b || !m || m.w === b || (m.a !== b && m.b !== b)) return null;
-      return { text: b.name + ' is out! Your bet is lost.', t: 0, col: '#d9362b' };
+      return { text: b.name + ' is out! Your pledge falls.', t: 0, col: '#d9362b' };
     }
     /** how the bet went: still alive, out in some round, or the champion */
     betLine() {
       const T = this.T, b = T.bet;
       if (!b) return null;
-      if (T.champion === b) return { text: 'YOUR BET WINS!', col: '#2a9d4b', d: b };
+      if (T.champion === b) return { text: 'YOUR PLEDGE WINS!', col: '#2a9d4b', d: b };
       for (const round of T.rounds) for (const m of round) if (m.w && m.w !== b && (m.a === b || m.b === b)) return { text: 'OUT IN THE ' + T.roundName(m.r), col: '#d9362b', d: b, lost: true };
       return { text: 'STILL IN IT', col: INK, d: b };
     }
@@ -598,7 +598,7 @@
         ctx.textAlign = 'left';
         ctx.font = '700 12px ' + UI.FONT2;
         ctx.fillStyle = '#8e897f';
-        ctx.fillText('YOUR BET: ' + bl.d.name, x + 52, y + 18);
+        ctx.fillText('YOUR PLEDGE: ' + bl.d.name, x + 52, y + 18);
         ctx.font = 'italic 19px ' + UI.FONT;
         ctx.fillStyle = bl.col;
         ctx.fillText(bl.text, x + 52, y + 37);
@@ -960,7 +960,7 @@
     drawRules(ctx) {
       const tips = [
         ['THE TOURNAMENT', 'Eight stickmen are drawn at random from the whole roster and seeded into a random bracket, so every tournament has a different line-up. You just sit back and watch.'],
-        ['BET, WATCH OR SKIP', 'Before the bracket, back one fighter to win it all (or don\'t): a good bet can unlock a new challenger. Then before each match choose WATCH, or SKIP to have it decided instantly.'],
+        ['PLEDGE, WATCH OR SKIP', 'Before the bracket, pledge to one fighter to win it all (or don\'t): a good pledge can unlock a new challenger. Then before each match choose WATCH, or SKIP to have it decided instantly.'],
         ['ABILITIES', 'Every fighter has five unique abilities on separate cooldowns. The icons along the bottom of the screen show what is ready.'],
         ['ULTIMATE', 'When a fighter drops to 50% health or less their ultimate awakens: a cinematic finisher they can use only ONCE per match.'],
         ['ELEMENTS', 'Fire BURNS. Ice CHILLS and FREEZES, and a frozen foe SHATTERS when hit. Lightning SHOCKS (slower, longer stuns). Earth PETRIFIES and CRUSHES GUARDS.'],

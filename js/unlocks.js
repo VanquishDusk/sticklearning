@@ -13,7 +13,8 @@
        (ids; hp = winner's health left, 0..1; clock = what the match clock showed at the KO;
         timeout = the clock ran out and the match went to TIME!; muted = the sound was off when it ended;
         combo = the biggest combo either fighter landed; paused = real seconds the match sat on the pause menu;
-        bet = the fighter the player backed before the bracket (null if they didn't bet))
+        bet = the fighter the player backed before the bracket (null if they didn't bet);
+        had = the ids already unlocked when the match ended)
      { type: 'tourney', champion, runnerUp, entrants, matches, bet }
    and the saved lifetime stats ({ tourneys, titles: {id: n}, wins: {id: n}, beats: {'a>b': n}, bets, betWins }).
 
@@ -66,7 +67,9 @@
     match(T, ev) {
       if (!T.run) this.begin(T);
       if (!T.run.clean) return;
-      const e = Object.assign({ type: 'match' }, ev, { winner: id(ev.winner), loser: id(ev.loser), bet: id(T.bet) || null });
+      // had: what was already unlocked when the match ended, so a condition can follow on from another unlock
+      // without being met by the very match that handed that one out (it's checked again when the tournament ends)
+      const e = Object.assign({ type: 'match' }, ev, { winner: id(ev.winner), loser: id(ev.loser), bet: id(T.bet) || null, had: this.all() });
       e.perfect = e.hp >= 0.999;
       T.run.matches.push(e);
       this.check(e, this.stats(), T.run.pending);
@@ -171,6 +174,8 @@
       betFinal: () => (ev) => ev.type === 'match' && !!ev.bet && ((ev.semi && ev.winner === ev.bet) || (ev.final && (ev.winner === ev.bet || ev.loser === ev.bet))),
       /** n winning bets in all (clean tournaments only) */
       betsWon: (n) => (ev, S) => (S.betWins || 0) >= n,
+      /** c, but only once X was already unlocked before the match that meets it */
+      after: (x, c) => (ev, S) => ev.type === 'match' && !!ev.had && ev.had.indexOf(x) >= 0 && c(ev, S),
       any: (...c) => (ev, S) => c.some((f) => f(ev, S)),
       all: (...c) => (ev, S) => c.every((f) => f(ev, S)),
     },

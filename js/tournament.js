@@ -146,7 +146,7 @@
         ctx.beginPath(); ctx.arc(cx, y, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
         ctx.beginPath(); ctx.arc(cx, y, 7, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-        ctx.font = 'italic 12px ' + UI.FONT; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('$', cx, y + 4.5);
+        ctx.font = 'italic 12px ' + UI.FONT; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('★', cx, y + 4.5);
       }
       if (state === 'lose') {
         ctx.strokeStyle = '#d9362b';

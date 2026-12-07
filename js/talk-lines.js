@@ -616,6 +616,50 @@
     },
   };
 
+  F.bragg = {
+    temper: 'hot',
+    hello: ['Have I told you about the time I won this tournament? Four times?', 'Don\'t be nervous. Everybody\'s nervous, fighting a legend.'],
+    taunt: ['Is that it, {o}? I fought a bear harder than that. A small bear.', 'Get up, {o}! I\'ve got a story about this and it\'s not finished!', 'I once beat ten of you before breakfast, {o}. Big ones.', '*Bragg flexes at the crowd. He gets a little bit taller.*'],
+    reply: ['WHAT did you just say?!', 'Nobody talks to a legend like that!', 'Right. That\'s going in the story, and you\'re not going to like your part.'],
+    hurt: ['Ow! ...I meant to do that.', 'That doesn\'t count. I wasn\'t ready.', 'I\'ve had worse. From a swordfish.'],
+    resolve: {
+      QF: ['Remember the bear. Remember the bear.', 'Bigger. Think bigger!'],
+      SF: ['This is the bit where the hero gets back up. I\'ve told it a hundred times.'],
+      GF: ['Just once, I want the story to be true.', 'Everybody\'s watching. Every single one of them. Good.'],
+    },
+    stakes: {
+      SF: ['Two more and I\'ll have won it five times. Well. Once. But it\'ll feel like five.'],
+      GF: ['Every story I tell, people roll their eyes. Win this one, and they can\'t.'],
+    },
+    win: {
+      QF: ['Did you see that?! Somebody write that down!', 'Easiest fight of my life, {o}. Today, I mean.', '*Bragg bows to the crowd. Then bows again, in case some of them missed it.*'],
+      SF: ['The final! ...Of course I\'m in the final. I\'m always in the final.'],
+      GF: ['I won. I actually... I really, actually won.', 'And THIS time, everybody saw it.'],
+    },
+  };
+
+  F.tempo = {
+    temper: 'cool',
+    hello: ['Good luck. You won\'t need it; I\'ve seen how this ends.', '*Tempo sets a king down on the floor, facing her opponent, and inclines her head.*'],
+    taunt: ['Your move, {o}.', 'Take your time, {o}. You have fewer moves left than you think.', 'That square was a mistake, {o}.', '*Tempo looks at {o}, then at the board, and quietly sighs.*'],
+    reply: ['Noted.', 'That changes nothing.', '*Tempo doesn\'t look up from the board.*'],
+    hurt: ['A sacrifice. I meant it. ...Mostly.', 'Hm. I didn\'t see that line.', 'Fine. Recalculating.'],
+    resolve: {
+      QF: ['Opening. Develop the pieces, and don\'t hurry.', '*Tempo straightens the rook beside her.*'],
+      SF: ['Middlegame. This is where people lose the thread.'],
+      GF: ['Endgame. Every move counts now.', 'Twelve moves ahead. Then eleven. Then ten.'],
+    },
+    stakes: {
+      SF: ['Two games from the end of the tournament. I can see most of the way there.'],
+      GF: ['I have never once played a game I couldn\'t see the end of. I would like the Heart to show me one.'],
+    },
+    win: {
+      QF: ['Good game, {o}. You played the opening very well.', '*Tempo tips {o}\'s king over with one finger, gently.*', 'Resign earlier next time. It saves everyone the walk.'],
+      SF: ['The final. It went exactly as I thought it would. That\'s rather the problem.'],
+      GF: ['Checkmate. ...Good game.', '*Tempo offers her hand. It\'s the first time all tournament she has smiled.*'],
+    },
+  };
+
   // =====================================================================================
   // EVERY MATCHUP: how they open, and what comes up mid-fight
   // =====================================================================================
@@ -1713,5 +1757,172 @@
   P('duko', 'hush',
     [['hush', '*He holds up an invisible mirror in front of Duko, and copies every move they make.*'], ['duko', 'Please. I already HAVE one of those.']], { duko: 'enraged' },
     [['duko', 'Hang on. Where did my other half go?'], ['hush', '*He mimes putting something very carefully in his pocket.*']], { duko: 'rattled' });
+  // ---- Bragg ----
+  P('bragg', 'flaris',
+    [['flaris', 'Wait, you\'ve won this FOUR times? I\'ve never even seen you!'], ['bragg', 'I was in disguise. Every time.']], null,
+    [['flaris', 'Hey! You\'re getting BIGGER!'], ['bragg', 'That\'s what happens when I\'m winning.']], { flaris: 'enraged' });
+  P('bragg', 'cryonyx',
+    [['bragg', 'I froze a lake once, just by looking at it.'], ['cryonyx', '...'], ['bragg', '...Okay, you could probably do that too.']], { bragg: 'rattled' },
+    [['cryonyx', '*He looks Bragg up and down, very slowly.*'], ['bragg', 'Stop that! You\'re making me shorter!']], { bragg: 'rattled' });
+  P('bragg', 'dimmi',
+    [['dimmi', 'Fifty chips says half your stories aren\'t true.'], ['bragg', 'HALF?! I\'ll take that bet!'], ['dimmi', '...That is the worst bet anyone has ever offered me.']], null,
+    [['dimmi', 'You shrink every time you get hit. I can see it from here.'], ['bragg', 'That\'s not a tell. It\'s a... TACTIC.']], { dimmi: 'focused' });
+  P('bragg', 'duko',
+    [['bragg', 'Two of you? I once fought SIX of me.'], ['duko', 'There\'s only one of you.'], ['bragg', 'There were a lot of mirrors.']], null,
+    [['duko', 'The Other thinks you\'re making it all up.'], ['bragg', 'Tell the Other to mind its own business!']], { bragg: 'enraged' });
+  P('bragg', 'echo',
+    [['echo', 'Your heart speeds up every time you tell a lie.'], ['bragg', 'It does NOT. ...How fast?'], ['echo', 'Very.']], { bragg: 'rattled' },
+    [['bragg', 'I out-shouted a thunderstorm once!'], ['echo', 'Please. Please don\'t show me.']], { echo: 'enraged' });
+  P('bragg', 'grudu',
+    [['bragg', 'I lifted a mountain once. Smaller than you. About your height.'], ['grudu', 'Which mountain?'], ['bragg', '...A private one.']], null,
+    [['grudu', 'You grow and shrink like a riverbank. The mountain is the same size every day.'], ['bragg', 'Sounds boring.']], { grudu: 'focused' });
+  P('bragg', 'hush',
+    [['hush', '*He mimes catching a fish. A small fish. Then an even smaller fish.*'], ['bragg', 'It was THIS big! *He holds his arms all the way out.*']], { bragg: 'enraged' },
+    [['bragg', 'Say something! Anything!'], ['hush', '*He mimes a huge, booming laugh. Not a sound comes out.*']], { bragg: 'enraged' });
+  P('bragg', 'juko',
+    [['bragg', 'Nice giant. Mine\'s bigger.'], ['juko', '...You don\'t have one.'], ['bragg', 'Give me a minute.']], null,
+    [['bragg', '*Bragg draws himself up as tall as he can, eye to eye with SOVEREIGN.*'], ['juko', '...He\'s not impressed.']], { bragg: 'rattled' });
+  P('bragg', 'kari',
+    [['kari', 'You\'ve never done a day\'s work in your life, have you.'], ['bragg', 'I harvested a whole field once. In an afternoon. With my teeth.'], ['kari', 'No.']], null,
+    [['kari', 'The bigger you get, the easier you are to hook.'], ['bragg', 'The bigger I get, the less I mind.']], { kari: 'focused' });
+  P('bragg', 'keni',
+    [['keni', 'Ever crossed a desert?'], ['bragg', 'Crossed it? I DRANK one.'], ['keni', '...Deserts are dry, mate. That\'s the whole thing about them.']], null,
+    [['keni', 'You\'re sinking. Big fellas always sink in the sand.'], ['bragg', 'I am not sinking. I am... settling.']], { bragg: 'rattled' });
+  P('bragg', 'maren',
+    [['maren', 'You told me you\'d caught a whale.'], ['bragg', 'I did! A big one!'], ['maren', 'With what?'], ['bragg', '...A big rod.']], null,
+    [['maren', 'Go on, then. Tell me about the fish again.'], ['bragg', 'It was BIGGER than your SEA!']], { maren: 'focused' });
+  P('bragg', 'marrow',
+    [['marrow', 'Your bones grow longer when you boast. I find that fascinating.'], ['bragg', 'It IS fascinating, isn\'t it? ...Wait. Don\'t touch them.']], { bragg: 'rattled' },
+    [['marrow', 'When you\'re very tall, may I measure you?'], ['bragg', 'NO.']], { bragg: 'enraged' });
+  P('bragg', 'null',
+    [['null', 'Y-you said you won this four times. The bracket says you n-never entered.'], ['bragg', 'The bracket\'s lying!'], ['null', '...The bracket is m-me.']], { bragg: 'rattled' },
+    [['bragg', 'Hold still! You keep flickering!'], ['null', 'S-so do you. Up, down. Up, down.']], { null: 'focused' });
+  P('bragg', 'orbit',
+    [['bragg', 'I\'ve been to the moon, you know.'], ['orbit', 'Which one?'], ['bragg', '...The big one.']], null,
+    [['orbit', 'You get heavier as you grow. I can feel you pulling.'], ['bragg', 'Everybody\'s drawn to me. It\'s a gift.']], { orbit: 'focused' });
+  P('bragg', 'reva',
+    [['reva', 'I cut down a tree as big as a HOUSE with this thing!'], ['bragg', 'I cut down a house as big as a TREE!'], ['reva', '...That doesn\'t even mean anything!']], { reva: 'enraged' },
+    [['reva', 'The bigger you get, the more of you there is to cut!'], ['bragg', 'The bigger I get, the more of me there is to be AMAZING!']], { reva: 'enraged' });
+  P('bragg', 'ringo',
+    [['ringo', 'Juggled eleven rings at once, me.'], ['bragg', 'I juggled eleven RINGOS.'], ['ringo', '...Fair play, mate. That\'s a better story.']], null,
+    [['ringo', 'Never dropped a thing in my life. Including your cannonball.'], ['bragg', 'Give that BACK!']], { bragg: 'enraged' });
+  P('bragg', 'robyn',
+    [['robyn', 'Ladies and gentlemen: the man who says he wrestled a bear!'], ['bragg', 'TWO bears!'], ['robyn', 'He says TWO bears!']], null,
+    [['robyn', 'Hold still. I\'ll shoot a medal off your chest.'], ['bragg', 'Those are REAL medals! ...Mostly.']], { bragg: 'rattled' });
+  P('bragg', 'rucket',
+    [['rucket', 'Gerald says he\'s never heard of you.'], ['bragg', 'Gerald is a GUN!'], ['rucket', 'Gerald knows a lot of people.']], null,
+    [['rucket', 'Gerald says you\'re a really big target.'], ['bragg', 'Tell Gerald I\'m a really big target that HITS BACK.']], { rucket: 'focused' });
+  P('bragg', 'shin',
+    [['shin', 'Twenty years on a mountain taught me one thing: say less.'], ['bragg', 'I spent TWENTY-ONE years on a mountain!'], ['shin', '...Then you learned nothing.']], { bragg: 'enraged' },
+    [['shin', 'You grow when you win and shrink when you lose. Be one size.'], ['bragg', 'Where\'s the fun in that?']], { shin: 'focused' });
+  P('bragg', 'sikle',
+    [['sikle', 'A big target who never stops talking. My favourite kind.'], ['bragg', 'I dodged an arrow once by catching it in my teeth.'], ['sikle', 'I don\'t use arrows.']], null,
+    [['sikle', 'Too slow, big man.'], ['bragg', 'I\'m saving my speed. For later. For the story.']], { bragg: 'rattled' });
+  P('bragg', 'solis',
+    [['solis', 'GOOD MORNING! I ring the sun up every single day!'], ['bragg', 'Well, I ring it DOWN every night!'], ['solis', '...Is THAT why it gets dark?!']], { solis: 'rattled' },
+    [['solis', 'Look at you! You\'re as tall as the morning! TALLER!'], ['bragg', 'I KNOW!']], { bragg: 'focused' });
+  P('bragg', 'somni',
+    [['bragg', 'Wake up! I\'m in the middle of a story!'], ['somni', '*Snore.*'], ['bragg', 'Fine. I\'ll tell it louder.']], null,
+    [['somni', '...mmh... a giant... in my dream... telling me he\'s a giant...'], ['bragg', 'I AM a giant!']], { bragg: 'enraged' });
+  P('bragg', 'spindle',
+    [['spindle', 'Ninety years on a stage. I have heard every tall tale there is.'], ['bragg', 'Not this one!'], ['spindle', '...No. That one is new.']], null,
+    [['spindle', 'Shall I pull your strings? You would stand up very straight.'], ['bragg', 'I stand up straight on my OWN, thanks!']], { bragg: 'enraged' });
+  P('bragg', 'sumi',
+    [['sumi', 'I painted every final for ten years. You aren\'t in a single one.'], ['bragg', 'You must have missed a page.'], ['sumi', 'I don\'t miss pages.']], { bragg: 'rattled' },
+    [['bragg', 'Paint me bigger! BIGGER!'], ['sumi', '*Sumi adds one brushstroke. In the painting, Bragg is now slightly smaller.*']], { bragg: 'enraged' });
+  P('bragg', 'valkyan',
+    [['valkyan', 'I have flown over every battlefield there is. I have never once seen you on one.'], ['bragg', 'You must have blinked.']], null,
+    [['bragg', 'Look! I\'m nearly as high as you!'], ['valkyan', 'Keep growing, mortal. You will only fall further.']], { valkyan: 'focused' });
+  P('bragg', 'volt',
+    [['volt', 'I outran LIGHTNING! Bet you never did that!'], ['bragg', 'I outran your STORY about outrunning lightning!'], ['volt', '...That\'s not even a thing!']], { volt: 'enraged' },
+    [['volt', 'Big guy! Big slow guy! Big slow guy can\'t catch me!'], ['bragg', 'I don\'t need to catch you. I just need to be everywhere at once.']], { bragg: 'focused' });
+  P('bragg', 'zephra',
+    [['zephra', 'Fallen off any cliffs lately?'], ['bragg', 'The tallest one there is. Landed on my feet. Then I fell off the ground.'], ['zephra', '...You can\'t fall off the GROUND!']], null,
+    [['zephra', 'Ha! The bigger you get, the more wind you catch!'], ['bragg', 'Then I\'m a kite! A great big LEGENDARY kite!']], { zephra: 'focused' });
+  P('bragg', 'tempo',
+    [['tempo', 'I came down to meet whoever called the winner. Twice.'], ['bragg', 'That was me! Both times!'], ['tempo', 'It was not.']], { bragg: 'rattled' },
+    [['tempo', 'I can see eleven moves ahead.'], ['bragg', 'Well, I can see over your HEAD.']], { tempo: 'focused' });
+  // ---- Tempo ----
+  P('tempo', 'flaris',
+    [['flaris', 'Chess? Isn\'t that the one where nobody moves for an hour?'], ['tempo', 'You\'ll be moving plenty. Mostly backwards.']], { flaris: 'enraged' },
+    [['flaris', 'Stop putting little statues in my way!'], ['tempo', 'They\'re pieces. And they\'re in your way on purpose.']], { flaris: 'enraged' });
+  P('tempo', 'cryonyx',
+    [['tempo', 'You think before you move. I like that.'], ['cryonyx', '...'], ['tempo', 'And after, apparently.']], null,
+    [['cryonyx', '*He cuts a rook in half without looking at it.*'], ['tempo', 'That rook was a decoy. ...It was a good decoy.']], { tempo: 'rattled' });
+  P('tempo', 'dimmi',
+    [['dimmi', 'Fancy a little wager on the outcome?'], ['tempo', 'I don\'t gamble. I already know the outcome.'], ['dimmi', '...Now THAT is a tell.']], null,
+    [['dimmi', 'Chess is just poker where everybody can see your cards!'], ['tempo', 'Which is why I win, and you need luck.']], { dimmi: 'enraged' });
+  P('tempo', 'duko',
+    [['tempo', 'Two players on one side. That\'s against the rules.'], ['duko', 'Whose rules?'], ['tempo', 'Everyone\'s. For about fifteen hundred years.']], null,
+    [['duko', 'The Other just took your bishop.'], ['tempo', 'I saw. I let it. Look where it\'s standing now.']], { duko: 'rattled' });
+  P('tempo', 'echo',
+    [['echo', 'Your clock. I can hear it ticking from all the way over here.'], ['tempo', 'Then you know exactly how long you have left.']], { echo: 'rattled' },
+    [['echo', 'Tick, tick, tick, tick, it NEVER STOPS!'], ['tempo', 'Neither does the game.']], { echo: 'enraged' });
+  P('tempo', 'grudu',
+    [['grudu', 'You set stones on squares, and each one moves only its own way.'], ['tempo', 'Like your mountain.'], ['grudu', '...Hm. I like her.']], null,
+    [['grudu', 'A rook of real stone would not break so easily.'], ['tempo', 'A rook of real stone wouldn\'t move.']], { grudu: 'focused' });
+  P('tempo', 'hush',
+    [['hush', '*He mimes sitting down at a chessboard, very seriously, and waits.*'], ['tempo', 'Your move. ...You can\'t move an invisible piece. ...Can you?']], { tempo: 'rattled' },
+    [['hush', '*He mimes tipping her king over, then a whole stadium going wild.*'], ['tempo', 'Cheap.']], { tempo: 'rattled' });
+  P('tempo', 'juko',
+    [['tempo', 'Your giant goes exactly where you look. Like a queen.'], ['juko', '...He is not a piece.']], null,
+    [['tempo', 'Take it, then. The knight was bait.'], ['juko', '...He knew.']], { juko: 'focused' });
+  P('tempo', 'kari',
+    [['kari', 'Fancy game, chess.'], ['tempo', 'Not really. It\'s just a field, cut up into squares.'], ['kari', '...Huh. Never thought of it like that.']], null,
+    [['kari', 'Your pawn walked right into my chain.'], ['tempo', 'Pawns are for walking into things.']], { kari: 'focused' });
+  P('tempo', 'keni',
+    [['keni', 'Bet your board doesn\'t work on sand.'], ['tempo', 'A board works anywhere somebody draws squares.']], null,
+    [['keni', 'Your little horse keeps jumping over my dunes!'], ['tempo', 'Knight. And that is what knights do.']], { keni: 'enraged' });
+  P('tempo', 'maren',
+    [['maren', 'You\'d never get Flaris to play chess. He\'d flip the board.'], ['tempo', 'Everybody flips the board, eventually.']], null,
+    [['maren', 'Let\'s see your pieces swim!'], ['tempo', 'They don\'t need to. The tide always goes out.']], { maren: 'rattled' });
+  P('tempo', 'marrow',
+    [['marrow', 'Bones would make such a lovely set of pieces.'], ['tempo', 'Ivory is bone, Marrow. I\'m ahead of you.']], { marrow: 'focused' },
+    [['marrow', 'May I keep the pieces I take?'], ['tempo', 'No. Captured pieces go back in the box.']], { marrow: 'rattled' });
+  P('tempo', 'null',
+    [['null', 'Y-your board has sixty-four squares. I live in the sixty-f-fifth.'], ['tempo', 'Then I\'ll draw a bigger board.']], { null: 'rattled' },
+    [['null', 'I m-moved twice in one turn! That\'s not allowed!'], ['tempo', 'Neither is skipping frames. We\'re both cheating.']], { null: 'focused' });
+  P('tempo', 'orbit',
+    [['orbit', 'The stars move like your pieces, you know. Just slowly.'], ['tempo', 'Very slowly. I prefer a faster game.']], null,
+    [['orbit', 'Your bishop is floating!'], ['tempo', 'So are you. Everything up there is on the board.']], { orbit: 'focused' });
+  P('tempo', 'reva',
+    [['reva', 'I don\'t DO strategy! I do VROOM!'], ['tempo', 'Vroom is a strategy. A bad one.']], { reva: 'enraged' },
+    [['reva', 'I SAWED YOUR CASTLE IN HALF!'], ['tempo', 'Rook. And I have another one.']], { reva: 'enraged' });
+  P('tempo', 'ringo',
+    [['ringo', 'Ever juggled chess pieces?'], ['tempo', 'Ever put one down?'], ['ringo', '...Not on purpose.']], null,
+    [['ringo', 'Got your knight, love! And your bishop! Keep \'em coming!'], ['tempo', 'Juggle them all you like. You\'re not watching the board.']], { ringo: 'rattled' });
+  P('tempo', 'robyn',
+    [['robyn', 'Ladies and gentlemen, the Grandmaster! She can see twelve moves ahead!'], ['tempo', 'Thirteen.'], ['robyn', 'THIRTEEN!']], null,
+    [['robyn', 'I can shoot your king from here!'], ['tempo', 'There\'s no king on the board, Robyn. I\'m the king.']], { robyn: 'focused' });
+  P('tempo', 'rucket',
+    [['rucket', 'Gerald wants to know if guns are allowed in chess.'], ['tempo', 'They are not.'], ['rucket', 'Gerald says that\'s why nobody watches it.']], null,
+    [['rucket', 'Gerald just shot your horse!'], ['tempo', 'Knight. And by my count, Gerald is out of bullets.']], { rucket: 'rattled' });
+  P('tempo', 'shin',
+    [['shin', 'You fight with pieces. I fight with nothing at all.'], ['tempo', 'Then you\'re a pawn, Shin. Pawns can become queens.']], { shin: 'focused' },
+    [['shin', 'Your pieces are slow.'], ['tempo', 'They\'re patient. You\'ll find out the difference.']], { tempo: 'focused' });
+  P('tempo', 'sikle',
+    [['sikle', 'Your little men only move when your clock tells them to.'], ['tempo', 'And you move whenever you like, and always to the same place.']], { sikle: 'enraged' },
+    [['sikle', 'I am behind you.'], ['tempo', 'I know. I put you there.']], { sikle: 'rattled' });
+  P('tempo', 'solis',
+    [['solis', 'GOOD MORNING! Fancy a game? I\'ve never played!'], ['tempo', 'Good morning. You will have, by the end.']], null,
+    [['solis', 'HA! I took your horse! Is that good? IS THAT GOOD?!'], ['tempo', 'For me, yes.']], { solis: 'rattled' });
+  P('tempo', 'somni',
+    [['tempo', 'He\'s asleep.'], ['somni', '*Snore.*'], ['tempo', 'Fine. I\'ve played worse opponents. Awake ones.']], null,
+    [['somni', '...mmh... checkmate...'], ['tempo', '...In his dream, perhaps.']], { tempo: 'rattled' });
+  P('tempo', 'spindle',
+    [['spindle', 'For ninety years I was a piece on somebody else\'s board.'], ['tempo', 'Then you know how this feels. From the other side.']], { spindle: 'enraged' },
+    [['spindle', 'Let me cut your pieces\' strings!'], ['tempo', 'They don\'t have strings. That\'s rather the point of chess.']], { spindle: 'rattled' });
+  P('tempo', 'sumi',
+    [['sumi', 'I painted your matches from the stands. You never once looked up.'], ['tempo', 'I was busy. And you were painting the wrong fighter.']], null,
+    [['sumi', 'Black and white. Ink and paper. We\'re the same, you and I.'], ['tempo', 'Except I know where the next stroke goes.']], { sumi: 'focused' });
+  P('tempo', 'valkyan',
+    [['valkyan', 'Up here, mortal, your little board doesn\'t reach.'], ['tempo', 'The board goes as high as I need it to.']], null,
+    [['valkyan', 'Your bishop keeps cutting across my sky!'], ['tempo', 'Diagonals. They\'re everywhere, if you look.']], { valkyan: 'enraged' });
+  P('tempo', 'volt',
+    [['volt', 'Your clock is SO SLOW! I could run a lap between ticks!'], ['tempo', 'Run two. I\'ll still be ahead.']], { volt: 'enraged' },
+    [['volt', 'Can\'t catch me! Can\'t catch me!'], ['tempo', 'I don\'t need to catch you. I need to be where you\'re going.']], { volt: 'rattled' });
+  P('tempo', 'zephra',
+    [['zephra', 'Your board\'s not going to blow away, is it?'], ['tempo', 'It\'s chess. Nothing in it is up to the wind.'], ['zephra', '...That sounds REALLY boring.']], null,
+    [['zephra', 'Your bishops can\'t follow me up here!'], ['tempo', 'Bishops go on the diagonal. Up is a diagonal, if you go far enough.']], { zephra: 'rattled' });
   SL.TalkData = { fighters: F, pairs };
 })();

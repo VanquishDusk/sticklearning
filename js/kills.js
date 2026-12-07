@@ -3779,6 +3779,391 @@
       },
     },
   };
+  // =====================================================================
+  // BRAGG — a tall tale: he grows, picks them up, and that's the last anyone saw of them
+  // =====================================================================
+  const say = (x, y, str, col, size) => { if (!SL.Settings.get('hideCallouts')) FX.text(x, y, str, col, size); };
+  /** a little star that pings into being and twinkles out */
+  function twinkle(m, x, y, R, rgb, life) {
+    m.addEnt(new Prop((ctx, p) => {
+      const u = p.t / life, a = u < 0.15 ? u / 0.15 : 1 - U.clamp((u - 0.6) / 0.4, 0, 1);
+      if (a <= 0.01) return;
+      const r = R * (u < 0.15 ? 1.6 - u * 4 : 1) * (0.85 + 0.15 * Math.sin(p.t * 30));
+      ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#ffffff'; ctx.strokeStyle = 'rgba(' + rgb + ',0.9)'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) { const ang = i * Math.PI / 4 + p.t * 0.8, rr = i % 2 ? r * 0.28 : r; ctx.lineTo(x + Math.cos(ang) * rr, y + Math.sin(ang) * rr); }
+      ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    }, (p) => { if (p.t > life) p.dead = true; }));
+  }
+  // a stick figure picked out in stars (head, neck, hip, then elbow and hand for each arm, knee and foot for each leg)
+  const CONST_PTS = [[0, -1.0], [0.02, -0.72], [0.08, -0.18], [-0.32, -0.86], [-0.6, -1.08], [0.38, -0.8], [0.66, -0.98], [-0.22, 0.16], [-0.38, 0.52], [0.36, 0.14], [0.58, 0.44]];
+  const CONST_LINES = [[0, 1], [1, 2], [1, 3], [3, 4], [1, 5], [5, 6], [2, 7], [7, 8], [2, 9], [9, 10]];
+  const ARM_UP = (K) => { const p = K.show.slice(); p[2] = 2.95; p[3] = 0.1; p[0] = -0.1; return p; };
+  KILLS.bragg = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, BK = SL.BraggKit, K = BK.K, d = k.d, sd = k.sd, W = m.arena.width;
+        if (at(k, 0.01)) { faceVictim(k); d.e0 = f.ego || 1; d.spin = 0; }
+        const J = f.pup.J, sz = f.size || 1;
+        // ---- he swells up over them ----
+        if (k.t < 1.0) {
+          victim(k, dt, m, PO.hurt, 10);
+          f.ego = U.lerp(d.e0, 2.5, U.ease.inOut(span(k, 0.15, 0.9)));
+          f.x = U.damp(f.x, o.x - sd * 80 * sz, 3, dt);
+          winner(k, dt, m, K.flex, 10);
+          if (at(k, 0.2)) { Au().play('boing', 0.8); BK.stars(f.x, f.y - 140, 8); say(f.x, -260, 'HOLD ON.', '#ffffff', 34); }
+          if (Math.random() < dt * 14) FX.dust(f.x + U.rand(-60, 60) * sz, 0, 2);
+          focus(m, (f.x + o.x) / 2, -170, U.lerp(1.3, 0.95, span(k, 0.1, 0.9)), 4);
+          return false;
+        }
+        f.drawBehind = true;
+        // ---- reaches down and picks them up between finger and thumb ----
+        if (k.t < 1.6) {
+          winner(k, dt, m, K.reach, 9);
+          if (k.t > 1.3) {
+            if (at(k, 1.31)) { Au().play('thunk', 1); FX.dust(o.x, 0, 6); }
+            o.x = U.damp(o.x, J.hF.x, 16, dt); o.y = U.damp(o.y, Math.min(0, J.hF.y + 118), 16, dt); o.onGround = false;
+            o.pup.set(BK.DANGLE, 16);
+          } else victim(k, dt, m, PO.hurt, 10);
+          focus(m, f.x + sd * 80, -210, 0.95, 4);
+          return false;
+        }
+        // ---- a good long look at them ----
+        if (k.t < 2.45) {
+          winner(k, dt, m, K.show, 6);
+          o.x = J.hF.x; o.y = J.hF.y + 118; o.onGround = false;
+          SL.copyPose(TMP, BK.DANGLE); TMP[2] += Math.sin(k.t * 30) * 0.4; TMP[6] += Math.sin(k.t * 34) * 0.3; o.pup.set(TMP, 30);
+          if (at(k, 1.75)) say(o.x, o.y - 220, 'HUH. TINY.', '#ffffff', 44);
+          focus(m, f.x + sd * 110, -230, 0.92, 4);
+          return false;
+        }
+        // ---- flick: off they go, into the distance ----
+        if (at(k, 2.45)) {
+          d.vx = sd * 620; d.vy = -560;
+          Au().play('whoosh', 1); Au().play('boing', 0.9); m.cam.shake(8);
+          BK.stars(o.x, o.y - 60, 8);
+          say(J.hF.x, J.hF.y - 60, 'FLICK!', BK.GOLD, 40);
+        }
+        if (!o.kv.hide) {
+          const u = span(k, 2.45, 3.15);
+          o.x += d.vx * dt; o.y += d.vy * dt; d.vy *= Math.pow(0.4, dt);
+          o.x = U.clamp(o.x, 60, W - 60);
+          d.spin += dt * 16 * sd; SL.copyPose(TMP, PO.launched); TMP[10] = d.spin; o.pup.set(TMP, 40);
+          o.pup.scale = Math.max(0.06, 1 - U.ease.out(u) * 0.94);
+          if (u >= 1) { o.kv.hide = true; o.pup.scale = 1; twinkle(m, o.x, o.y - 8, 16, BK.GOLD_RGB, 0.9); Au().play('chime', 1); }
+        }
+        winner(k, dt, m, k.t < 2.75 ? K.throwB : K.flex, 12);
+        if (k.t > 3.0) f.ego = U.damp(f.ego, d.e0 + 0.25, 3, dt);
+        focus(m, U.lerp(f.x + sd * 110, (f.x + o.x) / 2, span(k, 2.45, 3.0)), U.lerp(-230, -300, span(k, 2.45, 3.0)), 0.88, 3);
+        if (k.t >= 3.7) { f.drawBehind = false; return true; }
+        return false;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, BK = SL.BraggKit, K = BK.K, d = k.d, sd = k.sd, W = m.arena.width;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          Au().stopMusic(0.3);
+          d.e0 = f.ego || 1; d.cn = 0; d.ca = 0;
+          d.home = U.clamp(f.x, 400, W - 400);
+          // the constellation they become
+          m.addEnt(new Prop((ctx) => {
+            if (!d.sky || d.ca <= 0.01) return;
+            const R = 210, pts = CONST_PTS.map(([x, y]) => [d.sky.x + x * R * sd, d.sky.y + y * R]);
+            ctx.save();
+            ctx.globalAlpha = d.ca * 0.85; ctx.strokeStyle = 'rgba(' + BK.GOLD_RGB + ',0.9)'; ctx.lineWidth = 4; ctx.setLineDash([3, 9]); ctx.lineCap = 'round';
+            CONST_LINES.forEach(([a, b], i) => {
+              const u = U.clamp(d.cn * CONST_LINES.length - i, 0, 1);
+              if (u <= 0) return;
+              const A = pts[a], B = pts[b];
+              ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(U.lerp(A[0], B[0], u), U.lerp(A[1], B[1], u)); ctx.stroke();
+            });
+            ctx.setLineDash([]);
+            ctx.globalAlpha = d.ca * 0.6; ctx.beginPath(); ctx.arc(pts[0][0], pts[0][1], 36, 0, TAU); ctx.stroke();
+            pts.forEach(([x, y], i) => {
+              const tw = 0.75 + 0.25 * Math.sin(k.t * 6 + i * 1.7), r = (i === 0 ? 10 : 6.5) * tw;
+              ctx.globalAlpha = d.ca * U.clamp(d.cn * CONST_LINES.length - i + 1, 0, 1);
+              ctx.fillStyle = 'rgba(' + BK.GOLD_RGB + ',0.35)'; ctx.beginPath(); ctx.arc(x, y, r * 3, 0, TAU); ctx.fill();
+              ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+            });
+            ctx.restore();
+          }, (p) => { if (k.done) p.dead = true; }, 'back'));
+        }
+        const J = f.pup.J, sz = f.size || 1;
+        // ---- "did I ever tell you about the Grand Final?" ----
+        if (k.t < 0.9) {
+          victim(k, dt, m, KNEEL, 6);
+          winner(k, dt, m, K.point, 10);
+          f.x = U.damp(f.x, d.home, 2, dt);
+          if (at(k, 0.2)) say(f.x, -250, 'DID I EVER TELL YOU...', '#ffffff', 40);
+          epicStart(k, m, 0.3);
+          focus(m, (f.x + o.x) / 2, -150, 1.2, 3);
+          return false;
+        }
+        // ---- he grows. And grows ----
+        if (k.t < 2.4) {
+          victim(k, dt, m, KNEEL, 6);
+          o.x = U.damp(o.x, f.x + sd * 150, 2, dt);
+          f.ego = U.lerp(d.e0, 4.6, U.ease.inOut(span(k, 0.9, 2.2)));
+          winner(k, dt, m, K.flex, 8);
+          if (at(k, 1.0)) { Au().play('quake', 1); Au().play('boing', 0.8); }
+          if (at(k, 1.6)) say(f.x, -620, '...ABOUT THE TIME I GOT REALLY BIG?', BK.GOLD, 46);
+          if (Math.random() < dt * 25) FX.dust(f.x + U.rand(-90, 90) * sz, 0, 2);
+          m.cam.shake(2 + sz);
+          const g = U.clamp((sz - 1) / 3.6, 0, 1);
+          focus(m, f.x + sd * U.lerp(60, 150, g), U.lerp(-150, -360, g), U.lerp(1.15, 0.7, g), 4);
+          return false;
+        }
+        f.drawBehind = true;
+        // ---- picks them up ----
+        if (k.t < 3.1) {
+          winner(k, dt, m, K.reach, 9);
+          if (k.t > 2.75) {
+            if (at(k, 2.76)) { Au().play('thunk', 1); FX.dust(o.x, 0, 8); }
+            o.x = U.damp(o.x, J.hF.x, 16, dt); o.y = U.damp(o.y, Math.min(0, J.hF.y + 118), 16, dt); o.onGround = false;
+            o.pup.set(BK.DANGLE, 16);
+          } else victim(k, dt, m, KNEEL, 6);
+          focus(m, f.x + sd * 150, -360, 0.7, 4);
+          return false;
+        }
+        // ---- winds up... ----
+        if (k.t < 3.9) {
+          const up = k.t > 3.45;
+          winner(k, dt, m, up ? ARM_UP(K) : K.show, up ? 7 : 6);
+          o.x = J.hF.x; o.y = J.hF.y + 118; o.onGround = false;
+          SL.copyPose(TMP, BK.DANGLE); TMP[2] += Math.sin(k.t * 30) * 0.4; TMP[6] += Math.sin(k.t * 34) * 0.3; o.pup.set(TMP, 30);
+          if (at(k, 3.15)) say(o.x, o.y - 220, 'SO I THREW THEM...', '#ffffff', 44);
+          focus(m, f.x + sd * 150, U.lerp(-360, -440, span(k, 3.1, 3.9)), U.lerp(0.7, 0.64, span(k, 3.1, 3.9)), 4);
+          return false;
+        }
+        // ---- ...straight up. Higher than anyone's ever thrown anything ----
+        if (at(k, 3.9)) {
+          d.x0 = o.x; d.y0 = o.y; d.spin = 0;
+          d.tx = U.clamp(f.x + sd * 280, 300, W - 300); d.ty = -1000;
+          Au().play('whoosh', 1.2); Au().play('boing', 1); m.cam.shake(14); m.flash('255,255,255', 0.3);
+          BK.stars(o.x, o.y - 60, 12);
+        }
+        m.gradeT.dark = U.lerp(0.3, 0.72, span(k, 3.9, 4.8));
+        if (!o.kv.hide) {
+          const u = span(k, 3.9, 4.75), e = U.ease.out(u);
+          o.x = U.lerp(d.x0, d.tx, e); o.y = U.lerp(d.y0, d.ty, e);
+          d.spin += dt * 18 * sd; SL.copyPose(TMP, PO.launched); TMP[10] = d.spin; o.pup.set(TMP, 40);
+          o.pup.scale = Math.max(0.05, 1 - e * 0.95);
+          if (Math.random() < 0.6) FX.add({ type: 'glow', x: o.x, y: o.y - 20, life: 0.4, size: 8, size1: 1, color: BK.GOLD_RGB });
+          if (u >= 1) {
+            o.kv.hide = true; o.pup.scale = 1;
+            d.sky = { x: d.tx, y: d.ty + 40 };
+            twinkle(m, d.tx, d.ty, 22, BK.GOLD_RGB, 1.2);
+            Au().play('chime', 1.2);
+          }
+        }
+        winner(k, dt, m, k.t < 4.3 ? ARM_UP(K) : K.point, 8);
+        if (!d.sky) { focus(m, U.lerp(f.x + sd * 150, (f.x + d.tx) / 2, span(k, 3.9, 4.75)), U.lerp(-420, -800, U.ease.inOut(span(k, 3.9, 4.75))), 0.62, 4); return false; }
+        // ---- and now they're up there. Stars join up into a stick figure ----
+        d.ca = U.clamp(d.ca + dt * 2, 0, 1);
+        d.cn = span(k, 4.9, 6.3);
+        if (Math.floor(d.cn * CONST_LINES.length) !== Math.floor(U.clamp((k.pt - 4.9) / 1.4, 0, 1) * CONST_LINES.length) && d.cn < 1) Au().play('chime', 0.35);
+        if (at(k, 6.4)) say(d.sky.x, d.sky.y + 230, 'SEE THAT ONE?', '#ffffff', 48);
+        if (k.t < 6.9) { focus(m, (f.x + d.tx) / 2, -800, 0.62, 3); return false; }
+        // ---- he comes back down to size, very pleased with himself ----
+        f.ego = U.damp(f.ego, d.e0 + 0.3, 2.2, dt);
+        winner(k, dt, m, k.t < 7.6 ? K.point : K.self, 8);
+        if (at(k, 7.3)) say(f.x, -300, 'TRUE STORY.', BK.CYAN_L, 52);
+        const g = U.clamp(((f.size || 1) - 1) / 3.6, 0, 1);
+        focus(m, U.lerp(f.x, d.sky.x, 0.35 * g), U.lerp(-200, -700, g), U.lerp(1.0, 0.64, g), 2);
+        if (k.t >= 8.8) { f.drawBehind = false; return true; }
+        return false;
+      },
+    },
+  };
+  // =====================================================================
+  // TEMPO — tipped over like a king that's lost, and left lying on the board as one
+  // =====================================================================
+  /** a stretch of board standing on edge behind them: squares fade in outward from the centre */
+  function tempoBoard(ctx, TK, cx, sq, files, ranks, a, rev) {
+    if (a <= 0.01) return;
+    ctx.save();
+    for (let i = -files; i < files; i++) {
+      for (let r = 0; r < ranks; r++) {
+        const dist = Math.abs(i + 0.5) / files + r / ranks * 0.5, show = U.clamp(rev * 1.6 - dist, 0, 1);
+        if (show <= 0) continue;
+        const dark = ((i + r) % 2 + 2) % 2 === 0;
+        ctx.globalAlpha = a * show * (dark ? 0.34 : 0.16) * (1 - r / (ranks + 1));
+        ctx.fillStyle = dark ? TK.WALNUT : TK.IVORY_D;
+        ctx.fillRect(cx + i * sq, -(r + 1) * sq, sq, sq);
+      }
+    }
+    ctx.globalAlpha = a * U.clamp(rev * 2, 0, 1) * 0.5; ctx.strokeStyle = TK.WALNUT; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(cx - files * sq, 0); ctx.lineTo(cx + files * sq, 0); ctx.stroke();
+    ctx.restore();
+  }
+  /** the foe's own king, lying on its side where they fell */
+  function fallenKing(ctx, TK, o, x, H, sd, tilt, a) {
+    if (a <= 0.01) return;
+    const s = H / 70, lift = 20 * s * Math.abs(Math.sin(tilt));
+    TK.drawPiece(ctx, 'k', x, -lift, H, sd, a, o.def.colors.main, tilt);
+  }
+  /** stiff as a board: the foe tips over without bending */
+  function topple(o, u, sd) {
+    const ang = U.ease.in(U.clamp(u, 0, 1)) * (Math.PI / 2) * sd;
+    SL.copyPose(TMP, PO.stand); TMP[10] = ang * o.facing;
+    o.pup.set(TMP, 60);
+  }
+  KILLS.tempo = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, TK = SL.TempoKit, K = TK.K, d = k.d, sd = k.sd, W = m.arena.width;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          d.cx = U.clamp(o.x, 300, W - 300); d.rev = 0; d.ka = 0; d.kt = 0;
+          m.addEnt(new Prop((ctx) => tempoBoard(ctx, TK, d.cx, 84, 5, 3, 1 - span(k, 2.6, 3.4), d.rev), (p) => { if (k.done) p.dead = true; }, 'back'));
+          m.addEnt(new Prop((ctx) => fallenKing(ctx, TK, o, d.kx, 96, sd, d.kt, d.ka), (p) => { if (k.done && k.after > 2.5) p.dead = true; }));
+          Au().play('bell', 0.6);
+        }
+        d.rev = span(k, 0, 0.8);
+        // ---- she walks up to them, the board laid out under their feet ----
+        if (k.t < 1.0) {
+          o.x = U.damp(o.x, d.cx, 5, dt);
+          victim(k, dt, m, PO.stand, 8);
+          const tx = d.cx - sd * 66;
+          if (Math.abs(f.x - tx) > 6) { f.x += Math.sign(tx - f.x) * Math.min(Math.abs(tx - f.x), 420 * dt); SL.walkPose(TMP, k.t * 9); f.pup.set(TMP, 16); fall(f, dt, m); }
+          else winner(k, dt, m, K.think, 10);
+          focus(m, d.cx - sd * 30, -100, 1.45, 4);
+          return false;
+        }
+        // ---- one finger. Tap ----
+        if (k.t < 1.25) { winner(k, dt, m, K.tapA, 14); topple(o, 0, sd); focus(m, d.cx - sd * 30, -100, 1.5, 4); return false; }
+        if (at(k, 1.25)) { Au().play('tick', 1); TK.chips(o.x - sd * 14, o.y - 80, 4); }
+        winner(k, dt, m, k.t < 2.3 ? K.tap : K.bow, 14);
+        // ---- over they go, stiff as a board... ----
+        if (k.t < 2.05) {
+          o.x = d.cx;
+          topple(o, (k.t - 1.25) / 0.8, sd);
+          focus(m, d.cx, -90, 1.5, 4);
+          return false;
+        }
+        // ---- ...and what lands is a king, on its side ----
+        if (at(k, 2.05)) {
+          o.kv.hide = true;
+          d.kx = d.cx + sd * 6; d.ka = 1; d.kt = (Math.PI / 2) * sd * 1.08; d.kv = 0;
+          TK.chips(d.cx + sd * 50, -10, 16);
+          FX.ring(d.cx + sd * 50, -4, { r0: 10, r1: 120, life: 0.3, color: TK.IVORY_RGB, w: 5, flat: 0.3 });
+          m.cam.shake(10); m.flash('255,255,255', 0.25);
+          Au().play('clack', 1); Au().play('thunk', 0.8);
+        }
+        // a little rock on its side, then still
+        d.kv += (-(d.kt - (Math.PI / 2) * sd) * 90 - d.kv * 9) * dt; d.kt += d.kv * dt;
+        if (at(k, 2.35)) say(d.cx + sd * 40, -190, 'RESIGNS.', '#ffffff', 40);
+        focus(m, d.cx, -90, 1.4, 3);
+        return k.t >= 3.4;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, TK = SL.TempoKit, K = TK.K, d = k.d, sd = k.sd, W = m.arena.width;
+        const SQ2 = 120, PH = 150;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          Au().stopMusic(0.3);
+          d.cx = U.clamp(o.x, 640, W - 640); d.rev = 0; d.ka = 0; d.kt = 0; d.lines = 0; d.pa = 1;
+          // the set, every piece attacking the foe's square (file 0, rank 0); the board's squares sit either side of a file line through the foe
+          d.set = [['r', -4, 0], ['r', 4, 0], ['b', -3, 3], ['b', 3, 3], ['n', -2, 1], ['n', 2, 1], ['q', 0, 4]].map(([t, fl, r], i) => ({ t, fl, r, at: 1.1 + i * 0.22, pop: 0 }));
+          const px = (p) => d.cx + p.fl * SQ2, py = (p) => -p.r * SQ2;
+          m.addEnt(new Prop((ctx) => {
+            tempoBoard(ctx, TK, d.cx + SQ2 / 2, SQ2, 6, 5, 1 - span(k, 7.0, 7.8), d.rev);
+            // lines of attack, all converging on the foe's square
+            if (d.lines > 0.01) {
+              ctx.save(); ctx.strokeStyle = TK.RED; ctx.lineWidth = 4; ctx.setLineDash([12, 10]); ctx.lineDashOffset = -k.t * 60;
+              for (const p of d.set) {
+                if (k.t < p.at) continue;
+                const x0 = px(p), y0 = py(p) - PH * 0.45, x1 = d.cx, y1 = -70;
+                ctx.globalAlpha = d.lines * 0.75;
+                ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(U.lerp(x0, x1, d.lines), U.lerp(y0, y1, d.lines)); ctx.stroke();
+              }
+              ctx.setLineDash([]);
+              ctx.globalAlpha = d.lines * (0.5 + 0.3 * Math.sin(k.t * 12)); ctx.fillStyle = TK.RED; ctx.fillRect(d.cx - SQ2 / 2, -SQ2, SQ2, SQ2);
+              ctx.restore();
+            }
+            for (const p of d.set) {
+              if (k.t < p.at) continue;
+              const u = U.clamp((k.t - p.at) / 0.25, 0, 1), sc = U.ease.out(u) * (1 + 0.25 * Math.sin(u * Math.PI));
+              TK.drawPiece(ctx, p.t, px(p), py(p), PH * sc, p.fl < 0 ? 1 : p.fl > 0 ? -1 : sd, d.pa, d.lines > 0.5 ? '#ffe3e3' : TK.IVORY);
+            }
+          }, (p) => { if (k.done) p.dead = true; }, 'back'));
+          m.addEnt(new Prop((ctx) => fallenKing(ctx, TK, o, d.kx, d.kH || 150, sd, d.kt, d.ka), (p) => { if (k.done && k.after > 2.5) p.dead = true; }));
+          Au().play('bell', 1);
+        }
+        d.rev = span(k, 0.2, 1.2);
+        // ---- the whole stage becomes her board; the pieces go down round the foe one by one ----
+        if (k.t < 3.0) {
+          o.x = U.damp(o.x, d.cx, 4, dt);
+          victim(k, dt, m, k.t < 1.6 ? KNEEL : PO.stand, 6);
+          // the foe looks round: there's a piece everywhere they look
+          if (k.t > 1.6) o.facing = Math.floor(k.t * 2.2) % 2 ? 1 : -1;
+          const tx = d.cx - sd * 5 * SQ2;
+          f.x = U.damp(f.x, tx, 2.5, dt);
+          winner(k, dt, m, k.t < 1.0 ? K.idle : K.think, 10);
+          for (const p of d.set) if (at(k, p.at)) { Au().play('clack', 0.9); TK.chips(d.cx + p.fl * SQ2, -p.r * SQ2 - 20, 8); if (p.r === 0) FX.dust(d.cx + p.fl * SQ2, 0, 6); }
+          epicStart(k, m, U.lerp(0, 0.45, span(k, 0, 1.2)));
+          focus(m, d.cx - sd * 60, -300, 0.75, 3);
+          return false;
+        }
+        // ---- every piece is looking at the same square: CHECK ----
+        d.lines = span(k, 3.0, 3.5) * (1 - span(k, 5.3, 5.8));
+        if (at(k, 3.0)) Au().play('charge', 0.6);
+        if (at(k, 3.5)) { say(d.cx, -420, 'CHECK', TK.RED, 80); Au().play('bell', 1); m.flash(TK.RED_RGB, 0.25); m.cam.shake(10); }
+        if (k.t < 5.0) {
+          o.x = d.cx; o.onGround = true; o.y = 0;
+          // nowhere to go: a step one way, a step the other
+          const w = k.t - 3.6;
+          if (w > 0 && w < 1.2) {
+            const side = w < 0.6 ? -1 : 1, u = (w % 0.6) / 0.6;
+            o.facing = side; o.x = d.cx + side * Math.sin(u * Math.PI) * 26;
+            if (Math.abs(u - 0.5) < dt / 0.6) { say(d.cx + side * SQ2, -150, 'X', TK.RED, 60); Au().play('tick', 0.7); }
+            SL.walkPose(TMP, k.t * 10); o.pup.set(TMP, 16);
+          } else o.pup.set(PO.stand, 8);
+          const tx = d.cx - sd * 66;
+          if (k.t > 4.2 && Math.abs(f.x - tx) > 6) { f.x += Math.sign(tx - f.x) * Math.min(Math.abs(tx - f.x), 520 * dt); SL.walkPose(TMP, k.t * 9); f.pup.set(TMP, 16); }
+          else winner(k, dt, m, K.think, 8);
+          focus(m, U.lerp(d.cx - sd * 60, d.cx - sd * 30, span(k, 4.2, 5.0)), U.lerp(-300, -140, span(k, 4.2, 5.0)), U.lerp(0.75, 1.2, span(k, 4.2, 5.0)), 3);
+          return false;
+        }
+        // ---- she walks up, and tips them over with one finger ----
+        if (k.t < 5.3) {
+          f.x = U.damp(f.x, d.cx - sd * 66, 10, dt);
+          o.facing = -sd; o.x = d.cx;
+          winner(k, dt, m, K.tapA, 12); topple(o, 0, sd);
+          focus(m, d.cx - sd * 30, -120, 1.3, 4);
+          return false;
+        }
+        if (at(k, 5.3)) { Au().play('tick', 1.2); TK.chips(o.x - sd * 14, o.y - 80, 6); m.hitstop = 0.06; }
+        if (k.t < 6.2) {
+          winner(k, dt, m, K.tap, 14);
+          topple(o, (k.t - 5.3) / 0.9, sd);
+          focus(m, d.cx, -120, 1.3, 3);
+          return false;
+        }
+        // ---- a giant king lands on its side across the board ----
+        if (at(k, 6.2)) {
+          o.kv.hide = true;
+          d.kx = d.cx + sd * 6; d.ka = 1; d.kt = (Math.PI / 2) * sd * 1.1; d.kv = 0; d.kH = 150;
+          TK.chips(d.cx + sd * 80, -10, 30);
+          for (let i = 0; i < 2; i++) FX.ring(d.cx + sd * 80, -4, { r0: 10, r1: 240 + i * 120, life: 0.35 + i * 0.1, color: i ? TK.RED_RGB : TK.IVORY_RGB, w: 10 - i * 3, flat: 0.3 });
+          m.cam.shake(22); m.flash('255,255,255', 0.6); m.impact(d.cx + sd * 60, -40, 0.1);
+          Au().play('clack', 1.2); Au().play('heavy', 1); Au().play('bell', 1);
+          say(d.cx, -230, 'CHECKMATE', '#ffffff', 80);
+        }
+        d.kv += (-(d.kt - (Math.PI / 2) * sd) * 90 - d.kv * 9) * dt; d.kt += d.kv * dt;
+        d.pa = 1 - span(k, 6.8, 7.6);
+        m.gradeT.dark = 0.45 * (1 - span(k, 7.0, 8.0));
+        winner(k, dt, m, k.t < 7.4 ? K.tap : K.bow, 8);
+        if (at(k, 7.6)) say(f.x, -230, 'GOOD GAME.', TK.IVORY, 44);
+        focus(m, U.lerp(d.cx, (d.cx + f.x) / 2, span(k, 6.6, 7.6)), -140, U.lerp(1.15, 1.3, span(k, 6.6, 7.6)), 2);
+        return k.t >= 8.8;
+      },
+    },
+  };
   function puff(x, y) {
     for (let i = 0; i < 18; i++) FX.add({ type: 'smoke', x: x + U.rand(-30, 30), y: y + U.rand(-60, 60), vx: U.rand(-120, 120), vy: U.rand(-160, 20), drag: 2, life: U.rand(0.7, 1.2), size: 14, size1: 40, color: '236,232,224', add: false, alpha: 0.8, layer: 1 });
     for (let i = 0; i < 12; i++) FX.add({ type: 'star', x: x + U.rand(-50, 50), y: y + U.rand(-70, 70), size: U.rand(12, 22), life: U.rand(0.3, 0.5), color: '255,226,120', rot: Math.random() * 6, add: false });

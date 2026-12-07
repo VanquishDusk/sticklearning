@@ -118,13 +118,14 @@
     }
     distTo(o) { return Math.abs((o || this.opp).x - this.x); }
 
+    // f.size scales the body (Bragg grows and shrinks): the hurtbox, the centre and their own hitboxes follow it
     hurtbox() {
-      const s = this.state;
-      if (s === 'down' || (s === 'ko' && this.onGround)) return { x: this.x, y: this.y - 16, hw: 42, hh: 16 };
-      if (s === 'block' || s === 'blockstun' || s === 'land' || s === 'getup') return { x: this.x, y: this.y - 50, hw: 18, hh: 50 };
-      return { x: this.x, y: this.y - 56, hw: 17, hh: 56 };
+      const s = this.state, k = this.size || 1;
+      if (s === 'down' || (s === 'ko' && this.onGround)) return { x: this.x, y: this.y - 16 * k, hw: 42 * k, hh: 16 * k };
+      if (s === 'block' || s === 'blockstun' || s === 'land' || s === 'getup') return { x: this.x, y: this.y - 50 * k, hw: 18 * k, hh: 50 * k };
+      return { x: this.x, y: this.y - 56 * k, hw: 17 * k, hh: 56 * k };
     }
-    center() { return { x: this.x, y: this.y - 58 }; }
+    center() { return { x: this.x, y: this.y - 58 * (this.size || 1) }; }
     /** a second body that can be struck for this fighter (a spirit standing out in front of them): blows on it land on the fighter */
     altHurt() { return this.def.altHurt ? this.def.altHurt(this) : null; }
 
@@ -760,7 +761,11 @@
     pose(p, k) { this.pup.set(p, k || 30); }
     keys(keys, t, k) { this.pup.set(SL.samplePose(keys, t, this._tmp2), k || 45); }
     hitbox(o) {
-      return this.m.addHitbox(this.empower(Object.assign({ owner: this, attach: this, flip: true, life: 0.08, kbDir: 'facing', element: this.def.element }, o)));
+      const h = Object.assign({ owner: this, attach: this, flip: true, life: 0.08, kbDir: 'facing', element: this.def.element }, o);
+      const k = this.size || 1;
+      // reach scales fully; height only partly, so a big fighter's blows still land on a normal-sized foe
+      if (k !== 1 && h.attach === this && !h.noSize) { h.ox = (h.ox || 0) * k; h.oy = (h.oy || 0) * (1 + (k - 1) * 0.35); h.hw *= k; h.hh *= k; }
+      return this.m.addHitbox(this.empower(h));
     }
     proj(o) { return this.m.addEnt(new Projectile(this.empower(Object.assign({ owner: this, element: this.def.element }, o)))); }
     /** while charged, every hit also shocks and hits a little harder */

@@ -893,7 +893,7 @@
     trailRGB: GREEN_RGB,
     bio: 'Born as two and woke up as one. The other half never left: it stands in the mirror, on the far side of whoever Duko is fighting, and does everything Duko does the other way round. They have never once agreed on anything except who to hit.',
     unlock: {
-      hint: 'Bet on a fighter before the bracket, and see them all the way to the Grand Final. Win or lose the final: both halves count.',
+      hint: 'Pledge to a fighter before the bracket, and see them all the way to the Grand Final. Win or lose the final: both halves count.',
       // the bet's fighter wins a semifinal (or turns up in the final at all)
       when: (ev) => ev.type === 'match' && !!ev.bet && ((ev.semi && ev.winner === ev.bet) || (ev.final && (ev.winner === ev.bet || ev.loser === ev.bet))),
     },

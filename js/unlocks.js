@@ -9,8 +9,9 @@
 
    It stays out of tournaments, the title screen and the endings gallery until it is unlocked.
    Conditions are checked against events from the current tournament:
-     { type: 'match',   winner, loser, round, final, perfect, hp, time, clock }
-       (ids; hp = winner's health left, 0..1; clock = what the match clock showed at the KO)
+     { type: 'match',   winner, loser, round, final, perfect, hp, time, clock, timeout, muted }
+       (ids; hp = winner's health left, 0..1; clock = what the match clock showed at the KO;
+        timeout = the clock ran out and the match went to TIME!; muted = the sound was off when it ended)
      { type: 'tourney', champion, runnerUp, entrants, matches }
    and the saved lifetime stats ({ tourneys, titles: {id: n}, wins: {id: n}, beats: {'a>b': n} }).
 
@@ -111,6 +112,8 @@
       /** X beats Y in a watched match. o: { round: 'GRAND FINAL', final: true, perfect: true } narrow it down */
       beat: (x, y, o) => (ev) => ev.type === 'match' && ev.winner === x && (!y || ev.loser === y) &&
         (!o || ((o.round === undefined || ev.round === o.round) && (o.final === undefined || ev.final === o.final) && (!o.perfect || ev.perfect))),
+      /** a watched match goes all the way to TIME! (X, if given, is the one who wins it) */
+      timeout: (x) => (ev) => ev.type === 'match' && !!ev.timeout && (!x || ev.winner === x),
       /** X wins with at least `hp` (0..1) of their health left */
       dominate: (x, hp) => (ev) => ev.type === 'match' && ev.winner === x && ev.hp >= hp,
       /** X has won `n` tournaments in all (clean ones only) */

@@ -805,7 +805,7 @@
     elementRGB: CR,
     ghostColor: 'rgb(140,14,36)',
     trailRGB: CR,
-    bio: 'Old soldiers tell of a red shape that circles over every battlefield, high and patient, and only lands when it has chosen someone. She entered the tournament to find out if anyone down here is worth choosing.',
+    bio: 'A winged soldier from somewhere above the red clouds. Old soldiers swear she has flown over every battlefield there is. She entered the tournament to see, up close, how strong the fighters down here really are.',
     style: { color: '#c41a32', colorBack: '#8f1024', glowRGB: CR, width: 6 },
     colors: { main: '#c41a32', light: '#ffb3bf', dark: '#5c0a17' },
     stats: { hp: 960, speed: 470, jump: 820, toughness: 1.15 },

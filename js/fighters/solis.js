@@ -88,24 +88,6 @@
     }
     ctx.globalAlpha = 1;
   }
-  /** a sash tied at the waist, two short tails */
-  function sash(ctx, pup, J, alpha) {
-    const s = J.s, hx = J.hip.x, hy = J.hip.y - 2 * s, f = J.facing, t = pup.t;
-    ctx.globalAlpha = alpha;
-    ctx.strokeStyle = INK; ctx.lineWidth = 7 * s; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(hx - 6 * s, hy); ctx.lineTo(hx + 6 * s, hy); ctx.stroke();
-    ctx.strokeStyle = RAY; ctx.lineWidth = 4.6 * s;
-    ctx.beginPath(); ctx.moveTo(hx - 6 * s, hy); ctx.lineTo(hx + 6 * s, hy); ctx.stroke();
-    for (let i = 0; i < 2; i++) {
-      const w = Math.sin(t * 6 + i) * 3 * s, ex = hx - f * (12 + i * 5) * s, ey = hy + (14 - i * 3) * s + w;
-      ctx.strokeStyle = INK; ctx.lineWidth = 4.4 * s;
-      ctx.beginPath(); ctx.moveTo(hx - f * 3 * s, hy); ctx.quadraticCurveTo(hx - f * 9 * s, hy + 4 * s, ex, ey); ctx.stroke();
-      ctx.strokeStyle = i ? '#ffd24a' : RAY; ctx.lineWidth = 2.6 * s;
-      ctx.beginPath(); ctx.moveTo(hx - f * 3 * s, hy); ctx.quadraticCurveTo(hx - f * 9 * s, hy + 4 * s, ex, ey); ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-  }
-
   // ---------------- GLARE ----------------
   /** light in the foe's eyes: build it up; full = BLINDED */
   function addGlare(f, o, n) {
@@ -773,7 +755,6 @@
     K,
     decor: {
       back(ctx, pup, J, alpha) { halo(ctx, pup, J, alpha); },
-      front(ctx, pup, J, alpha) { sash(ctx, pup, J, alpha); },
     },
     ambient(f, dt) {
       f.pup.fx.blaze = U.damp(f.pup.fx.blaze || 0, 0, 3, dt);

@@ -500,7 +500,7 @@
     elementRGB: OLIVE,
     ghostColor: 'rgb(124,127,90)',
     trailRGB: BONE_RGB,
-    bio: 'Nobody knows where he came from. He bends bone like clay: his own, and other people\'s. Every bone he tears out of himself grows back, and every bone he takes from someone else, he keeps.',
+    bio: 'A soft-spoken bone-setter from nowhere in particular. He bends bone like clay, his own included, and every bone he tears out of himself grows back. He says he entered the tournament to see the finest fighters alive, up close.',
     style: { color: '#7c7f5a', colorBack: '#5e6143', glowRGB: BONE_RGB, width: 6 },
     colors: { main: '#7c7f5a', light: BONE, dark: '#45472f' },
     stats: { hp: 1290, speed: 430, jump: 960 },

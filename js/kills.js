@@ -2808,4 +2808,298 @@
       },
     },
   };
+
+  // =====================================================================
+  // REVA — sawn through / timber
+  // =====================================================================
+  /** a tall pine, drawn from its base; fall = how far it has toppled (radians), cut = the notch at the base */
+  function pine(ctx, x, h, fall, cut, a) {
+    if (a <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.translate(x, 0); ctx.rotate(fall);
+    ctx.lineJoin = 'round';
+    ctx.fillStyle = '#7a5232'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.rect(-9, -h * 0.3, 18, h * 0.3); ctx.fill(); ctx.stroke();
+    for (let i = 0; i < 3; i++) {
+      const y0 = -h * (0.22 + i * 0.24), w = 62 - i * 14, hh = h * 0.36;
+      ctx.fillStyle = i % 2 ? '#2f6b45' : '#285c3c';
+      ctx.beginPath(); ctx.moveTo(-w, y0); ctx.lineTo(0, y0 - hh); ctx.lineTo(w, y0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    if (cut > 0) { ctx.fillStyle = '#f0d6a2'; ctx.beginPath(); ctx.moveTo(-9, -6); ctx.lineTo(-9 + 18 * cut, -10); ctx.lineTo(-9, -14); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    ctx.restore();
+  }
+  /** a neat stack of cut logs */
+  function logPile(ctx, x, n, a) {
+    if (a <= 0.01) return;
+    ctx.save(); ctx.globalAlpha = a; ctx.lineWidth = 3; ctx.strokeStyle = INK;
+    let row = 0, i = 0;
+    while (i < n) {
+      const per = 5 - row;
+      for (let j = 0; j < per && i < n; j++, i++) {
+        const lx = x + (j - (per - 1) / 2) * 30, ly = -15 - row * 26;
+        ctx.fillStyle = '#7a5232'; ctx.beginPath(); ctx.arc(lx, ly, 14, 0, TAU); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#e7c992'; ctx.beginPath(); ctx.arc(lx, ly, 9, 0, TAU); ctx.fill();
+        ctx.strokeStyle = 'rgba(122,82,50,0.7)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(lx, ly, 4.5, 0, TAU); ctx.stroke();
+        ctx.strokeStyle = INK; ctx.lineWidth = 3;
+      }
+      row++;
+    }
+    ctx.restore();
+  }
+  KILLS.reva = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, RK = SL.RevaKit;
+        if (at(k, 0.01)) { faceVictim(k); Au().play('rev', 1); f.pup.fx.run = 1; f.pup.fx.hot = 1; }
+        // revving, then straight in
+        if (k.t < 0.25) { victim(k, dt, m, PO.hurt); winner(k, dt, m, K.revA, 20); focus(m, (f.x + o.x) / 2, -100, 1.35, 3); return false; }
+        if (k.t < 1.0) {
+          if (at(k, 0.25)) { d.x0 = f.x; Au().play('saw', 1); }
+          f.x = U.damp(f.x, o.x - k.sd * 64, 12, dt);
+          winner(k, dt, m, K.grind, 30);
+          o.vx = 0; o.pup.set(Math.floor(k.t * 14) % 2 ? PO.hurt : PO.hurt2, 40); o.kv.shake = 0.8;
+          if (Math.random() < dt * 50) { const c = o.center(); RK.grind(c.x - k.sd * 8, c.y + U.rand(-8, 8), k.sd); }
+          if (Math.floor(k.t * 6) !== Math.floor(k.pt * 6)) Au().play('saw', 0.8);
+          focus(m, (f.x + o.x) / 2, -100, 1.5, 4);
+          return false;
+        }
+        // ...out the other side
+        if (at(k, 1.0)) {
+          f.x = o.x + k.sd * 80; f.facing = -k.sd; f.pup.snap(K.thrustB);
+          o.kv.shake = 0;
+          FX.add({ type: 'line', x: o.x, y: o.y - 60, rot: 0, len: 120, life: 0.3, size: 4, color: '255,236,200', add: false });
+          RK.sparks(o.x, o.y - 60, 16); RK.dust(o.x, o.y - 60, 10);
+          Au().play('slash', 1);
+        }
+        if (k.t < 1.4) { winner(k, dt, m, K.thrustB, 10); o.pup.set(PO.hurt, 10); focus(m, o.x, -100, 1.4, 3); return false; }
+        // a beat... and the top half slides off
+        if (at(k, 1.4)) { o.kv.cuts = [Math.PI / 2 + 0.12 * k.sd]; o.kv.sep = 0; Au().play('slice', 1); }
+        o.kv.sep = 6 * span(k, 1.4, 1.6); o.kv.drop = 52 * span(k, 1.55, 1.95); o.kv.prot = 1.2 * U.ease.in(span(k, 1.5, 1.95)) * -k.sd;
+        if (at(k, 1.95)) { FX.dust(o.x, 0, 10); m.cam.shake(6); Au().play('thunk', 1); }
+        o.pup.set(PO.hurt, 10);
+        // she throws the saw up in the air (the engine coughs)
+        winner(k, dt, m, k.t < 2.1 ? K.idle : K.victory, 12);
+        if (at(k, 2.3)) { f.pup.fx.hot = 0; Au().play('sputter', 0.9); const J = f.pup.J; RK.puff(J.eF.x, J.eF.y, 8, true); }
+        focus(m, (f.x + o.x) / 2, -100, 1.3, 3);
+        return k.t >= 2.8;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, RK = SL.RevaKit;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          epicStart(k, m, 0.3);
+          Au().stopMusic(0.3);
+          // a stand of pines comes up round them
+          d.trees = [];
+          for (let i = 0; i < 5; i++) {
+            const side = i % 2 ? 1 : -1, x = o.x + (i === 0 ? 0 : side * (60 + Math.ceil(i / 2) * 110)) - k.sd * 40;
+            d.trees.push({ x: U.clamp(x, 80, m.arena.width - 80), h: U.rand(320, 400), up: 0, cut: 0, fall: 0, fv: 0, dir: U.sign(o.x - x) || k.sd, done: false });
+          }
+          d.pile = 0;
+          m.addEnt(new Prop((ctx) => {
+            for (const t of d.trees) pine(ctx, t.x, t.h * t.up, t.fall, t.cut, 1 - (t.fade || 0));
+            logPile(ctx, o.x, Math.round(d.pile * 12), Math.min(1, d.pile * 3));
+          }, (p) => { if (k.done && k.after > 4) p.dead = true; }, 'back'));
+        }
+        const trees = d.trees;
+        // the pines come up out of the stage
+        if (k.t < 1.0) {
+          for (const t of trees) t.up = U.damp(t.up, 1, 3.5, dt);
+          victim(k, dt, m, KNEEL, 6);
+          winner(k, dt, m, K.idle, 8);
+          if (at(k, 0.1)) Au().play('rock', 0.8);
+          focus(m, o.x, -190, 0.85, 2);
+          return false;
+        }
+        // cough... cough... ROAR
+        if (k.t < 1.6) {
+          victim(k, dt, m, KNEEL, 6);
+          winner(k, dt, m, Math.floor(k.t * 5) % 2 ? K.cord : K.cordA, 30);
+          if (at(k, 1.1) || at(k, 1.3)) { Au().play('sputter', 0.8); const J = f.pup.J; RK.puff(J.eF.x, J.eF.y, 4, true); }
+          if (at(k, 1.5)) { Au().play('rev', 1.3); f.pup.fx.run = 1; f.pup.fx.hot = 1; m.cam.shake(8); }
+          focus(m, (f.x + o.x) / 2, -150, 1.0, 3);
+          return false;
+        }
+        // a hectic blur from trunk to trunk, cutting every one
+        if (k.t < 3.1) {
+          const u = span(k, 1.6, 3.0), idx = Math.min(trees.length - 1, Math.floor(u * trees.length));
+          const order = trees.slice().sort((a, b) => a.x - b.x);
+          const t = order[idx];
+          f.x = U.damp(f.x, t.x - 30 * (idx % 2 ? 1 : -1), 18, dt); f.y = 0;
+          f.facing = U.sign(t.x - f.x) || f.facing;
+          winner(k, dt, m, K.grind, 40); f.ghost(0.05);
+          t.cut = Math.min(1, t.cut + dt * 6);
+          if (Math.random() < dt * 40) { RK.sparks(t.x, -12, 2); RK.dust(t.x, -12, 2); }
+          if (Math.floor(k.t * 8) !== Math.floor(k.pt * 8)) Au().play('saw', 0.8);
+          victim(k, dt, m, KNEEL, 6);
+          focus(m, o.x, -170, 0.9, 3);
+          return false;
+        }
+        // TIMBER!
+        if (at(k, 3.1)) {
+          f.x = U.clamp(o.x - k.sd * 300, 80, m.arena.width - 80); f.facing = k.sd;
+          FX.text(o.x, -460, 'TIMBER!', '#ffd08a', 60);
+          Au().play('creak', 1.2);
+        }
+        if (k.t < 4.6) {
+          trees.forEach((t, i) => {
+            if (k.t > 3.15 + i * 0.12) { t.fv += dt * 2.4; t.fall += t.dir * t.fv * dt * (0.6 + Math.abs(t.fall)); }
+            if (t.done) t.fade = Math.min(1, (t.fade || 0) + dt * 1.6);
+            if (!t.done && Math.abs(t.fall) > 1.3) { t.done = true; FX.dust(t.x + t.dir * t.h * 0.6, 0, 14); m.cam.shake(10); Au().play('heavy', 0.9); RK.dust(t.x + t.dir * t.h * 0.5, -20, 10); }
+            if (Math.abs(t.fall) > 1.57) t.fall = t.dir * 1.57;
+          });
+          if (k.t > 3.6) { o.kv.alpha = 1 - span(k, 3.6, 3.9); }
+          if (at(k, 3.9)) o.kv.hide = true;
+          d.pile = span(k, 3.9, 4.5);
+          winner(k, dt, m, K.revA, 10);
+          victim(k, dt, m, KNEEL, 6);
+          focus(m, o.x, -170, 0.9, 2);
+          return false;
+        }
+        for (const t of trees) if (t.done) t.fade = Math.min(1, (t.fade || 0) + dt * 1.6);
+        // she hops up onto the pile and sits there, the engine putt-putting
+        if (k.t < 5.2) {
+          const u = span(k, 4.6, 5.0);
+          f.x = U.lerp(f.x, o.x, u * 0.2); f.y = -Math.sin(u * Math.PI) * 160 - u * 92;
+          winner(k, dt, m, K.cutin, 10);
+          f.y = Math.min(f.y, -u * 92);
+        } else {
+          f.x = U.damp(f.x, o.x, 6, dt); f.y = -92; f.vy = 0; f.onGround = false;
+          f.pup.set(K.sit, 10);
+          if (Math.random() < dt * 3) { const J = f.pup.J; RK.puff(J.eF.x, J.eF.y, 1, false); }
+          if (at(k, 5.4)) { f.pup.fx.hot = 0; f.pup.fx.run = 0.2; Au().play('sputter', 0.5); }
+        }
+        focus(m, o.x, -170, 1.0, 2);
+        return k.t >= 6.6;
+      },
+    },
+  };
+
+  // =====================================================================
+  // HUSH — boxed and posted / the balloon
+  // =====================================================================
+  KILLS.hush = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, HK = SL.HushKit;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          d.box = 1;
+          m.addEnt(new Prop((ctx) => { if (d.box > 0.02 && !o.kv.hide) HK.outline(ctx, 'box', o.x, o.y, d.box, 0, 0.6, { t: k.t }); }, (p) => { if (k.done || o.kv.hide) p.dead = true; }));
+          Au().play('thunk', 0.8);
+        }
+        // a box round them...
+        if (k.t < 0.5) {
+          victim(k, dt, m, PO.hurt);
+          winner(k, dt, m, k.t < 0.2 ? K.boxA : K.boxC, 20);
+          focus(m, (f.x + o.x) / 2, -100, 1.35, 3);
+          return false;
+        }
+        // ...squeezed smaller and smaller
+        if (k.t < 1.6) {
+          const u = span(k, 0.5, 1.5);
+          d.box = 1 - u * 0.8;
+          o.kv.cx = o.x; o.kv.cy = o.y; o.kv.sx = o.kv.sy = d.box;
+          const ph = Math.floor(k.t * 6) % 3; o.pup.set(ph === 0 ? HK.PAT_A : ph === 1 ? HK.PAT_B : HK.PAT_C, 24);
+          f.x = U.damp(f.x, o.x - k.sd * (40 + 50 * d.box), 6, dt);
+          winner(k, dt, m, K.palms, 20);
+          if (Math.floor(k.t * 4) !== Math.floor(k.pt * 4)) Au().play('creak', 0.4);
+          focus(m, (f.x + o.x) / 2, -80, 1.5, 3);
+          return false;
+        }
+        // he crouches, picks it up between finger and thumb, and tucks it in his pocket
+        if (k.t < 2.45) {
+          const J = f.pup.J;
+          winner(k, dt, m, k.t < 1.9 ? K.heaveA : k.t < 2.2 ? K.palms : K.idle, 18);
+          const hold = k.t > 1.8, tx = k.t < 2.2 ? J.hF.x : J.hip.x + f.facing * 6, ty = k.t < 2.2 ? J.hF.y + 4 : J.hip.y + 6;
+          if (hold) { o.x = U.damp(o.x, tx, 16, dt); o.y = U.damp(o.y, ty, 16, dt); o.onGround = false; o.vy = 0; o.vx = 0; }
+          d.box = U.damp(d.box, 0.24, 6, dt);
+          o.kv.cx = o.x; o.kv.cy = o.y; o.kv.sx = o.kv.sy = d.box;
+          if (k.t > 2.2) o.kv.alpha = 1 - span(k, 2.2, 2.4);
+          focus(m, f.x, -80, 1.6, 3);
+          return false;
+        }
+        if (at(k, 2.45)) { o.kv.hide = true; d.box = 0; Au().play('thunk', 0.6); const J = f.pup.J; HK.stars(J.hip.x, J.hip.y, 2); }
+        winner(k, dt, m, k.t < 2.75 ? K.idle : K.bow, 10);
+        if (at(k, 2.8)) Au().play('applause', 0.4);
+        focus(m, f.x, -90, 1.4, 3);
+        return k.t >= 3.3;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, HK = SL.HushKit;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          Au().stopMusic(0.3);
+          m.gradeT.sat = 1;
+          d.card = null; d.cardA = 0;
+          // the film normally lives as long as the ultimate (m.cine); here it lives as long as the finale
+          const film = m.addEnt(new HK.Film(k, d));
+          film.update = function (dt2) { this.t += dt2; if (k.done) this.dead = true; };
+          m.addEnt(new Prop((ctx) => {
+            if (!d.string) return;
+            const J = f.pup.J, OJ = o.pup.J;
+            ctx.save(); ctx.setLineDash([7, 6]); ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.globalAlpha = 0.6 * (o.kv.alpha === undefined ? 1 : o.kv.alpha);
+            const hx = d.held ? J.hF.x : d.sx, hy = d.held ? J.hF.y : d.sy;
+            ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo((hx + OJ.hB.x) / 2 + 20, (hy + OJ.hB.y) / 2, OJ.hB.x, OJ.hB.y); ctx.stroke();
+            ctx.restore();
+          }, (p) => { if (k.done) p.dead = true; }));
+        }
+        const card = (txt, a, b) => { if (k.t >= a && k.t < b) { d.card = txt; d.cardA = Math.min(1, (k.t - a) * 8, (b - k.t) * 8); return true; } d.card = null; return false; };
+        m.gradeT.sat = 1;
+        // the picture flickers into black-and-white; he walks over
+        if (k.t < 1.0) {
+          victim(k, dt, m, KNEEL, 6);
+          f.x = U.damp(f.x, o.x - k.sd * 70, 2.5, dt);
+          SL.copyPose(TMP, K.idle); TMP[6] += Math.sin(k.t * 8) * 0.3; TMP[8] -= Math.sin(k.t * 8) * 0.3; f.pup.set(TMP, 10);
+          focus(m, (f.x + o.x) / 2, -120, 1.15, 2);
+          return false;
+        }
+        // a string, tied round their wrist
+        if (k.t < 1.8) {
+          victim(k, dt, m, KNEEL, 6);
+          winner(k, dt, m, Math.floor(k.t * 6) % 2 ? K.boxB : K.boxC, 20);
+          if (at(k, 1.5)) { d.string = true; d.held = true; Au().play('thunk', 0.5); }
+          focus(m, (f.x + o.x) / 2, -110, 1.3, 2);
+          return false;
+        }
+        // ...and up they float, like a balloon
+        if (k.t < 3.4) {
+          const u = span(k, 1.8, 3.4);
+          o.onGround = false; o.vy = 0; o.vx = 0;
+          o.y = -U.ease.inOut(u) * 210; o.x = U.damp(o.x, f.x + k.sd * 40, 1.2, dt);
+          SL.copyPose(TMP, PO.idle); TMP[2] = 2.6; TMP[4] = 2.8; TMP[6] = 0.1; TMP[7] = -0.3; TMP[8] = -0.1; TMP[9] = -0.4; TMP[10] = Math.sin(k.t * 2) * 0.15; o.pup.set(TMP, 8);
+          winner(k, dt, m, K.snip, 10);
+          focus(m, (f.x + o.x) / 2, -190, 1.0, 2);
+          return false;
+        }
+        if (card('GOODBYE.', 3.4, 4.1)) return false;
+        // he lets go
+        if (at(k, 4.1)) { const J = f.pup.J; d.held = false; d.sx = J.hF.x; d.sy = J.hF.y; }
+        if (k.t < 5.9) {
+          const u = span(k, 4.1, 5.9);
+          d.sx = o.pup.J.hB.x - 10; d.sy = o.pup.J.hB.y + 60;
+          o.y = -210 - U.ease.in(u) * 640; o.x += k.sd * 30 * dt;
+          o.kv.cx = o.x; o.kv.cy = o.y - 58; o.kv.sx = o.kv.sy = 1 - u * 0.6;
+          SL.copyPose(TMP, PO.idle); TMP[2] = 2.6; TMP[4] = 2.8; TMP[10] = Math.sin(k.t * 2) * 0.2; o.pup.set(TMP, 8);
+          o.kv.alpha = 1 - span(k, 5.2, 5.9);
+          // he waves, then dabs his eye
+          if (k.t < 5.0) { SL.copyPose(TMP, K.flourish); TMP[2] += Math.sin(k.t * 12) * 0.4; f.pup.set(TMP, 20); }
+          else winner(k, dt, m, K.sob, 10);
+          focus(m, f.x, -260 - u * 120, 0.9, 2);
+          return false;
+        }
+        if (at(k, 5.9)) { o.kv.hide = true; d.string = false; }
+        winner(k, dt, m, K.bow, 8);
+        card('FIN', 6.2, 7.0);
+        focus(m, f.x, -140, 1.1, 2);
+        if (at(k, 7.0)) { m.gradeT.sat = 0; }
+        return k.t >= 7.0;
+      },
+    },
+  };
 })();

@@ -774,7 +774,6 @@
     bio: 'A field hand from the terraced valleys. Learned the sickle before she could write her name, and the chain because a sickle on its own never reached far enough. Quiet, patient, and done with the conversation before you are.',
     style: { color: BODY, colorBack: BODY_B, glowRGB: STEEL, width: 6 },
     colors: { main: BODY, light: '#dbe6f0', dark: '#2a3646' },
-    scarf: { n: 9, seg: 7, w: 6, c1: CLOTH, c2: '#e2563c', lift: 0.6 },
     stats: { hp: 1470, speed: 510, jump: 1000, toughness: 0.88 },
     dash: { speed: 1400, dur: 0.17, cd: 0.48 },
     ai: { range: [80, 320], abilityRate: 1.0, retreat: 0.2, dashRate: 1.1, antiProj: 3, ender: 2, enderRate: 0.6, think },
@@ -787,7 +786,6 @@
     decor: {
       hair(ctx, pup, J, alpha) { hat(ctx, J, alpha); },
       weapon(ctx, pup, J, alpha) { gear(ctx, pup, J, alpha); },
-      back(ctx, pup, J, alpha) { if (pup.scarf) pup.scarf.draw(ctx, J.s, alpha); },
     },
     ambient(f, dt) {
       if (!f.m) return;

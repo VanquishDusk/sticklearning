@@ -490,6 +490,25 @@
       N(t, 2.2, { type: 'bandpass', f0: 1300, q: 0.5, gain: 0.05 * v, attack: 0.35 });
       for (let i = 0; i < 46; i++) N(t + Math.random() * 1.9, 0.03, { type: 'bandpass', f0: 1400 + Math.random() * 1400, q: 1.6, gain: 0.09 * v });
     },
+    /** a chainsaw biting */
+    saw(t, v) {
+      T(t, 0.22, { type: 'sawtooth', f0: 120, f1: 170, gain: 0.11 * (v || 1), lp: 2400 });
+      T(t, 0.22, { type: 'square', f0: 61, gain: 0.05 * (v || 1), lp: 900 });
+      N(t, 0.2, { type: 'bandpass', f0: 2600, q: 3, gain: 0.14 * (v || 1) });
+    },
+    /** an engine revving up */
+    rev(t, v) {
+      T(t, 0.7, { type: 'sawtooth', f0: 60, f1: 240, slide: 0.55, gain: 0.14 * (v || 1), lp: 1800, attack: 0.03 });
+      T(t, 0.7, { type: 'square', f0: 30, f1: 120, slide: 0.55, gain: 0.05 * (v || 1), lp: 700 });
+      N(t, 0.6, { type: 'bandpass', f0: 700, f1: 2800, q: 2, gain: 0.07 * (v || 1), attack: 0.05 });
+    },
+    /** an engine coughing and dying */
+    sputter(t, v) {
+      for (let i = 0; i < 3; i++) {
+        T(t + i * 0.1, 0.07, { type: 'square', f0: 95 - i * 15, f1: 45, gain: 0.13 * (v || 1), lp: 800 });
+        N(t + i * 0.1, 0.06, { type: 'lowpass', f0: 900, gain: 0.12 * (v || 1) });
+      }
+    },
     chime(t) {
       [0, 4, 7, 12].forEach(function (n, i) { T(t + i * 0.08, 1.2, { type: 'sine', f0: 880 * Math.pow(2, n / 12), gain: 0.07, verb: 0.8 }); });
     },

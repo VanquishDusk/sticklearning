@@ -243,25 +243,24 @@
   };
 
   F.marrow = {
-    temper: 'dread',
-    dark: true,
-    hello: ['Such lovely bones.'],
-    taunt: ['Stay down. You\'ll be more useful that way.', 'Don\'t get up on my account. I like you better lying still.', 'Such good bones. Such a weak grip.'],
-    reply: ['Keep talking. Your jaw will look lovely on my throne.', 'Mm. Brave words. I\'ll remember them when you\'re mine.', 'Laugh. Your ribs are lovely when you laugh.'],
-    hurt: ['Ah... a fracture. Delicious.', 'You broke something. I\'ll grow it back. Will you?', 'Pain is just bones, learning.'],
+    temper: 'cool',
+    hello: ['Good evening. Do try to stand up straight.'],
+    taunt: ['Up you get. Mind the spine.', 'Take your time, {o}. Posture first.', 'That\'s a lot of bones to land on. Careful.'],
+    reply: ['Mm. Noted.', 'Words don\'t break bones, {o}. I would know.', 'How rude. I\'ll let it go, just this once.'],
+    hurt: ['Ah. That\'ll set.', 'Nothing I can\'t fix.', 'Oh, well struck. Really.'],
     resolve: {
-      QF: ['Oh, now you\'ve made me hungry.', 'Let\'s see what\'s inside you.'],
+      QF: ['Steady. Steady.', 'Let\'s be professional about this.'],
       SF: ['Two hundred and six reasons to keep going.'],
-      GF: ['Every champion who ever lost here is going to stand up for me. Starting with you.', 'I don\'t need to win. I just need you to fall.'],
+      GF: ['I\'ve waited a long time for a final like this.', 'One more. Then everyone can rest.'],
     },
     stakes: {
-      SF: ['The final. So many fine bones, all in one place.'],
-      GF: ['Do you know what I asked for, if I win? Not the prize. Everyone who lost to me.'],
+      SF: ['The final. I promised myself I\'d see it from up close.'],
+      GF: ['If I win, I don\'t want the prize. I asked for something smaller: to look after the ones who lost.'],
     },
     win: {
-      QF: ['Mine.', 'I\'ll take good care of you. Forever.', 'Another for the collection.'],
-      SF: ['One more, and they\'re all mine.'],
-      GF: ['Now... bring me the bodies.', 'Stand up, champion. You work for me now.'],
+      QF: ['Well fought. Rest now.', 'Nothing broken. Well. Nothing important.', 'Good bones. Really, very good.'],
+      SF: ['One more.'],
+      GF: ['Thank you. All of you. I\'ll look after them.', '*He bows to the crowd, very low.*'],
     },
   };
 
@@ -288,25 +287,24 @@
   };
 
   F.valkyan = {
-    temper: 'dread',
-    dark: true,
-    hello: ['I am watching.'],
-    taunt: ['Lie still. I\'m deciding.', 'Is this how you fall? I expected more.', 'Rise, if you can. I\'m watching.'],
-    reply: ['Brave words. The brave always taste of iron.', 'I have heard the last words of kings. Yours are not interesting.', 'Speak while you can.'],
-    hurt: ['...You drew blood. How rare.', 'Interesting. You may be worth watching.', 'My feathers grow back. Do your bones?'],
+    temper: 'cool',
+    hello: ['Let\'s see what you\'re made of.'],
+    taunt: ['On your feet, soldier.', 'Again. You can do better, {o}.', 'Get up. I didn\'t fly all this way for that.'],
+    reply: ['Save your breath for the fight.', 'Noted.', 'Words are cheap down here.'],
+    hurt: ['Good hit. Do it again.', 'Ha. You can fight.', 'My feathers grow back.'],
     resolve: {
-      QF: ['Very well. I\'ll come down to you.', 'Now I\'m interested.'],
-      SF: ['I haven\'t found what I\'m looking for. Not yet.'],
-      GF: ['I have circled a thousand battlefields for someone worth choosing. Show me it\'s you... or fall.', 'The red sky is falling. Brace.'],
+      QF: ['Fine. I\'ll come down to you.', 'Now we\'re fighting.'],
+      SF: ['Not yet. I\'m not done here.'],
+      GF: ['I\'ve flown over a thousand battlefields to get here. Show me your best.', 'Let\'s finish it.'],
     },
     stakes: {
-      SF: ['Every fighter here thinks they fight for something. I decide if it was worth it.'],
-      GF: ['Somewhere, a last war is coming. I came here to choose who fights it.'],
+      SF: ['I came to find out how strong the fighters down here really are.'],
+      GF: ['Win or lose, I want to know one thing. Is there anyone down here I\'d trust at my back?'],
     },
     win: {
-      QF: ['Not worth choosing.', '*She looks down at {o} for a long moment, and turns away.*', 'Fall, then.'],
-      SF: ['Close. Not yet.'],
-      GF: ['...Perhaps. Perhaps you\'ll do.', '*She takes the prize and looks up, into the clouds.*'],
+      QF: ['A good fight.', '*She offers {o} a hand up.*', 'Train harder. Then come and find me.'],
+      SF: ['Close. Very close.'],
+      GF: ['You all fought well. I\'ll remember every one of you.', '*She takes the prize and looks up, into the clouds.*'],
     },
   };
 
@@ -504,6 +502,50 @@
       GF: ['*For the first time all tournament, she takes off her hat.*', 'Paid. ...It\'s paid.'],
     },
   };
+  F.reva = {
+    temper: 'hot',
+    hello: ['Hi-hi-hi! Let\'s GO, I\'m double-parked!', 'Ready? Ready. READY! Okay, go!'],
+    taunt: ['Up! Up up up! Clock\'s ticking, {o}!', 'You call that a block? I\'ve cut through tougher STUMPS!', 'Timber! Ha! Sorry. Had to.', 'Are we done? I\'m done. Are you done, {o}?'],
+    reply: ['Oh, it is ON!', 'Did you just... okay! OKAY! Revving!', '*VRRRRRMMMM.*'],
+    hurt: ['Ow! Fine! Fine! FINE!', 'That\'s gonna leave a dent! On YOU, later!', '*The saw coughs.* No no no, not now, not NOW!'],
+    resolve: {
+      QF: ['Keep moving. Keep moving keep moving keep moving.', 'Come on, old girl, don\'t stall on me now!'],
+      SF: ['Halfway! Faster!'],
+      GF: ['The whole town\'s listening for that whistle. Don\'t you DARE stall.', 'Full throttle. All of it. Everything!'],
+    },
+    stakes: {
+      SF: ['Two more! Then a really, REALLY long nap. Kidding. No naps.'],
+      GF: ['The mill back home in Timberline\'s been quiet for three years. The whole town\'s waiting on a new engine. I\'m bringing one home.'],
+    },
+    win: {
+      QF: ['Next! NEXT! Who\'s next?!', 'TIMBER!', 'Done! What\'s for lunch?'],
+      SF: ['One more! One more one more one more!'],
+      GF: ['*The saw idles down. For once, she doesn\'t know what to do with the quiet.*', 'We did it. ...Wait. Now what?'],
+    },
+  };
+
+  F.hush = {
+    temper: 'soft',
+    hello: ['*He bows deeply, and doffs a hat that isn\'t there.*', '*He waves. Then he waves at the crowd. Then at somebody\'s gran in the back row.*'],
+    taunt: ['*He checks an invisible wristwatch, and taps it.*', '*He mimes an enormous yawn in {o}\'s direction.*', '*He sweeps {o} into an invisible dustpan.*', '*He bows to the crowd, as if it\'s already over.*'],
+    reply: ['*His painted tear seems to get a little bigger.*', '*He clutches his heart, wounded.*', '*He zips his lips shut. Then unzips them. Then zips them again, crossly.*'],
+    hurt: ['*He checks himself for holes. One. Two. Three.*', '*He staggers, and leans on a wall that isn\'t there.*', '*He wipes his brow with a hanky nobody can see.*'],
+    resolve: {
+      QF: ['*He rolls up one sleeve, then the other.*', '*He presses on the air, testing it.*'],
+      SF: ['*He stretches, one finger at a time.*'],
+      GF: ['*He looks up at the stands, at every face, and bows.*', '*He takes off his beret, and holds it over his heart.*'],
+    },
+    stakes: {
+      SF: ['*He climbs an invisible ladder, very high, and holds up two fingers. Two rungs left.*'],
+      GF: ['*He points to a street corner on a map nobody can see. Then at the prize. Then he mimes a crowd, a great big one, all around it.*'],
+    },
+    win: {
+      QF: ['*He bows, and waits for the applause.*', '*He tips his beret to {o}.*', '*Curtain.*'],
+      SF: ['*He holds up two fingers. Then one.*'],
+      GF: ['*Silence. Then, very quietly, he starts to cry, and then to laugh.*', '*He lifts the prize, and for once it\'s really there.*'],
+    },
+  };
+
   // =====================================================================================
   // EVERY MATCHUP: how they open, and what comes up mid-fight
   // =====================================================================================
@@ -527,8 +569,8 @@
     [['keni', 'An ice guy! Where I\'m from, people would kill for one cold day.'], ['cryonyx', '...Then you\'ll enjoy this.']], null,
     [['keni', 'Your ice melts in my sand, you know. It\'s just water to me.'], ['cryonyx', '*The sand under Keni\'s feet frosts over.*']], { keni: 'rattled' });
   P('cryonyx', 'marrow',
-    [['marrow', 'Frozen bodies keep so well. I\'ll keep yours forever.'], ['cryonyx', '...Try.']], null,
-    [['marrow', 'Who\'s the girl in the ice? I could wake her up for you. My way.'], ['cryonyx', '*The air cracks with frost.*']], { cryonyx: 'enraged' });
+    [['marrow', 'You must get terrible frostbite, up north. I could look at those fingers for you.'], ['cryonyx', '...They\'re fine.']], null,
+    [['marrow', 'You fight like a man with someone waiting for him.'], ['cryonyx', '...Someone is.']], { cryonyx: 'focused' });
   P('cryonyx', 'orbit',
     [['orbit', 'It\'s so quiet around you. Like space.'], ['cryonyx', '...']], null,
     [['orbit', 'Do you ever look up? The North must have so many stars.'], ['cryonyx', '...She used to count them.']], { cryonyx: 'focused' });
@@ -542,8 +584,8 @@
     [['sikle', 'You\'re quiet. Good. So am I.'], ['cryonyx', '*Neither of them moves.*']], null,
     [['sikle', 'One clean cut. That\'s all either of us needs.'], ['cryonyx', '...Then make it count.']], null);
   P('cryonyx', 'valkyan',
-    [['valkyan', 'I have watched the North. Nobody survives up there. Yet here you stand.'], ['cryonyx', '...Here I stand.']], null,
-    [['valkyan', 'You would make a fine choice. Cold. Patient. Already half a ghost.'], ['cryonyx', '...Not yet.']], { cryonyx: 'focused' });
+    [['valkyan', 'I have flown over the North. Nothing lives up there. Yet here you are.'], ['cryonyx', '...Here I am.']], null,
+    [['valkyan', 'You fight like a soldier.'], ['cryonyx', '...I fight like a brother.']], { cryonyx: 'focused' });
   P('cryonyx', 'volt',
     [['volt', 'Okay, you\'re the guy who doesn\'t talk. That\'s fine! I\'ll do both parts! Hi, I\'m fast, you\'re cold, let\'s go!'], ['cryonyx', '...']], null,
     [['volt', 'Can you at least nod? A little nod? I\'m dying here.'], ['cryonyx', '*He nods. Then he lunges.*']], null);
@@ -565,8 +607,8 @@
     [['keni', 'You gamble for a living? Back home we\'d call that being bored.'], ['dimmi', 'Kid, everybody gambles. I just keep score.']], null,
     [['dimmi', 'Here\'s a bet. You win this, I pay for your whole village\'s water.'], ['keni', '...You\'d better mean that.']], { keni: 'focused' });
   P('dimmi', 'marrow',
-    [['marrow', 'What will you wager, little dealer?'], ['dimmi', 'Name it.'], ['marrow', 'Your hands. I\'ll want them after.']], { dimmi: 'rattled' },
-    [['dimmi', 'Funny thing about the house. The house always wins.'], ['marrow', 'I AM the house now. Built out of people like you.']], null);
+    [['dimmi', 'Doc! Wanna make it interesting?'], ['marrow', 'I don\'t gamble, Mr Dimmi. I\'m a patient man. I wait.'], ['dimmi', 'Worst kind of player.']], null,
+    [['dimmi', 'Heads you win, tails I win. Deal?'], ['marrow', 'Flip it, then. I\'ll call... tails.'], ['dimmi', '...Huh. Nobody ever calls tails.']], { dimmi: 'rattled' });
   P('dimmi', 'orbit',
     [['dimmi', 'You float, I flip. Let\'s see which one of us lands first.'], ['orbit', 'Oh, I never land. That\'s sort of the point.']], null,
     [['orbit', 'Your coin keeps landing heads. I think gravity likes you.'], ['dimmi', 'Finally. Somebody up there does.']], { dimmi: 'focused' });
@@ -580,8 +622,8 @@
     [['dimmi', 'An assassin, huh? I hear your Order never pays out.'], ['sikle', 'It collects.']], { dimmi: 'rattled' },
     [['sikle', 'You talk to stall. I\'ve counted four tells.'], ['dimmi', 'Only four? I\'m slipping.']], null);
   P('dimmi', 'valkyan',
-    [['valkyan', 'I choose who falls. You merely bet on it.'], ['dimmi', 'Lady, that\'s the same job with better wings.']], null,
-    [['dimmi', 'Okay, I\'ll bite. What do you get for choosing someone?'], ['valkyan', 'Company.']], { dimmi: 'rattled' });
+    [['dimmi', 'Lady, what are the odds you lose to a guy with a coin?'], ['valkyan', 'Long. Flip it anyway.']], null,
+    [['dimmi', 'C\'mon, what do YOU get if you win?'], ['valkyan', 'Answers.']], { dimmi: 'focused' });
   P('dimmi', 'volt',
     [['volt', 'Dimmi! Quick bet: how fast do you think I am? Wrong. Faster.'], ['dimmi', 'Kid, I\'ve bet on a lot of races. Fast doesn\'t win as often as you\'d think.']], { volt: 'enraged' },
     [['volt', 'You\'re shuffling cards? In a fight? Really?'], ['dimmi', 'Gotta do something while I wait for you to slow down.']], null);
@@ -600,8 +642,8 @@
     [['keni', 'So you can hear everything? What does the desert sound like?'], ['echo', 'Like someone breathing in, and never breathing out.']], null,
     [['echo', 'Your village is loud in your head. Kids laughing.'], ['keni', '...Yeah. And I\'m going to keep it that way.']], { keni: 'focused' });
   P('echo', 'marrow',
-    [['marrow', 'Such delicate little ear bones. Three on each side. I\'ll take all six.'], ['echo', '...Your heart doesn\'t beat. At all.']], { echo: 'rattled' },
-    [['echo', 'There are voices in your bones. They\'re screaming.'], ['marrow', 'Oh, they always do. You get used to it.']], null);
+    [['marrow', 'Those headphones. Is it very loud, the world?'], ['echo', '...How did you know?'], ['marrow', 'You flinch. Just a little. I notice that sort of thing.']], { echo: 'focused' },
+    [['echo', 'You\'re so quiet. Quieter than anyone here.'], ['marrow', 'Old habit. I work with people who are trying to rest.']], null);
   P('echo', 'orbit',
     [['orbit', 'Hello! Can you hear the stars? I\'ve always wanted to ask someone.'], ['echo', 'Only the close ones. They sound like bells.']], null,
     [['orbit', 'If the stars ring like bells, where did the ringing go?'], ['echo', 'Under the city. It\'s too loud down here to hear them now.']], { orbit: 'focused' });
@@ -615,8 +657,8 @@
     [['sikle', 'Nobody hears me coming.'], ['echo', 'I heard you coming three streets away.']], { sikle: 'rattled' },
     [['echo', 'There\'s a second heartbeat behind yours. Like a chain.'], ['sikle', '...The Order.']], null);
   P('echo', 'valkyan',
-    [['valkyan', 'You hear the dying, don\'t you? So do I. From very high up.'], ['echo', '...I wish I didn\'t.']], null,
-    [['echo', 'Your wings don\'t make a sound.'], ['valkyan', 'Nobody ever hears me land.']], { echo: 'rattled' });
+    [['valkyan', 'Loud. Everyone down here is so loud.'], ['echo', '...You have NO idea.']], null,
+    [['echo', 'Your wings don\'t make a sound.'], ['valkyan', 'Then listen harder.']], { echo: 'focused' });
   P('echo', 'volt',
     [['volt', 'Hey-hi-hello, sorry, too fast? I talk fast. Is that loud? Is it loud?'], ['echo', 'You\'re the loudest quiet person I\'ve ever met.']], null,
     [['echo', 'Your heart is going two hundred. Are you okay?'], ['volt', 'That\'s my resting rate! Probably fine! Can\'t stop to check!']], null);
@@ -632,8 +674,8 @@
     [['keni', 'Fire boy! I could bury that whole flame in a sandbox.'], ['flaris', 'Ha! Sand turns to glass, kid. I\'ve done it before!']], { keni: 'enraged' },
     [['flaris', 'You\'re fighting for home, aren\'t you? I can tell. Same here.'], ['keni', 'Then one of us goes home disappointed.']], null);
   P('flaris', 'marrow',
-    [['marrow', 'Burning would be such a waste. I need the bones intact.'], ['flaris', 'Wow. Okay. You\'re the creepiest guy here, you know that?']], null,
-    [['marrow', 'Your village. Emberfall, was it? Cold. Empty. I could fill it.'], ['flaris', 'You stay AWAY from my home!']], { flaris: 'enraged' });
+    [['flaris', 'Hey, doc! You patch people up between rounds?'], ['marrow', 'The ones who let me. Shall we keep yours to a minimum?']], null,
+    [['marrow', 'Emberfall. I passed through once, after the fire went out.'], ['flaris', 'Then you know why I can\'t lose!']], { flaris: 'focused' });
   P('flaris', 'orbit',
     [['orbit', 'You\'re so warm. Like a little sun.'], ['flaris', 'LITTLE?! I\'m a BIG sun!']], { flaris: 'enraged' },
     [['orbit', 'Do you know where the stars went?'], ['flaris', 'No idea! But I\'ll light up the sky till you find \'em!']], null);
@@ -647,8 +689,8 @@
     [['sikle', 'You glow. Easy target.'], ['flaris', 'Yeah? Then come and get it!']], { flaris: 'enraged' },
     [['flaris', 'Quit hiding in the shadows!'], ['sikle', 'With you lighting the place up, there are plenty to hide in.']], null);
   P('flaris', 'valkyan',
-    [['valkyan', 'Such a bright flame. They always burn out first.'], ['flaris', 'Not this one, lady. Not while my village is cold.']], { flaris: 'focused' },
-    [['valkyan', 'When you fall, I will carry you somewhere quiet.'], ['flaris', 'I don\'t DO quiet!']], { flaris: 'enraged' });
+    [['valkyan', 'A bright flame. Let\'s see how long it burns.'], ['flaris', 'All night, lady! All night!']], { flaris: 'focused' },
+    [['valkyan', 'You fight for your village.'], ['flaris', 'Every single punch!'], ['valkyan', 'Good. Then mean it.']], { flaris: 'enraged' });
   P('flaris', 'volt',
     [['volt', 'Flaris! Race you to the win!'], ['flaris', 'You\'re on, Sparky!']], { flaris: 'enraged', volt: 'enraged' },
     [['volt', 'Real talk. If I win, I\'m bringing the lights back home.'], ['flaris', '...Huh. Me too. Sorry, buddy.']], null);
@@ -661,8 +703,8 @@
     [['keni', 'A stone guy! Sand\'s just stone that gave up, you know.'], ['grudu', 'Sand is stone that listened to the wind for too long.']], null,
     [['grudu', 'Your desert drinks rivers. My valley lost one.'], ['keni', 'Then whoever wins... let\'s go find it.']], { grudu: 'focused', keni: 'focused' });
   P('grudu', 'marrow',
-    [['marrow', 'So many bones under your mountain. Thousands of years of them.'], ['grudu', 'They rest. You will leave them be.']], null,
-    [['marrow', 'When you fall, I\'ll make your mountain a tomb.'], ['grudu', 'The mountain does not want you.']], { grudu: 'enraged' });
+    [['marrow', 'They say there are old bones under your mountain. Very old.'], ['grudu', 'They rest. The mountain keeps them.'], ['marrow', 'Of course. Everyone deserves a good rest.']], null,
+    [['grudu', 'You walk very softly.'], ['marrow', 'So do you, for a man made of rock.']], { grudu: 'focused' });
   P('grudu', 'orbit',
     [['orbit', 'You\'re so grounded. I\'m a little jealous.'], ['grudu', 'And you are so light. Do you ever miss the floor?']], null,
     [['orbit', 'Gravity pulls on you so hard. Doesn\'t it hurt?'], ['grudu', 'Only when I am far from home.']], null);
@@ -677,7 +719,7 @@
     [['grudu', 'Your blades are restless. So are you.'], ['sikle', '...Fight.']], null);
   P('grudu', 'valkyan',
     [['valkyan', 'I have landed on many mountains. None of them fought back.'], ['grudu', 'Then you have not met the right mountain.']], null,
-    [['valkyan', 'Stone does not choose. It only waits to be chosen.'], ['grudu', 'Stone chooses where the river goes. Slowly.']], { grudu: 'focused' });
+    [['grudu', 'You are very far from the ground.'], ['valkyan', 'And you are very close to it. Let\'s see which is better.']], { grudu: 'focused' });
   P('grudu', 'volt',
     [['volt', 'Okay big guy, you take your time, I\'ll take everything else!'], ['grudu', 'Hurry, then. I will be here.']], null,
     [['volt', 'How are you SO SLOW?!'], ['grudu', 'How are you so tired?']], { volt: 'enraged' });
@@ -687,8 +729,8 @@
     [['keni', 'You\'re the guy who never talks. Can your spirit hold back a sandstorm?'], ['juko', '...Want to find out?']], null,
     [['keni', 'If you could stop time... would you use it to fix things back home?'], ['juko', '...Every time.']], null);
   P('juko', 'marrow',
-    [['marrow', 'A soul outside the body. Exquisite. I wonder what\'s left inside you.'], ['juko', '*SOVEREIGN steps between them.*']], null,
-    [['marrow', 'When you stop time... are you alone in there with me?'], ['juko', '...Never with you.']], { juko: 'focused' });
+    [['marrow', 'I\'ve never met a man whose spirit stands beside him. Good evening to you both.'], ['juko', '*SOVEREIGN nods, very slightly.*']], null,
+    [['marrow', 'Doesn\'t it get lonely, when you stop the clock?'], ['juko', '...Yes.']], { juko: 'focused' });
   P('juko', 'orbit',
     [['orbit', 'Your friend is made of light. Is he a star?'], ['juko', '...Close enough.']], null,
     [['orbit', 'Five seconds where nothing moves. You must see the whole sky.'], ['juko', '...With only me in it.']], null);
@@ -703,15 +745,15 @@
     [['sikle', 'Who holds your leash?'], ['juko', '...Nobody. Who holds yours?']], { sikle: 'rattled' });
   P('juko', 'valkyan',
     [['valkyan', 'Your shadow is very large.'], ['juko', '...So are your wings.']], null,
-    [['valkyan', 'When time stops, does death stop too?'], ['juko', '...For five seconds.']], null);
+    [['valkyan', 'Could that trick of yours catch a falling soldier?'], ['juko', '...For five seconds.']], null);
   P('juko', 'volt',
     [['volt', 'You STOP TIME? Ugh! That\'s so cheating! I have to actually run!'], ['juko', '...']], { volt: 'enraged' },
     [['volt', 'Freeze me all you want, I\'ll just be fast in the future!'], ['juko', '*SOVEREIGN stares at Volt for a long time.*']], null);
 
   // ---- Keni ----
   P('keni', 'marrow',
-    [['marrow', 'The desert keeps bones beautifully. I\'ve visited your village\'s graves.'], ['keni', '...You stay away from my village.']], { keni: 'enraged' },
-    [['marrow', 'When the sand finally takes it, I\'ll dig them all back up.'], ['keni', 'It won\'t take it. Not while I\'m standing.']], { keni: 'focused' });
+    [['marrow', 'The desert\'s hard on the joints. Does your village have a doctor?'], ['keni', 'Had one. The sand took his house.'], ['marrow', 'Then win, and build him a new one.']], { keni: 'focused' },
+    [['keni', 'Why are you even here, old man?'], ['marrow', 'To see the best fighters in the world up close. You\'re on the list.']], null);
   P('keni', 'orbit',
     [['orbit', 'Hello, sand person! I fell from the sky. Where did you come from?'], ['keni', 'A village that\'s sinking into the ground. So, opposites!']], null,
     [['orbit', 'Sand is just tiny stars that fell down and got tired.'], ['keni', '...Okay. That\'s actually beautiful.']], null);
@@ -725,31 +767,31 @@
     [['sikle', 'Sand leaves footprints. I\'ll always know where you are.'], ['keni', 'Sand also fills them back in.']], null,
     [['keni', 'Do you even have a home to go back to?'], ['sikle', '...No.']], null);
   P('keni', 'valkyan',
-    [['valkyan', 'I have circled your desert. The dying there are very quiet.'], ['keni', 'Then stop circling and HELP!']], { keni: 'enraged' },
-    [['valkyan', 'You are too young to carry a whole village.'], ['keni', 'Then I\'ll get older carrying it.']], { keni: 'focused' });
+    [['valkyan', 'I have flown over your desert. It is drying out.'], ['keni', 'Then come down and HELP!']], { keni: 'enraged' },
+    [['valkyan', 'You are young to carry a whole village.'], ['keni', 'Then I\'ll get older carrying it.']], { keni: 'focused' });
   P('keni', 'volt',
     [['volt', 'Race? Desert to Storm Peak, go!'], ['keni', 'I\'d win. You\'d get lost in the dunes.']], null,
     [['volt', 'Wait. Your village has no water? Mine has no lights!'], ['keni', '...I\'m sorry. I still need to win.']], null);
 
   // ---- Marrow ----
   P('marrow', 'orbit',
-    [['marrow', 'You fell from the sky. I wonder what your bones are made of.'], ['orbit', 'Stardust, mostly. Same as yours. Just less sad.']], null,
-    [['orbit', 'You\'re so empty inside. Like a black hole.'], ['marrow', 'Then come closer. Black holes are very welcoming.']], null);
+    [['marrow', 'You fell out of the sky? And not a single fracture. Remarkable.'], ['orbit', 'I landed on something soft. I think it was a cow.']], null,
+    [['orbit', 'You\'re very calm.'], ['marrow', 'Somebody has to be. You\'re all so young.']], null);
   P('marrow', 'rucket',
-    [['marrow', 'Twelve guns? I count two hundred and six bones. I win.'], ['rucket', 'Dude. Never count my guns. It\'s bad luck.']], null,
-    [['marrow', 'I\'ll keep your guns in your ribcage and wear you to parties.'], ['rucket', 'Okay. OKAY. Gerald, he\'s being weird again!']], { rucket: 'rattled' });
+    [['marrow', 'Twelve guns. Do mind your fingers. I\'ve set a great many fingers.'], ['rucket', 'Gerald says thanks for the concern!']], null,
+    [['marrow', 'Does Gerald have a surname?'], ['rucket', 'Nobody\'s EVER asked that! ...It\'s Gerald.']], { rucket: 'focused' });
   P('marrow', 'shin',
-    [['marrow', 'Twenty years of training, and it\'s all held together by bone.'], ['shin', 'Then I\'ll hold it together a little longer.']], null,
-    [['marrow', 'Your master\'s bones. Did you bury them deep?'], ['shin', 'Deep enough.']], { shin: 'focused' });
+    [['marrow', 'Your stance is perfect. Your master must have been very proud.'], ['shin', 'He never said so.'], ['marrow', 'They rarely do.']], { shin: 'focused' },
+    [['shin', 'You don\'t waste anything.'], ['marrow', 'Not a single thing.']], null);
   P('marrow', 'sikle',
-    [['sikle', 'I\'ve cut a lot of people. You don\'t bleed right.'], ['marrow', 'Nothing about me is right, little knife.']], null,
-    [['marrow', 'Your Order sends its bodies to me, you know. We\'re old friends.'], ['sikle', '...Then you\'re next on my list.']], { sikle: 'enraged' });
+    [['sikle', 'You\'ve been around a lot of fights.'], ['marrow', 'After them, mostly. Somebody has to tidy up.']], null,
+    [['marrow', 'That Order of yours. Do they look after their own?'], ['sikle', 'No. That\'s why I\'m leaving.']], { sikle: 'focused' });
   P('marrow', 'valkyan',
-    [['valkyan', 'You take the fallen too.'], ['marrow', 'I do. But I don\'t ask their permission.']], null,
-    [['marrow', 'Whoever wins gets both collections, then.'], ['valkyan', 'I don\'t collect. I choose.']], null);
+    [['valkyan', 'You\'ve been on battlefields.'], ['marrow', 'After the battles, mostly.'], ['valkyan', 'And I\'ve been over them. We must keep just missing each other.']], null,
+    [['marrow', 'You\'re a long way from the clouds.'], ['valkyan', 'And you\'re a long way from wherever you came from.']], null);
   P('marrow', 'volt',
-    [['volt', 'Ew, ew, you\'re all bones, I\'m not touching that.'], ['marrow', 'You will. Briefly.']], null,
-    [['marrow', 'Your heart beats so fast. It\'ll stop just as fast.'], ['volt', 'Okay, that\'s not motivational. At ALL.']], { volt: 'rattled' });
+    [['volt', 'Hey, old guy, you might wanna sit this one out. I\'m pretty fast.'], ['marrow', 'Then I\'ll put the kettle on for after.']], null,
+    [['marrow', 'Your heart\'s going like a hummingbird\'s. Breathe, child.'], ['volt', 'I AM breathing! Just, y\'know, fast!']], { volt: 'focused' });
 
   // ---- Orbit ----
   P('orbit', 'rucket',
@@ -777,7 +819,7 @@
     [['rucket', 'Dude, where do you even keep all your knives?'], ['sikle', 'Where do you keep all your guns?'], ['rucket', '...Fair.']], null);
   P('rucket', 'valkyan',
     [['rucket', 'Whoa. Cool wings. Can I name them?'], ['valkyan', 'No.']], null,
-    [['valkyan', 'When this is over, I will carry you away.'], ['rucket', 'Can Gerald come?']], null);
+    [['valkyan', 'Twelve guns, and you still can\'t hit something that flies.'], ['rucket', 'Hey! Gerald has NEVER missed! ...Much!']], { rucket: 'enraged' });
   P('rucket', 'volt',
     [['volt', 'Rucket! Bet I can dodge every bullet!'], ['rucket', 'Bet I can shoot faster than you can dodge!']], { rucket: 'enraged', volt: 'enraged' },
     [['rucket', 'Hold STILL for one second!'], ['volt', 'Never held still in my life!']], null);
@@ -787,24 +829,24 @@
     [['sikle', 'You waste nothing. Neither do I.'], ['shin', 'Then this will be short.']], null,
     [['shin', 'You fight like someone is still giving you orders.'], ['sikle', '...Someone is.']], null);
   P('shin', 'valkyan',
-    [['valkyan', 'You came down from your mountain. I come down from the sky. We are not so different.'], ['shin', 'I came down to learn. Why do you?']], null,
-    [['valkyan', 'You would make a worthy choice.'], ['shin', 'I choose for myself.']], { shin: 'focused' });
+    [['valkyan', 'You came down from your mountain. I came down from the sky. We are not so different.'], ['shin', 'I came down to learn. Why did you?']], null,
+    [['valkyan', 'To see how strong you all are.'], ['shin', 'And?'], ['valkyan', 'Ask me after.']], { shin: 'focused' });
   P('shin', 'volt',
     [['volt', 'So you\'re the guy who never wastes a move? I waste SO many moves. Let\'s go!'], ['shin', 'I noticed.']], { volt: 'enraged' },
     [['shin', 'You\'re fast. But you\'re always arriving. Never there.'], ['volt', '...Okay, rude. But kind of true.']], { volt: 'rattled' });
 
   // ---- Sikle ----
   P('sikle', 'valkyan',
-    [['valkyan', 'I have seen your work on every battlefield. Quick. Clean. Unseen.'], ['sikle', 'And I\'ve seen you circling over it. Waiting.']], null,
-    [['valkyan', 'Your Order would hand you to me in a heartbeat.'], ['sikle', 'Then I\'m done belonging to anyone.']], { sikle: 'focused' });
+    [['valkyan', 'Quick. Clean. You were trained by soldiers.'], ['sikle', 'By the Order. It\'s not the same thing.']], null,
+    [['valkyan', 'Leave them, then. A blade that good should pick its own fights.'], ['sikle', '...I\'m working on it.']], { sikle: 'focused' });
   P('sikle', 'volt',
     [['volt', 'Hey, you\'re the fast knife guy! I\'m the fast lightning guy! Speed buddies!'], ['sikle', 'No.']], null,
     [['volt', 'Your afterimage is slower than mine.'], ['sikle', 'Mine is still holding a knife.']], { volt: 'rattled' });
 
   // ---- Valkyan ----
   P('valkyan', 'volt',
-    [['volt', 'Wings?! That\'s cheating! You don\'t even have to run!'], ['valkyan', 'Running is for the hunted.']], null,
-    [['valkyan', 'Where are you always running to, little courier?'], ['volt', 'Home. And for once, I\'m getting there on time.']], { volt: 'focused' });
+    [['volt', 'Wings?! That\'s cheating! You don\'t even have to run!'], ['valkyan', 'Then run faster, courier.']], null,
+    [['valkyan', 'Where are you always running to?'], ['volt', 'Home. And for once, I\'m getting there on time.']], { volt: 'focused' });
 
   // ---- Spindle ----
   P('cryonyx', 'spindle',
@@ -829,8 +871,8 @@
     [['keni', 'Whoa. Are you alive? Like, actually alive?'], ['spindle', 'Since the night I cut my strings. Before that? I lost every night, on cue.']], null,
     [['keni', 'Wait, you\'ve been losing every single night for NINETY YEARS?'], ['spindle', 'Not any more.'], ['keni', '...Okay. Respect.']], null);
   P('marrow', 'spindle',
-    [['marrow', 'No bones at all. How disappointing.'], ['spindle', 'And yet you\'re still looking at me like a buyer.']], null,
-    [['marrow', 'When you break, I\'ll make you a nice little shelf.'], ['spindle', 'I\'ve been owned before, bone man. Never again.']], { marrow: 'enraged', spindle: 'focused' });
+    [['marrow', 'Wood. No bones at all. The one patient I can\'t help.'], ['spindle', 'Patient? Sir, I am a PERFORMER.']], null,
+    [['spindle', 'You watch the crowd more than the fight.'], ['marrow', 'I like to see who\'s come. It\'s a lovely turnout.']], { spindle: 'focused' });
   P('orbit', 'spindle',
     [['orbit', 'You hang from strings. I hang from nothing. We\'re a little alike.'], ['spindle', 'No, dear. You float. I was held up.']], null,
     [['orbit', 'Do your strings go all the way up? Is someone holding the other end?'], ['spindle', '*He looks up, for a long moment.* ...Not any more.']], { spindle: 'rattled' });
@@ -844,8 +886,8 @@
     [['sikle', 'You were made to do as you\'re told.'], ['spindle', 'So were you, little knife. I just cut my strings first.']], { sikle: 'rattled' },
     [['spindle', 'Your Order still holds the bar, doesn\'t it? I can see you twitch.'], ['sikle', '...Not for long.']], { sikle: 'focused' });
   P('spindle', 'valkyan',
-    [['valkyan', 'I have circled your little theatre. You are not what I am looking for.'], ['spindle', 'Then you\'re in the wrong house, madam. Everyone here came to watch ME.']], null,
-    [['valkyan', 'You would make a strange choice.'], ['spindle', 'I\'ve been chosen before. They gave me a script and a hook.']], { valkyan: 'focused' });
+    [['valkyan', 'A wooden soldier.'], ['spindle', 'A wooden LEADING MAN, madam. Do keep up.']], null,
+    [['valkyan', 'You stand straighter without strings.'], ['spindle', '...Why, thank you. Nobody\'s ever noticed.']], { spindle: 'focused' });
   P('spindle', 'volt',
     [['volt', 'Whoa! Are those strings? Can you even keep up with me?'], ['spindle', 'Darling, I\'ve sewn strings onto faster.']], null,
     [['volt', 'Hey! HEY! My legs are doing a thing! I didn\'t tell them to do that!'], ['spindle', 'And a one, and a two...']], { volt: 'rattled' });
@@ -882,8 +924,8 @@
     [['maren', 'Big glowing friend. Can he swim?'], ['juko', '*SOVEREIGN eyes the water, and drifts a little higher.*']], null,
     [['maren', 'You let him do ALL the heavy lifting?'], ['juko', 'He offered.']], { juko: 'focused' });
   P('maren', 'marrow',
-    [['marrow', 'Such lovely bones. All that salt keeps them so clean.'], ['maren', 'Okay, that\'s the creepiest thing anyone\'s ever said to me.']], { maren: 'rattled' },
-    [['maren', 'You know what the sea does with bones? Grinds them into SAND.'], ['marrow', '...Oh, I like you.']], null);
+    [['marrow', 'Salt water. Wonderful for the bones.'], ['maren', '...Thanks? Was that a compliment?'], ['marrow', 'The highest I give.']], null,
+    [['maren', 'You know what the sea does with bones? Grinds them into SAND.'], ['marrow', 'Ha! Not mine, I hope.']], { maren: 'focused' });
   P('maren', 'shin',
     [['shin', '*He bows.*'], ['maren', '*She bows back. Then she splashes him.*']], null,
     [['maren', 'Doesn\'t it bother you? No power, no water, nothing?'], ['shin', 'A wave does not need to know it is water.']], { shin: 'focused' });
@@ -931,13 +973,13 @@
     [['juko', '...'], ['null', '...Is the big one looking at me? He can SEE me?']], null,
     [['juko', '*SOVEREIGN reaches out, carefully, and its hand passes right through him.*'], ['null', '...Oh.']], { null: 'rattled' });
   P('marrow', 'null',
-    [['marrow', 'No bones at all. What a terrible waste.'], ['null', 'I\'m not a waste. I\'m UNFINISHED.']], { null: 'enraged' },
-    [['marrow', 'I keep everything I take, you know. Forever.'], ['null', '...That\'s the nicest threat anyone\'s ever made me.']], { marrow: 'rattled' });
+    [['marrow', 'Hello. You look a little... unfinished.'], ['null', 'I\'m WORKING on it.']], { null: 'enraged' },
+    [['marrow', 'Whatever you\'re missing, I hope you find it.'], ['null', '...That\'s the nicest thing anyone\'s said to me all tournament.']], { null: 'focused' });
   P('null', 'shin',
     [['shin', '*He bows.*'], ['null', '*He bows too, half a second late.*']], null,
     [['shin', 'You waste movement. Every step, twice.'], ['null', 'Frame skip. I can\'t help it. ...Can I?']], { null: 'focused' });
   P('null', 'valkyan',
-    [['valkyan', 'I circle every battlefield. I have never once seen you.'], ['null', 'Look harder. I was always there.']], null,
+    [['valkyan', 'I have read every name in this bracket. I don\'t remember yours.'], ['null', 'Look harder. I was always there.']], null,
     [['valkyan', 'There. Now I see you.'], ['null', '*His outline stops flickering, just for a second.*']], { null: 'focused' });
   P('keni', 'null',
     [['keni', 'Whoa, you\'re like a mirage! Are you a mirage?'], ['null', 'I hope not. Mirages disappear when you get close.']], null,
@@ -978,14 +1020,14 @@
     [['zephra', 'Whoa. Can your big glowing friend fly?'], ['juko', '*SOVEREIGN looks up at her, and then down at Juko.*']], null,
     [['zephra', 'He can\'t follow me up here, can he? Not more than a few steps from you.'], ['juko', '...No. But I can stand under you.']], { zephra: 'rattled' });
   P('marrow', 'zephra',
-    [['marrow', 'Such light little bones. Hollow, like a bird\'s.'], ['zephra', 'Ew! EW! Get out of my bones!']], { zephra: 'rattled' },
-    [['zephra', 'Hey, bone guy! Bet you can\'t grab me from down there!'], ['marrow', 'Everybody comes down eventually, little bird.']], { zephra: 'rattled' });
+    [['zephra', 'Hey, bone guy! Bet you can\'t catch me!'], ['marrow', 'Light bones, like a bird\'s. I wouldn\'t dream of trying.']], null,
+    [['marrow', 'Do you ever land?'], ['zephra', 'Only to take off again!']], { zephra: 'focused' });
   P('shin', 'zephra',
     [['shin', '*He bows.*'], ['zephra', '*She bows back. Upside down. In mid-air.*']], null,
     [['zephra', 'Don\'t you ever want to just... fly?'], ['shin', 'The wind goes where it is pushed. I go where I choose.']], { shin: 'focused' });
   P('valkyan', 'zephra',
     [['valkyan', 'You fly without wings.'], ['zephra', 'And you fly without smiling. Pick one thing to work on!']], null,
-    [['valkyan', 'I have watched your kites from above the clouds. You fly too low.'], ['zephra', 'Then let\'s go HIGHER!']], { zephra: 'focused' });
+    [['valkyan', 'I have seen your kites from above the clouds. You fly too low.'], ['zephra', 'Then let\'s go HIGHER!']], { zephra: 'focused' });
   P('keni', 'zephra',
     [['keni', 'Hey! Hey! Can you blow the sand back OUT of my village?'], ['zephra', 'I can blow it to the other side of the world!']], null,
     [['keni', 'NOT INTO MY EYES!'], ['zephra', 'Sorry! Sorry! Wind doesn\'t really steer!']], { keni: 'enraged' });
@@ -1036,8 +1078,8 @@
     [['sumi', 'I\'ve never been able to paint him. Light won\'t sit still on paper.'], ['juko', '*SOVEREIGN holds very still, just for a moment.*']], null,
     [['juko', 'He likes your circle.'], ['sumi', 'Tell him... thank you.']], { sumi: 'focused' });
   P('marrow', 'sumi',
-    [['marrow', 'An artist! Paint my collection. All of it. Every bone.'], ['sumi', 'I don\'t have that much black.']], null,
-    [['marrow', 'Ink in your veins... I wonder what colour your bones are.'], ['sumi', '*His brush hand shakes, just slightly.*']], { sumi: 'rattled' });
+    [['marrow', 'An artist! Would you paint me some time?'], ['sumi', 'I paint from the back. You\'d have to turn round.']], null,
+    [['sumi', 'You\'ve got good bones. For drawing, I mean.'], ['marrow', 'Do you know, you\'re the first person to say so.']], { marrow: 'focused' });
   P('shin', 'sumi',
     [['shin', '*He bows.*'], ['sumi', '*He bows back. They both hold it for a long time.*']], null,
     [['sumi', 'One stroke, no wasted movement. You fight like a good brush.'], ['shin', 'And you paint like a good fist.']], { sumi: 'focused' });
@@ -1091,14 +1133,14 @@
     [['juko', '...'], ['somni', '*Snore.*']], null,
     [['juko', 'SOVEREIGN wants to know if he can tuck you in.'], ['somni', '...yes please...']], { juko: 'focused' });
   P('marrow', 'somni',
-    [['marrow', 'So still. So peaceful. You\'d make such a lovely skeleton.'], ['somni', '*In his sleep:* ...you\'re in the bad dream... I remember you...']], { marrow: 'rattled' },
-    [['marrow', 'Wake up. I want you to watch.'], ['somni', '...no.']], { marrow: 'enraged' });
+    [['marrow', 'Asleep in the middle of a tournament. I\'m almost jealous.'], ['somni', '*In his sleep:* ...shh... you\'re very tall in here...']], null,
+    [['marrow', 'Wake up, young man. You\'ll miss it.'], ['somni', '...five more minutes.']], { somni: 'focused' });
   P('shin', 'somni',
     [['shin', '*He bows.*'], ['somni', '*He bows too, and just keeps leaning, and snores.*']], null,
     [['shin', 'He moves without thought. Truly without thought.'], ['somni', '...thinking is for when you\'re awake...']], { shin: 'focused' });
   P('somni', 'valkyan',
-    [['valkyan', 'I am watching.'], ['somni', '...me too... from in here...']], null,
-    [['valkyan', 'Your eyes are closed. Yet you see me.'], ['somni', '*In his sleep:* ...you circle... and circle... and circle...']], { valkyan: 'rattled' });
+    [['valkyan', 'Wake up and fight me.'], ['somni', '...mm... in a minute...']], null,
+    [['valkyan', 'You sleep through a war cry?'], ['somni', '*In his sleep:* ...you were flying... it looked lovely...']], { valkyan: 'focused' });
   P('keni', 'somni',
     [['keni', 'Shh! Everybody shh! He\'s sleeping!'], ['somni', '*Snore.*']], null,
     [['keni', 'Hey! You can\'t sleep through my SANDSTORM!'], ['somni', '...mmh... the sandman\'s here...']], { keni: 'enraged' });
@@ -1143,14 +1185,14 @@
     [['solis', 'What a glow on your friend! Is he related to the sun?'], ['juko', '...']], null,
     [['juko', 'SOVEREIGN says your light is too bright.'], ['solis', 'Tell him I\'ll take that as a compliment!']], { juko: 'focused' });
   P('marrow', 'solis',
-    [['marrow', 'Such a warm one. I wonder how long you\'d last in the dark.'], ['solis', 'Ha! I\'ve never been in it long enough to find out!']], null,
-    [['marrow', 'Every sun sets, little gong-ringer.'], ['solis', 'And comes up again in the morning! Every time! That\'s the trick!']], { marrow: 'enraged' });
+    [['solis', 'GOOD MORNING, sir! You look like you could use a bit of sun!'], ['marrow', 'Oh, I\'m sure I could. I spend far too much time indoors.']], null,
+    [['marrow', 'Up every morning to ring a bell? That\'s dedication.'], ['solis', 'Nine hundred and ninety-nine steps of it! Great for the calves!']], null);
   P('shin', 'solis',
     [['shin', '*He bows.*'], ['solis', '*He bows back, much too low, and nearly falls over.*']], null,
     [['shin', 'You fight with your whole heart. And no plan at all.'], ['solis', 'The sun doesn\'t plan! It just comes up!']], { shin: 'focused' });
   P('solis', 'valkyan',
-    [['valkyan', 'I am watching.'], ['solis', 'So am I! From the very top of the sky! Hello up there!']], null,
-    [['valkyan', 'You will not hide from me.'], ['solis', 'Hide?! I\'ve never hidden in my life! Look how bright I am!']], { valkyan: 'rattled' });
+    [['solis', 'GOOD MORNING! You must see the sunrise first, all the way up there!'], ['valkyan', 'Every day.'], ['solis', 'LUCKY!']], null,
+    [['valkyan', 'You talk a great deal.'], ['solis', 'And you hardly talk at all! We balance out!']], { valkyan: 'focused' });
   P('keni', 'solis',
     [['keni', 'Ugh. More sun. I grew up with WAY too much sun.'], ['solis', 'Oh. Oh, I\'m sorry. That might have been me.']], { keni: 'enraged' },
     [['keni', 'Sandstorm! Let\'s see you shine through THAT!'], ['solis', 'Oh, I always get through in the end!']], { keni: 'rattled' });
@@ -1207,13 +1249,13 @@
     [['juko', '...'], ['kari', '...']], null,
     [['kari', 'Your big friend. Can he carry sheaves?'], ['juko', 'SOVEREIGN says... maybe. Later.']], { juko: 'focused' });
   P('kari', 'marrow',
-    [['marrow', 'A reaper! Oh, we\'re practically colleagues.'], ['kari', 'I cut wheat. You\'re something else.']], null,
-    [['marrow', 'Lovely tool. Imagine what it could do to a ribcage.'], ['kari', 'I don\'t imagine. I work.']], { marrow: 'rattled' });
+    [['marrow', 'A farmer! You must be up before dawn.'], ['kari', 'Before that.']], null,
+    [['kari', 'You keep looking at my sickle.'], ['marrow', 'It\'s a lovely tool. Well kept. I respect anyone who looks after their tools.']], { kari: 'focused' });
   P('kari', 'shin',
     [['shin', '*He bows.*'], ['kari', '*She tips her hat. That\'s all she\'s got.*']], null,
     [['shin', 'You don\'t waste a movement either.'], ['kari', 'Waste a swing at harvest and you\'re cutting till midnight.']], { shin: 'focused', kari: 'focused' });
   P('kari', 'valkyan',
-    [['valkyan', 'I am watching.'], ['kari', 'Crows watch too. I chase them off the field.']], { valkyan: 'enraged' },
+    [['valkyan', 'You keep looking up.'], ['kari', 'Crows. Habit. I chase them off the field.']], { valkyan: 'enraged' },
     [['valkyan', 'You cannot reach me up here.'], ['kari', '*She swings the chain twice round her head.* Can\'t I.']], { valkyan: 'rattled' });
   P('kari', 'keni',
     [['keni', 'A farmer! Hey, where I\'m from, the desert ate all the farms.'], ['kari', '...I\'m sorry. Mine just has a landlord.']], null,
@@ -1236,5 +1278,142 @@
   P('kari', 'somni',
     [['kari', 'He\'s asleep.'], ['somni', '*Snore.*'], ['kari', 'Fine. Less talking.']], { kari: 'focused' },
     [['somni', '...mmh... harvest dream... all golden...'], ['kari', 'Wake up and help, then.']], { somni: 'rattled' });
+  // ---- Reva ----
+  P('reva', 'flaris',
+    [['flaris', 'Whoa, a chainsaw! That\'s so cool!'], ['reva', 'Right?! RIGHT! Wanna see it go? Watch it go!']], null,
+    [['flaris', 'Okay, you\'re LOUDER than me. How are you louder than me?!'], ['reva', 'Two-stroke engine, baby! VRRRM!']], { flaris: 'enraged' });
+  P('reva', 'cryonyx',
+    [['reva', 'Hi! Hi. You\'re quiet. Are you always this quiet? I\'m not. I\'m Reva!'], ['cryonyx', '...']], null,
+    [['reva', 'Ice on the chain! You put ICE on my CHAIN?!'], ['cryonyx', '...Cool down.']], { reva: 'enraged' });
+  P('reva', 'volt',
+    [['volt', 'Hi! Bye! Let\'s...'], ['reva', 'GO! Yes! Finally, somebody who gets it!']], { volt: 'enraged', reva: 'enraged' },
+    [['volt', 'I\'ve got eleven deliveries after this!'], ['reva', 'I\'ve got a whole TOWN to fix after this! Move it!']], null);
+  P('reva', 'grudu',
+    [['grudu', 'You smell of pine and smoke. The forests will not thank you.'], ['reva', 'I PLANT them too! Two for every one! Mostly! It\'s a whole system!']], { reva: 'rattled' },
+    [['grudu', 'Slow down, little one. The mountain was not built in a day.'], ['reva', 'Mountains don\'t have DEADLINES!']], { reva: 'enraged' });
+  P('reva', 'echo',
+    [['echo', '...Could you turn that off? Please?'], ['reva', 'Turn it OFF? It takes nine pulls to start!']], { echo: 'enraged' },
+    [['echo', 'Your heart is racing. It\'s ALWAYS racing.'], ['reva', 'Yep! Keeps up with the saw!']], null);
+  P('reva', 'sikle',
+    [['sikle', 'A saw. Crude.'], ['reva', 'Crude gets the JOB DONE!']], { reva: 'enraged' },
+    [['sikle', 'You leave a mess wherever you cut.'], ['reva', 'That\'s called SAWDUST, and it\'s great for gardens!']], { sikle: 'focused' });
+  P('reva', 'rucket',
+    [['rucket', 'Gerald, look! She\'s got an engine too!'], ['reva', 'Who\'s Gerald? Is Gerald the rocket? Hi, Gerald!']], { rucket: 'enraged' },
+    [['rucket', 'Gerald wants to race your saw!'], ['reva', 'Gerald would LOSE!']], { rucket: 'enraged', reva: 'enraged' });
+  P('reva', 'orbit',
+    [['orbit', 'Hello! Your arm is very loud.'], ['reva', 'Thanks! I mean... was that a compliment? I\'m taking it!']], null,
+    [['orbit', 'Up you go. Gravity is optional.'], ['reva', 'Put me DOWN! I can\'t cut anything up here!']], { reva: 'rattled' });
+  P('reva', 'dimmi',
+    [['dimmi', 'Ten chips says that thing stalls before the second round.'], ['reva', 'You\'re ON! ...Wait. Don\'t say stall. Never say stall.']], { reva: 'rattled' },
+    [['dimmi', 'Hear that cough? Your engine\'s got a tell.'], ['reva', 'It does NOT have a... *cough* ...okay, it has a tell.']], { dimmi: 'focused' });
+  P('reva', 'juko',
+    [['reva', 'Hi! Sovereign, right? Cool cape! Cool... hovery... thing!'], ['juko', '*SOVEREIGN waits, arms folded.*']], null,
+    [['reva', 'Did you just STOP TIME? I lost five seconds! I can\'t spare five seconds!'], ['juko', '...Then don\'t waste the next five.']], { reva: 'enraged' });
+  P('reva', 'marrow',
+    [['marrow', 'Good evening. You\'re hunching, dear. That arm must weigh a ton.'], ['reva', 'Twenty-two pounds! With fuel! Thanks for noticing!']], null,
+    [['marrow', 'Please, stand still for one moment. I\'d like a look at that shoulder.'], ['reva', 'Still?! I don\'t DO still!']], { reva: 'enraged' });
+  P('reva', 'shin',
+    [['shin', '*He bows.*'], ['reva', '*She bows back. Fast. Then again, just to be safe.*']], null,
+    [['shin', 'Breathe. Every swing you rush, you miss.'], ['reva', 'I don\'t miss! I just hit something else!']], { shin: 'focused' });
+  P('reva', 'valkyan',
+    [['valkyan', 'A soldier\'s weapon. You keep it well.'], ['reva', 'It\'s a forestry tool! But thanks! Mostly forestry!']], null,
+    [['valkyan', 'Discipline. You have none.'], ['reva', 'I have LOADS! I just use it really fast!']], { reva: 'enraged' });
+  P('reva', 'keni',
+    [['keni', 'Let\'s kick some sand!'], ['reva', 'Sand?! In my CHAIN?! Don\'t you dare!']], { reva: 'rattled' },
+    [['keni', 'Ha! Hear that grinding? Your saw\'s full of sand!'], ['reva', 'I KNOW IT\'S FULL OF SAND!']], { reva: 'enraged', keni: 'enraged' });
+  P('reva', 'spindle',
+    [['spindle', 'Oh, careful with that, dear. Strings are ever so easy to cut.'], ['reva', 'Yep! That\'s kind of my whole thing!']], { spindle: 'rattled' },
+    [['spindle', 'Hold still, dear. I only need one little string on you.'], ['reva', '*VRRRM.* What string?']], { spindle: 'enraged' });
+  P('reva', 'maren',
+    [['maren', 'Tide\'s coming in!'], ['reva', 'No no no, no water, I JUST changed the oil!']], { reva: 'rattled' },
+    [['maren', 'You\'re fast! Race you to the wall!'], ['reva', 'You\'re ON!']], { maren: 'enraged', reva: 'enraged' });
+  P('reva', 'null',
+    [['null', 'Th-that noise is so loud. Are you going to c-cut me?'], ['reva', 'Only if you stop flickering! Hold STILL!']], null,
+    [['null', 'Y-you missed! You cut the air where I WAS!'], ['reva', 'Where you WERE?! Where ARE you?!']], { reva: 'rattled' });
+  P('reva', 'zephra',
+    [['zephra', 'Nice breeze in here!'], ['reva', 'Great for drying lumber!']], null,
+    [['zephra', 'Your sawdust is going everywhere! It\'s in my HAIR!'], ['reva', 'Shouldn\'t have blown it, then!']], { zephra: 'enraged' });
+  P('reva', 'sumi',
+    [['sumi', 'Could you hold still? I\'d like to paint you.'], ['reva', 'Paint FAST!']], null,
+    [['sumi', 'Every picture I make of you is a blur.'], ['reva', 'That\'s the accurate one!']], { sumi: 'rattled' });
+  P('reva', 'somni',
+    [['reva', 'Is he... is he asleep? In a FIGHT? How do you SLEEP?!'], ['somni', '*Snore.*']], { reva: 'enraged' },
+    [['somni', '...mmh... nice... lumberjack lullaby...'], ['reva', 'It is NOT a lullaby, it\'s an ENGINE!']], { reva: 'enraged' });
+  P('reva', 'solis',
+    [['solis', 'GOOD MORNING!'], ['reva', 'GOOD MORNING! Finally! Somebody who\'s AWAKE!']], { solis: 'enraged', reva: 'enraged' },
+    [['solis', 'Let\'s see who burns out first!'], ['reva', 'Not me! I run on two-stroke and spite!']], null);
+  P('reva', 'kari',
+    [['kari', 'Mm. You cut trees. I cut wheat.'], ['reva', 'We should team up! Lunch? After? Harvest lunch?!']], { kari: 'focused' },
+    [['kari', 'Slow down. You\'ll lose a finger.'], ['reva', 'I swapped the whole arm out! Upgrade!']], { kari: 'rattled' });
+  P('reva', 'hush',
+    [['hush', '*He mimes pulling a starter cord. Then again. Then again, harder.*'], ['reva', 'HEY! It does NOT take that many! ...Okay, sometimes it does.']], { reva: 'enraged' },
+    [['hush', '*He covers his ears, and winces.*'], ['reva', 'You can\'t even hear it, you\'re MIMING!']], { hush: 'rattled' });
+  // ---- Hush ----
+  P('hush', 'flaris',
+    [['flaris', 'Hey, why\'s he not talking? Is it a trick? Is it a TRICK?'], ['hush', '*He holds a finger to his lips. Shh.*']], { flaris: 'enraged' },
+    [['flaris', 'I\'m on FIRE and you\'re... miming a fire extinguisher. Okay. Fair.'], ['hush', '*He squeezes it. Nothing comes out. He shakes it, and tries again.*']], { flaris: 'focused' });
+  P('hush', 'cryonyx',
+    [['hush', '*He mimes shivering, and rubs his arms.*'], ['cryonyx', '...']], null,
+    [['hush', '*He knocks on the ice. Anybody home?*'], ['cryonyx', '*For a moment, the corner of his mouth moves.*']], { cryonyx: 'focused' });
+  P('hush', 'volt',
+    [['volt', 'Hi! Bye! Let\'s go!'], ['hush', '*He signs for an invisible parcel.*']], { volt: 'focused' },
+    [['volt', 'Package for you! It\'s a punch!'], ['hush', '*He opens an invisible box. It\'s empty. He looks heartbroken.*']], { hush: 'rattled' });
+  P('hush', 'grudu',
+    [['grudu', 'You speak as the mountain does. Without words.'], ['hush', '*He bows, very low.*']], null,
+    [['grudu', 'What is it you carry? I cannot see it, but I feel its weight.'], ['hush', '*He mimes a stone. A very heavy one. He hands it over.*']], { grudu: 'focused', hush: 'focused' });
+  P('hush', 'echo',
+    [['echo', 'You\'re so quiet. Thank you. Really.'], ['hush', '*He bows.*']], { echo: 'focused' },
+    [['echo', 'Wait. I can hear your wall. It\'s HUMMING.'], ['hush', '*He knocks on it. Knock knock.*']], { echo: 'rattled' });
+  P('hush', 'sikle',
+    [['sikle', 'A clown.'], ['hush', '*He mimes being stabbed through the heart, and staggers about.*']], null,
+    [['sikle', 'Your tricks won\'t stop a blade.'], ['hush', '*He mimes a wall. The blade stops.*']], { sikle: 'enraged' });
+  P('hush', 'rucket',
+    [['rucket', 'Gerald, he\'s doing a bit! Do a bit back!'], ['hush', '*He mimes lighting a fuse, and puts his fingers in his ears.*']], { rucket: 'enraged' },
+    [['rucket', 'Gerald wants to know what\'s in the box!'], ['hush', '*He lifts the lid, peeks inside, and slams it shut, terrified.*']], { rucket: 'rattled' });
+  P('hush', 'orbit',
+    [['orbit', 'Hello! I can\'t see your box, but I can feel what it weighs. How odd.'], ['hush', '*He shrugs, delighted.*']], null,
+    [['orbit', 'Up you float!'], ['hush', '*He swims through the air, breaststroke.*']], { orbit: 'focused' });
+  P('hush', 'dimmi',
+    [['dimmi', 'Poker face, huh? Mine\'s better.'], ['hush', '*He holds up an invisible card. He winks.*']], null,
+    [['dimmi', 'There\'s nothing in your hat, is there.'], ['hush', '*He pulls out an invisible rabbit, and hands it over.*']], { dimmi: 'rattled' });
+  P('hush', 'juko',
+    [['juko', '*SOVEREIGN waits, arms folded.*'], ['hush', '*He folds his arms too. They stare at each other.*']], null,
+    [['juko', 'Five seconds. Use them well.'], ['hush', '*He mimes a clock, and breaks it over his knee.*']], { juko: 'focused' });
+  P('hush', 'marrow',
+    [['marrow', 'Good evening. What lovely posture. Finally, somebody who stands up straight.'], ['hush', '*He straightens up even more, and bows.*']], null,
+    [['marrow', 'Let me look at that back of yours. It\'ll only take a moment.'], ['hush', '*He holds up an invisible sign. CLOSED.*']], { marrow: 'focused' });
+  P('hush', 'shin',
+    [['shin', '*He bows.*'], ['hush', '*He bows deeper.*']], { shin: 'focused' },
+    [['shin', '*He bows again.*'], ['hush', '*He bows deeper still. His beret touches the floor.*']], { shin: 'focused', hush: 'focused' });
+  P('hush', 'valkyan',
+    [['valkyan', 'No words? Good. A soldier who keeps his mouth shut.'], ['hush', '*He salutes. Sharply. With the wrong hand.*']], { valkyan: 'enraged' },
+    [['valkyan', 'Come up here and fight me.'], ['hush', '*He climbs an invisible ladder, and waves from the top.*']], { valkyan: 'rattled' });
+  P('hush', 'keni',
+    [['keni', 'Let\'s kick some sand!'], ['hush', '*He mimes sand in his shoe. He empties it. Then the other one.*']], null,
+    [['keni', 'Why are you holding an umbrella? It\'s a SANDstorm!'], ['hush', '*He holds it a bit higher.*']], { keni: 'enraged' });
+  P('hush', 'spindle',
+    [['spindle', 'Oh, a performer! I\'ve always wanted a mime, dear. You\'re halfway to a puppet already.'], ['hush', '*He goes limp, as if hung on strings.*']], null,
+    [['spindle', 'Strings on everyone else, dear, but you? I can\'t find a thing to tie them to.'], ['hush', '*He snips an invisible string above his own head.*']], { spindle: 'enraged' });
+  P('hush', 'maren',
+    [['maren', 'Tide\'s coming in!'], ['hush', '*He rolls up his trouser legs.*']], { maren: 'enraged' },
+    [['maren', 'You can\'t wall off the SEA!'], ['hush', '*He mimes a wall. Then a bucket. Then he starts bailing.*']], { maren: 'enraged' });
+  P('hush', 'null',
+    [['null', 'Y-you don\'t talk either? Are you glitching too?'], ['hush', '*He shakes his head, and gives a little thumbs-up.*']], { null: 'focused' },
+    [['null', 'I c-can see your box! It\'s made of the same stuff as me. N-nothing!'], ['hush', '*He holds the box out to Null. A present.*']], { null: 'focused' });
+  P('hush', 'zephra',
+    [['zephra', 'Nice breeze in here!'], ['hush', '*He leans into a wind that isn\'t blowing. Hard.*']], null,
+    [['zephra', 'Hey! THAT wind\'s mine!'], ['hush', '*He walks into her gust, getting nowhere, very slowly.*']], { zephra: 'enraged' });
+  P('hush', 'sumi',
+    [['sumi', '*He bows, and tucks a brush behind his ear.*'], ['hush', '*He sets up an invisible canvas, and offers Sumi an invisible brush.*']], { sumi: 'focused' },
+    [['sumi', 'I tried to paint your box. There\'s nothing there to paint.'], ['hush', '*He paints it for him. Badly.*']], { sumi: 'rattled' });
+  P('hush', 'somni',
+    [['somni', '*Snore.*'], ['hush', '*He tiptoes over, and slides an invisible pillow under Somni\'s head.*']], { hush: 'focused' },
+    [['somni', '...mmh... quiet one... I like you...'], ['hush', '*He holds a finger to his lips.*']], { somni: 'focused' });
+  P('hush', 'solis',
+    [['solis', 'GOOD MORNING!'], ['hush', '*He covers his ears. Then his eyes. Then both, which is tricky.*']], { hush: 'rattled' },
+    [['solis', 'Come on! Say something! Anything! One little GONG!'], ['hush', '*He strikes an invisible gong. Silence.*']], { solis: 'enraged' });
+  P('hush', 'kari',
+    [['kari', '*She tips her hat.*'], ['hush', '*He tips his beret back.*']], null,
+    [['kari', 'You\'re not even holding anything.'], ['hush', '*He mimes a sickle on a chain, swings it, and wraps himself up in it three times.*']], { kari: 'focused' });
   SL.TalkData = { fighters: F, pairs };
 })();

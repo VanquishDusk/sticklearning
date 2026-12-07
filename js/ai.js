@@ -59,6 +59,22 @@
     /** helpers for the fighters' own thinks */
     ok(i) { const f = this.f; return f.cds[i] <= 0 && f.abilityOK(i); }
     melee(len) { this.press('attack'); this.comboT = len || 0.9; this.comboPress = 0.12; this.mx = 0; }
+    /** stage terrain: step off the platform we're stood on (down + jump drops through it) */
+    dropDown(dir) { this.blockT = 0.12; this.press('down', true); this.press('jump'); this.mx = dir; this.moveT = 0.3; }
+    /** stage terrain: the foe is up on a platform (or a prop) above us, or down below ours. Go to them */
+    levels(dist, dy, dir) {
+      const f = this.f, o = f.opp;
+      if (f.def.fly || !f.onGround || !f.isFree()) return false;
+      const oStand = o.onGround || o.state === 'down' || o.state === 'getup';
+      // up: jump for it when we're close enough to land on it, and keep jumping on the way up (chaseT)
+      if (dy < -60 && dy > -460 && oStand && o.plat && f.plat !== o.plat) {
+        if (dist < 300 && f.jumps > 0 && Math.random() < 0.75) { this.press('jump'); this.mx = dir; this.moveT = 0.45; this.chaseT = 0.85; return true; }
+        if (dist >= 300) { this.mx = dir; this.moveT = 0.2; return true; }
+      }
+      // down: drop off our platform toward them
+      if (f.plat && dy > 60 && oStand && dist < 560 && Math.random() < 0.7) { this.dropDown(dir); return true; }
+      return false;
+    }
     /** jump after a foe in the air and swing when they're in reach */
     juggle(dir) { this.press('jump'); this.mx = dir; this.moveT = 0.35; this.chaseT = 0.75; }
     isSetup(i) { const ab = this.f.def.abilities[i], a = ab && ab.ai; return !!(a && (a.setup || a.stance)); }
@@ -284,7 +300,9 @@
       // get to the right spot: in reach for a meaty, just out of it to bait, or at shooting range
       const want = this.plan === 'meaty' ? this.reach - 24 : this.plan === 'bait' ? 165 : U.clamp((P.range[0] + P.range[1]) / 2, 200, 460);
       const err = dist - want;
-      if (dy < -140 && f.onGround) { this.mx = dir; }
+      if (dy < -60 && f.onGround && o.plat && f.plat !== o.plat) { this.mx = dir; if (dist < 280 && f.jumps > 0 && open < 0.7 && Math.random() < 0.5) { this.press('jump'); this.chaseT = 0.6; } }
+      else if (dy > 60 && f.plat && dist < 520 && Math.random() < 0.5) { this.dropDown(dir); return; }
+      else if (dy < -140 && f.onGround) { this.mx = dir; }
       else if (err > 35) {
         this.mx = dir;
         if (err > 320 && f.dashCd <= 0 && open > 0.4 && f.onGround) this.press('dash');
@@ -395,6 +413,8 @@
         this.moveT = 0.4;
         return;
       }
+      // on different levels of the stage: go up to them, or come down
+      if (!blind && (o.plat || f.plat) && this.levels(dist, dy, dir)) return;
       // a foe who can't defend themselves (frozen, dazed, deep in hitstun): get in there and make it count
       const helpless = o.state === 'frozen' || o.daze > 0 || (o.state === 'hurt' && o.stun - o.st > 0.22);
       if (helpless && !blind) {

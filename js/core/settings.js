@@ -2,7 +2,7 @@
 (function () {
   const SL = (window.SL = window.SL || {});
   const KEY = 'sl_settings';
-  const S = { hideIcons: false, hideCallouts: false, hideClash: false, hideTalk: false };
+  const S = { hideIcons: false, hideCallouts: false, hideClash: false, hideTalk: false, noTerrain: false };
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* ignore */ }
   SL.Settings = {
     get(k) { return !!S[k]; },

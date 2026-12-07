@@ -32,7 +32,10 @@
      */
     constructor(o) {
       this.o = o;
-      this.arena = SL.Arenas.get(o.arena);
+      // stage terrain (a Settings toggle): this match gets its own endless copy of the arena to lay platforms and props on
+      const base = SL.Arenas.get(o.arena);
+      this.terrainOn = !!SL.Terrain && SL.Terrain.enabled(o);
+      this.arena = this.terrainOn ? SL.Terrain.arena(base) : base;
       this.as = this.arena.init ? this.arena.init(this) : {};
       FX.reset();
       this.fighters = [new SL.Fighter(o.a, 0, this), new SL.Fighter(o.b, 1, this)];
@@ -54,6 +57,7 @@
       this.ents = [];
       this.hitboxes = [];
       this.cam = new SL.Camera();
+      this.terrain = this.terrainOn ? new SL.Terrain(this) : null;
       this.cam.x = W / 2;
       this.cam.y = -201 / 0.8;
       this.cam.z = 0.8;
@@ -491,6 +495,7 @@
       o.vy = Math.max(o.vy, -260);
       o.iced = o.stoned = false;
       o.kv = {};
+      if (this.terrain) this.terrain.onKill(w, o);
       this.kill = { f: w, o, m: this, t: 0, pt: 0, d: {}, def: kd, epic: this.final, bars: 0, done: false, after: 0, spin: 0, sd: U.sign(o.x - w.x) || 1 };
       this.hitstop = 0.12;
       this.impact(o.x, o.y - 60, 0.1);
@@ -506,6 +511,7 @@
       k.pt = k.t;
       k.t += dt;
       if (k.epic) k.bars = U.damp(k.bars, 1, 4, dt);
+      if (this.terrain) this.terrain.killDrops(dt);
       const done = k.def.update(k, dt, this);
       k.f.visual(dt);
       k.o.visual(dt);
@@ -634,6 +640,7 @@
         case 'ko': this.updateKO(sdt, dt); break;
       }
       if (this.talk) this.talk.update(this.phase === 'fight' ? sdt : dt);
+      if (this.terrain) this.terrain.update(sdt);
       if (this.arena.ambient) this.arena.ambient(sdt, this.cam, this.as);
       FX.update(sdt);
       this.updateCamera(dt);
@@ -856,6 +863,7 @@
       A.drawBg(ctx, cam, t, this.as);
       A.drawStage(ctx, cam, t, this.as);
       cam.world(ctx);
+      if (this.terrain) { this.terrain.draw(ctx); cam.world(ctx); }
       FX.drawDecals(ctx);
       this.drawShadows(ctx);
       if (A.reflect) this.drawReflections(ctx);

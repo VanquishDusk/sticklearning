@@ -213,7 +213,7 @@ The Grand Final finale is shown in letterbox and ends on a big **終 FINAL BLOW*
 - **Start Tournament** always has **8 fighters**: it draws 8 at random from the whole roster (there are 26 stickmen right now, seven of them unlockable) and seeds them into a random bracket, so each tournament has a different line-up. The limit is `SL.TOURNEY_SIZE` in `js/tournament.js`.
 - Before each match, choose **WATCH** to see the fight or **SKIP** to have the result decided instantly. You can also pause mid-fight (Esc, P or the ❚❚ button) and skip from there.
 - The champion's ending plays after the Grand Final and is saved to the **Endings** gallery. Not every champion is a good one, and nobody's pre-fight chatter will warn you which.
-- **Settings** has four toggles (saved in the browser): hide the **ability icons and cooldowns** under the health bars, the **move names** that pop up over fighters' heads, the **CLASH!** text, and turn **fight dialogue** off.
+- **Settings** has five toggles (saved in the browser): hide the **ability icons and cooldowns** under the health bars, the **move names** that pop up over fighters' heads, the **CLASH!** text, turn **fight dialogue** off, and turn **stage terrain** off (see below).
 - **Fighters** shows how the tournament works plus each stickman's bio, abilities and ultimate.
 
 ### Unlockable fighters
@@ -260,6 +260,16 @@ How a taunt lands depends on who hears it: hot-heads (Flaris, Volt, Rucket, Keni
 
 Every fight happens on **The Plane**: a paper world with one black line for the ground, so the fighters and their powers are what you see. Pale monoliths, slabs and posts sit on three parallax layers behind the fight, and the floor has faint perspective lines, so the stage has depth without getting busy. (Big sound attacks make the ground line itself ripple like a waveform.)
 
+### Stage terrain
+
+**STAGE TERRAIN** (on by default; switch it off in **Settings** for the classic flat stage) turns the Plane into a bigger, rougher place to fight:
+
+- **It never ends.** There are no walls: the plane runs on forever both ways and new terrain is laid out ahead of the fight as it moves. The camera keeps both fighters in shot, so a fighter running away is held at the edge of the screen like they would be at a wall.
+- **Platforms.** Floating stone slabs, stepping stones up to higher ledges, and stone gates you can stand on top of, drawn in the same pale stone as the monoliths in the background, with the black ground line along every top you can stand on. Fighters jump up through them from below and drop back down through them. The fighters use them: they climb after a foe who went up, drop down after one below, and don't swing at someone on another level they can't reach.
+- **Props that break.** Wooden crates (some stacked), stone blocks and tall pillars stand around the floor. You can stand on any of them, and blows, projectiles and fighters break them: send someone flying into one and they **CRASH!** through it (it hurts a little, and counts as the other fighter's damage), slam them down onto one and they go straight through. A broken pillar topples over and leaves a jagged stump.
+- **Barrels.** Red barrels go off with a **KABOOM!** when they're hit: everyone close by is blasted away and set alight (it counts as their opponent's hit), and the blast sets off any props and barrels next to it, so they can chain.
+- **Kills still happen on the floor.** When a finishing blow lands, whatever the fighters are standing on gives way, so every kill animation and Grand Final finale plays out on the ground as usual.
+
 When two **weapon** fighters (Cryonyx's katana, Sikle's knives, Orbit's staff) swing into each other at the same moment, they go into a **BLADE LOCK**: the camera closes in while they push and trade blows, then one breaks through (the healthier fighter is more likely to win it).
 
 ## Adding a new stickman
@@ -298,6 +308,7 @@ The tournament draw, HUD, AI, Fighters page and Endings gallery all pick up new 
 index.html            entry point (loads the scripts in order)
 js/core/              engine: math, audio synth, settings, menu input, particles, stickman skeleton, camera, painting helpers
 js/arenas.js          the stage: a plain plane with a black ground line
+js/terrain.js         stage terrain (a Settings toggle): platforms, breakable props, barrels, the endless stage
 js/fighter.js         fighter physics, states, hit reactions, statuses, projectiles
 js/attackfx.js        basic-attack effects: element shedding off swings, impacts, finisher glint, guard sparks
 js/ai.js              CPU brain that fights every match

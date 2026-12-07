@@ -693,9 +693,10 @@
         { key: 'hideCallouts', label: 'MOVE NAMES', sub: 'Ability names shown over a fighter\'s head' },
         { key: 'hideClash', label: 'CLASH TEXT', sub: '"CLASH!" when two attacks collide' },
         { key: 'hideTalk', label: 'FIGHT DIALOGUE', sub: 'Fighters talk before and during matches (what they say changes the fight)' },
+        { key: 'noTerrain', label: 'STAGE TERRAIN', sub: 'Platforms, breakable props, exploding barrels and an endless stage', words: ['ON', 'OFF'] },
       ];
     }
-    rect(i) { return { x: 290, y: 170 + i * 104, w: 700, h: 86 }; }
+    rect(i) { return { x: 290, y: 158 + i * 94, w: 700, h: 82 }; }
     flip(i) { SL.Settings.toggle(this.opts[i].key); Au().play('select'); }
     update(dt) {
       this.t += dt;
@@ -722,15 +723,16 @@
         ctx.textAlign = 'left';
         ctx.fillStyle = INK;
         ctx.font = 'italic 30px ' + UI.FONT;
-        ctx.fillText(o.label, r.x + 34, r.y + 40);
+        ctx.fillText(o.label, r.x + 34, r.y + 38);
         ctx.font = '700 15px ' + UI.FONT2;
         ctx.fillStyle = '#6b665e';
-        ctx.fillText(o.sub, r.x + 34, r.y + 66);
-        UI.slant(ctx, r.x + r.w - 150, r.y + 22, 110, 42, 10, on ? '#3fae5a' : '#c9c3b8', INK, 2.5);
+        ctx.fillText(o.sub, r.x + 34, r.y + 63);
+        UI.slant(ctx, r.x + r.w - 150, r.y + 20, 110, 42, 10, on ? '#3fae5a' : '#c9c3b8', INK, 2.5);
         ctx.textAlign = 'center';
         ctx.font = 'italic 24px ' + UI.FONT;
         ctx.fillStyle = on ? '#fff' : '#5a554d';
-        ctx.fillText(on ? 'SHOW' : 'HIDE', r.x + r.w - 95, r.y + 52);
+        const wd = o.words || ['SHOW', 'HIDE'];
+        ctx.fillText(on ? wd[0] : wd[1], r.x + r.w - 95, r.y + 50);
       }
       this.backRect = backHint(ctx);
       UI.drawMute(ctx);

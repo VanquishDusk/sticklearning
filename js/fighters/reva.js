@@ -500,8 +500,9 @@
       }
       // ...and drive them the length of the stage, grinding all the way
       if (t < 3.1) {
-        const wall = dir > 0 ? m.arena.width - 90 : 90;
-        o.x = U.damp(o.x, wall, 1.8, dt);
+        // to the wall (on an endless stage, a good long way)
+        if (d.wall === undefined) d.wall = m.arena.endless ? o.x + dir * 1000 : dir > 0 ? m.arena.width - 90 : 90;
+        o.x = U.damp(o.x, d.wall, 1.8, dt);
         o.y = 0;
         f.x = o.x - dir * 66;
         f.pose(K.grind, 30);

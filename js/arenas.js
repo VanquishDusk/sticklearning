@@ -36,6 +36,17 @@
   const FAR = (function () { const r = U.rng(11), o = []; for (let x = -2600; x < 6000; x += 140 + r() * 260) o.push([x, 40 + r() * 120, 30 + r() * 110]); return o; })();
   const MID = (function () { const r = U.rng(23), o = []; for (let x = -1800; x < 4800; x += 260 + r() * 420) o.push([x, r() < 0.3 ? 120 + r() * 60 : 30 + r() * 50, 90 + r() * 170, r() < 0.3]); return o; })();
   const NEAR = (function () { const r = U.rng(5), o = []; for (let x = -1400; x < 4400; x += 700 + r() * 600) o.push([x, 26 + r() * 22, 260 + r() * 220]); return o; })();
+  // each layer repeats every P units, so the plane can run on forever (an endless stage)
+  const FAR_P = 8600, MID_P = 6600, NEAR_P = 5800;
+  /** the part of a parallax layer (depth p) that's on screen, in that layer's own coordinates */
+  function span(cam, p) { const zp = 1 + (cam.Z - 1) * p, c = cam.x * p, h = 680 / zp; return [c - h, c + h]; }
+  /** draw the items of a repeating layer that fall in [x0, x1] */
+  function tiled(arr, P, lo, x0, x1, fn) {
+    for (let k = Math.floor((x0 - lo - P) / P); k <= Math.ceil((x1 - lo) / P); k++) {
+      const off = k * P;
+      for (const m of arr) { const x = m[0] + off; if (x + m[1] + 30 >= x0 && x - 30 <= x1) fn(m, x); }
+    }
+  }
   Arenas.add({
     id: 'plane',
     name: 'The Plane',
@@ -59,51 +70,56 @@
       // far away: a pale horizon with flat monoliths standing on it
       cam.layer(ctx, 0.12);
       const hz = ly(470, 0.12);
+      let sp = span(cam, 0.12);
       ctx.fillStyle = '#ebe6dd';
-      for (const m of FAR) ctx.fillRect(m[0], hz - m[2], m[1], m[2]);
+      tiled(FAR, FAR_P, -2600, sp[0], sp[1], (m, x) => ctx.fillRect(x, hz - m[2], m[1], m[2]));
       ctx.fillStyle = '#d9d3c8';
-      ctx.fillRect(-3000, hz - 1, 9000, 2);
+      ctx.fillRect(sp[0] - 100, hz - 1, sp[1] - sp[0] + 200, 2);
       // middle distance: thin slabs and a few gates, drawn in light line art
       cam.layer(ctx, 0.38);
       const my = ly(522, 0.38);
       ctx.lineJoin = 'round';
-      for (const m of MID) {
+      sp = span(cam, 0.38);
+      tiled(MID, MID_P, -1800, sp[0], sp[1], (m, x) => {
         ctx.beginPath();
-        if (m[3]) { ctx.rect(m[0], my - m[2], 14, m[2]); ctx.rect(m[0] + m[1] - 14, my - m[2], 14, m[2]); ctx.rect(m[0] - 12, my - m[2] - 14, m[1] + 24, 14); }
-        else ctx.rect(m[0], my - m[2], m[1], m[2]);
+        if (m[3]) { ctx.rect(x, my - m[2], 14, m[2]); ctx.rect(x + m[1] - 14, my - m[2], 14, m[2]); ctx.rect(x - 12, my - m[2] - 14, m[1] + 24, 14); }
+        else ctx.rect(x, my - m[2], m[1], m[2]);
         ctx.fillStyle = '#e6e1d8'; ctx.fill();
         ctx.strokeStyle = '#cfc8bc'; ctx.lineWidth = 2; ctx.stroke();
-      }
+      });
       ctx.fillStyle = '#d5cfc4';
-      ctx.fillRect(-3000, my - 1, 9000, 2);
+      ctx.fillRect(sp[0] - 100, my - 1, sp[1] - sp[0] + 200, 2);
       // near: a couple of tall dark-outlined posts just behind the fight
       cam.layer(ctx, 0.7);
       const ny = ly(548, 0.7);
-      for (const m of NEAR) {
+      sp = span(cam, 0.7);
+      tiled(NEAR, NEAR_P, -1400, sp[0], sp[1], (m, x) => {
         ctx.beginPath();
-        ctx.rect(m[0], ny - m[2], m[1], m[2]);
+        ctx.rect(x, ny - m[2], m[1], m[2]);
         ctx.fillStyle = '#e1dbd0'; ctx.fill();
         ctx.strokeStyle = '#b9b2a6'; ctx.lineWidth = 2.5; ctx.stroke();
-      }
+      });
     },
     drawStage(ctx, cam, t, st) {
       cam.world(ctx);
       const W = this.width, wv = st && st.wave;
+      // only the stretch of floor that's on screen (the stage may be endless)
+      const v = cam.view(), L = Math.max(-2000, v.x0 - 300), R = Math.min(W + 2000, v.x1 + 300);
       // the floor in front of the line, with perspective lines running toward the viewer
       ctx.fillStyle = '#efeae2';
-      ctx.fillRect(-2000, 0, W + 4000, 1400);
+      ctx.fillRect(L, 0, R - L, 1400);
       ctx.strokeStyle = '#ddd6ca';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      for (let x = -1800; x <= W + 1800; x += 160) {
+      for (let x = Math.max(-1800, Math.floor((L - 300) / 160) * 160); x <= Math.min(W + 1800, R + 300); x += 160) {
         ctx.moveTo(x, 2);
         ctx.lineTo(x + (x - cam.x) * 1.8, 900);
       }
-      for (const y of [26, 70, 140, 250, 420]) { ctx.moveTo(-2000, y); ctx.lineTo(W + 2000, y); }
+      for (const y of [26, 70, 140, 250, 420]) { ctx.moveTo(L, y); ctx.lineTo(R, y); }
       ctx.stroke();
       if (!wv || wv.amp < 0.5) {
         ctx.fillStyle = INK;
-        ctx.fillRect(-2000, -1.5, W + 4000, 4);
+        ctx.fillRect(L, -1.5, R - L, 4);
         return;
       }
       // a sound wave running through the ground: the line itself ripples out from wv.x
@@ -111,10 +127,11 @@
       ctx.lineWidth = 4;
       ctx.lineJoin = 'round';
       ctx.beginPath();
-      for (let x = -2000; x <= W + 2000; x += 12) {
+      const x0 = Math.floor(L / 12) * 12;
+      for (let x = x0; x <= R; x += 12) {
         const d = Math.abs(x - wv.x), env = Math.exp(-d / (wv.len || 700));
         const y = Math.sin(d * 0.045 - wv.ph) * wv.amp * env;
-        if (x === -2000) ctx.moveTo(x, y + 0.5); else ctx.lineTo(x, y + 0.5);
+        if (x === x0) ctx.moveTo(x, y + 0.5); else ctx.lineTo(x, y + 0.5);
       }
       ctx.stroke();
     },

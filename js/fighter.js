@@ -690,12 +690,14 @@
         this.vy = 0;
         this.onLand(vyb);
       } else if (this.onGround) {
-        if (this.plat && (this.x < this.plat.x - 12 || this.x > this.plat.x + this.plat.w + 12)) {
+        // (an ultimate or a kill that put them somewhere else lets go of the platform)
+        if (this.plat && Math.abs(this.y - this.plat.y) > 6) this.plat = null;
+        if (this.plat && (this.plat.gone || this.x < this.plat.x - 12 || this.x > this.plat.x + this.plat.w + 12)) {
           this.onGround = false;
           this.plat = null;
           if (this.isFree()) this.setState('air');
         }
-        if (!this.plat) this.y = 0;
+        if (!this.plat && this.onGround) this.y = 0;
       }
       const L = 26, R = A.width - 26;
       if (this.x < L || this.x > R) {
@@ -711,6 +713,8 @@
     }
 
     onLand(vy) {
+      // stage terrain: slammed down onto a crate hard enough, they go straight through it
+      if (this.plat && this.plat.prop && this.m.terrain && this.m.terrain.landed(this, vy)) return;
       this.jumps = this.maxJumps;
       this.airDashes = (this.def.dash && this.def.dash.air) || 1;
       this.flipT = 0;

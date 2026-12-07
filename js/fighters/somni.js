@@ -555,6 +555,8 @@
       hint: 'Pause a match you\'re watching and leave it paused for 10 seconds. Somebody in the stands takes the chance for a nap.',
       // a watched match that sat on the pause menu for 10 seconds or more in all
       when: (ev) => ev.type === 'match' && ev.paused >= 10,
+      // ...and he turns up the moment the 10 seconds are up
+      live: (m) => m.pausedT >= 10,
     },
     style: DAY_STYLE,
     colors: { main: LILAC, light: '#efe4fa', dark: '#3f2c52' },

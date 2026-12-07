@@ -522,6 +522,8 @@
     unlock: {
       hint: 'Watch a match where somebody lands a combo of 25 hits or more. Something that fast is bound to blow in from the stands.',
       when: (ev) => ev.type === 'match' && ev.combo >= 25,
+      // the instant the 25th hit lands
+      live: (m) => m.fighters.some((f) => f.combo >= 25 || f.maxCombo >= 25),
     },
     style: { color: MINT, colorBack: MINT_B, glowRGB: GUST, width: 6 },
     colors: { main: MINT, light: '#dcf5e8', dark: '#24583f' },

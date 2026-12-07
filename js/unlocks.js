@@ -16,8 +16,11 @@
      { type: 'tourney', champion, runnerUp, entrants, matches }
    and the saved lifetime stats ({ tourneys, titles: {id: n}, wins: {id: n}, beats: {'a>b': n} }).
 
-   Unlocks earned during a tournament are only handed out when it finishes, and only if every match was
-   watched: skipping a single match (from the bracket or the pause menu) forfeits them all for that run. */
+   An unlock can also have live: (match) => true/false, checked every frame of a watched match: it is
+   handed out the instant it comes true (a banner says so mid-fight).
+   Match conditions are handed out as soon as that match ends; tournament and lifetime ones when the
+   tournament finishes. Once a match in a tournament has been skipped (from the bracket or the pause
+   menu), nothing more can be earned for the rest of that run. */
 (function () {
   'use strict';
   const SL = window.SL;
@@ -47,7 +50,7 @@
 
     // ---------------- one tournament run ----------------
     /** start tracking a tournament */
-    begin(T) { T.run = { clean: true, pending: [], matches: [] }; },
+    begin(T) { T.run = { clean: true, pending: [], matches: [], fresh: [] }; },
     /** a match was skipped: nothing can be earned for the rest of this tournament */
     taint(T) {
       if (!T.run) this.begin(T);
@@ -63,6 +66,39 @@
       e.perfect = e.hp >= 0.999;
       T.run.matches.push(e);
       this.check(e, this.stats(), T.run.pending);
+      this.award(T);
+    },
+    /** hand out everything earned so far, straight away */
+    award(T) {
+      const run = T.run;
+      for (const d of run.pending) if (!this.has(d.id)) { this.give(d.id); run.fresh.push(d); }
+      run.pending.length = 0;
+    },
+    /** during a watched match: any live condition that just came true is unlocked on the spot. Returns those */
+    live(T, m) {
+      if (!T.run) this.begin(T);
+      if (!T.run.clean) return [];
+      if (!m._liveU) m._liveU = this.locked().filter((d) => typeof d.unlock.live === 'function');
+      if (!m._liveU.length) return [];
+      const got = [];
+      for (const d of m._liveU.slice()) {
+        let ok = false;
+        try { ok = !!d.unlock.live(m); } catch (e) { ok = false; }
+        if (!ok) continue;
+        m._liveU.splice(m._liveU.indexOf(d), 1);
+        if (this.has(d.id)) continue;
+        this.give(d.id);
+        T.run.fresh.push(d);
+        got.push(d);
+      }
+      return got;
+    },
+    /** the fighters unlocked since last asked (they get their NEW CHALLENGER! reveal) */
+    takeFresh(T) {
+      if (!T.run || !T.run.fresh) return [];
+      const a = T.run.fresh.slice();
+      T.run.fresh.length = 0;
+      return a;
     },
     /**
      * the tournament is over: if it was clean, record the stats and hand out everything earned.

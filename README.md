@@ -218,7 +218,7 @@ The Grand Final finale is shown in letterbox and ends on a big **終 FINAL BLOW*
 
 ### Unlockable fighters
 
-Some fighters start **locked**. They aren't drawn into tournaments, and on the Fighters page they appear as an ink silhouette (a **? ? ?** tab) with a hint for how to earn them: things like *X wins a tournament*, *X beats Y*, or *X and Y meet in the Grand Final*. When a tournament ends, every fighter it earned gets a **NEW CHALLENGER!** reveal after the champion's ending. From then on they enter tournaments like everyone else (the unlock is saved in the browser).
+Some fighters start **locked**. They aren't drawn into tournaments, and on the Fighters page they appear as an ink silhouette (a **? ? ?** tab) with a hint for how to earn them: things like *X wins a tournament*, *X beats Y*, or *X and Y meet in the Grand Final*. Fighters unlock **as soon as you earn them**: the ones earned by something that happens mid-fight (Somni, Zephra) unlock the instant it happens, with a **NEW CHALLENGER!** banner on screen; the ones earned by how a match ends unlock when that match ends; and the ones earned over whole tournaments unlock when the tournament ends. Each one gets a full **NEW CHALLENGER!** reveal straight after the match (or after the champion's ending). From then on they enter tournaments like everyone else (the unlock is saved in the browser).
 
 There are seven so far:
 
@@ -230,7 +230,7 @@ There are seven so far:
 - **SOMNI**, the sleepwalker, who dozes off whenever things go quiet: **pause** a match you're watching and leave it paused for **10 seconds**.
 - **HUSH**, the street mime, who has been sitting in the stands all along without making a sound: watch a Grand Final with the sound off (M mutes).
 
-**Skipping forfeits unlocks.** Skipping any match in a tournament, from the bracket or from the pause menu, stamps that match with a small red cancel mark on the bracket. Nothing can be unlocked for the rest of that tournament, and its results don't count towards lifetime stats (titles won, wins, and so on). The SKIP button warns you before the first skip. Quitting a tournament also throws away anything it would have unlocked.
+**Skipping forfeits unlocks.** Skipping any match in a tournament, from the bracket or from the pause menu, stamps that match with a small red cancel mark on the bracket. Nothing more can be unlocked for the rest of that tournament (anything already unlocked stays unlocked), and its results don't count towards lifetime stats (titles won, wins, and so on). The SKIP button warns you before the first skip. Quitting a tournament also throws away anything it would have unlocked.
 
 **Basic attacks** all share one look: each swing leaves a smooth smear (ink rim, the fighter's colour and a hot white core) that tapers to a point. While the limb or blade moves fast it sheds a bit of its element: flames, frost glints, crackling arcs, pebbles, sound rings, gold motes, sand, ink flecks, crimson petals, wind streaks, drops of wet ink or little dream stars. A blow that lands bursts out along the direction it sends the foe, with a shock crescent and speed streaks. The last hit of a string glints as it winds up and lands with a bigger wave and a ring of ink speed lines. A blow caught on a guard flashes a shield arc in the defender's colour.
 

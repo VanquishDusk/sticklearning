@@ -599,6 +599,7 @@
       const I = SL.Input;
       UI.muteClick();
       if (this.phase === 'result') { this.updateResult(dt); return; }
+      this.updateUnlocks(dt);
       if (this.paused) { this.pausedT += Math.min(dt, 0.25); this.updatePause(dt); return; }
       const pauseTap = I.mouse.clicked && Math.hypot(I.mouse.x - 640, I.mouse.y - 134) < 26;
       if ((I.hit('pause') || pauseTap) && this.phase !== 'intro') {
@@ -755,6 +756,39 @@
       this.ended = true;
       if (this.o.onEnd) this.o.onEnd({ winner: this.winner ? this.winner.def : null, loser: this.loser ? this.loser.def : null, action, match: this });
     }
+    /** tournament matches: an unlock whose moment just happened is handed out now, with a banner */
+    updateUnlocks(dt) {
+      const ub = this.unlockBanners || (this.unlockBanners = []);
+      for (const b of ub) b.t += dt;
+      while (ub.length && ub[0].t > 4.2) ub.shift();
+      const T = this.o.tour;
+      if (!T || !SL.Unlocks || this.phase === 'result') return;
+      for (const d of SL.Unlocks.live(T, this)) {
+        ub.push({ d, t: -0.6 * ub.length });
+        Au().play('ultStart');
+      }
+    }
+    drawUnlocks(ctx) {
+      const ub = this.unlockBanners;
+      if (!ub || !ub.length) return;
+      const b = ub[0];
+      if (b.t < 0) return;
+      const d = b.d, t = b.t;
+      const k = t < 0.35 ? U.ease.outBack(t / 0.35) : t > 3.8 ? Math.max(0, 1 - (t - 3.8) / 0.4) : 1;
+      this.cam.screen(ctx);
+      ctx.save();
+      ctx.translate(640, 230);
+      ctx.scale(k, k);
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(-330, -62); ctx.lineTo(345, -62); ctx.lineTo(330, 70); ctx.lineTo(-345, 70); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      UI.title(ctx, 'NEW CHALLENGER!', 0, -14, 52, { color: '#d9362b' });
+      UI.title(ctx, d.name + ' UNLOCKED', 0, 46, 36, { color: d.colors.main });
+      ctx.restore();
+    }
     updatePause(dt) {
       const I = SL.Input;
       if (I.hit('pause') || I.hit('back')) { this.paused = false; return; }
@@ -894,6 +928,7 @@
       if ((this.phase === 'fight' || this.phase === 'ult') && !this.paused) this.drawPauseBtn(ctx);
       if (this.phase === 'result') this.drawResult(ctx);
       if (this.paused) this.drawPause(ctx);
+      this.drawUnlocks(ctx);
       UI.drawMute(ctx);
     }
     prio(f) {

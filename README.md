@@ -227,7 +227,7 @@ There are seven so far:
 - **NULL**, the ninth seed, who lives in the gaps of the scoreboard: watch a match that's won by a hair, with the winner left on 3% health or less.
 - **ZEPHRA**, the kite-maker from Highreach, who only drops in when something fast blows through the stands: watch a match that's over almost before it starts, won with 72 or more still on the clock.
 - **SUMI**, the painter from the cheap seats, who has painted every tournament you've watched: watch three tournaments all the way through.
-- **SOMNI**, the sleepwalker: watch a match so long the crowd nods off, one that goes all the way to **TIME!** before anybody's knocked out.
+- **SOMNI**, the sleepwalker: watch a long, drawn-out match, one that's still going with **30 seconds or less on the clock** when it ends.
 - **HUSH**, the street mime, who has been sitting in the stands all along without making a sound: watch a Grand Final with the sound off (M mutes).
 
 **Skipping forfeits unlocks.** Skipping any match in a tournament, from the bracket or from the pause menu, stamps that match with a small red cancel mark on the bracket. Nothing can be unlocked for the rest of that tournament, and its results don't count towards lifetime stats (titles won, wins, and so on). The SKIP button warns you before the first skip. Quitting a tournament also throws away anything it would have unlocked.
@@ -267,7 +267,6 @@ Every fight happens on **The Plane**: a paper world with one black line for the 
 - **It never ends.** There are no walls: the plane runs on forever both ways and new terrain is laid out ahead of the fight as it moves. The camera keeps both fighters in shot, so a fighter running away is held at the edge of the screen like they would be at a wall.
 - **Platforms.** Floating stone slabs, stepping stones up to higher ledges, and stone gates you can stand on top of, drawn in the same pale stone as the monoliths in the background, with the black ground line along every top you can stand on. Fighters jump up through them from below and drop back down through them. The fighters use them: they climb after a foe who went up, drop down after one below, and don't swing at someone on another level they can't reach.
 - **Props that break.** Wooden crates (some stacked), stone blocks and tall pillars stand around the floor. You can stand on any of them, and blows, projectiles and fighters break them: send someone flying into one and they **CRASH!** through it (it hurts a little, and counts as the other fighter's damage), slam them down onto one and they go straight through. A broken pillar topples over and leaves a jagged stump.
-- **Barrels.** Red barrels go off with a **KABOOM!** when they're hit: everyone close by is blasted away and set alight (it counts as their opponent's hit), and the blast sets off any props and barrels next to it, so they can chain.
 - **Kills still happen on the floor.** When a finishing blow lands, whatever the fighters are standing on gives way, so every kill animation and Grand Final finale plays out on the ground as usual.
 
 When two **weapon** fighters (Cryonyx's katana, Sikle's knives, Orbit's staff) swing into each other at the same moment, they go into a **BLADE LOCK**: the camera closes in while they push and trade blows, then one breaks through (the healthier fighter is more likely to win it).
@@ -308,7 +307,7 @@ The tournament draw, HUD, AI, Fighters page and Endings gallery all pick up new 
 index.html            entry point (loads the scripts in order)
 js/core/              engine: math, audio synth, settings, menu input, particles, stickman skeleton, camera, painting helpers
 js/arenas.js          the stage: a plain plane with a black ground line
-js/terrain.js         stage terrain (a Settings toggle): platforms, breakable props, barrels, the endless stage
+js/terrain.js         stage terrain (a Settings toggle): platforms, breakable props, the endless stage
 js/fighter.js         fighter physics, states, hit reactions, statuses, projectiles
 js/attackfx.js        basic-attack effects: element shedding off swings, impacts, finisher glint, guard sparks
 js/ai.js              CPU brain that fights every match

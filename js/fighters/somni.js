@@ -552,8 +552,9 @@
     trailRGB: DREAM,
     bio: 'Fast asleep, and has been for the whole tournament. In a very nice dream he is fighting for the Heart of Legends, and his body, unfortunately for everyone else, is doing it for real. Nobody has the heart to wake him.',
     unlock: {
-      hint: 'Watch a match so long the whole crowd nods off: one that goes all the way to TIME! Somebody in the stands fell asleep hours ago.',
-      when: (ev) => ev.type === 'match' && !!ev.timeout,
+      hint: 'Watch a long, drawn-out match: one that\'s still going with 30 seconds or less on the clock. Somebody in the stands has been asleep since the opening bell.',
+      // a watched match that ends with 30 or fewer seconds left on the clock (or goes to TIME!)
+      when: (ev) => ev.type === 'match' && ev.time > 0 && (!!ev.timeout || ev.clock <= 30),
     },
     style: DAY_STYLE,
     colors: { main: LILAC, light: '#efe4fa', dark: '#3f2c52' },

@@ -26,12 +26,10 @@
     bigcrate: { w: 88, h: 80, hp: 75, mat: 'wood', top: true },
     block: { w: 74, h: 50, hp: 85, mat: 'stone', top: true },
     pillar: { w: 44, h: 210, hp: 130, mat: 'stone', top: true, cap: 64 },
-    barrel: { w: 44, h: 58, hp: 22, mat: 'barrel', top: false },
   };
   const MAT = {
     wood: { fill: ['#e3d3b2', '#cdb78c'], snd: 'crunch' },
     stone: { fill: [STONE, STONE_D], snd: 'crumble' },
-    barrel: { fill: ['#c8473a', '#8f2f27'], snd: 'boom' },
   };
 
   /** every bit of terrain shares one id counter (hit memory is kept per id) */
@@ -60,9 +58,8 @@
       this.posts = [];   // gate posts (scenery)
       this.falls = [];   // pillar tops toppling over
       this.drops = [];   // fighters falling after a kill broke the platform under them
-      this.boomQ = [];   // explosions waiting to go off (chain reactions)
       this.stubs = [];   // what's left of a broken pillar
-      this.stats = { broken: 0, crashes: 0, booms: 0, landings: 0 };
+      this.stats = { broken: 0, crashes: 0, landings: 0 };
       this.ensure(this.cx - 2800, this.cx + 2800);
     }
 
@@ -102,7 +99,7 @@
         const b = this.prop('bigcrate', cx - 640);
         this.prop('crate', cx - 640 + R(-8, 8), b);
         this.prop('pillar', cx + 610);
-        this.prop('barrel', cx + 690);
+        this.prop('block', cx + 700);
         return;
       }
       // props go down left to right with a gap between them
@@ -125,13 +122,13 @@
         this.slab(x1, y1, w1);
         const w2 = R(170, 220), x2 = x1 + w1 + R(90, 170), y2 = y1 - R(130, 150);
         if (x2 + w2 < X0 + CH - 40) this.slab(x2, y2, w2);
-        ground(['crate', 'block', 'barrel', 'bigcrate'], 2);
+        ground(['crate', 'block', 'bigcrate'], 2);
       } else if (lay < 0.42) {
         // a stone gate you can stand on top of
         const w = R(250, 320), x = X0 + R(360, 760);
         this.slab(x, R(-182, -165), w, 'gate');
         px = X0 + R(60, 140);
-        ground(['barrel', 'crate'], 1);
+        ground(['block', 'crate'], 1);
         px = x + w + R(90, 180);
         ground(['crate', 'bigcrate', 'block'], 1);
       } else if (lay < 0.6) {
@@ -140,17 +137,17 @@
         ground(['pillar'], 1);
         this.slab(px - R(40, 90), R(-180, -160), R(200, 240));
         px += R(260, 340);
-        ground(['block', 'barrel', 'crate'], 1);
+        ground(['block', 'crate'], 1);
       } else if (lay < 0.82) {
         // a yard full of things to break, with one slab overhead
-        ground(['crate', 'bigcrate', 'barrel', 'block', 'crate'], 3);
+        ground(['crate', 'bigcrate', 'block', 'crate'], 3);
         this.slab(X0 + R(380, 720), R(-185, -160), R(220, 270));
       } else {
         // a high ledge over a low one
         const x1 = X0 + R(200, 400), w1 = R(240, 300);
         this.slab(x1, R(-176, -160), w1);
         this.slab(x1 + R(40, 140), R(-330, -300), R(170, 210));
-        ground(['crate', 'barrel'], 2);
+        ground(['crate', 'block'], 2);
       }
     }
 
@@ -164,7 +161,7 @@
       const top = p.y - p.h, col = MAT[p.K.mat].fill;
       for (let i = 0; i < 3; i++) FX.add({ type: 'rock', x: p.x + U.rand(-p.w / 2, p.w / 2), y: top + U.rand(0, p.h), vx: p.kick * U.rand(60, 260), vy: U.rand(-420, -160), ay: 2000, life: U.rand(0.4, 0.7), size: U.rand(3, 5), rot: Math.random() * 6, vr: U.rand(-10, 10), add: false, floor: 0, fill: col[i % 2], color: '28,27,31', layer: 1 });
       if (p.hp <= 0) this.breakProp(p, src, p.kick);
-      else Au().play(p.K.mat === 'wood' ? 'thunk' : p.K.mat === 'barrel' ? 'clang' : 'clack', 0.35);
+      else Au().play(p.K.mat === 'wood' ? 'thunk' : 'clack', 0.35);
     }
     breakProp(p, src, dir) {
       if (p.gone) return;
@@ -175,9 +172,7 @@
       if (p.above) { p.above.on = null; p.above.falling = true; p.above.vy = 0; }
       if (p.on) p.on.above = null;
       dir = dir || 1;
-      if (p.K.mat === 'barrel') {
-        this.boomQ.push({ x: p.x, y: p.y - p.h / 2, t: 0.04, src });
-      } else {
+      {
         const n = p.kind === 'pillar' ? 18 : p.kind === 'bigcrate' ? 16 : 11;
         for (let i = 0; i < n; i++) {
           const wood = p.K.mat === 'wood';
@@ -215,36 +210,6 @@
       const k = this.slabs.indexOf(pl);
       if (k >= 0) this.slabs.splice(k, 1);
     }
-    boom(b) {
-      const m = this.m, x = b.x, y = b.y;
-      this.stats.booms++;
-      FX.fireBurst(x, y, 28, 640, 1.5);
-      FX.ring(x, y, { r0: 20, r1: 210, life: 0.4, color: '255,214,140', w: 10 });
-      FX.ring(x, 0, { r0: 10, r1: 170, life: 0.35, color: '255,255,255', w: 6, flat: 0.3 });
-      for (let i = 0; i < 12; i++) FX.add({ type: 'smoke', x: x + U.rand(-40, 40), y: y + U.rand(-30, 30), vx: U.rand(-200, 200), vy: U.rand(-260, -40), drag: 1.6, life: U.rand(0.9, 1.6), size: 18, size1: 60, color: '70,62,60', add: false, alpha: 0.6, layer: 0 });
-      for (let i = 0; i < 10; i++) FX.add({ type: 'rock', x, y, vx: U.rand(-520, 520), vy: U.rand(-900, -300), ay: 2100, life: U.rand(0.8, 1.3), size: U.rand(4, 8), rot: Math.random() * 6, vr: U.rand(-14, 14), add: false, floor: 0, fill: i % 2 ? '#c8473a' : '#8f2f27', color: '28,27,31', layer: 1 });
-      FX.decal(x, 0, 90, 'scorch', 10);
-      m.cam.shake(18);
-      m.flash('255,214,160', 0.35);
-      m.hitstop = Math.max(m.hitstop, 0.06);
-      Au().play('boom', 1.1);
-      this.say(x, y - 130, 'KABOOM!', '#ffd07a', 36, 2);
-      // whoever's caught in it gets blown away (the blast counts as their opponent's hit)
-      if (m.phase === 'fight') {
-        for (const f of m.fighters) {
-          const c = f.center(), d = Math.hypot(c.x - x, c.y - y);
-          if (d > 190 || f.hp <= 0 || f.state === 'ko') continue;
-          f.takeHit({ dmg: 46, kb: [560, -700], launch: true, stun: 0.6, kbDir: U.sign(f.x - x) || 1, element: 'fire', burn: 1.2, x, y, unblockable: d < 90, guardBreak: true, clash: false }, m.opp(f), c.x, c.y);
-        }
-      }
-      // and it sets off whatever's next to it
-      for (const p of this.props.slice()) {
-        const d = Math.abs(p.x - x);
-        if (d < 170 + p.w / 2 && p.y - p.h < y + 60) this.damage(p, 70, b.src, x);
-      }
-      for (const pl of this.slabs.slice()) if (x > pl.x - 60 && x < pl.x + pl.w + 60 && Math.abs(pl.y - y) < 90) this.breakSlab(pl);
-    }
-
     // ---------------- the fight touching the terrain ----------------
     update(dt) {
       const m = this.m, A = this.A;
@@ -253,12 +218,6 @@
       let x0 = v.x0, x1 = v.x1;
       for (const f of m.fighters) { x0 = Math.min(x0, f.x); x1 = Math.max(x1, f.x); }
       this.ensure(x0 - 1600, x1 + 1600);
-      // explosions
-      for (let i = this.boomQ.length - 1; i >= 0; i--) {
-        const b = this.boomQ[i];
-        b.t -= dt;
-        if (b.t <= 0) { this.boomQ.splice(i, 1); this.boom(b); }
-      }
       // props: wobble, and anything whose support went falls
       for (const p of this.props) {
         p.shake = Math.max(0, p.shake - dt);
@@ -335,13 +294,11 @@
         }
       }
     }
-    /** a big comic word over the action (one at a time: a chain of blasts reads as one KABOOM) */
-    say(x, y, word, col, size, prio) {
+    /** a big comic word over the action (one at a time, so two crashes together read as one) */
+    say(x, y, word, col, size) {
       const m = this.m;
-      prio = prio || 1;
-      if (SL.Settings.get('hideClash') || (m.t - (this.sayT || -9) < 0.35 && prio <= this.sayP)) return;
+      if (SL.Settings.get('hideClash') || m.t - (this.sayT || -9) < 0.35) return;
       this.sayT = m.t;
-      this.sayP = prio;
       FX.text(x, y, word, col, size);
     }
     /** no walls, but the camera can only take in so much: past LEASH apart, whoever's getting away is held, like the edge of the screen */
@@ -360,8 +317,7 @@
       const m = this.m;
       this.stats.crashes++;
       const dir = U.sign(f.vx) || 1;
-      if (p.K.mat === 'barrel') this.breakProp(p, m.opp(f), dir);
-      else { p.hp -= p.kind === 'pillar' ? 90 : 999; p.kick = dir; p.shake = 0.25; if (p.hp <= 0) this.breakProp(p, m.opp(f), dir); }
+      { p.hp -= p.kind === 'pillar' ? 90 : 999; p.kick = dir; p.shake = 0.25; if (p.hp <= 0) this.breakProp(p, m.opp(f), dir); }
       f.vx *= 0.6;
       f.vy = Math.min(f.vy, -240);
       if (f.hp > 0 && f.state !== 'ko') f.takeHit({ dmg: Math.max(6, Math.round(f.maxHp * 0.012)), chip: true }, m.opp(f), f.x, f.y - 60);
@@ -498,30 +454,9 @@
           ctx.strokeRect(L - 6, p.y - 10, W + 12, 10);
           break;
         }
-        case 'barrel': {
-          ctx.fillStyle = '#c8473a';
-          ctx.beginPath();
-          ctx.moveTo(L + 4, T); ctx.lineTo(L + W - 4, T);
-          ctx.quadraticCurveTo(L + W + 4, T + H / 2, L + W - 4, T + H);
-          ctx.lineTo(L + 4, T + H);
-          ctx.quadraticCurveTo(L - 4, T + H / 2, L + 4, T);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = 'rgba(255,255,255,0.18)';
-          ctx.fillRect(L + 8, T + 4, 6, H - 8);
-          ctx.stroke();
-          ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(L + 1, T + H * 0.22); ctx.lineTo(L + W - 1, T + H * 0.22); ctx.moveTo(L + 1, T + H * 0.78); ctx.lineTo(L + W - 1, T + H * 0.78); ctx.stroke();
-          // a warning diamond
-          const cx = p.x + sh, cy = T + H / 2;
-          ctx.fillStyle = '#f7f5f0'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(cx, cy - 9); ctx.lineTo(cx + 9, cy); ctx.lineTo(cx, cy + 9); ctx.lineTo(cx - 9, cy); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = INK; ctx.fillRect(cx - 1.2, cy - 5, 2.4, 6); ctx.fillRect(cx - 1.2, cy + 2.5, 2.4, 2.4);
-          break;
-        }
       }
       // cracks as it takes a beating
-      if (dmg > 0.3 && p.kind !== 'barrel') {
+      if (dmg > 0.3) {
         ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
         const r = U.rng((p.seed * 1000) | 0);
         const n = dmg > 0.65 ? 3 : 1;

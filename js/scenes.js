@@ -693,7 +693,7 @@
         { key: 'hideCallouts', label: 'MOVE NAMES', sub: 'Ability names shown over a fighter\'s head' },
         { key: 'hideClash', label: 'CLASH TEXT', sub: '"CLASH!" when two attacks collide' },
         { key: 'hideTalk', label: 'FIGHT DIALOGUE', sub: 'Fighters talk before and during matches (what they say changes the fight)' },
-        { key: 'noTerrain', label: 'STAGE TERRAIN', sub: 'Platforms, breakable props, exploding barrels and an endless stage', words: ['ON', 'OFF'] },
+        { key: 'noTerrain', label: 'STAGE TERRAIN', sub: 'Platforms, props that break, and an endless stage with no walls', words: ['ON', 'OFF'] },
       ];
     }
     rect(i) { return { x: 290, y: 158 + i * 94, w: 700, h: 82 }; }

@@ -3102,4 +3102,388 @@
       },
     },
   };
+  // =====================================================================
+  // ROBYN — pinned to the wall / the trick shot to end all trick shots
+  // =====================================================================
+  const PINNED = P(0.05, 0.55, 2.2, 0.3, 2.0, 0.4, 0.35, 0.0, -0.35, 0.0);
+  const SPREAD = P(0.0, 0.1, 2.3, 0.1, 2.1, 0.2, 0.45, 0.0, -0.45, 0.0);
+  /** an arrow standing out of a body (or a board), shaft only, pointing back the way it came */
+  function shaftAt(ctx, RK, x, y, dir, a, sc) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(dir > 0 ? Math.PI + a : a);
+    if (dir > 0) ctx.scale(1, -1);
+    ctx.scale(-1, 1);
+    ctx.translate(-60 * sc, 0);
+    RK.arrowShape(ctx, 'shaft', sc, 0);
+    ctx.restore();
+  }
+  KILLS.robyn = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, RK = SL.RobynKit, W = m.arena.width, fx = f.pup.fx;
+        const SEG = [['neck', 'hip'], ['neck', 'hip'], ['sh', 'eB'], ['hip', 'kF'], ['hip', 'kB'], ['neck', 'head']];
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          d.pins = [];
+          // the wall if it's near; otherwise they're carried back and pinned to the floor
+          const wall = k.sd > 0 ? W - 64 : 64;
+          d.wall = Math.abs(wall - o.x) < 520 ? wall : null;
+          d.stop = d.wall !== null ? d.wall : o.x + k.sd * 420;
+          m.addEnt(new Prop((ctx) => {
+            const J = o.pup.J;
+            for (const p of d.pins) {
+              const a = J[p.a], b = J[p.b], x = U.lerp(a.x, b.x, p.u), y = U.lerp(a.y, b.y, p.u);
+              if (d.floor) RK.drawArrow(ctx, x, y + 4, Math.PI / 2 + k.sd * (0.35 + p.ang), p.sc, 'shaft', true);
+              else shaftAt(ctx, RK, x, y, -k.sd, p.ang, p.sc);
+            }
+          }, (p) => { if (k.done && k.after > 3) p.dead = true; }));
+        }
+        // five quick ones, every one finds its mark
+        if (k.t < 0.9) {
+          const ph = (k.t % 0.17) / 0.17;
+          fx.draw = ph > 0.35 ? Math.min(1, (ph - 0.35) / 0.4) : 0;
+          fx.nock = fx.draw > 0.2 ? 'plain' : null;
+          winner(k, dt, m, RK.bowPose(f, K.drawn, fx.draw), 40);
+          if (Math.floor(k.t / 0.17) !== Math.floor(k.pt / 0.17) && k.t > 0.1) {
+            const sg = SEG[d.pins.length % SEG.length];
+            d.pins.push({ a: sg[0], b: sg[1], u: U.rand(0.25, 0.75), ang: U.rand(-0.3, 0.3), sc: 0.8 });
+            const c = o.center();
+            Au().play('twang', 0.6); Au().play('thunk', 0.8);
+            RK.feathers(c.x, c.y, 1);
+            o.x += k.sd * 14; o.hitShake = 0.12;
+          }
+          o.pup.set(Math.floor(k.t * 9) % 2 ? PO.hurt : PO.hurt2, 30);
+          focus(m, (f.x + o.x) / 2, -100, 1.35, 3);
+          return false;
+        }
+        // the big one
+        if (k.t < 1.3) {
+          fx.nock = 'big'; fx.draw = span(k, 0.9, 1.2);
+          winner(k, dt, m, RK.bowPose(f, K.deep, fx.draw), 30);
+          if (at(k, 0.95)) Au().play('creak', 0.8);
+          o.pup.set(KNEEL, 8);
+          focus(m, (f.x + o.x) / 2, -100, 1.45, 3);
+          return false;
+        }
+        if (at(k, 1.3)) {
+          fx.nock = null; fx.draw = 0;
+          d.pins.push({ a: 'neck', b: 'hip', u: 0.35, ang: 0, sc: 1.4 });
+          Au().play('twang', 1.2); Au().play('whoosh', 1);
+          m.cam.shake(8);
+          d.fly = true;
+        }
+        // ...and it carries them off their feet, into the wall or down onto the boards
+        if (d.fly) {
+          o.x += k.sd * 2200 * dt;
+          o.y = U.damp(o.y, -46, 10, dt);
+          o.pup.set(SPREAD, 20);
+          if ((k.sd > 0 && o.x >= d.stop) || (k.sd < 0 && o.x <= d.stop)) {
+            o.x = d.stop; d.fly = false;
+            if (d.wall !== null) d.pinned = true;
+            else { d.floor = true; o.y = 0; o.pup.snap(PO.down); }
+            FX.dust(o.x, d.floor ? 0 : o.y - 60, 14); RK.splinters(o.x, d.floor ? -4 : o.y - 60, 12);
+            m.cam.shake(16); m.flash('255,250,230', 0.3);
+            Au().play('thunk', 1.4); Au().play('heavy', 1);
+          }
+        }
+        if (d.pinned) o.pup.set(PINNED, 6);
+        if (d.floor) o.pup.set(PO.down, 20);
+        winner(k, dt, m, k.t < 1.7 ? K.loose : K.curtsy, 10);
+        if (at(k, 1.9)) Au().play('applause', 0.4);
+        focus(m, (f.x + o.x) / 2, -110, Math.min(1.3, 1100 / (Math.abs(o.x - f.x) + 500)), 5);
+        return k.t >= 2.7;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, RK = SL.RobynKit, W = m.arena.width, fx = f.pup.fx;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          epicStart(k, m, 0.45);
+          Au().stopMusic(0.3);
+          d.bx = U.clamp(o.x + k.sd * 30, 180, W - 180);
+          d.fx = U.clamp(d.bx - k.sd * 520, 80, W - 80);
+          d.up = 0; d.stuck = []; d.fly = 0; d.flyV = 0;
+          // the spotlight and the board, behind them
+          m.addEnt(new Prop((ctx) => {
+            const x = d.bx + d.fly, R = RK.BOARD_R * 1.15, cy = RK.BOARD_Y * 1.1 + (1 - d.up) * 320;
+            ctx.save();
+            ctx.globalAlpha = 0.16 * d.up;
+            ctx.fillStyle = '#fff4d6';
+            ctx.beginPath(); ctx.moveTo(x - 40, -1200); ctx.lineTo(x + 40, -1200); ctx.lineTo(x + 230, 0); ctx.lineTo(x - 230, 0); ctx.closePath(); ctx.fill();
+            ctx.globalAlpha = 1;
+            ctx.beginPath(); ctx.rect(x - 400, -1400, 800, 1400); ctx.clip();
+            ctx.lineCap = 'round';
+            for (const [w, c] of [[11, INK], [7, RK.WOOD]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x - 72, 0); ctx.lineTo(x - 18, cy - 60); ctx.moveTo(x + 72, 0); ctx.lineTo(x + 18, cy - 60); ctx.stroke(); }
+            ctx.strokeStyle = INK; ctx.lineWidth = 3;
+            for (let i = 0; i < 5; i++) { ctx.fillStyle = RK.RINGS[i]; ctx.beginPath(); ctx.arc(x, cy, R * (1 - i * 0.19), 0, TAU); ctx.fill(); ctx.stroke(); }
+            ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x, cy, R, 0, TAU); ctx.stroke();
+            for (const s of d.stuck) { ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x + s.x, s.y, 3, 0, TAU); ctx.fill(); shaftAt(ctx, RK, x + s.x, s.y, -k.sd, s.a, 0.7); }
+            ctx.restore();
+          }, (p) => { if (k.done && k.after > 4) p.dead = true; }, 'back'));
+          // the last arrow, in flight and then standing out of them
+          m.addEnt(new Prop((ctx) => {
+            if (d.arrowX !== undefined) RK.drawArrow(ctx, d.arrowX, d.arrowY, k.sd < 0 ? 0 : Math.PI, 2, 'big', true);
+            if (d.hitIn) shaftAt(ctx, RK, o.x, o.y - 64, -k.sd, 0, 1.6);
+          }, (p) => { if (k.done && k.after > 4) p.dead = true; }));
+        }
+        // ---- the board comes up, they're stood against it; she backflips to a proper distance ----
+        if (k.t < 0.9) {
+          d.up = U.damp(d.up, 1, 4, dt);
+          o.x = U.damp(o.x, d.bx, 6, dt); o.y = U.damp(o.y, -52, 6, dt); o.onGround = false; o.vx = o.vy = 0;
+          o.pup.set(SPREAD, 8);
+          f.x = U.damp(f.x, d.fx, 5, dt); f.y = -Math.sin(span(k, 0, 0.8) * Math.PI) * 150;
+          f.pup.set(k.t < 0.6 ? K.flip : PO.land, 20);
+          f.facing = k.sd;
+          if (at(k, 0.1)) { Au().play('rock', 0.6); Au().play('whoosh', 0.8); }
+          if (at(k, 0.8)) { f.y = 0; FX.dust(f.x, 0, 6); Au().play('clack', 0.8); }
+          focus(m, (f.x + o.x) / 2, -170, 0.8, 2);
+          return false;
+        }
+        f.y = 0;
+        o.pup.set(SPREAD, 8);
+        // ---- she outlines them in arrows ----
+        if (k.t < 2.3) {
+          const ph = ((k.t - 0.9) % 0.14) / 0.14;
+          fx.draw = ph > 0.3 ? Math.min(1, (ph - 0.3) / 0.4) : 0;
+          fx.nock = fx.draw > 0.2 ? 'plain' : null;
+          winner(k, dt, m, RK.bowPose(f, K.drawn, fx.draw), 40);
+          if (Math.floor((k.t - 0.9) / 0.14) !== Math.floor((k.pt - 0.9) / 0.14) && k.t > 1.0) {
+            const n = d.stuck.length, th = -Math.PI / 2 + (n % 2 ? 1 : -1) * (0.3 + Math.floor(n / 2) * 0.55);
+            const sx = Math.cos(th) * 46, sy = o.y - 64 + Math.sin(th) * 82;
+            d.stuck.push({ x: sx + (o.x - d.bx), y: sy, a: U.rand(-0.2, 0.2) });
+            const mz = RK.muzzle(f, 12);
+            FX.add({ type: 'line', x: mz.x, y: mz.y, rot: Math.atan2(sy - mz.y, o.x + sx - mz.x), len: Math.hypot(o.x + sx - mz.x, sy - mz.y), life: 0.05, size: 2.5, color: RK.GOLD, add: false });
+            Au().play('twang', 0.6); Au().play('thunk', 0.7);
+            o.hitShake = 0.08;
+          }
+          focus(m, (f.x + o.x) / 2, -170, 0.8, 2);
+          return false;
+        }
+        // ---- the blindfold goes on, she turns her back, drum roll ----
+        if (k.t < 3.5) {
+          fx.nock = null; fx.draw = 0;
+          if (at(k, 2.35)) { fx.blind = true; FX.text(f.x, -230, 'BLINDFOLDED!', '#f6c8d8', 30); Au().play('chime'); }
+          if (at(k, 2.75)) { f.facing = -k.sd; Au().play('whoosh', 0.6); }
+          if (k.t > 2.8 && Math.floor(k.t * 22) !== Math.floor(k.pt * 22)) Au().play('tick', 0.5 + span(k, 2.8, 3.5) * 0.5);
+          if (k.t < 2.75) winner(k, dt, m, K.nock, 12);
+          else {
+            fx.nock = 'big'; fx.draw = span(k, 2.9, 3.4);
+            winner(k, dt, m, RK.bowPose(f, K.deep, fx.draw, -1.45), 24);
+          }
+          if (k.t < 2.75) focus(m, f.x, -120, 1.3, 3); else focus(m, (f.x + d.bx) / 2, -170, 0.85, 3);
+          return false;
+        }
+        // ---- over the shoulder, without looking ----
+        if (at(k, 3.5)) {
+          fx.nock = null; fx.draw = 0;
+          const mz = RK.muzzle(f, 20);
+          d.arrowX = mz.x; d.arrowY = o.y - 64;
+          Au().play('twang', 1.4); Au().play('whoosh', 1.1);
+        }
+        if (d.arrowX !== undefined && !d.hitIn) {
+          d.arrowX += k.sd * 3600 * dt;
+          if ((k.sd > 0 && d.arrowX >= o.x) || (k.sd < 0 && d.arrowX <= o.x)) {
+            d.hitIn = true; d.arrowX = undefined;
+            const c = o.center();
+            FX.text(c.x, c.y - 170, 'BULLSEYE!', '#ffd23a', 64);
+            for (let i = 0; i < 5; i++) FX.ring(d.bx, RK.BOARD_Y * 1.1, { r0: 20 + i * 18, r1: 160 + i * 50, life: 0.35 + i * 0.06, color: i === 4 ? RK.GOLD : '255,255,255', w: 6 });
+            RK.feathers(c.x, c.y, 12);
+            for (let i = 0; i < 60; i++) { const a = Math.random() * TAU, sp = U.rand(200, 800); FX.add({ type: 'petal', x: c.x, y: c.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 200, drag: 2, ay: 300, rot: a, vr: U.rand(-10, 10), life: U.rand(1, 1.8), size: U.rand(4, 7), color: U.pick(['255,111,177', '255,210,58', '74,227,255', '142,224,74']), add: false }); }
+            m.flash('255,250,220', 0.9);
+            m.impact(c.x, c.y, 0.12);
+            m.cam.shake(28);
+            m.cam.zoomPunch(0.1);
+            Au().play('thunk', 1.5); Au().play('heavy', 1);
+            d.flyV = k.sd * 300;
+          }
+        }
+        // ...and it carries the lot, board and all, clean out of the arena
+        if (d.hitIn) {
+          d.flyV += k.sd * 5200 * dt;
+          d.fly += d.flyV * dt;
+          o.x += d.flyV * dt;
+          if (!d.gone && (o.x < -200 || o.x > W + 200)) { d.gone = true; o.kv.hide = true; Au().play('crunch', 0.6); }
+          if (at(k, 4.4)) Au().play('bell', 0.8);
+        }
+        // ---- the blindfold comes off: a deep bow, roses on the stage ----
+        if (k.t > 4.3 && fx.blind) { fx.blind = false; f.facing = k.sd; Au().play('applause', 1); }
+        winner(k, dt, m, k.t < 4.3 ? K.loose : K.curtsy, 8);
+        if (k.t > 4.5 && Math.random() < dt * 14) FX.add({ type: 'petal', x: f.x + U.rand(-260, 260), y: -620, vx: U.rand(-40, 40), vy: U.rand(80, 200), ay: 260, drag: 0.6, rot: Math.random() * 6, vr: U.rand(-6, 6), life: 3, size: U.rand(6, 9), color: Math.random() < 0.7 ? '214,40,70' : '255,236,240', add: false, floor: -2 });
+        if (k.t < 4.3) focus(m, (f.x + d.bx) / 2, -170, 0.85, 3); else focus(m, f.x + k.sd * 60, -150, 1.2, 2);
+        return k.t >= 6.4;
+      },
+    },
+  };
+
+  // =====================================================================
+  // RINGO — cut to ribbons / the ring toss
+  // =====================================================================
+  /** a ring seen from a little above: an ellipse round something; half: 'back' or 'front' or both */
+  function hoopRing(ctx, x, y, rx, ry, spin, half) {
+    const a0 = half === 'back' ? Math.PI : 0, a1 = half === 'front' ? Math.PI : TAU;
+    ctx.lineCap = 'round';
+    for (const [w, c] of [[8, INK], [5, '#d29a3a']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, a0, half === 'back' ? TAU : a1); ctx.stroke(); }
+    ctx.strokeStyle = '#f1ead8'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(x, y - 1.5, rx - 1, ry - 1, 0, a0, half === 'back' ? TAU : a1); ctx.stroke();
+    // the leather wrap, going round as it spins
+    const w = ((spin % TAU) + TAU) % TAU;
+    if (w >= a0 && w <= (half === 'back' ? TAU : a1)) {
+      ctx.strokeStyle = '#5a3a22'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, w, Math.min(w + 0.5, half === 'back' ? TAU : a1)); ctx.stroke();
+    }
+  }
+  KILLS.ringo = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, RG = SL.RingoKit, fx = f.pup.fx;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          fx.rings = false;
+          d.r = [{ x: 0, y: 0, rot: 0 }, { x: 0, y: 0, rot: 0 }];
+          m.addEnt(new Prop((ctx) => { if (!d.out) return; for (const r of d.r) RG.drawRing(ctx, r.x, r.y, 15, r.rot, 'chakram', { a: r.tilt || 0, k: 0.5 }); }, (p) => { if (k.done) p.dead = true; }));
+          d.out = true;
+          Au().play('whirr', 1);
+        }
+        const c = o.center(), J = f.pup.J;
+        // two rings, round and round them in an X
+        if (d.out) {
+          d.r.forEach((r, i) => {
+            const th = k.t * 15 * (i ? -1 : 1) + i * Math.PI, tilt = i ? -0.75 : 0.75;
+            const lx = Math.cos(th) * 74, ly = Math.sin(th) * 22;
+            let tx = c.x + lx * Math.cos(tilt) - ly * Math.sin(tilt), ty = c.y + lx * Math.sin(tilt) + ly * Math.cos(tilt);
+            const h = i ? J.hB : J.hF;
+            const go = span(k, 0.0, 0.22), back = span(k, 1.0, 1.2);
+            tx = U.lerp(U.lerp(h.x, tx, go), h.x, back); ty = U.lerp(U.lerp(h.y, ty, go), h.y, back);
+            r.x = tx; r.y = ty; r.rot += dt * 30; r.tilt = tilt;
+          });
+        }
+        if (k.t < 1.0) {
+          victim(k, dt, m, Math.floor(k.t * 14) % 2 ? PO.hurt : PO.hurt2, 30);
+          winner(k, dt, m, Math.floor(k.t * 6) % 2 ? K.throwF : K.throwB, 20);
+          if (Math.floor(k.t * 10) !== Math.floor(k.pt * 10) && k.t > 0.2) { Au().play('slice', 0.7); RG.sparks(c.x + U.rand(-30, 30), c.y + U.rand(-40, 40), 4); o.hitShake = 0.1; }
+          focus(m, (f.x + o.x) / 2, -100, 1.4, 3);
+          return false;
+        }
+        if (k.t < 1.45) {
+          victim(k, dt, m, PO.hurt, 10);
+          winner(k, dt, m, Math.floor(k.t * 10) % 2 ? K.jugF : K.jugB, 24);
+          if (at(k, 1.2)) { d.out = false; fx.rings = true; Au().play('ching', 0.8); Au().play('ching', 0.6); RG.glint(J.hF.x, J.hF.y, 20); RG.glint(J.hB.x, J.hB.y, 20); }
+          focus(m, (f.x + o.x) / 2, -100, 1.4, 3);
+          return false;
+        }
+        // a beat... and they come apart along the X
+        if (at(k, 1.45)) { o.kv.cuts = [0.75, -0.75]; o.kv.sep = 0; FX.cutBurst(o.x, o.y - 60, 16, 1.3); Au().play('slice', 1.1); }
+        o.kv.sep = 26 * span(k, 1.45, 1.9); o.kv.drop = 70 * span(k, 1.55, 2.0); o.kv.prot = 0.5 * span(k, 1.5, 2.0); o.kv.alpha = 1 - span(k, 1.95, 2.35);
+        o.pup.set(PO.hurt, 10);
+        if (at(k, 2.0)) { FX.dust(o.x, 0, 10); m.cam.shake(6); Au().play('thunk', 0.8); }
+        winner(k, dt, m, k.t < 1.9 ? K.cross : K.victory, 12);
+        focus(m, (f.x + o.x) / 2, -100, 1.3, 3);
+        return k.t >= 2.5;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, RG = SL.RingoKit, fx = f.pup.fx, N = 11;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          epicStart(k, m, 0.4);
+          Au().stopMusic(0.3);
+          fx.rings = false;
+          d.jug = 2; d.toss = []; d.stack = 0; d.spin = 0; d.lift = 0; d.rain = [];
+          d.ox = U.clamp(o.x, 160, m.arena.width - 160);
+          // the stack round them: the back halves behind, the front halves in front
+          const stackDraw = (half) => (ctx) => {
+            for (let j = 0; j < d.stack; j++) hoopRing(ctx, d.ox, -14 - j * 13.5 - d.lift * (1 + j * 0.25), 36, 10, d.spin * (j % 2 ? 1 : -1) + j, half);
+          };
+          m.addEnt(new Prop(stackDraw('back'), (p) => { if (k.done && k.after > 3) p.dead = true; }, 'back'));
+          m.addEnt(new Prop((ctx) => {
+            stackDraw('front')(ctx);
+            for (const r of d.toss) if (!r.landed) RG.drawRing(ctx, r.x, r.y, 15, r.rot, 'chakram', { a: 0, k: 0.45 });
+            for (const r of d.rain) if (!r.caught) RG.drawRing(ctx, r.x, r.y, 14, r.rot, 'chakram');
+            if (d.juggling) for (let i = 0; i < d.jug; i++) { const th = k.t * 6 + (i / d.jug) * TAU; RG.drawRing(ctx, f.x + Math.cos(th) * 70, f.y - 170 - Math.max(0, Math.sin(th)) * 160, 14, k.t * 20 + i, 'chakram'); }
+          }, (p) => { if (k.done && k.after > 3) p.dead = true; }));
+          d.juggling = true;
+        }
+        // ---- he juggles, and there are more and more of them ----
+        if (k.t < 1.7) {
+          const want = Math.min(N, 2 + Math.floor(k.t * 6.5));
+          if (want > d.jug) { d.jug = want; RG.glint(f.x + U.rand(-80, 80), f.y - U.rand(180, 320), 16); Au().play('ching', 0.4); }
+          victim(k, dt, m, KNEEL, 6);
+          winner(k, dt, m, Math.floor(k.t * 10) % 2 ? K.jugF : K.jugB, 30);
+          focus(m, (f.x + o.x) / 2, -180, 0.85, 2);
+          return false;
+        }
+        // ---- ring toss! one after another, over their head and down ----
+        if (at(k, 1.7)) { o.x = d.ox; Au().play('whoosh', 0.6); }
+        if (k.t < 4.0) {
+          const i = Math.floor((k.t - 1.75) / 0.19);
+          if (i >= 0 && i < N && d.toss.length <= i) {
+            const J = f.pup.J;
+            d.toss.push({ x: J.hF.x, y: J.hF.y, x0: J.hF.x, y0: J.hF.y, t: 0, rot: 0, landed: false });
+            d.jug = Math.max(0, N - d.toss.length);
+            Au().play('whirr', 0.4);
+          }
+          for (const r of d.toss) {
+            if (r.landed) continue;
+            r.t += dt; r.rot += dt * 18;
+            const u = Math.min(1, r.t / 0.32);
+            if (u < 1) { r.x = U.lerp(r.x0, d.ox, u); r.y = U.lerp(r.y0, o.y - 190, u) - Math.sin(u * Math.PI) * 140; }
+            else {
+              // over the head, and it drops down onto the stack
+              const slot = -14 - d.stack * 13.5;
+              r.x = d.ox; r.y = Math.min(slot, r.y + 1800 * dt);
+              if (r.y >= slot) { r.landed = true; d.stack++; Au().play('clang', 0.35); Au().play('ching', 0.25); }
+            }
+          }
+          o.x = d.ox; o.y = 0; o.vx = 0;
+          o.pup.set(SL.POSES.stand, 8);
+          winner(k, dt, m, Math.floor(k.t * 5.3) % 2 ? K.throwF : K.windF, 24);
+          focus(m, (f.x + o.x) / 2, -150, 0.95, 2);
+          return false;
+        }
+        d.juggling = false;
+        d.stack = N;
+        o.pup.set(SL.POSES.stand, 8);
+        // ---- a snap of the fingers, and the whole stack spins ----
+        if (k.t < 4.9) {
+          if (at(k, 4.05)) { const J = f.pup.J; RG.glint(J.hF.x, J.hF.y - 10, 24); Au().play('snap', 1); }
+          const s = span(k, 4.1, 4.9);
+          d.spin += dt * (4 + s * 40);
+          if (k.t > 4.15 && Math.random() < dt * 40 * s) RG.sparks(d.ox + U.rand(-36, 36), -U.rand(10, 150), 2);
+          if (Math.floor(k.t * (6 + s * 14)) !== Math.floor(k.pt * (6 + s * 14))) Au().play('whirr', 0.3 + s * 0.5);
+          m.cam.shake(s * 4);
+          winner(k, dt, m, K.cutin, 12);
+          focus(m, d.ox, -110, 1.25, 2);
+          return false;
+        }
+        // ---- up they all go... and there's nobody there. ta-da! ----
+        if (at(k, 4.9)) {
+          o.kv.hide = true;
+          puff(d.ox, -70);
+          FX.text(d.ox, -260, 'TA-DA!', '#ffd23a', 60);
+          m.flash('255,250,220', 0.5);
+          Au().play('boom', 0.5); Au().play('chime'); Au().play('applause', 1);
+          for (let j = 0; j < N; j++) d.rain.push({ x: d.ox, y: -14 - j * 13.5, vx: U.rand(-300, 300) + (f.x - d.ox) * 0.6, vy: -U.rand(900, 1300), rot: 0, caught: false });
+        }
+        d.stack = k.t < 4.9 ? N : 0;
+        for (const r of d.rain) {
+          if (r.caught) continue;
+          r.vy += 2000 * dt; r.x += r.vx * dt; r.y += r.vy * dt; r.rot += dt * 16;
+          const J = f.pup.J;
+          if (r.vy > 0 && r.y > J.hF.y - 30 && Math.abs(r.x - f.x) < 140) { r.caught = true; Au().play('ching', 0.3); }
+          else if (r.vy > 0 && r.y > J.hF.y - 30) { r.vx = (f.x - r.x) * 3; r.vy = -600; }
+        }
+        if (d.rain.every((r) => r.caught) && !d.allIn) { d.allIn = true; fx.rings = true; RG.glint(f.pup.J.hF.x, f.pup.J.hF.y, 26); }
+        winner(k, dt, m, d.allIn ? (k.t > 5.8 ? K.victory : K.cross) : (Math.floor(k.t * 10) % 2 ? K.jugF : K.jugB), 14);
+        focus(m, (f.x + d.ox) / 2, -160, 0.95, 2);
+        return k.t >= 6.8;
+      },
+    },
+  };
+  function puff(x, y) {
+    for (let i = 0; i < 18; i++) FX.add({ type: 'smoke', x: x + U.rand(-30, 30), y: y + U.rand(-60, 60), vx: U.rand(-120, 120), vy: U.rand(-160, 20), drag: 2, life: U.rand(0.7, 1.2), size: 14, size1: 40, color: '236,232,224', add: false, alpha: 0.8, layer: 1 });
+    for (let i = 0; i < 12; i++) FX.add({ type: 'star', x: x + U.rand(-50, 50), y: y + U.rand(-70, 70), size: U.rand(12, 22), life: U.rand(0.3, 0.5), color: '255,226,120', rot: Math.random() * 6, add: false });
+  }
 })();

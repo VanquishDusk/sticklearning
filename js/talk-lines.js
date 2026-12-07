@@ -546,6 +546,50 @@
     },
   };
 
+  F.robyn = {
+    temper: 'hot',
+    hello: ['Ladies and gentlemen, boys and girls! Robyn has entered the ring!', '*She curtsies to the crowd, to the judges, and then, just to be polite, to her bow.*'],
+    taunt: ['And for my next trick: {o}, flat on the floor!', 'Hold still, {o}! I need a volunteer!', 'Was that a bullseye? That felt like a bullseye.', '*She takes a bow. Then another one, for luck.*'],
+    reply: ['How DARE you. In front of my audience?!', 'Oh, now it\'s personal. Fetch the firecrackers!', 'Heckler! We\'ve got a heckler, folks!'],
+    hurt: ['Ow! The show goes on! The show goes ON!', 'That\'ll bruise! I\'ll work it into the act!', 'Missed me! ...No. No, that one hit.'],
+    resolve: {
+      QF: ['Fifty arrows. Plenty.', 'Deep breath. Nock. Draw. Smile.'],
+      SF: ['The crowd\'s getting bigger. Good.'],
+      GF: ['Biggest crowd of my life. Not one arrow goes wide.', 'Spotlight\'s on. Let\'s give them an encore.'],
+    },
+    stakes: {
+      SF: ['Two more, and every fairground in the country will want me top of the bill.'],
+      GF: ['Nine years on the road in a wagon with three wheels. Win this, and the front row goes free. Forever.'],
+    },
+    win: {
+      QF: ['*Curtsy.*', 'Thank you, thank you! I\'m here all week!', 'Bullseye, {o}! Don\'t take it personally!'],
+      SF: ['The final! Somebody fetch me a bigger bow!'],
+      GF: ['*She curtsies, and for once she doesn\'t get straight back up. She\'s laughing too hard.*', 'Encore? ENCORE? Oh, go on then.'],
+    },
+  };
+
+  F.ringo = {
+    temper: 'cool',
+    hello: ['Roll up, roll up! Watch the rings, not the hands!', '*Two chakram go up. Two chakram come down. He hasn\'t looked at either of them.*'],
+    taunt: ['Everything I throw comes back, {o}. You won\'t.', 'Keep your eye on the ring, {o}. No, the OTHER ring.', 'Round and round she goes, {o}, and down you go.', '*He spins a chakram on one finger, and yawns.*'],
+    reply: ['Mm-hm. Keep talking, I\'m still juggling.', '*He catches a chakram behind his back without looking.*', 'Heard worse from pigeons, {o}.'],
+    hurt: ['Ooh. Didn\'t drop anything, though.', 'Still got both! Still got both.', '*He wobbles. The rings don\'t.*'],
+    resolve: {
+      QF: ['Keep it in the air. Keep it in the air.', 'Two rings, two hands. Easy maths.'],
+      SF: ['Halfway round. Keep it spinning.'],
+      GF: ['Never dropped one in my life. Not starting today.', 'Full circle. Bring it home.'],
+    },
+    stakes: {
+      SF: ['Two more, and I can stop busking in the rain.'],
+      GF: ['I\'ve passed a hat round the same square since I was nine. Win this, and I get a tent. A big round one.'],
+    },
+    win: {
+      QF: ['*Catch.* And that\'s the show!', 'Round of applause for {o}, folks! They tried!', 'Didn\'t drop a thing.'],
+      SF: ['The final! Somebody tell my cousin. He still owes me.'],
+      GF: ['*He throws both chakram as high as they\'ll go, and catches them without looking.*', 'Never dropped one. Not one!'],
+    },
+  };
+
   // =====================================================================================
   // EVERY MATCHUP: how they open, and what comes up mid-fight
   // =====================================================================================
@@ -1415,5 +1459,154 @@
   P('hush', 'kari',
     [['kari', '*She tips her hat.*'], ['hush', '*He tips his beret back.*']], null,
     [['kari', 'You\'re not even holding anything.'], ['hush', '*He mimes a sickle on a chain, swings it, and wraps himself up in it three times.*']], { kari: 'focused' });
+  // ---- Robyn ----
+  P('robyn', 'ringo',
+    [['ringo', 'Robyn! Haven\'t seen you since the Highreach fair!'], ['robyn', 'Ringo, darling! You still owe me a candyfloss.'], ['ringo', 'You\'ll get it. My cousin owes ME money.']], null,
+    [['robyn', 'Stop catching my arrows on your rings! That\'s MY trick!'], ['ringo', 'Everything I throw comes back to me. Turns out everything you throw does too.']], { robyn: 'enraged' });
+  P('cryonyx', 'robyn',
+    [['robyn', 'Ooh, the strong silent type! Can I balance an apple on your head?'], ['cryonyx', '*He looks at her. He does not look at the apple.*']], null,
+    [['robyn', 'You blocked a firecracker arrow with a SWORD! Do it again, I wasn\'t ready to clap!'], ['cryonyx', '...No.']], { robyn: 'enraged' });
+  P('dimmi', 'robyn',
+    [['dimmi', 'Trick shots, huh? So you rig the game too.'], ['robyn', 'I don\'t rig anything, darling. I\'m just very, very good.']], null,
+    [['dimmi', 'Twenty chips says the next arrow misses.'], ['robyn', 'Done! ...Wait. Which way are you betting?']], { robyn: 'rattled' });
+  P('echo', 'robyn',
+    [['echo', 'You\'re not firing firecrackers in here. Tell me you\'re not.'], ['robyn', 'I would NEVER.'], ['robyn', '*She is already nocking one.*']], { echo: 'enraged' },
+    [['echo', 'I hear your bowstring before you even draw. Every single time.'], ['robyn', 'Then you\'ve got the best seat in the house!']], { echo: 'focused' });
+  P('flaris', 'robyn',
+    [['flaris', 'Hey! You do shows too?! Want to try a fire arrow?!'], ['robyn', 'Darling, my arrows explode all on their own. Watch.']], { flaris: 'enraged' },
+    [['flaris', 'Okay, the firecracker one was really good.'], ['robyn', 'Wasn\'t it? *Curtsy.*']], null);
+  P('grudu', 'robyn',
+    [['robyn', 'You\'re very large. Are you the target? You\'d make a lovely target.'], ['grudu', 'Many have aimed at the mountain.']], null,
+    [['robyn', 'Why do my arrows keep bouncing OFF you?!'], ['grudu', 'Stone does not applaud.']], { robyn: 'enraged' });
+  P('hush', 'robyn',
+    [['hush', '*He mimes an apple, and balances it very carefully on his head.*'], ['robyn', 'A volunteer! Ladies and gentlemen, a VOLUNTEER!']], null,
+    [['robyn', 'I hit it. I KNOW I hit it. Where did the apple go?'], ['hush', '*He mimes eating it, very slowly, and then bows.*']], { robyn: 'rattled' });
+  P('juko', 'robyn',
+    [['robyn', 'Ooh, a big glowing assistant! Does he do the drumroll?'], ['juko', '...'], ['juko', '*SOVEREIGN, very slowly, starts a drumroll on its own chest.*']], null,
+    [['robyn', 'Your friend keeps catching my arrows. He\'s ruining the act!'], ['juko', '...He\'s good at it.']], { robyn: 'enraged' });
+  P('kari', 'robyn',
+    [['robyn', 'A sickle on a chain! What a lovely prop. Can I borrow it for the show?'], ['kari', 'It\'s not a prop.']], null,
+    [['kari', 'Do you have to bow after every shot?'], ['robyn', 'Yes. It\'s in my contract.']], { kari: 'focused' });
+  P('keni', 'robyn',
+    [['keni', 'Arrows? Out in the desert, you\'d never find them again.'], ['robyn', 'I always find them. I count them every night. Fifty.']], null,
+    [['keni', 'Bet you can\'t hit me through the sand!'], ['robyn', 'Bet I can hit you through the sand, round a corner and into a bucket.']], { keni: 'rattled' });
+  P('maren', 'robyn',
+    [['robyn', 'Oh, I remember the Salt Coast! I did a summer there. Somebody threw a crab at me.'], ['maren', '...That might have been Flaris.']], null,
+    [['maren', 'Okay, the net arrow is just cheating.'], ['robyn', 'You fight with the entire SEA, darling.']], { maren: 'enraged' });
+  P('marrow', 'robyn',
+    [['marrow', 'Do mind your shoulder. Archers always ruin their shoulders.'], ['robyn', 'My shoulders are PERFECT, thank you.']], { robyn: 'enraged' },
+    [['marrow', 'Nine arrows in me now. Nine times I\'ve grown back. Shall we keep going?'], ['robyn', '...That is NOT how the act is meant to go.']], { robyn: 'rattled' });
+  P('null', 'robyn',
+    [['null', 'Y-you\'re aiming at me? Nobody aims at me. They aim through me.'], ['robyn', 'Then stand very still, darling, and be part of the show!']], { null: 'focused' },
+    [['robyn', 'You were there! You were RIGHT there! Where did you go?!'], ['null', 'S-sorry. I lagged.']], { robyn: 'enraged' });
+  P('orbit', 'robyn',
+    [['orbit', 'Your arrows go up, and then they come back down. Every time.'], ['robyn', 'That\'s the trick, darling. That\'s the whole trick.']], null,
+    [['robyn', 'Stop floating out of my sightline!'], ['orbit', 'I\'m not doing it on purpose. Gravity just isn\'t that into me.']], { robyn: 'enraged' });
+  P('reva', 'robyn',
+    [['reva', 'Bow and arrow?! That\'s SO slow! Have you got a faster one?!'], ['robyn', 'I\'ve got a firecracker one.'], ['reva', 'Oh, that\'s GREAT!']], null,
+    [['robyn', 'Hold still for one moment! I need you for the finale!'], ['reva', 'Can\'t! Double-parked!']], { robyn: 'enraged' });
+  P('robyn', 'rucket',
+    [['rucket', 'Whoa! Bow lady! Does your bow have a name?'], ['robyn', 'Of course! She\'s called Sweetheart.'], ['rucket', 'Gerald! We found one of us!']], { rucket: 'enraged', robyn: 'enraged' },
+    [['rucket', 'Okay. Plunger arrow? That\'s genius. That\'s pure genius.'], ['robyn', 'Thank you! I got a ringmaster with it once!']], null);
+  P('robyn', 'shin',
+    [['robyn', 'Bow to the audience, darling! They love a bow!'], ['shin', '*He bows. Perfectly.*'], ['robyn', '...Okay, that was better than mine.']], { robyn: 'enraged' },
+    [['shin', 'Your arrows are all different. Your stance is always the same.'], ['robyn', 'That\'s called showmanship, sweetie.']], { robyn: 'focused' });
+  P('robyn', 'sikle',
+    [['sikle', 'Loud. Bright. You announce every shot.'], ['robyn', 'Of course I do! What\'s the point if nobody sees it?']], null,
+    [['robyn', 'Where did you go?! I can\'t hit what I can\'t see!'], ['sikle', 'That\'s the point.']], { robyn: 'rattled' });
+  P('robyn', 'solis',
+    [['solis', 'GOOD MORNING!'], ['robyn', 'GOOD MORNING! Oh, I like you. You project!']], null,
+    [['robyn', 'Could you dim yourself a teeny bit? I\'m squinting down the arrow.'], ['solis', 'Ha! Not a chance, friend!']], { robyn: 'rattled' });
+  P('robyn', 'somni',
+    [['robyn', 'Is he... asleep? In the middle of my show?'], ['somni', '*Snore.*'], ['robyn', 'I have NEVER been so insulted.']], { robyn: 'enraged' },
+    [['somni', '...mmh... a fair... candyfloss...'], ['robyn', 'Is he dreaming about my show? ...Aww.']], { robyn: 'focused' });
+  P('robyn', 'spindle',
+    [['spindle', 'A performer. How lovely. I collect performers.'], ['robyn', 'I don\'t do private shows, darling.']], null,
+    [['spindle', 'You bow after every shot. On cue. Every single time.'], ['robyn', '...Why are you saying it like that?']], { robyn: 'rattled' });
+  P('robyn', 'sumi',
+    [['sumi', 'Would you hold the draw a moment? Just there. The light\'s perfect.'], ['robyn', 'Darling, I could hold this pose for a WEEK.']], null,
+    [['sumi', 'I painted you once, you know. At the fair in Highreach. Second from the left.'], ['robyn', 'Second?! Who was first?!']], { robyn: 'enraged' });
+  P('robyn', 'valkyan',
+    [['valkyan', 'An archer. Let\'s see if you can hit something that flies.'], ['robyn', 'Oh, I LOVE a moving target!']], null,
+    [['valkyan', 'Firecrackers. Plungers. Is any of this real archery?'], ['robyn', 'All of it! Just... sillier.']], { robyn: 'enraged' });
+  P('robyn', 'volt',
+    [['volt', 'Bet you can\'t hit me! Nobody can hit me!'], ['robyn', 'Ooh, a challenge! Ladies and gentlemen, place your bets!']], null,
+    [['robyn', 'How are you FASTER than my arrows?!'], ['volt', 'Lots of practice running away from things!']], { robyn: 'rattled' });
+  P('robyn', 'zephra',
+    [['zephra', 'Careful! Arrows go wherever the wind wants!'], ['robyn', 'Then the wind and I are going to have words.']], null,
+    [['zephra', 'Ha! Blew that one right off course!'], ['robyn', 'That was a TRICK shot! It was meant to do that!']], { robyn: 'enraged' });
+  // ---- Ringo ----
+  P('cryonyx', 'ringo',
+    [['ringo', 'Strong, silent type? Here, catch.'], ['cryonyx', '*He catches the chakram. He does not throw it back.*'], ['ringo', '...That one was a loan, mate.']], { ringo: 'focused' },
+    [['ringo', 'Not one word the whole fight. You\'d starve on the street, mate.'], ['cryonyx', '...Good.']], null);
+  P('dimmi', 'ringo',
+    [['dimmi', 'Two rings, two hands. Ever thought about three?'], ['ringo', 'Ever thought about a deck you didn\'t stack?']], { dimmi: 'enraged' },
+    [['dimmi', 'Double or nothing you drop one before I fold.'], ['ringo', 'Mate, I\'ve never dropped one. You\'re betting against the house.']], { dimmi: 'rattled' });
+  P('echo', 'ringo',
+    [['echo', 'They hum. Your rings. They\'re humming.'], ['ringo', 'Lovely, isn\'t it? Like a song that always comes home.']], null,
+    [['echo', 'Make them STOP singing!'], ['ringo', 'Can\'t, love. They\'re having too much fun.']], { echo: 'enraged' });
+  P('flaris', 'ringo',
+    [['flaris', 'Ha! I can juggle too! Watch! ...Ow! Ow, hot! HOT!'], ['ringo', 'Lesson one: don\'t juggle fire.']], { flaris: 'enraged' },
+    [['ringo', 'You catch with your face a lot, don\'t you?'], ['flaris', 'It WORKS!']], null);
+  P('grudu', 'ringo',
+    [['ringo', 'Can you juggle boulders? Go on. Just a little one.'], ['grudu', 'The mountain does not juggle.']], null,
+    [['grudu', 'Your rings come back to you. Like rivers to the sea.'], ['ringo', 'That\'s beautiful, big man. Mind your head.']], { grudu: 'focused' });
+  P('hush', 'ringo',
+    [['hush', '*He mimes juggling three invisible balls. Then four. Then five.*'], ['ringo', 'Show-off.']], { ringo: 'focused' },
+    [['ringo', 'Hang on. Did you just catch one of mine with an invisible ring?'], ['hush', '*He holds up an empty hand, very proudly.*']], { ringo: 'rattled' });
+  P('juko', 'ringo',
+    [['ringo', 'Can your big friend catch?'], ['juko', '...Yes.'], ['juko', '*SOVEREIGN plucks a chakram out of the air, and hands it back. Politely.*']], { ringo: 'rattled' },
+    [['ringo', 'He gave it back! Nobody ever gives it back!'], ['juko', '...He has manners.']], null);
+  P('kari', 'ringo',
+    [['ringo', 'A sickle on a chain! It comes back to you too! We\'re practically family!'], ['kari', 'We\'re not.']], null,
+    [['kari', 'Yours spin. Mine cut.'], ['ringo', 'Mine do both, love.']], { kari: 'focused' });
+  P('keni', 'ringo',
+    [['keni', 'Rings, huh? We have rings in the desert. Round the wells.'], ['ringo', 'And I bet they never come back.']], null,
+    [['keni', 'Bet your rings can\'t find you in a sandstorm!'], ['ringo', 'They\'ll find me. They always find me.']], { keni: 'enraged' });
+  P('maren', 'ringo',
+    [['maren', 'Bet those rings won\'t come back from the bottom of the sea.'], ['ringo', 'Bet they will. Wet, and a bit annoyed.']], null,
+    [['ringo', 'Is that a LIFE RING in your wave?!'], ['maren', 'It\'s yours! You threw it!']], { ringo: 'rattled' });
+  P('marrow', 'ringo',
+    [['marrow', 'Such quick wrists. Would you mind if I had a look at them, after?'], ['ringo', 'I\'d mind a lot, actually.']], { ringo: 'rattled' },
+    [['marrow', 'You catch every throw. I wonder what you\'d do with a rib.'], ['ringo', 'Nope. No. Not juggling that.']], { ringo: 'rattled' });
+  P('null', 'ringo',
+    [['null', 'Wh-when you throw them, do they ever not come back?'], ['ringo', 'Never, mate. Not once.'], ['null', '...Could you throw me?']], null,
+    [['ringo', 'My ring went straight THROUGH you!'], ['null', 'S-sorry. Throw it again? I\'ll try to be there this time.']], { ringo: 'rattled' });
+  P('orbit', 'ringo',
+    [['orbit', 'Your rings orbit you! Just like mine do!'], ['ringo', 'Mine come back for the applause, though.']], null,
+    [['orbit', 'Everything that goes up comes down. Except me.'], ['ringo', 'Right, well, that\'s cheating.']], { ringo: 'focused' });
+  P('reva', 'ringo',
+    [['reva', 'Spinny blades! I\'ve got a spinny blade! Mine\'s LOUDER!'], ['ringo', 'Mine come back, love. Yours is bolted on.']], { reva: 'enraged' },
+    [['reva', 'Throw one at me! Go on! I\'ll cut it in half!'], ['ringo', 'Please don\'t. That one\'s borrowed.']], null);
+  P('ringo', 'rucket',
+    [['rucket', 'Ring dude! Do your rings have names?'], ['ringo', 'Left and Right.'], ['rucket', 'Gerald says that\'s cheating.']], null,
+    [['ringo', 'Your bullets never come back, you know. That\'s just money in the air.'], ['rucket', '...Oh no. Gerald. Gerald, how much have we spent?']], { rucket: 'rattled' });
+  P('ringo', 'shin',
+    [['ringo', 'Bare hands? You\'d make a brilliant juggler, mate.'], ['shin', 'I prefer to hold nothing.']], null,
+    [['shin', 'You never look at your rings.'], ['ringo', 'Don\'t need to. They know where I am.']], { shin: 'focused' });
+  P('ringo', 'sikle',
+    [['sikle', 'You throw. You catch. You throw again. Predictable.'], ['ringo', 'Predictable? Then catch one.']], null,
+    [['ringo', 'That\'s my ring! You nicked my ring!'], ['sikle', 'You threw it at me. It\'s mine now.']], { ringo: 'enraged' });
+  P('ringo', 'solis',
+    [['solis', 'GOOD MORNING!'], ['ringo', 'Morning! Mind the rings, they glint.']], null,
+    [['solis', 'Ha! Your rings catch the light beautifully, friend!'], ['ringo', 'Cheers! Could you not shine right in my eyes while I\'m catching them?']], { ringo: 'rattled' });
+  P('ringo', 'somni',
+    [['ringo', 'He\'s asleep.'], ['somni', '*Snore.*'], ['ringo', 'Fair enough. I\'ll do the quiet act.']], null,
+    [['somni', '...mmh... rings... going round... and round...'], ['ringo', 'Don\'t you dare dream about me.']], { ringo: 'rattled' });
+  P('ringo', 'spindle',
+    [['spindle', 'Such clever hands. They\'d look lovely on strings.'], ['ringo', 'They look lovely right here, ta.']], { ringo: 'focused' },
+    [['spindle', 'Everything comes back to you. And everything comes back to ME, in the end.'], ['ringo', '...Right. Yeah. That\'s horrible.']], { ringo: 'rattled' });
+  P('ringo', 'sumi',
+    [['sumi', 'Hold still a moment. I want the rings mid-air.'], ['ringo', 'They\'re always mid-air, mate. Paint fast.']], null,
+    [['sumi', 'Every circle you throw is perfect. I\'ve never once painted one.'], ['ringo', 'Easy. Don\'t think about it. Just let go.']], { sumi: 'focused' });
+  P('ringo', 'valkyan',
+    [['valkyan', 'A street performer. In this tournament.'], ['ringo', 'Roll up, roll up! Even angels pay for the good seats!']], { valkyan: 'enraged' },
+    [['valkyan', 'Your rings can\'t reach me up here.'], ['ringo', 'Everything comes back down, love. Even you.']], { valkyan: 'focused' });
+  P('ringo', 'volt',
+    [['volt', 'Bet I can catch your rings before you can!'], ['ringo', 'Go on, then.']], null,
+    [['volt', 'I caught one! I CAUGHT ONE! ...It\'s still spinning. Why is it still spinning?!'], ['ringo', 'Let go, mate. Let go.']], { volt: 'rattled' });
+  P('ringo', 'zephra',
+    [['zephra', 'Ha! Throw me a ring and I\'ll blow it right back at you!'], ['ringo', 'Lovely! Saves me a catch!']], null,
+    [['zephra', 'Why do they keep coming BACK?!'], ['ringo', 'Because they like me, love.']], { zephra: 'enraged' });
   SL.TalkData = { fighters: F, pairs };
 })();

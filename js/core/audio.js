@@ -509,6 +509,26 @@
         N(t + i * 0.1, 0.06, { type: 'lowpass', f0: 900, gain: 0.12 * (v || 1) });
       }
     },
+    /** a bowstring let go: a deep thrum and the hiss of the arrow leaving */
+    twang(t, v) {
+      v = v || 1;
+      T(t, 0.24, { type: 'triangle', f0: 200, f1: 118, gain: 0.24 * v });
+      T(t, 0.12, { type: 'square', f0: 400, f1: 220, gain: 0.035 * v, lp: 2000 });
+      N(t, 0.15, { type: 'bandpass', f0: 3400, f1: 1600, q: 2, gain: 0.16 * v, attack: 0.004 });
+    },
+    /** a spinning ring cutting the air */
+    whirr(t, v) {
+      v = v || 1;
+      for (let i = 0; i < 4; i++) N(t + i * 0.055, 0.05, { type: 'bandpass', f0: 1300 + i * 220, q: 4, gain: 0.13 * v * (1 - i * 0.18), attack: 0.01 });
+      T(t, 0.24, { type: 'sine', f0: 640, f1: 900, gain: 0.035 * v });
+    },
+    /** a metal ring snapped out of the air: a bright little bell */
+    ching(t, v) {
+      v = v || 1;
+      T(t, 0.45, { type: 'sine', f0: 2350, f1: 2330, gain: 0.07 * v, verb: 0.4 });
+      T(t, 0.3, { type: 'sine', f0: 3520, gain: 0.035 * v, verb: 0.4 });
+      N(t, 0.03, { type: 'highpass', f0: 5000, gain: 0.15 * v });
+    },
     chime(t) {
       [0, 4, 7, 12].forEach(function (n, i) { T(t + i * 0.08, 1.2, { type: 'sine', f0: 880 * Math.pow(2, n / 12), gain: 0.07, verb: 0.8 }); });
     },

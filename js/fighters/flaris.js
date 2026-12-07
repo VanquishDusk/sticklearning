@@ -824,6 +824,23 @@
   const introKeys = [[0, K.introA], [0.35, K.introA], [0.55, K.introB, U.ease.out], [0.9, K.introB], [1.2, K.idle]];
 
   // ---------------- definition ----------------
+  // ---------------- CPU game plan: the hero. Close the gap, burn through guards, never let them breathe ----------------
+  function think(ai, f, o, c) {
+    const r = Math.random(), dist = c.dist, dy = c.dy;
+    const guarding = o.state === 'block' || o.state === 'blockstun';
+    // a whiff (or a shot thrown) from out of reach: rocket in through it
+    if ((c.rec > 0.12 || (o.state === 'ability' && !c.stance && dist > 240)) && dist > 130 && dist < 540 && Math.abs(dy) < 110 && ai.ok(1) && r < 0.7) { ai.press('ab', 1); return true; }
+    // a turtle: the cyclone drags them off their feet, the pillar comes up from under them
+    if (guarding && dist < 200 && ai.ok(3) && r < 0.55) { ai.press('ab', 3); return true; }
+    if (guarding && dist > 170 && ai.ok(2) && r < 0.55) { ai.press('ab', 2); return true; }
+    // someone keeping their distance: fireballs to make them move, a meteor when they're far
+    if (dist > 320 && dist < 900 && Math.abs(dy) < 160 && ai.ok(0) && r < 0.45) { ai.press('ab', 0); return true; }
+    if (dist > 420 && o.onGround && ai.ok(4) && r < 0.3) { ai.press('ab', 4); return true; }
+    // otherwise, in: a phoenix rush from mid-range, then strings
+    if (dist > 200 && dist < 480 && Math.abs(dy) < 100 && ai.ok(1) && r < 0.3) { ai.press('ab', 1); return true; }
+    return false;
+  }
+
   const FLARIS = {
     id: 'flaris',
     name: 'FLARIS',
@@ -837,7 +854,7 @@
     style: { color: '#f26a1b', colorBack: '#d4540f', glowRGB: '242,106,27', width: 6.2 },
     colors: { main: '#f26a1b', light: '#ffd9a8', dark: '#9a3a0c' },
     stats: { hp: 1000, speed: 420, jump: 1000 },
-    ai: { range: [50, 260], abilityRate: 1.0, retreat: 0.15 },
+    ai: { range: [50, 260], abilityRate: 1.0, retreat: 0.15, think },
     bounce: 7,
     poses: { idle: K.idle, cutin: K.cutin, charge: K.charge, portrait: K.portrait, runArms: [0.5, 1.9, 0.2, 2.0] },
     combo,

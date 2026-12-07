@@ -857,7 +857,7 @@
       id: 'understudy', name: 'Understudy', cd: 10,
       desc: 'Goes limp on his hook. A blow (or shot) in that moment breaks a wooden understudy instead, and he heel-drops from the rafters behind the foe, sewing on two strings.',
       icon: ICONS.understudy,
-      ai: { range: [0, 280], w: 0.3 },
+      ai: { stance: true, range: [0, 280], w: 0.3 },
       start(f) { f.vx = 0; f.d.open = true; Au().play('creak', 1); },
       update(f, t, dt, m) {
         const d = f.d, o = f.opp;

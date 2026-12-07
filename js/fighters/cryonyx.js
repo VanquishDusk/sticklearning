@@ -484,7 +484,7 @@
       id: 'mirror', name: 'Mirror Step', cd: 6.5,
       desc: 'Leave an ice clone that explodes, blink behind the foe and cut upward with a rising iaido slash.',
       icon: ICONS.mirror,
-      ai: { range: [0, 1400], w: 0.9, cond: (f, o) => o.state !== 'ko' },
+      ai: { gb: true, range: [0, 1400], w: 0.9, cond: (f, o) => o.state !== 'ko' },
       start(f, m) {
         m.addEnt(new IceClone(f));
         f.inv = 0.4;
@@ -532,7 +532,7 @@
       id: 'hail', name: 'Hailstorm Requiem', cd: 10,
       desc: 'Raise the blade to the sky: a storm cloud follows the foe and rains icicles.',
       icon: ICONS.hail,
-      ai: { range: [0, 1500], w: 0.8 },
+      ai: { setup: true, range: [0, 1500], w: 0.8 },
       start(f) { f.vx = 0; if (!f.onGround) f.grav = 0.3; },
       update(f, t, dt, m) {
         f.keys(skyKeys, t);
@@ -747,6 +747,23 @@
 
   const introKeys = [[0, K.introA], [0.3, K.introA], [0.5, K.introB], [0.7, K.introC, U.ease.out], [1.0, K.introC], [1.3, K.idle]];
 
+  // ---------------- CPU game plan: a duelist who wants room. Freeze the approach, shatter the ice, never get cornered ----------------
+  function think(ai, f, o, c) {
+    const r = Math.random(), dist = c.dist, dy = c.dy, dir = c.dir;
+    const W = f.m.arena.width, cornered = f.x < 170 || f.x > W - 170;
+    // crowded, or pinned to the wall: blink out behind them, cutting upward on the way
+    if (dist < 140 && (cornered || c.threat) && ai.ok(3) && r < 0.6) { ai.press('ab', 3); return true; }
+    // they're running at him: freeze them on the way in
+    if (dist > 200 && dist < 650 && U.sign(o.vx) === -dir && Math.abs(o.vx) > 160 && ai.ok(2) && r < 0.6) { ai.press('ab', 2); return true; }
+    // a storm cloud over them before anything else
+    if (dist > 220 && ai.ok(4) && r < 0.35) { ai.press('ab', 4); return true; }
+    // grounded at mid range: the ice runs along the floor to them
+    if (o.onGround && dist > 120 && dist < 520 && Math.abs(dy) < 60 && ai.ok(1) && (o.state === 'block' || r < 0.35)) { ai.press('ab', 1); return true; }
+    // too close for a swordsman who likes room: step back out to the tip of the blade
+    if (dist < 150 && !cornered && !o.isHit() && f.dashCd <= 0 && r < 0.3) { ai.mx = -dir; ai.moveT = 0.3; ai.press('dash'); return true; }
+    return false;
+  }
+
   const CRYONYX = {
     id: 'cryonyx',
     name: 'CRYONYX',
@@ -761,7 +778,7 @@
     colors: { main: '#2d8ee6', light: '#cfe6fb', dark: '#174f87' },
     stats: { hp: 1000, speed: 400, jump: 980 },
     blade: { len: 54, ang: 1.35 },
-    ai: { range: [190, 480], abilityRate: 1.15, retreat: 0.55 },
+    ai: { range: [190, 480], abilityRate: 1.15, retreat: 0.55, think },
     bounce: 4,
     weapon: 'katana',
     poses: { lock: SL.P(0.3, -0.1, 1.95, 0.75, 1.3, 1.1, 0.85, -0.75, -0.6, -0.2), idle: K.idle, block: K.block, cutin: K.cutin, charge: K.ultRaise, portrait: K.portrait, runArms: [-0.6, 0.6, 0.3, 1.6] },

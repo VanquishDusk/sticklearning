@@ -426,7 +426,7 @@
       id: 'mirage', name: 'Red Mirage', cd: 12,
       desc: 'Leave his red afterimage as a decoy and vanish, then reappear behind the foe for an unblockable backstab.',
       icon: ICONS.mirage,
-      ai: { range: [0, 700], w: 0.9 },
+      ai: { gb: true, range: [0, 700], w: 0.9 },
       start(f, m) {
         f.vx = 0;
         const mg = m.addEnt(new Mirage(f));
@@ -749,6 +749,26 @@
   }
 
   // ---------------- definition ----------------
+  // ---------------- CPU game plan: an assassin. Ring them with knives, appear where they aren't looking, cut and vanish ----------------
+  function think(ai, f, o, c) {
+    const r = Math.random(), dist = c.dist, dir = c.dir;
+    const guarding = o.state === 'block' || o.state === 'blockstun';
+    const knives = f.knives || [];
+    // knives stuck in the floor past them: rip them all back through
+    let past = 0;
+    for (const k of knives) if (U.sign(k.x - o.x) === dir) past++;
+    if (past >= 2 && ai.ok(3) && r < 0.7) { ai.press('ab', 3); return true; }
+    // a planted knife right by them: blink to it and cut upward
+    if (dist > 150 && ai.ok(1) && nearKnife(f, o, 150) && r < 0.6) { ai.press('ab', 1); return true; }
+    // a guard (or a big swing coming): vanish, and come out behind them
+    if ((guarding || (c.threat && o.state === 'ability')) && dist < 420 && ai.ok(4) && r < 0.5) { ai.press('ab', 4); return true; }
+    // from range: plant knives around them for later
+    if (dist > 200 && dist < 800 && knives.length < 3 && ai.ok(0) && r < 0.5) { ai.press('ab', 0); return true; }
+    // hit and run: the moment they're guarding the string, he's gone
+    if (dist < 110 && o.state === 'blockstun' && f.dashCd <= 0 && r < 0.4) { ai.mx = -dir; ai.moveT = 0.3; ai.press('dash'); return true; }
+    return false;
+  }
+
   const SIKLE = {
     id: 'sikle',
     name: 'SIKLE',
@@ -763,7 +783,7 @@
     colors: { main: '#d6283d', light: '#ffc2c9', dark: '#5c0a16' },
     stats: { hp: 920, speed: 640, jump: 1150 },
     dash: { speed: 1950, dur: 0.15, cd: 0.38, air: 2 },
-    ai: { range: [70, 340], abilityRate: 1.1, retreat: 0.4, dashRate: 2.0 },
+    ai: { range: [70, 340], abilityRate: 1.1, retreat: 0.4, dashRate: 2.0, think },
     bounce: 9,
     weapon: 'knives',
     poses: { lock: P(0.35, -0.1, 1.75, 0.95, 1.45, 1.3, 0.85, -0.8, -0.6, -0.2), idle: K.idle, cutin: K.cutin, charge: K.charge, portrait: K.portrait, dash: K.dash, victory: K.victory, runArms: [-1.2, 0.4, -1.4, 0.3] },

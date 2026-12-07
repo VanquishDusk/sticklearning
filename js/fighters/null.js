@@ -487,7 +487,7 @@
       id: 'rollback', name: 'Rollback', cd: 12,
       desc: 'Rewinds himself: plays his last few seconds backwards to where he stood, shakes off burns, chills and cuts, and gets back part of the health he lost.',
       icon: ICONS.rewind,
-      ai: { range: [0, 3000], w: 0, cond: () => false },
+      ai: { setup: true, range: [0, 3000], w: 0, cond: () => false },
       start(f) {
         const d = f.d, R = f.rec || [];
         d.path = R.slice(-HOLD).reverse();

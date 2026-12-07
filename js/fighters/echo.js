@@ -271,7 +271,7 @@
       id: 'wail', name: 'Banshee Wail', cd: 6.5,
       desc: 'Scream point-blank: a cone of sound that goes through guards, hits again and again and pushes the foe away.',
       icon: ICONS.wail,
-      ai: { range: [0, 300], w: 1.25, cond: (f, o, d, dy) => Math.abs(dy) < 160 },
+      ai: { gb: true, range: [0, 300], w: 1.25, cond: (f, o, d, dy) => Math.abs(dy) < 160 },
       start(f) {
         f.vx = 0;
         if (!f.onGround) { f.vy = 0; f.grav = 0.1; }
@@ -300,7 +300,7 @@
       id: 'chamber', name: 'Echo Chamber', cd: 8,
       desc: 'Hold the headphones and listen. Projectiles are thrown back; any other hit is answered with a sonic boom.',
       icon: ICONS.chamber,
-      ai: { range: [0, 260], w: 0.35 },
+      ai: { stance: true, range: [0, 260], w: 0.35 },
       start(f) {
         f.vx = 0;
         f.d.open = true;
@@ -370,7 +370,7 @@
       id: 'reverb', name: 'Reverb Double', cd: 13,
       desc: 'Leave an echo of herself on the spot for 6s. It repeats every attack she makes, a beat later.',
       icon: ICONS.reverb,
-      ai: { range: [0, 1500], w: 0.9, cond: (f) => !f.reverb || f.reverb.dead },
+      ai: { setup: true, range: [0, 1500], w: 0.9, cond: (f) => !f.reverb || f.reverb.dead },
       start(f) {
         f.vx = 0;
         if (!f.onGround) { f.vy = 0; f.grav = 0.2; }
@@ -397,7 +397,7 @@
       id: 'crescendo', name: 'Crescendo', cd: 8,
       desc: 'Clap overhead: all Resonance in the foe detonates at once. 3+ stacks leave them DAZED, 4+ launch.',
       icon: ICONS.crescendo,
-      ai: { range: [0, 1600], w: 2.2, cond: (f, o) => o.res >= 3 || (o.res >= 2 && o.resT < 1.2) },
+      ai: { gb: true, range: [0, 1600], w: 2.2, cond: (f, o) => o.res >= 3 || (o.res >= 2 && o.resT < 1.2) },
       start(f) {
         f.vx = 0;
         if (!f.onGround) { f.vy = 0; f.grav = 0.2; }
@@ -691,6 +691,21 @@
   }
 
   // ---------------- definition ----------------
+  // ---------------- CPU game plan: build the resonance, set it all off, then play the dazed foe like an instrument ----------------
+  function think(ai, f, o, c) {
+    const r = Math.random(), dist = c.dist, dy = c.dy;
+    const guarding = o.state === 'block' || o.state === 'blockstun';
+    // full of resonance: set it all off at once
+    if (ai.ok(4) && (o.res >= 3 || (o.res >= 2 && o.resT < 1.2)) && r < 0.85) { ai.press('ab', 4); return true; }
+    // the echo double first: every attack after it lands twice
+    if (ai.ok(3) && dist < 450 && (!f.reverb || f.reverb.dead) && r < 0.3) { ai.press('ab', 3); return true; }
+    // a guard up close: the scream goes straight through it
+    if (guarding && dist < 280 && Math.abs(dy) < 160 && ai.ok(1) && r < 0.6) { ai.press('ab', 1); return true; }
+    // build it up from range: rings of sound that pass through them
+    if (dist > 150 && dist < 900 && Math.abs(dy) < 140 && o.res < 3 && ai.ok(0) && r < 0.5) { ai.press('ab', 0); return true; }
+    return false;
+  }
+
   const ECHO = {
     id: 'echo',
     name: 'ECHO',
@@ -705,7 +720,7 @@
     colors: { main: '#e8559c', light: '#ffd1ea', dark: '#8a1f55' },
     stats: { hp: 1060, speed: 540, jump: 1080 },
     dash: { speed: 1500, dur: 0.2, cd: 0.45, air: 1 },
-    ai: { range: [90, 340], abilityRate: 1.5, retreat: 0.3, dashRate: 1.2, counter: 2, antiProj: 2 },
+    ai: { range: [90, 340], abilityRate: 1.5, retreat: 0.3, dashRate: 1.2, counter: 2, antiProj: 2, think },
     bounce: 8,
     poses: { idle: K.idle, cutin: K.cutin, charge: K.charge, portrait: K.portrait, dash: K.dash, victory: K.victory },
     combo,

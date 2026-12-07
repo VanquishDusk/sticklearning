@@ -323,6 +323,9 @@
       f.ultUsed = true;
       f.interrupt();
       o.interrupt();
+      // the victim is held for the whole cinematic: a float they had going would otherwise
+      // resume after the final blow and carry them off the top of the screen
+      o.floatT = 0;
       f.setState('ult', true);
       f.vx = f.vy = 0;
       this.hitboxes.length = 0;
@@ -390,6 +393,7 @@
     }
     ultFinish(c, dmg, vx, vy) {
       this.ultHit(c, dmg, { final: true, shake: 26, stop: 0.14, power: 2.2, sfx: 'heavy' });
+      c.o.floatT = 0; c.o.grav = 1;
       if (c.o.hp <= 0) c.o.koLaunch(vx, vy);
       else c.o.launch(vx, vy, 8);
       c.released = true;
@@ -482,6 +486,7 @@
       w.vx = 0; w.vy = Math.max(0, w.vy); w.grav = 1;
       w.pup.alpha = 1;
       o.setState('ultVictim', true);
+      o.floatT = 0; o.grav = 1;
       o.vx = U.clamp(o.vx, -220, 220);
       o.vy = Math.max(o.vy, -260);
       o.iced = o.stoned = false;

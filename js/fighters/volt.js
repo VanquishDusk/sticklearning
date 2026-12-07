@@ -170,7 +170,7 @@
       id: 'flash', name: 'Thousand Flashes', cd: 7.5,
       desc: 'Blink through the foe again and again in a storm of strikes from every side, then a launching kick.',
       icon: ICONS.flash,
-      ai: { range: [0, 560], w: 1.25, cond: (f, o, d, dy) => Math.abs(dy) < 220 },
+      ai: { gb: true, range: [0, 560], w: 1.25, cond: (f, o, d, dy) => Math.abs(dy) < 220 },
       start(f) {
         f.d.n = 0;
         f.d.next = 0.12;
@@ -266,7 +266,7 @@
       id: 'orb', name: 'Ball Lightning', cd: 8.5,
       desc: 'A crackling orb drifts after the foe, zapping them whenever they get close, and bursts on contact.',
       icon: ICONS.orb,
-      ai: { range: [200, 1300], w: 1.0 },
+      ai: { setup: true, range: [200, 1300], w: 1.0 },
       start(f) {
         f.vx *= 0.3;
         if (!f.onGround) { f.vy = Math.min(f.vy, 0) * 0.2; f.grav = 0.2; }
@@ -295,7 +295,7 @@
       id: 'overcharge', name: 'Overcharge', cd: 14,
       desc: 'Burst with stored lightning, then stay charged for 5s: faster, quicker dashes, and every hit shocks.',
       icon: ICONS.overcharge,
-      ai: { range: [0, 1500], w: 0.9, cond: (f) => f.charged <= 0 },
+      ai: { setup: true, range: [0, 1500], w: 0.9, cond: (f) => f.charged <= 0 },
       start(f) {
         f.vx = 0;
         f.armor = 1;
@@ -745,6 +745,24 @@
   const introKeys = [[0, K.heroLand], [0.75, K.heroLand], [0.95, K.introB, U.ease.out], [1.2, K.introB], [1.45, K.idle]];
 
   // ---------------- definition ----------------
+  // ---------------- CPU game plan: speed. Charge up, punish anything slow from across the arena, hit and get out ----------------
+  function think(ai, f, o, c) {
+    const r = Math.random(), dist = c.dist, dy = c.dy, dir = c.dir;
+    const guarding = o.state === 'block' || o.state === 'blockstun';
+    // charged first: everything after is faster
+    if (f.charged <= 0 && ai.ok(4) && (dist > 300 || r < 0.15)) { ai.press('ab', 4); return true; }
+    // the lance is instant: anything they leave hanging at range gets a bolt through it
+    if (ai.ok(0) && dist > 140 && dist < 900 && Math.abs(dy) < 80 && (c.rec > 0.08 || (o.state === 'ability' && !c.stance && dist > 260)) && r < 0.8) { ai.press('ab', 0); return true; }
+    // a guard: blink round it and hit it from every side, or bring the sky down on it
+    if (guarding && dist < 320 && ai.ok(1) && r < 0.55) { ai.press('ab', 1); return true; }
+    if (guarding && dist > 180 && ai.ok(2) && r < 0.5) { ai.press('ab', 2); return true; }
+    // hit and run: once they're guarding the string, he's already gone
+    if (dist < 120 && o.state === 'blockstun' && f.dashCd <= 0 && r < 0.4) { ai.mx = -dir; ai.moveT = 0.3; ai.press('dash'); return true; }
+    // out of reach: a lightning step straight in
+    if (dist > 180 && dist < 520 && f.dashCd <= 0 && !c.threat && r < 0.3) { ai.mx = dir; ai.moveT = 0.2; ai.press('dash'); ai.punishT = 0.35; return true; }
+    return false;
+  }
+
   const VOLT = {
     id: 'volt',
     name: 'VOLT',
@@ -759,7 +777,7 @@
     colors: { main: '#e8b40f', light: '#fff1b0', dark: '#8a6a00' },
     stats: { hp: 900, speed: 600, jump: 1100 },
     dash: { speed: 2150, dur: 0.16, cd: 0.32, air: 2 },
-    ai: { range: [60, 300], abilityRate: 1.1, retreat: 0.35, dashRate: 2.6 },
+    ai: { range: [60, 300], abilityRate: 1.1, retreat: 0.35, dashRate: 2.6, think },
     bounce: 11,
     poses: { idle: K.idle, cutin: K.cutin, charge: K.charge, portrait: K.portrait, dash: K.dash, runArms: [-1.3, 0.3, -1.5, 0.3] },
     combo,

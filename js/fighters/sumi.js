@@ -310,7 +310,7 @@
       id: 'stroke', name: 'Brushstroke', cd: 3.2,
       desc: 'One huge sweep of the brush that cuts as it passes, and leaves the stroke hanging in the air. It dries and cuts again a few seconds later.',
       icon: ICONS.stroke,
-      ai: { range: [40, 230], w: 1.1, cond: (f, o, d, dy) => Math.abs(dy) < 150 },
+      ai: { setup: true, range: [40, 230], w: 1.1, cond: (f, o, d, dy) => Math.abs(dy) < 150 },
       start(f) { f.vx = 0; f.face(); Au().play('whoosh', 0.5); },
       update(f, t, dt, m) {
         f.keys([[0, K.raise], [0.14, K.raise], [0.24, K.sweep, U.ease.out], [0.5, K.idle]], t, 40);
@@ -352,7 +352,7 @@
       id: 'shade', name: 'Ink Shade', cd: 9,
       desc: 'Paints a quick copy of himself in one stroke. The ink shade runs at the foe and does a three-hit string of its own, the last one soaking straight through a guard, then splashes apart.',
       icon: ICONS.shade,
-      ai: { range: [80, 640], w: 0.9, cond: (f, o, d, dy) => o.onGround },
+      ai: { gb: true, range: [80, 640], w: 0.9, cond: (f, o, d, dy) => o.onGround },
       ground: true,
       start(f) { f.vx = 0; f.face(); Au().play('whoosh', 0.6); },
       update(f, t, dt, m) {
@@ -386,7 +386,7 @@
       id: 'enso', name: 'Enso', cd: 8,
       desc: 'Paints one circle round himself. Shots that touch it soak in, a blow struck at him while he paints is answered with the brush, and the finished circle pushes everyone out.',
       icon: ICONS.enso,
-      ai: { range: [0, 600], w: 0.5 },
+      ai: { stance: true, range: [0, 600], w: 0.5 },
       start(f, m) { f.vx = 0; f.face(); f.d.c = m.addEnt(new Circle(f, 0.44)); Au().play('whoosh', 0.8); },
       update(f, t, dt, m) {
         f.keys([[0, K.paint], [0.15, K.raise, U.ease.inOut], [0.3, K.sweep, U.ease.inOut], [0.44, K.paint], [0.62, K.idle]], t, 24);

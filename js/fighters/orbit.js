@@ -355,7 +355,7 @@
       id: 'crush', name: 'Crush', cd: 7.5,
       desc: 'Mark the foe with a column of heavy gravity that slams down, crushing guards and pinning them heavy.',
       icon: ICONS.crush,
-      ai: { range: [120, 1100], w: 1.1 },
+      ai: { gb: true, range: [120, 1100], w: 1.1 },
       start(f) { f.vx = 0; Au().play('charge', 0.3); },
       update(f, t, dt, m) {
         f.pose(t < 0.3 ? K.castUp : K.slam, t < 0.3 ? 20 : 40);
@@ -370,7 +370,7 @@
       id: 'moons', name: 'Little Moons', cd: 11,
       desc: 'Three small moons orbit Orbit for 6s. Each one eats a projectile or slams into the foe.',
       icon: ICONS.moons,
-      ai: { range: [0, 9999], w: 0.9, cond: (f) => !f.moons || f.moons.dead },
+      ai: { setup: true, range: [0, 9999], w: 0.9, cond: (f) => !f.moons || f.moons.dead },
       start(f) { f.vx = 0; },
       update(f, t, dt, m) {
         f.pose(K.castUp, 24);
@@ -387,7 +387,7 @@
       id: 'pull', name: 'Event Horizon', cd: 6,
       desc: 'A gravity tether yanks the foe across the arena straight into a staff smash. Goes through guards.',
       icon: ICONS.pull,
-      ai: { range: [180, 650], w: 1.2, cond: (f, o, d, dy) => Math.abs(dy) < 260 },
+      ai: { gb: true, range: [180, 650], w: 1.2, cond: (f, o, d, dy) => Math.abs(dy) < 260 },
       start(f) { f.vx = 0; },
       update(f, t, dt, m) {
         const o = f.opp;
@@ -580,6 +580,23 @@
   const introKeys = [[0, K.float], [0.5, K.float], [0.8, K.castUp, U.ease.out], [1.1, K.cutin], [1.4, K.idle]];
 
   // ---------------- definition ----------------
+  // ---------------- CPU game plan: gravity is a leash. Pull them in, float them up, slam them down ----------------
+  function think(ai, f, o, c) {
+    const r = Math.random(), dist = c.dist, dy = c.dy, dir = c.dir;
+    const guarding = o.state === 'block' || o.state === 'blockstun';
+    // weightless and drifting: go up after them
+    if (o.floatT > 0 && !o.onGround && o.isHit() && dist < 300 && f.jumps > 0 && r < 0.7) { ai.juggle(dir); return true; }
+    // close: switch gravity off
+    if (dist < 200 && Math.abs(dy) < 120 && ai.ok(1) && r < 0.4) { ai.press('ab', 1); return true; }
+    // out at range: the tether yanks them in for the staff, guard or no guard
+    if (dist > 220 && dist < 640 && Math.abs(dy) < 260 && ai.ok(4) && (guarding || c.rec > 0 || r < 0.35)) { ai.press('ab', 4); return true; }
+    // a turtle: the column comes down straight through the guard
+    if (guarding && dist > 120 && ai.ok(2) && r < 0.6) { ai.press('ab', 2); return true; }
+    // moons up before going in
+    if (ai.ok(3) && (!f.moons || f.moons.dead) && dist > 250 && r < 0.3) { ai.press('ab', 3); return true; }
+    return false;
+  }
+
   const ORBIT = {
     id: 'orbit',
     name: 'ORBIT',
@@ -595,7 +612,7 @@
     stats: { hp: 1100, speed: 500, jump: 1080 },
     blade: { len: 62, ang: 1.35 },
     weapon: 'staff',
-    ai: { range: [140, 460], abilityRate: 1.6, retreat: 0.35, antiProj: 3 },
+    ai: { range: [140, 460], abilityRate: 1.6, retreat: 0.35, antiProj: 3, think },
     bounce: 3,
     poses: { lock: K.lock, idle: K.idle, cutin: K.cutin, charge: K.castUp, portrait: K.portrait, victory: K.victory, runArms: [-0.5, 0.7, 0.3, 1.4] },
     combo,

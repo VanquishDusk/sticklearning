@@ -457,7 +457,7 @@
       id: 'roulette', name: 'Roulette', cd: 8,
       desc: "Spin a roulette wheel under the foe. Red hurts; black crushes guards; green is the JACKPOT. Chips tilt the wheel.",
       icon: ICONS.wheel,
-      ai: { range: [0, 900], w: 1.0, cond: (f, o) => o.onGround || o.y > -120 },
+      ai: { gb: true, range: [0, 900], w: 1.0, cond: (f, o) => o.onGround || o.y > -120 },
       start(f, m) {
         f.vx = 0;
         const o = f.opp;
@@ -478,7 +478,7 @@
       id: 'double', name: 'Double or Nothing', cd: 8,
       desc: 'Flip a coin. Heads: every hit does 1.5× damage for 5 seconds. Tails: take 3 chips instead. Chips favour heads.',
       icon: ICONS.coin,
-      ai: { range: [200, 1400], w: 0.9, cond: (f) => !(f.dbl > 0) },
+      ai: { setup: true, range: [200, 1400], w: 0.9, cond: (f) => !(f.dbl > 0) },
       start(f, m) { f.vx = 0; f.d.heads = lucky(f, 0.5, 0.04); m.addEnt(new Coin(f, f.d.heads)); Au().play('coin', 1); },
       update(f, t, dt, m) {
         f.pose(t < 0.7 ? K.toss : K.snap, 16);
@@ -694,6 +694,25 @@
 
   const introKeys = [[0, K.idle], [0.4, K.toss, U.ease.out], [1.0, K.snap], [1.4, K.idle]];
 
+  // ---------------- CPU game plan: a gambler. Flip for the buff, press the luck while it lasts, push the chips in when the stack is high ----------------
+  function think(ai, f, o, c) {
+    const r = Math.random(), dist = c.dist, dir = c.dir;
+    const guarding = o.state === 'block' || o.state === 'blockstun';
+    // a fistful of chips: push them all in
+    if ((f.chips || 0) >= 6 && dist > 80 && dist < 800 && ai.ok(4) && r < 0.7) { ai.press('ab', 4); return true; }
+    // the coin before the hand
+    if (!(f.dbl > 0) && dist > 200 && ai.ok(3) && r < 0.5) { ai.press('ab', 3); return true; }
+    // heads came up: every hit counts double, so get in there while it lasts
+    if (f.dbl > 0 && dist > 130 && dist < 460 && ai.moveT <= 0 && r < 0.6) {
+      ai.mx = dir; ai.moveT = 0.25;
+      if (dist > 260 && f.dashCd <= 0) { ai.press('dash'); ai.punishT = 0.35; }
+      return true;
+    }
+    // a guard: spin the wheel under it (black crushes guards)
+    if (guarding && dist < 900 && ai.ok(2) && r < 0.6) { ai.press('ab', 2); return true; }
+    return false;
+  }
+
   const DIMMI = {
     id: 'dimmi',
     name: 'DIMMI',
@@ -708,7 +727,7 @@
     colors: { main: '#d8323c', light: '#ffd254', dark: '#7a1820' },
     stats: { hp: 1160, speed: 490, jump: 1050 },
     dash: { speed: 1300, dur: 0.18, cd: 0.6, air: 1 },
-    ai: { range: [80, 360], abilityRate: 1.6, retreat: 0.25, dashRate: 1.2, poke: [70, 150] },
+    ai: { range: [80, 360], abilityRate: 1.6, retreat: 0.25, dashRate: 1.2, poke: [70, 150], think },
     poses: { idle: K.idle, cutin: K.victory, charge: K.toss, portrait: K.portrait, victory: K.victory, runArms: [0.5, 0.4, -0.4, 1.1] },
     combo,
     air,

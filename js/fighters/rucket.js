@@ -783,6 +783,21 @@
   const introKeys = [[0, K.flip], [0.4, K.flip], [0.6, PO.land, U.ease.out], [0.8, K.cock], [1.1, K.cutin, U.ease.out], [1.45, K.idle]];
 
   // ---------------- definition ----------------
+  // ---------------- CPU game plan: a gunslinger. Keep them at shooting range, and make them pay for every step closer ----------------
+  function think(ai, f, o, c) {
+    const r = Math.random(), dist = c.dist, dy = c.dy, dir = c.dir;
+    const W = f.m.arena.width, cornered = f.x < 180 || f.x > W - 180;
+    // in his face: the boomstick, and the recoil carries him clear
+    if (dist < 150 && Math.abs(dy) < 90 && ai.ok(1) && r < 0.7) { ai.press('ab', 1); return true; }
+    // cornered with them close: rocket jump out over their head
+    if (cornered && dist < 230 && ai.ok(2) && r < 0.6) { ai.press('ab', 2); return true; }
+    // too close and nothing ready: dash back out to range
+    if (dist < 170 && !cornered && !o.isHit() && f.dashCd <= 0 && r < 0.45) { ai.mx = -dir; ai.moveT = 0.3; ai.press('dash'); return true; }
+    // sitting still behind a guard at range: hose it down
+    if (o.state === 'block' && dist > 250 && dist < 700 && Math.abs(dy) < 120 && ai.ok(3) && r < 0.6) { ai.press('ab', 3); return true; }
+    return false;
+  }
+
   const RUCKET = {
     id: 'rucket',
     name: 'RUCKET',
@@ -797,7 +812,7 @@
     colors: { main: '#14998a', light: '#b8f2ea', dark: '#0a4f47' },
     stats: { hp: 1100, speed: 560, jump: 1200, jumps: 3 },
     dash: { speed: 1400, dur: 0.2, cd: 0.5, air: 1 },
-    ai: { range: [260, 640], abilityRate: 2.0, retreat: 0.6, dashRate: 1.0, poke: [160, 760] },
+    ai: { range: [260, 640], abilityRate: 2.0, retreat: 0.6, dashRate: 1.0, poke: [160, 760], think },
     bouncy: true,
     bounce: 14,
     poses: { idle: K.idle, cutin: K.cutin, charge: K.charge, portrait: K.portrait, dash: K.dash, victory: K.victory, runArms: [1.2, 0.9, 1.0, 1.1] },

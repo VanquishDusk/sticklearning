@@ -342,7 +342,7 @@
       id: 'hook', name: 'Chain Hook', cd: 4.2,
       desc: 'Throws the sickle out on its chain. If it bites (even into a guard) the foe is HOOKED and yanked in close. While they\'re on the chain it becomes REEL IN: one hard pull hauls them through the air into a rising cut.',
       icon: ICONS.hook,
-      ai: { range: [150, 470], w: 1.2, cond: (f, o, d, dy) => Math.abs(dy) < 200 && o.state !== 'down' && o.state !== 'getup' && !(f.hookT > 0) },
+      ai: { gb: true, range: [150, 470], w: 1.2, cond: (f, o, d, dy) => Math.abs(dy) < 200 && o.state !== 'down' && o.state !== 'getup' && !(f.hookT > 0) },
       start(f, m) {
         f.vx = 0; f.face();
         f.d.reel = f.hookT > 0;
@@ -417,7 +417,7 @@
       id: 'weight', name: 'Iron Weight', cd: 5.5,
       desc: 'Whirls the iron weight once overhead and brings it crashing down out in front, crushing guards and bouncing the foe up. While they\'re on the chain it becomes HARVEST SWING: she hauls them up over her head in a full circle and slams them down behind her.',
       icon: ICONS.weight,
-      ai: { range: [70, 300], w: 1.1, cond: (f, o) => (f.hookT > 0) || (o.onGround && o.state !== 'down' && o.state !== 'getup') },
+      ai: { gb: true, range: [70, 300], w: 1.1, cond: (f, o) => (f.hookT > 0) || (o.onGround && o.state !== 'down' && o.state !== 'getup') },
       start(f, m) {
         f.vx = 0; f.face();
         const o = f.opp;
@@ -502,7 +502,7 @@
       id: 'wheel', name: 'Chain Wheel', cd: 7,
       desc: 'Spins the weighted chain in a great wheel in front of her. Shots are batted out of the air, and a foe who walks into it gets hit again and again, then flung away.',
       icon: ICONS.wheel,
-      ai: { range: [0, 180], w: 0.7 },
+      ai: { stance: true, range: [0, 180], w: 0.7 },
       start(f) { f.vx = 0; f.face(); if (!f.onGround) { f.vy = -120; f.grav = 0.3; } Au().play('whoosh', 0.9); },
       update(f, t, dt, m) {
         const d = f.d;

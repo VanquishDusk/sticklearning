@@ -564,7 +564,7 @@
       id: 'bubble', name: 'Bubble Trap', cd: 7,
       desc: 'Blows a big bubble that drifts after the foe. Caught inside, they float helplessly up into the air until it pops and drops them.',
       icon: ICONS.bubble,
-      ai: { range: [100, 700], w: 0.9, cond: (f, o, d, dy) => Math.abs(dy) < 220 },
+      ai: { setup: true, range: [100, 700], w: 0.9, cond: (f, o, d, dy) => Math.abs(dy) < 220 },
       start(f) { f.vx = 0; f.face(); Au().play('boing', 0.4); },
       update(f, t, dt, m) {
         const d = f.d;
@@ -590,7 +590,7 @@
       id: 'seawall', name: 'Seawall', cd: 9,
       desc: 'Raises a wall of seawater in front of her that swallows shots and shoves back anyone who walks into it, then lets it fall forward as a crashing wave.',
       icon: ICONS.seawall,
-      ai: { range: [0, 900], w: 0.6 },
+      ai: { stance: true, range: [0, 900], w: 0.6 },
       start(f) { f.vx = 0; f.face(); Au().play('whoosh', 0.8); },
       update(f, t, dt, m) {
         f.keys([[0, K.wallA], [0.18, K.wallB, U.ease.out], [0.48, K.wallB], [0.6, K.idle]], t, 30);

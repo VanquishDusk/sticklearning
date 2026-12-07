@@ -513,7 +513,7 @@
       desc: 'SOVEREIGN stands guard in front of him. It snatches projectiles out of the air and flicks them back, and answers a close blow with a counter-punch.',
       icon: ICONS.catch,
       // (his CPU only raises it as a reaction: to a swing coming in, or a shot)
-      ai: { range: [0, 260], w: 0.35, cond: () => false },
+      ai: { stance: true, range: [0, 260], w: 0.35, cond: () => false },
       start(f) { f.vx = 0; f.d.open = true; Au().play('whoosh', 0.6); },
       update(f, t, dt, m) {
         const d = f.d;
@@ -573,7 +573,7 @@
       id: 'grab', name: 'Iron Grip', cd: 7,
       desc: 'SOVEREIGN opens its hand and lunges as far as its tether allows (the floor lights up to show how far). It seizes the foe through a guard and slams them into the floor, but a miss leaves it stranded.',
       icon: ICONS.grab,
-      ai: { range: [60, GRAB_R - 10], w: 0.9, cond: (f, o, d, dy) => standing(o) && Math.abs(dy) < 120 && (o.state === 'block' || o.state === 'blockstun' || o.state === 'hurt') },
+      ai: { gb: true, range: [60, GRAB_R - 10], w: 0.9, cond: (f, o, d, dy) => standing(o) && Math.abs(dy) < 120 && (o.state === 'block' || o.state === 'blockstun' || o.state === 'hurt') },
       warn: { t: GRAB_T, range: GRAB_R + 50, jump: true },
       start(f) { f.vx = 0; Au().play('charge', 0.3); },
       update(f, t, dt, m) {
@@ -633,7 +633,7 @@
       id: 'stop', name: 'Stopped Time', cd: 11,
       desc: 'A clock swells behind Juko. Hit him before it strikes twelve, or get far away: then time stops for a second. Juko can only walk, and every blow SOVEREIGN lands hits at once when time resumes. A guard still holds, but gets crushed.',
       icon: ICONS.stop,
-      ai: { range: [150, 330], w: 0.8, ground: true, cond: (f, o) => standing(o) && !busy(o) },
+      ai: { setup: true, range: [150, 330], w: 0.8, ground: true, cond: (f, o) => standing(o) && !busy(o) },
       warn: { t: STOP_T, range: 540, interrupt: true },
       ground: true,
       start(f, m) {

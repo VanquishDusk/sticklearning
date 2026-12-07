@@ -299,7 +299,7 @@
       id: 'wall', name: 'Invisible Wall', cd: 7,
       desc: 'Presses both palms flat against the air, and there\'s a wall there. It stays up for a few seconds: shots stop dead on it, and the foe can\'t walk through it (the first time they try, BONK). He can, of course.',
       icon: ICONS.wall,
-      ai: { range: [260, 9999], w: 0.15, cond: (f, o) => !(f.wall && !f.wall.dead) && !!(o.def.ai && o.def.ai.poke) },
+      ai: { setup: true, range: [260, 9999], w: 0.15, cond: (f, o) => !(f.wall && !f.wall.dead) && !!(o.def.ai && o.def.ai.poke) },
       start(f) { f.vx = 0; f.face(); },
       update(f, t, dt, m) {
         f.keys([[0, K.idle], [0.12, K.palms, U.ease.out], [0.4, K.palms], [0.5, K.idle]], t, 40);
@@ -319,7 +319,7 @@
       desc: 'Traces a box in the air and drops it over the foe in front of him. They\'re BOXED: stuck patting the walls and wide open. The first blow knocks them out of it, half as hard again. A guard doesn\'t help.',
       icon: ICONS.box,
       warn: { t: 0.2, range: 240, jump: true },
-      ai: { range: [0, 230], w: 1.0, cond: (f, o, d, dy) => Math.abs(dy) < 110 && o.state !== 'down' && o.state !== 'getup' && !(o.boxT > 0) },
+      ai: { gb: true, range: [0, 230], w: 1.0, cond: (f, o, d, dy) => Math.abs(dy) < 110 && o.state !== 'down' && o.state !== 'getup' && !(o.boxT > 0) },
       start(f) { f.vx = 0; f.face(); Au().play('whoosh', 0.4); },
       update(f, t, dt, m) {
         const d = f.d;
@@ -337,7 +337,7 @@
       id: 'heavy', name: 'The Heavy Thing', cd: 5.5,
       desc: 'Heaves something enormous up over his head, knees wobbling, and lobs it at the foe. All anyone sees is its shadow on the floor, growing. It lands with a CLANG, crushes guards and leaves them heavy-footed.',
       icon: ICONS.anvil,
-      ai: { range: [250, 680], w: 1.1, cond: (f, o, d, dy) => Math.abs(dy) < 200 },
+      ai: { gb: true, range: [250, 680], w: 1.1, cond: (f, o, d, dy) => Math.abs(dy) < 200 },
       start(f) { f.vx = 0; f.face(); },
       update(f, t, dt, m) {
         const d = f.d, o = f.opp;

@@ -387,7 +387,7 @@
       icon: ICONS.timber,
       warn: { t: 0.42, range: 320, jump: true },
       ground: true,
-      ai: { range: [80, 440], w: 0.9, cond: (f, o) => o.onGround && o.state !== 'down' },
+      ai: { gb: true, range: [80, 440], w: 0.9, cond: (f, o) => o.onGround && o.state !== 'down' },
       start(f) {
         const o = f.opp;
         f.face(); addRev(f, 0.05);
@@ -421,7 +421,7 @@
       id: 'grinder', name: 'Grinder', cd: 8,
       desc: 'Grabs the foe by the collar with her good hand and runs the saw across them, hit after hit in a fountain of sparks, then kicks them off the bar. Goes straight through a guard.',
       icon: ICONS.grinder,
-      ai: { range: [0, 110], w: 0.9, cond: (f, o, d, dy) => Math.abs(dy) < 60 && o.state !== 'down' && o.state !== 'getup' },
+      ai: { gb: true, range: [0, 110], w: 0.9, cond: (f, o, d, dy) => Math.abs(dy) < 60 && o.state !== 'down' && o.state !== 'getup' },
       start(f) { f.vx = 60 * f.facing; f.face(); addRev(f, 0.05); },
       update(f, t, dt, m) {
         const d = f.d, o = f.opp;

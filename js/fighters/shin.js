@@ -112,7 +112,7 @@
       id: 'palm', name: 'Iron Palm', cd: 4.5,
       desc: 'A stepping open-palm strike that sends the force straight through: crushes guards and blasts the foe away.',
       icon: ICONS.palm,
-      ai: { range: [0, 150], w: 1.3 },
+      ai: { gb: true, range: [0, 150], w: 1.3 },
       start(f) { f.vx = f.facing * 520; },
       update(f, t, dt, m) {
         f.face();
@@ -167,7 +167,7 @@
       id: 'water', name: 'Flowing Water', cd: 7,
       desc: 'A calm counter stance. Projectiles are slapped aside; a blow is caught, redirected, and the attacker is thrown over his shoulder.',
       icon: ICONS.water,
-      ai: { range: [0, 150], w: 0.6, cond: (f, o) => (o.state === 'attack' || o.state === 'ability') },
+      ai: { stance: true, range: [0, 150], w: 0.6, cond: (f, o) => (o.state === 'attack' || o.state === 'ability') },
       start(f) { f.vx = 0; f.d.open = true; },
       update(f, t, dt, m) {
         const d = f.d, o = f.opp;
@@ -258,7 +258,7 @@
       id: 'seven', name: 'Seven Points', cd: 11,
       desc: 'Darts in and strikes seven pressure points in a blink. The foe is SEALED: they cannot use abilities for 4 seconds.',
       icon: ICONS.seven,
-      ai: { range: [0, 150], w: 1.0, cond: (f, o) => !(o.sealed > 0) },
+      ai: { gb: true, range: [0, 150], w: 1.0, cond: (f, o) => !(o.sealed > 0) },
       start(f) { f.vx = f.facing * 1000; f.d.n = 0; Au().play('whoosh', 0.8); },
       update(f, t, dt, m) {
         const d = f.d, o = f.opp;
@@ -387,6 +387,21 @@
 
   const introKeys = [[0, K.bow], [0.7, K.bow], [1.1, K.stance, U.ease.out], [1.4, K.stance]];
 
+  // ---------------- CPU game plan: an arm's length, always. Read the swing, break the guard, seal them off ----------------
+  function think(ai, f, o, c) {
+    const r = Math.random(), dist = c.dist, dir = c.dir;
+    const guarding = o.state === 'block' || o.state === 'blockstun';
+    // just up off the floor with them right on top of him: the dragon rises through anything
+    if (f.inv > 0.06 && dist < 120 && ai.ok(3) && r < 0.6) { ai.press('ab', 3); return true; }
+    // a guard: the palm goes straight through it
+    if (guarding && dist < 140 && ai.ok(0) && r < 0.65) { ai.press('ab', 0); return true; }
+    // their abilities are the danger: seal them off
+    if (dist < 140 && !(o.sealed > 0) && ai.ok(4) && r < 0.35) { ai.press('ab', 4); return true; }
+    // always closing: he fights from an arm's length
+    if (dist > 100 && dist < 420 && f.dashCd <= 0 && !c.threat && r < 0.3) { ai.mx = dir; ai.moveT = 0.2; ai.press('dash'); ai.punishT = 0.35; return true; }
+    return false;
+  }
+
   const SHIN = {
     id: 'shin',
     name: 'SHIN',
@@ -401,7 +416,7 @@
     colors: { main: '#55524b', light: '#ffffff', dark: '#1c1b1f' },
     stats: { hp: 1200, speed: 540, jump: 1100, toughness: 0.85 },
     dash: { speed: 1350, dur: 0.17, cd: 0.5, air: 1 },
-    ai: { range: [20, 72], abilityRate: 1.0, retreat: 0.08, dashRate: 2.2, antiProj: 2 },
+    ai: { range: [20, 72], abilityRate: 1.0, retreat: 0.08, dashRate: 2.2, antiProj: 2, counter: 2, aa: 3, think },
     poses: { idle: K.idle, cutin: K.stance, charge: K.stance, portrait: K.portrait, victory: K.victory, runArms: [1.0, 1.5, 0.3, 1.8] },
     combo,
     air,

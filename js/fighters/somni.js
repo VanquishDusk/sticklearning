@@ -318,7 +318,7 @@
       id: 'pillow', name: 'Pillow Fight', cd: 5,
       desc: 'Swings his pillow round in a huge arc: a faceful of feathers that smothers any guard and leaves the foe seeing stars, then a backhand on the way back.',
       icon: ICONS.pillow,
-      ai: { range: [0, 170], w: 1.1, cond: (f, o, d, dy) => Math.abs(dy) < 140 },
+      ai: { gb: true, range: [0, 170], w: 1.1, cond: (f, o, d, dy) => Math.abs(dy) < 140 },
       start(f) { f.vx = 0; f.face(); f.d.pk = 0; Au().play('whoosh', 0.6); },
       update(f, t, dt, m) {
         const d = f.d;
@@ -377,7 +377,7 @@
       id: 'yawn', name: 'Yawn', cd: 9,
       desc: 'An enormous yawn, and yawns are catching: a foe in front of him yawns too and nods off on their feet for a moment, wide open. It can\'t be blocked.',
       icon: ICONS.yawn,
-      ai: { range: [0, 290], w: 0.8, cond: (f, o, d, dy) => Math.abs(dy) < 160 },
+      ai: { gb: true, range: [0, 290], w: 0.8, cond: (f, o, d, dy) => Math.abs(dy) < 160 },
       start(f) { f.vx = 0; f.face(); },
       update(f, t, dt, m) {
         f.keys([[0, K.idle], [0.14, K.yawn, U.ease.inOut], [0.6, K.yawn], [0.78, K.idle]], t, 18);

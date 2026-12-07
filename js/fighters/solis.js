@@ -460,7 +460,7 @@
       id: 'eclipse', name: 'Eclipse', cd: 8,
       desc: 'A moon slides across his sun and he goes dark. Shots sink into the shadow; a blow struck at him gets the DIAMOND RING, a flash that BLINDS on the spot. If nothing comes, the corona flares anyway.',
       icon: ICONS.eclipse,
-      ai: { range: [0, 240], w: 0.4, cond: (f, o) => o.state === 'attack' || o.state === 'ability' },
+      ai: { stance: true, range: [0, 240], w: 0.4, cond: (f, o) => o.state === 'attack' || o.state === 'ability' },
       start(f) { f.vx = 0; f.face(); f.d.eat = 0; if (!f.onGround) { f.vy = -60; f.grav = 0.25; } Au().play('whoosh', 0.4); },
       update(f, t, dt, m) {
         const d = f.d, WIN = 0.72;

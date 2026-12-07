@@ -450,7 +450,7 @@
       id: 'storm', name: 'Sandstorm', cd: 9,
       desc: 'Whips up a whirling wall of sand around himself for 4 seconds. Projectiles that fly into it are shredded, and a foe caught inside is slowed and sandblasted.',
       icon: ICONS.storm,
-      ai: { range: [0, 240], w: 0.6 },
+      ai: { stance: true, range: [0, 240], w: 0.6 },
       start(f, m) { f.vx = 0; m.addEnt(new Storm(f)); Au().play('sand', 1.3); Au().play('whoosh', 1); },
       update(f, t, dt, m) {
         f.pose(K.storm, 16);

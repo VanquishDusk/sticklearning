@@ -265,7 +265,7 @@
       id: 'boulder', name: 'Boulder Toss', cd: 4,
       desc: 'Stomp a boulder up out of the ground and punch it at the foe. Crushes guards.',
       icon: ICONS.boulder,
-      ai: { range: [220, 1100], w: 1.25 },
+      ai: { gb: true, range: [220, 1100], w: 1.25 },
       ground: true,
       start(f) { f.vx = 0; f.armor = 1; },
       update(f, t, dt, m) {
@@ -331,7 +331,7 @@
       id: 'quake', name: 'Quake Stomp', cd: 7,
       desc: 'Leap and hammer the ground: a shockwave tears along the floor and rubble rains down. Crushes guards.',
       icon: ICONS.quake,
-      ai: { range: [0, 460], w: 1.1, cond: (f, o) => o.y > -120 },
+      ai: { gb: true, range: [0, 460], w: 1.1, cond: (f, o) => o.y > -120 },
       start(f) {
         f.armor = 1;
         f.vx = 0;
@@ -414,7 +414,7 @@
       id: 'grasp', name: 'Earthen Grasp', cd: 10,
       desc: 'A giant stone hand bursts up under the foe, petrifies them in its fist, then crushes them.',
       icon: ICONS.grasp,
-      ai: { range: [150, 1300], w: 1.0, cond: (f, o) => o.y > -200 },
+      ai: { gb: true, range: [150, 1300], w: 1.0, cond: (f, o) => o.y > -200 },
       ground: true,
       start(f, m) {
         const o = f.opp;
@@ -1035,6 +1035,22 @@
   const introKeys = [[0, K.introA], [0.3, K.introA], [0.5, K.introB, U.ease.out], [0.62, K.introB], [0.68, K.gp1, U.ease.in2], [1.0, K.gp1], [1.3, K.idle]];
 
   // ---------------- definition ----------------
+  // ---------------- CPU game plan: the mountain walks forward. Crush every guard, soak every shot, never back up ----------------
+  function think(ai, f, o, c) {
+    const r = Math.random(), dist = c.dist, dir = c.dir;
+    const guarding = o.state === 'block' || o.state === 'blockstun';
+    // a turtle: the stomp and the boulder both crush guards
+    if (guarding && dist < 300 && ai.ok(2) && r < 0.6) { ai.press('ab', 2); return true; }
+    if (guarding && dist > 220 && ai.ok(0) && r < 0.6) { ai.press('ab', 0); return true; }
+    // standing still out of reach (guarding, recovering, casting): the hand comes up under them
+    if (dist > 230 && o.onGround && (guarding || c.rec > 0 || (o.state === 'ability' && !c.stance)) && ai.ok(4) && r < 0.6) { ai.press('ab', 4); return true; }
+    // grounded at mid range: the spikes race along the floor and juggle them into the big one
+    if (o.onGround && dist > 160 && dist < 600 && ai.ok(1) && r < 0.3) { ai.press('ab', 1); return true; }
+    // he never backs off: walk them down
+    if (dist > 120 && dist < 420 && ai.moveT <= 0 && r < 0.3) { ai.mx = dir; ai.moveT = 0.3; return true; }
+    return false;
+  }
+
   const GRUDU = {
     id: 'grudu',
     name: 'GRUDU',
@@ -1048,7 +1064,7 @@
     style: { color: '#4f8a2e', colorBack: '#3f7224', glowRGB: '79,138,46', width: 6.8 },
     colors: { main: '#4f8a2e', light: '#d6e8c4', dark: '#2a4f16' },
     stats: { hp: 1200, speed: 390, jump: 960, toughness: 0.82 },
-    ai: { range: [70, 330], abilityRate: 1.2, retreat: 0.18, antiProj: 3 },
+    ai: { range: [70, 330], abilityRate: 1.2, retreat: 0.18, antiProj: 3, think },
     bounce: 3.5,
     poses: { idle: K.idle, block: K.block, cutin: K.cutin, charge: K.charge, portrait: K.portrait, runArms: [1.0, 1.6, 0.4, 1.9] },
     combo,

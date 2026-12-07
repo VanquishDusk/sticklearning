@@ -345,7 +345,7 @@
       id: 'calcify', name: 'Calcify', cd: 11,
       desc: 'Bone plates grow over his body for 5 seconds: he takes 45% less damage, and any blow that lands on him splinters a plate back into the attacker.',
       icon: ICONS.armor,
-      ai: { range: [0, 500], w: 0.8, cond: (f) => !(f.calc > 0) },
+      ai: { setup: true, range: [0, 500], w: 0.8, cond: (f) => !(f.calc > 0) },
       start(f) { f.vx = 0; Au().play('crunch', 1); },
       update(f, t, dt, m) {
         f.pose(K.armor, 18);
@@ -491,6 +491,21 @@
 
   const introKeys = [[0, K.plunge], [0.5, K.plunge], [0.9, K.raise, U.ease.out], [1.4, K.idle]];
 
+  // ---------------- CPU game plan: hold them in place, then make them pay. Every bone costs him, so he spends them well ----------------
+  function think(ai, f, o, c) {
+    const r = Math.random(), dist = c.dist, dy = c.dy;
+    const cheap = f.hp > f.maxHp * 0.08;
+    // being pressed: plate up
+    if (!(f.calc > 0) && dist < 220 && (c.threat || o.state === 'attack') && ai.ok(3) && r < 0.6) { ai.press('ab', 3); return true; }
+    // held by the hands (or reeling on the floor): the ribcage closes on them
+    if (cheap && o.state === 'hurt' && o.onGround && o.stun - o.st > 0.4 && dist < 800 && ai.ok(2) && r < 0.65) { ai.press('ab', 2); return true; }
+    // grounded at range: grab their ankles first
+    if (cheap && o.onGround && dist > 200 && dist < 900 && ai.ok(4) && r < 0.4) { ai.press('ab', 4); return true; }
+    // the spine drags a runaway (or a caster) back in for the knee
+    if (cheap && dist > 160 && dist < 380 && Math.abs(dy) < 140 && ai.ok(1) && (o.state === 'ability' || c.rec > 0 || r < 0.3)) { ai.press('ab', 1); return true; }
+    return false;
+  }
+
   const MARROW = {
     id: 'marrow',
     name: 'MARROW',
@@ -505,7 +520,7 @@
     colors: { main: '#7c7f5a', light: BONE, dark: '#45472f' },
     stats: { hp: 1290, speed: 430, jump: 960 },
     dash: { speed: 1150, dur: 0.2, cd: 0.65, air: 1 },
-    ai: { range: [90, 360], abilityRate: 1.4, retreat: 0.2, antiProj: 3 },
+    ai: { range: [90, 360], abilityRate: 1.4, retreat: 0.2, antiProj: 3, think },
     poses: { idle: K.idle, cutin: K.raise, charge: K.tear, portrait: K.portrait, victory: K.raise, runArms: [0.7, 0.9, -0.2, 1.3] },
     combo,
     air,

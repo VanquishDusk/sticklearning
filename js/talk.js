@@ -261,6 +261,8 @@
         case 'soft': mood = 'rattled'; break;
         case 'dread': mood = 'rattled'; who = by; break; // a chilling answer: the taunt backfires
         case 'luck': mood = Math.random() < 0.5 ? 'enraged' : 'focused'; pool = L.reply[mood]; break;
+        // two halves take it in turns: one flies off the handle, the next one shrugs it off (Duko)
+        case 'split': tg.splitTalk = !tg.splitTalk; mood = tg.splitTalk ? 'enraged' : 'focused'; pool = L.reply[mood]; break;
         default: mood = 'focused'; // shrugged off: it only sharpens them
       }
       this.say([this.line(by, pick(linesOf(by.def).taunt)), this.line(tg, pick(pool), [[who, mood]])]);

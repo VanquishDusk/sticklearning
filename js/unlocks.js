@@ -9,12 +9,16 @@
 
    It stays out of tournaments, the title screen and the endings gallery until it is unlocked.
    Conditions are checked against events from the current tournament:
-     { type: 'match',   winner, loser, round, final, perfect, hp, time, clock, timeout, muted }
+     { type: 'match',   winner, loser, round, semi, final, perfect, hp, time, clock, timeout, muted, bet }
        (ids; hp = winner's health left, 0..1; clock = what the match clock showed at the KO;
         timeout = the clock ran out and the match went to TIME!; muted = the sound was off when it ended;
-        combo = the biggest combo either fighter landed; paused = real seconds the match sat on the pause menu)
-     { type: 'tourney', champion, runnerUp, entrants, matches }
-   and the saved lifetime stats ({ tourneys, titles: {id: n}, wins: {id: n}, beats: {'a>b': n} }).
+        combo = the biggest combo either fighter landed; paused = real seconds the match sat on the pause menu;
+        bet = the fighter the player backed before the bracket (null if they didn't bet))
+     { type: 'tourney', champion, runnerUp, entrants, matches, bet }
+   and the saved lifetime stats ({ tourneys, titles: {id: n}, wins: {id: n}, beats: {'a>b': n}, bets, betWins }).
+
+   Before the bracket the player can bet on one of the entrants (T.bet, see the Bet screen in scenes.js):
+   events carry it as `bet`, so a fighter can be unlocked by backing the right stickman.
 
    An unlock can also have live: (match) => true/false, checked every frame of a watched match: it is
    handed out the instant it comes true (a banner says so mid-fight).
@@ -27,7 +31,7 @@
 
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
-  const blankStats = () => ({ tourneys: 0, titles: {}, wins: {}, beats: {} });
+  const blankStats = () => ({ tourneys: 0, titles: {}, wins: {}, beats: {}, bets: 0, betWins: 0 });
 
   SL.Unlocks = {
     KEY: 'sl_unlocks',
@@ -62,7 +66,7 @@
     match(T, ev) {
       if (!T.run) this.begin(T);
       if (!T.run.clean) return;
-      const e = Object.assign({ type: 'match' }, ev, { winner: id(ev.winner), loser: id(ev.loser) });
+      const e = Object.assign({ type: 'match' }, ev, { winner: id(ev.winner), loser: id(ev.loser), bet: id(T.bet) || null });
       e.perfect = e.hp >= 0.999;
       T.run.matches.push(e);
       this.check(e, this.stats(), T.run.pending);
@@ -115,6 +119,7 @@
       S.tourneys++;
       const champ = id(T.champion);
       S.titles[champ] = (S.titles[champ] || 0) + 1;
+      if (T.bet) { S.bets = (S.bets || 0) + 1; if (id(T.bet) === champ) S.betWins = (S.betWins || 0) + 1; }
       for (const e of run.matches) {
         S.wins[e.winner] = (S.wins[e.winner] || 0) + 1;
         S.beats[e.winner + '>' + e.loser] = (S.beats[e.winner + '>' + e.loser] || 0) + 1;
@@ -124,6 +129,7 @@
       const ev = {
         type: 'tourney', champion: champ, runnerUp: id(fin.w === fin.a ? fin.b : fin.a),
         entrants: T.rounds[0].reduce((a, m) => a.concat([m.a, m.b].filter(Boolean).map(id)), []), matches: run.matches,
+        bet: id(T.bet) || null,
       };
       this.check(ev, S, run.pending);
       // stat milestones (win 3 titles...) can be reached by any event, so look once more with the new totals
@@ -159,6 +165,12 @@
       tourneys: (n) => (ev, S) => S.tourneys >= n,
       /** X and Y meet in the Grand Final */
       finalists: (x, y) => (ev) => ev.type === 'tourney' && ((ev.champion === x && ev.runnerUp === y) || (ev.champion === y && ev.runnerUp === x)),
+      /** the fighter you bet on wins the whole tournament */
+      betWins: () => (ev) => ev.type === 'tourney' && !!ev.bet && ev.champion === ev.bet,
+      /** the fighter you bet on makes it to the Grand Final (handed out the moment they win their semifinal) */
+      betFinal: () => (ev) => ev.type === 'match' && !!ev.bet && ((ev.semi && ev.winner === ev.bet) || (ev.final && (ev.winner === ev.bet || ev.loser === ev.bet))),
+      /** n winning bets in all (clean tournaments only) */
+      betsWon: (n) => (ev, S) => (S.betWins || 0) >= n,
       any: (...c) => (ev, S) => c.some((f) => f(ev, S)),
       all: (...c) => (ev, S) => c.every((f) => f(ev, S)),
     },

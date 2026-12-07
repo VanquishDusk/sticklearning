@@ -3482,6 +3482,303 @@
       },
     },
   };
+  // =====================================================================
+  // DUKO — torn in two / the world split down the middle
+  // =====================================================================
+  const T_POSE = P(0.0, -0.25, 1.6, 0.05, -1.6, 0.05, 0.3, -0.15, -0.3, -0.15);
+  /** one half of a fighter (side +1: right of the cut at cx), moved by dx/dy, turned, shrunk and tinted */
+  function halfOf(ctx, o, cx, cy, side, q) {
+    if (q.a <= 0.01) return;
+    ctx.save();
+    ctx.translate(q.dx || 0, q.dy || 0);
+    ctx.translate(cx, cy);
+    if (q.rot) ctx.rotate(q.rot);
+    if (q.sc !== undefined) ctx.scale(q.sc, q.sc);
+    ctx.translate(-cx, -cy);
+    ctx.beginPath(); ctx.rect(side > 0 ? cx : cx - 3000, cy - 3000, 3000, 6000); ctx.clip();
+    o.pup.draw(ctx, { alpha: q.a });
+    if (q.tA > 0) o.pup.draw(ctx, { sil: q.tint, alpha: q.a * Math.min(1, q.tA) });
+    ctx.restore();
+  }
+  /** a seam of light straight down through the foe */
+  function dukoSeam(ctx, x, y0, y1, a, PURPLE) {
+    if (a <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = a * 0.6; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
+    ctx.globalAlpha = a; ctx.lineWidth = 2.5; ctx.setLineDash([10, 7]); ctx.strokeStyle = PURPLE;
+    ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
+    ctx.restore();
+  }
+  /** the Other, ready for a kill: back in one piece, under the kill's control */
+  function dukoOther(f, o, x, m) {
+    const DK = SL.DukoKit, s = DK.other(f);
+    s.manual = true;
+    if (!s.up || s.a < 0.15) {
+      s.up = true; s.downT = 0; s.a = 0; s.x = x; s.y = 0;
+      FX.ring(x, -70, { r0: 80, r1: 8, life: 0.3, color: DK.PURPLE_RGB, w: 4 });
+      Au().play('chime', 0.6);
+    }
+    s.face = U.sign(o.x - s.x) || -1;
+    return s;
+  }
+  KILLS.duko = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, DK = SL.DukoKit, W = m.arena.width;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          d.cx = U.clamp(o.x, 230, W - 230);
+          d.seam = 0; d.split = false;
+          dukoOther(f, o, U.clamp(d.cx + k.sd * 200, 40, W - 40), m);
+          m.addEnt(new Prop((ctx) => {
+            if (!d.split) { dukoSeam(ctx, d.sx || d.cx, 6, -230, d.seam, DK.PURPLE); return; }
+            const cy = d.cy, side = -k.sd;
+            halfOf(ctx, o, d.sx, cy, side, d.hg);
+            halfOf(ctx, o, d.sx, cy, -side, d.hp);
+          }, (p) => { if (k.done) p.dead = true; }));
+        }
+        const s = DK.other(f);
+        s.a = U.damp(s.a, 0.95, 8, dt); s.y = 0;
+        // both halves of Duko close in, one on each side
+        if (k.t < 0.55) {
+          o.x = U.damp(o.x, d.cx, 6, dt);
+          victim(k, dt, m, PO.hurt, 8);
+          f.x = U.damp(f.x, d.cx - k.sd * 92, 7, dt);
+          s.x = U.damp(s.x, d.cx + k.sd * 92, 7, dt); s.face = -k.sd;
+          winner(k, dt, m, K.ready, 16); s.pup.set(K.ready, 16);
+          focus(m, d.cx, -110, 1.35, 4);
+          return false;
+        }
+        // palms on: a seam opens down the middle of them
+        if (k.t < 0.95) {
+          if (at(k, 0.56)) {
+            const J = f.pup.J, SJ = s.pup.J;
+            DK.glint(J.hF.x, J.hF.y, 26, 'g'); DK.glint(SJ.hF.x, SJ.hF.y, 26, 'p');
+            Au().play('palm', 0.9); Au().play('chime', 0.6);
+          }
+          victim(k, dt, m, PO.hurt2, 10);
+          o.x = d.cx;
+          d.seam = span(k, 0.55, 0.85);
+          { const OJ = o.pup.J; d.sx = (OJ.neck.x + OJ.hip.x) / 2; }
+          o.kv.sil = '#ffffff'; o.kv.silA = d.seam * 0.35;
+          winner(k, dt, m, K.push, 22); s.pup.set(K.push, 22);
+          focus(m, d.cx, -110, 1.45, 4);
+          return false;
+        }
+        // ...and they come apart: a green half to Duko, a purple half to the Other
+        if (at(k, 0.95)) {
+          d.split = true; o.kv.hide = true; d.cy = o.y - 58;
+          d.hg = { a: 1, tA: 0, tint: DK.GREEN, dx: 0, dy: 0, sc: 1, rot: 0 };
+          d.hp = { a: 1, tA: 0, tint: DK.PURPLE, dx: 0, dy: 0, sc: 1, rot: 0 };
+          m.flash('255,255,255', 0.45);
+          m.cam.shake(10);
+          DK.sparks(d.sx, d.cy, 18, null, 1.3);
+          Au().play('slice', 1); Au().play('bell', 0.8);
+        }
+        if (k.t < 2.0) {
+          const u = span(k, 0.95, 1.85), e = U.ease.in(u);
+          const J = f.pup.J, SJ = s.pup.J, cy = d.cy;
+          for (const [q, hx, hy, sg, h] of [[d.hg, J.hF.x, J.hF.y, -k.sd, 'g'], [d.hp, SJ.hF.x, SJ.hF.y, k.sd, 'p']]) {
+            q.tA = span(k, 0.95, 1.3);
+            q.dx = (hx - d.sx) * e + sg * 26 * Math.sin(u * Math.PI);
+            q.dy = (hy - cy) * e - 30 * Math.sin(u * Math.PI);
+            q.sc = 1 - 0.88 * e;
+            q.rot = sg * 0.5 * u;
+            q.a = 1 - span(k, 1.65, 1.9);
+            if (Math.random() < 0.7 && q.a > 0.1) FX.add({ type: 'glow', x: d.sx + q.dx, y: cy + q.dy, life: 0.3, size: 9, size1: 1, color: h === 'g' ? DK.GREEN_RGB : DK.PURPLE_RGB });
+          }
+          if (at(k, 1.8)) {
+            for (const [hh, h] of [[J.hF, 'g'], [SJ.hF, 'p']]) { DK.glint(hh.x, hh.y, 34, h); DK.sparks(hh.x, hh.y, 10, h); FX.ring(hh.x, hh.y, { r0: 8, r1: 70, life: 0.3, color: h === 'g' ? DK.GREEN_RGB : DK.PURPLE_RGB, w: 5 }); }
+            Au().play('chime', 1); Au().play('bell', 0.6);
+          }
+          winner(k, dt, m, u < 0.7 ? K.push : K.catch, 14); s.pup.set(u < 0.7 ? K.push : K.catch, 14);
+          focus(m, d.cx, -110, 1.3, 3);
+          return false;
+        }
+        // a yin-yang where they stood; the Other bows
+        if (at(k, 2.0)) {
+          const y0 = -110;
+          m.addEnt(new Prop((ctx, p) => DK.yinyang(ctx, d.cx, y0, 36 * Math.min(1, p.t * 6), p.t * 5, Math.max(0, 1 - Math.max(0, p.t - 0.5) / 0.3)), (p) => { if (p.t > 0.8) p.dead = true; }));
+          Au().play('bell', 0.5);
+        }
+        winner(k, dt, m, K.victory, 10);
+        s.pup.set(k.t < 2.25 ? K.idle : K.bow, 10);
+        focus(m, d.cx, -110, 1.2, 3);
+        if (k.t >= 3.1) { s.manual = false; return true; }
+        return false;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, DK = SL.DukoKit, W = m.arena.width;
+        const R = 170;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          Au().stopMusic(0.3);
+          d.cx = U.clamp(o.x, 330, W - 330);
+          d.wa = 0; d.seam = 0; d.split = false; d.yy = { a: 0, R, rot: 0, wedge: 0, y: -200 }; d.threads = 0;
+          dukoOther(f, o, U.clamp(d.cx + k.sd * 300, 40, W - 40), m);
+          // the world, split in two: green day on Duko's side, purple night on the Other's
+          m.addEnt(new Prop((ctx) => {
+            const a = d.wa;
+            if (a > 0.01) {
+              ctx.save();
+              const gl = -k.sd < 0;
+              ctx.globalAlpha = a * 0.24; ctx.fillStyle = DK.GREEN; ctx.fillRect(gl ? d.cx - 5000 : d.cx, -4000, 5000, 5000);
+              ctx.globalAlpha = a * 0.4; ctx.fillStyle = DK.PURPLE_D; ctx.fillRect(gl ? d.cx : d.cx - 5000, -4000, 5000, 5000);
+              ctx.restore();
+            }
+            const Y = d.yy;
+            if (Y.a > 0.01 && Y.R > 1) {
+              ctx.save();
+              if (Y.wedge < 1) { ctx.beginPath(); ctx.moveTo(d.cx, Y.y); ctx.arc(d.cx, Y.y, Y.R + 6, -Math.PI / 2, -Math.PI / 2 + Y.wedge * TAU); ctx.closePath(); ctx.clip(); }
+              DK.yinyang(ctx, d.cx, Y.y, Y.R, Y.rot, Y.a, 0);
+              ctx.restore();
+            }
+            dukoSeam(ctx, d.cx, 6, -2000, a * 0.8, DK.PURPLE);
+          }, (p) => { if (k.done) p.dead = true; }, 'back'));
+          // the threads and, once they come apart, the two halves
+          m.addEnt(new Prop((ctx) => {
+            const s = DK.other(f);
+            if (d.threads > 0.01 && !d.split) {
+              const J = f.pup.J, SJ = s.pup.J, OJ = o.pup.J;
+              ctx.save(); ctx.lineWidth = 2.5; ctx.globalAlpha = d.threads;
+              for (const [A, B, c] of [[J.hF, OJ.hF, DK.GREEN], [SJ.hF, OJ.hB, DK.PURPLE]]) {
+                ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.quadraticCurveTo((A.x + B.x) / 2, Math.max(A.y, B.y) + 30 * (1 - d.taut), B.x, B.y); ctx.stroke();
+              }
+              ctx.restore();
+            }
+            if (d.split) { halfOf(ctx, o, d.sx, d.cy, -k.sd, d.hg); halfOf(ctx, o, d.sx, d.cy, k.sd, d.hp); }
+          }, (p) => { if (k.done) p.dead = true; }));
+        }
+        const s = DK.other(f), Y = d.yy;
+        s.y = 0;
+        // ---- the world splits; both halves of Duko take their places ----
+        if (k.t < 1.0) {
+          victim(k, dt, m, KNEEL, 6);
+          o.x = U.damp(o.x, d.cx, 4, dt);
+          f.x = U.damp(f.x, d.cx - k.sd * 230, 4, dt);
+          s.x = U.damp(s.x, d.cx + k.sd * 230, 4, dt); s.face = -k.sd;
+          s.a = U.damp(s.a, 0.95, 6, dt);
+          winner(k, dt, m, K.idle, 10); s.pup.set(K.idle, 10);
+          d.wa = span(k, 0.25, 0.9);
+          if (at(k, 0.3)) { m.flash('255,255,255', 0.25); Au().play('chime', 1); Au().play('bell', 0.6); }
+          epicStart(k, m, 0.3);
+          focus(m, d.cx, -150, 1.0, 2);
+          return false;
+        }
+        // ---- a thread from each palm; up they go, arms out; a yin-yang draws itself behind ----
+        if (k.t < 2.3) {
+          const u = span(k, 1.0, 2.1);
+          d.threads = span(k, 1.0, 1.2); d.taut = U.ease.out(u);
+          if (at(k, 1.05)) { Au().play('pluck', 0.8); Au().play('snap', 0.4); }
+          o.onGround = false; o.vx = o.vy = 0;
+          o.x = d.cx; o.y = -U.ease.inOut(u) * 150;
+          SL.copyPose(TMP, T_POSE); TMP[1] += Math.sin(k.t * 3) * 0.1; o.pup.set(TMP, 8);
+          Y.wedge = U.ease.inOut(span(k, 1.2, 2.2)); Y.a = 0.9; Y.rot += dt * 0.4;
+          if (Math.floor(Y.wedge * 8) !== Math.floor((Y.wedge - dt) * 8) && Y.wedge < 1) Au().play('chime', 0.25);
+          winner(k, dt, m, K.push, 12); s.pup.set(K.push, 12);
+          m.gradeT.dark = 0.45;
+          focus(m, d.cx, -190, 0.95, 2);
+          return false;
+        }
+        // ---- both clap ----
+        if (k.t < 2.7) {
+          o.x = d.cx; o.y = -150;
+          SL.copyPose(TMP, T_POSE); o.pup.set(TMP, 8);
+          Y.rot += dt * 0.6;
+          winner(k, dt, m, K.raise, 18); s.pup.set(K.raise, 18);
+          d.seam = span(k, 2.3, 2.65);
+          o.kv.sil = '#ffffff'; o.kv.silA = d.seam * 0.4;
+          focus(m, d.cx, -190, 1.0, 3);
+          return false;
+        }
+        if (at(k, 2.7)) {
+          d.split = true; o.kv.hide = true; d.threads = 0; d.cy = o.y - 58;
+          { const OJ = o.pup.J; d.sx = (OJ.neck.x + OJ.hip.x) / 2; }
+          d.hg = { a: 1, tA: 0, tint: DK.GREEN, dx: 0, dy: 0, sc: 1, rot: 0 };
+          d.hp = { a: 1, tA: 0, tint: DK.PURPLE, dx: 0, dy: 0, sc: 1, rot: 0 };
+          m.flash('255,255,255', 0.7);
+          m.cam.shake(18);
+          m.hitstop = 0.08;
+          DK.sparks(d.cx, d.cy, 30, null, 1.8);
+          for (const [hh, h] of [[f.pup.J.hF, 'g'], [s.pup.J.hF, 'p']]) DK.glint(hh.x, hh.y, 36, h);
+          Au().play('palm', 1.2); Au().play('slice', 1); Au().play('bell', 1);
+        }
+        // ---- the halves are drawn into the yin-yang, each into its own side ----
+        if (k.t < 4.1) {
+          const u = span(k, 2.7, 3.8), e = U.ease.inOut(u);
+          Y.rot += dt * (0.6 + 5 * u);
+          const ca = Math.cos(Y.rot), sa = Math.sin(Y.rot);
+          // each half goes into the dot of its own colour, which sits in the other colour's bulb:
+          // the green dot is in the purple bulb at (0, -R/2) turned by rot, the purple dot opposite
+          const gx = d.cx + sa * R / 2, gy = Y.y - ca * R / 2, px = d.cx - sa * R / 2, py = Y.y + ca * R / 2;
+          for (const [q, tx, ty, sg, h] of [[d.hg, gx, gy, -k.sd, 'g'], [d.hp, px, py, k.sd, 'p']]) {
+            q.tA = span(k, 2.7, 3.1);
+            q.dx = (tx - d.sx) * e + sg * 40 * Math.sin(u * Math.PI);
+            q.dy = (ty - d.cy) * e;
+            q.sc = 1 - 0.8 * e;
+            q.rot = sg * u * 2.4;
+            q.a = 1 - span(k, 3.6, 4.0);
+            if (Math.random() < 0.6 && q.a > 0.1) FX.add({ type: 'glow', x: d.sx + q.dx, y: d.cy + q.dy, life: 0.35, size: 10, size1: 1, color: h === 'g' ? DK.GREEN_RGB : DK.PURPLE_RGB });
+          }
+          d.seam = 1 - span(k, 2.7, 3.2);
+          winner(k, dt, m, K.both, 12); s.pup.set(K.both, 12);
+          m.gradeT.dark = 0.5;
+          focus(m, d.cx, -190, 0.95, 2);
+          return false;
+        }
+        // ---- it spins down to nothing ----
+        if (k.t < 4.9) {
+          const u = span(k, 4.1, 4.7);
+          Y.rot += dt * (6 + 18 * u);
+          Y.R = R * (1 - U.ease.in(u));
+          if (Math.random() < 0.8) { const a = Math.random() * TAU, r = U.rand(40, 200); FX.add({ type: 'spark', x: d.cx + Math.cos(a) * r, y: Y.y + Math.sin(a) * r, vx: -Math.cos(a) * r * 4, vy: -Math.sin(a) * r * 4, drag: 0, life: 0.22, size: 2.6, color: Math.random() < 0.5 ? DK.GREEN_RGB : DK.PURPLE_RGB, len: 1.4 }); }
+          if (at(k, 4.7)) {
+            Y.a = 0;
+            m.flash('255,255,255', 0.9);
+            m.cam.shake(24);
+            for (let i = 0; i < 3; i++) FX.ring(d.cx, Y.y, { r0: 10, r1: 220 + i * 80, life: 0.4 + i * 0.08, color: i === 1 ? '255,255,255' : i ? DK.PURPLE_RGB : DK.GREEN_RGB, w: 12 - i * 3 });
+            DK.sparks(d.cx, Y.y, 40, null, 2.2);
+            Au().play('boom', 1); Au().play('bell', 1);
+            if (!SL.Settings.get('hideCallouts')) FX.text(d.cx, Y.y - 40, 'WHOLE.', '#ffffff', 60);
+          }
+          winner(k, dt, m, K.both, 12); s.pup.set(K.both, 12);
+          focus(m, d.cx, -190, 1.0, 2);
+          return false;
+        }
+        // ---- the world comes back together; the Other steps into Duko... ----
+        d.wa = 1 - span(k, 4.9, 5.5);
+        m.gradeT.dark = 0.3 * (1 - span(k, 4.9, 5.5));
+        if (k.t < 6.0) {
+          s.x = U.damp(s.x, f.x, k.t < 5.2 ? 1.2 : 4, dt); s.face = U.sign(f.x - s.x) || s.face;
+          if (Math.abs(s.x - f.x) > 40) { SL.walkPose(TMP, k.t * 9); s.pup.set(TMP, 999); } else s.pup.set(K.still, 10);
+          if (Math.abs(s.x - f.x) < 40 && !d.inside) {
+            d.inside = true;
+            FX.ring(f.x, -70, { r0: 10, r1: 90, life: 0.3, color: DK.GREEN_RGB, w: 5 });
+            FX.ring(f.x, -70, { r0: 20, r1: 110, life: 0.36, color: DK.PURPLE_RGB, w: 4 });
+            Au().play('chime', 1);
+          }
+          if (d.inside) s.a = U.damp(s.a, 0, 10, dt);
+          winner(k, dt, m, K.still, 6);
+          focus(m, f.x, -120, 1.25, 2);
+          return false;
+        }
+        // ---- ...Duko stands there, one person, for a moment. Then it steps back out. ----
+        if (k.t > 6.6) {
+          if (!d.out) { d.out = true; s.x = f.x; s.face = -f.facing; Au().play('chime', 0.6); }
+          s.a = U.damp(s.a, 0.95, 5, dt);
+          s.x = U.damp(s.x, f.x - f.facing * 90, 3, dt);
+          s.pup.set(k.t < 7.1 ? K.idle : K.bow, 10);
+        }
+        winner(k, dt, m, k.t < 7.1 ? K.still : K.bow, 8);
+        focus(m, f.x - f.facing * 40, -120, 1.25, 2);
+        if (k.t >= 7.8) { s.manual = false; return true; }
+        return false;
+      },
+    },
+  };
   function puff(x, y) {
     for (let i = 0; i < 18; i++) FX.add({ type: 'smoke', x: x + U.rand(-30, 30), y: y + U.rand(-60, 60), vx: U.rand(-120, 120), vy: U.rand(-160, 20), drag: 2, life: U.rand(0.7, 1.2), size: 14, size1: 40, color: '236,232,224', add: false, alpha: 0.8, layer: 1 });
     for (let i = 0; i < 12; i++) FX.add({ type: 'star', x: x + U.rand(-50, 50), y: y + U.rand(-70, 70), size: U.rand(12, 22), life: U.rand(0.3, 0.5), color: '255,226,120', rot: Math.random() * 6, add: false });

@@ -141,7 +141,7 @@ To run it locally, open `index.html` in a browser, or run any static server in t
 
 | | **ZEPHRA**, The Open Sky 風 *(unlockable)* | **SUMI**, The Last Stroke 墨 *(unlockable)* | **SOMNI**, The Sleepwalker 夢 *(unlockable)* |
 |---|---|---|---|
-| Unlock | Watch a match that's won with 72 or more still on the match clock | Watch three tournaments all the way through | Watch a match that goes all the way to TIME! |
+| Unlock | Watch a match where somebody lands a combo of 25 hits or more | Watch three tournaments all the way through | Pause a match you're watching and leave it paused for 10 seconds |
 | Style | Kite-maker from the windy cliffs above Highreach who fights with two paper war fans and very rarely touches the floor. **TAILWIND**: in the air she's quicker and hits harder, she can jump three times and air-dash twice, and every hit she lands up there gives her a jump back. Launch the foe, follow them up, keep them up | A painter who sat in the cheap seats for years painting every tournament, now fighting with a calligraphy brush as long as a spear. His big strokes **hang in the air** as wet ink and cut again when they dry, so he fills the stage with them, then stamps his **Seal** to make every one of them cut at once | Fast asleep in a nightcap, sleepwalking through the bracket with a pillow. His eyes never open, and his fighting is all flops, lolls and sleepy elbows. **BAD DREAM**: below 40% health the dream turns. He goes dark, his eyes open red, and he hits harder and moves faster |
 | Ability 1 | **Fan Cutter**: throws two crescents of wind, the second a little higher for anyone who jumped the first; in the air she hangs for a moment and throws them down at the foe instead | **Brushstroke**: one huge sweep of the brush that cuts as it passes and leaves the stroke hanging in the air, to dry and cut again a few seconds later | **Counting Sheep**: one, two, three: sheep come bounding out of his dream and charge across the floor at the foe (black, and faster, in a BAD DREAM) |
 | Ability 2 | **Updraft**: she skips in and a column of wind throws the foe high into the air, and she rides it up after them to keep the combo going | **Splatter**: four blots of ink that leave puddles where they land; a foe standing in one is stuck and slowed | **Pillow Fight**: a huge swing of the pillow, a faceful of feathers that smothers any guard and leaves the foe seeing stars, then a backhand on the way back |
@@ -161,7 +161,18 @@ To run it locally, open `index.html` in a browser, or run any static server in t
 | Ability 5 | **Invisible Ladder**: climbs a ladder that isn't there (nothing can touch him on the way up), then jumps off it and comes down elbow-first on top of the foe |
 | **Ultimate** | **Silent Film 無声**: the picture goes black-and-white and starts to flicker. MEANWHILE... he boxes the foe in, hauls an invisible grand piano up over their head on an invisible rope, and snips it. FIN |
 
-Element effects: fire **burns**, ice **chills** and **freezes** (a frozen fighter **shatters** for bonus damage when hit), lightning **shocks** (slower movement, longer stuns, small damage ticks), earth **petrifies** (shatters like ice) and **crushes guards** (long blockstun), sound builds **Resonance** (pink rings round the head, passes through guards), blades make the foe **bleed** (red cuts that tick damage, stacking up to 6), gravity makes the foe **float** (weightless, drifting upward) or **crushes** them (falls fast, moves slowly, can barely jump), luck is whatever Dimmi's chips say it is, bone costs Marrow his own health, crimson makes the foe **bleed**, sand leaves a fighter **stuck** (slower, lower jumps), water traps a fighter in a **bubble** (floating helplessly until it pops), glitch makes a fighter **lag** (frozen in place, stuttering, until the hit lands all at once), a **sealed** fighter (Shin's Seven Points) can't use abilities until the seal wears off, string leaves a fighter **strung**: while Spindle pulls the strings, their body is his (no guarding, no escaping) until the strings snap, wind throws shots back the way they came, ink leaves puddles that stick to the feet (slower, like sand), and dream makes a fighter **nod off** on their feet (dazed, wide open), sun piles up **GLARE** until the foe is **BLINDED** (can't guard, slow to react, swinging at where Solis used to be), Kari's chain leaves a fighter **HOOKED** (they can't get further from her than the chain is long), Reva's saw runs up to **REDLINE** (faster, harder, every hit grinds) and then **STALLS**, Hush's mime leaves a fighter **BOXED** (patting invisible walls, wide open) or stuck behind an **invisible wall** they have to jump, Robyn's net arrow leaves them **NETTED** and Ringo's hula hoop leaves them **HOOPED** (tangled up and wide open until they wriggle free).
+| | **DUKO**, The Other Half 双 *(unlockable)* |
+|---|---|
+| Unlock | **Bet** on a fighter before the bracket and see them all the way to the Grand Final (win or lose the final, both halves count) |
+| Style | Green on one side, purple on the other, split right down the middle. Born as two and woke up as one, and the other half never left: **THE OTHER**, a purple mirror image, always stands on the far side of the foe, the same distance away, doing everything Duko does the other way round. Almost every move is a projectile, and every shot Duko throws, the Other throws back from behind, so a guard can only ever face one of them. A green half and a purple half landing close together make the foe **WHOLE** (a yin-yang bursts on them that no guard covers). The catch: a blow or a shot that lands on the Other **SHATTERS** it, and for a few seconds Duko fights alone, at half strength |
+| Ability 1 | **Twin Comets**: Duko flicks a green half at the foe and the Other flicks a purple one from behind them at the same moment. Guard one, eat the other (works in the air) |
+| Ability 2 | **Pendulum**: a heavy orb thrown through the foe to the Other, who throws it back through them to Duko, who throws it through once more: three hits from alternating sides, the last one launching |
+| Ability 3 | **Crossing**: Duko and the Other run straight through the foe at each other and swap places, each cutting as they pass |
+| Ability 4 | **Clap**: their one real hands-on move. Duko lunges in with a palm while the Other lunges in from behind, and they clap the foe between them. Nothing guards both sides at once, and it launches |
+| Ability 5 | **Eclipse**: Duko holds up a green sun and the Other a purple moon, and they drift in at the foe from both sides. Where they meet they make a yin-yang that pulls everything in, then goes off |
+| **Ultimate** | **Yin and Yang 陰陽**: the world splits down the middle. Duko and the Other bat the foe back and forth between them, faster and faster, toss them up into a giant yin-yang, and strike from both sides at once |
+
+Element effects: fire **burns**, ice **chills** and **freezes** (a frozen fighter **shatters** for bonus damage when hit), lightning **shocks** (slower movement, longer stuns, small damage ticks), earth **petrifies** (shatters like ice) and **crushes guards** (long blockstun), sound builds **Resonance** (pink rings round the head, passes through guards), blades make the foe **bleed** (red cuts that tick damage, stacking up to 6), gravity makes the foe **float** (weightless, drifting upward) or **crushes** them (falls fast, moves slowly, can barely jump), luck is whatever Dimmi's chips say it is, bone costs Marrow his own health, crimson makes the foe **bleed**, sand leaves a fighter **stuck** (slower, lower jumps), water traps a fighter in a **bubble** (floating helplessly until it pops), glitch makes a fighter **lag** (frozen in place, stuttering, until the hit lands all at once), a **sealed** fighter (Shin's Seven Points) can't use abilities until the seal wears off, string leaves a fighter **strung**: while Spindle pulls the strings, their body is his (no guarding, no escaping) until the strings snap, wind throws shots back the way they came, ink leaves puddles that stick to the feet (slower, like sand), and dream makes a fighter **nod off** on their feet (dazed, wide open), sun piles up **GLARE** until the foe is **BLINDED** (can't guard, slow to react, swinging at where Solis used to be), Kari's chain leaves a fighter **HOOKED** (they can't get further from her than the chain is long), Reva's saw runs up to **REDLINE** (faster, harder, every hit grinds) and then **STALLS**, Hush's mime leaves a fighter **BOXED** (patting invisible walls, wide open) or stuck behind an **invisible wall** they have to jump, Robyn's net arrow leaves them **NETTED** and Ringo's hula hoop leaves them **HOOPED** (tangled up and wide open until they wriggle free), and duality hits from both sides at once: a green half and a purple half together make the foe **WHOLE**.
 
 **Stopped time** (Juko): the world turns grey, everything but Juko freezes (the other fighter, their projectiles, the clock) and every blow he lands is marked on the frozen foe with a white star. When time resumes, they all land at once as one big launching hit, unless the foe was guarding (facing him) when time stopped: then the guard holds, but all those blows at once crush it (heavy chip damage and a broken guard). It's short and he has to walk, so a foe who got far enough away during the wind-up is safe.
 
@@ -205,12 +216,14 @@ Whoever lands the last blow finishes the foe in their own style:
 | Sumi | Paints a circle round them and they turn to ink; he stamps his seal on them, and they melt into a puddle on the floor while he bows | A scroll unrolls over the stage and he paints a whole landscape with the foe in it as an ink figure, closes it with a circle and his seal, then rolls the scroll up with them inside |
 | Somni | Yawns at them; they catch it, sit down and lie down right there, and he sleepwalks over and tucks them in under a quilt | Night falls on the stage and they float up asleep in a dream bubble; five sheep jump over them, the bubble drifts off to the moon, the lights go out, and in the morning there's only him |
 | Hush | Drops a box over them and squeezes it smaller and smaller, picks it up between finger and thumb, tucks it in his pocket and bows | The picture goes black-and-white. He ties a string round their wrist and they float up like a balloon; GOODBYE. He lets go, waves, dabs his painted tear, bows. FIN |
+| Duko | Duko and the Other close in from both sides and press their palms to the foe, who splits down the middle along a seam of light: the green half goes to Duko's hand and the purple half to the Other's, and a small yin-yang turns where they stood | The world splits in two colours. Threads lift the foe into a yin-yang that draws itself round them; one clap and their halves fly into its two dots, it spins down to nothing (WHOLE.), and the world closes up. The Other steps into Duko, then back out, and both bow |
 
 The Grand Final finale is shown in letterbox and ends on a big **終 FINAL BLOW**.
 
 ## How it works
 
-- **Start Tournament** always has **8 fighters**: it draws 8 at random from the whole roster (there are 26 stickmen right now, seven of them unlockable) and seeds them into a random bracket, so each tournament has a different line-up. The limit is `SL.TOURNEY_SIZE` in `js/tournament.js`.
+- **Start Tournament** always has **8 fighters**: it draws 8 at random from the whole roster (there are 27 stickmen right now, eight of them unlockable) and seeds them into a random bracket, so each tournament has a different line-up. The limit is `SL.TOURNEY_SIZE` in `js/tournament.js`.
+- **Place a bet.** Straight after you press Start Tournament, the eight fighters line up as cards: click the one you're backing (or arrow keys + Enter, or NO BET to pass). It takes a second. Your pick wears a red **$** chip on the bracket, a pill in the corner tracks how they're doing (STILL IN IT / OUT IN THE SEMIFINALS / YOUR BET WINS!), the VS screen tags them as YOUR PICK, and you hear about it the moment they go out. Bets are how some fighters get unlocked, and the bet screen keeps count of how many you've won.
 - Before each match, choose **WATCH** to see the fight or **SKIP** to have the result decided instantly. You can also pause mid-fight (Esc, P or the ❚❚ button) and skip from there.
 - The champion's ending plays after the Grand Final and is saved to the **Endings** gallery. Not every champion is a good one, and nobody's pre-fight chatter will warn you which.
 - **Settings** has five toggles (saved in the browser): hide the **ability icons and cooldowns** under the health bars, the **move names** that pop up over fighters' heads, the **CLASH!** text, turn **fight dialogue** off, and turn **stage terrain** off (see below).
@@ -220,7 +233,7 @@ The Grand Final finale is shown in letterbox and ends on a big **終 FINAL BLOW*
 
 Some fighters start **locked**. They aren't drawn into tournaments, and on the Fighters page they appear as an ink silhouette (a **? ? ?** tab) with a hint for how to earn them: things like *X wins a tournament*, *X beats Y*, or *X and Y meet in the Grand Final*. Fighters unlock **as soon as you earn them**: the ones earned by something that happens mid-fight (Somni, Zephra) unlock the instant it happens, with a **NEW CHALLENGER!** banner on screen; the ones earned by how a match ends unlock when that match ends; and the ones earned over whole tournaments unlock when the tournament ends. Each one gets a full **NEW CHALLENGER!** reveal straight after the match (or after the champion's ending). From then on they enter tournaments like everyone else (the unlock is saved in the browser).
 
-There are seven so far:
+There are eight so far:
 
 - **SPINDLE**, a marionette who only comes down from the rafters for an audience that stays for the whole show: watch one whole tournament without skipping a match.
 - **MAREN**, the lighthouse keeper from across the bay, who has been keeping score on Flaris since they were kids: watch Flaris win a tournament.
@@ -229,6 +242,7 @@ There are seven so far:
 - **SUMI**, the painter from the cheap seats, who has painted every tournament you've watched: watch three tournaments all the way through.
 - **SOMNI**, the sleepwalker, who dozes off whenever things go quiet: **pause** a match you're watching and leave it paused for **10 seconds**.
 - **HUSH**, the street mime, who has been sitting in the stands all along without making a sound: watch a Grand Final with the sound off (M mutes).
+- **DUKO**, the one who was born as two, who only shows up for somebody who picks a side: **bet** on a fighter before the bracket and watch them make it to the **Grand Final**. They unlock the moment your fighter wins their semifinal, and it counts either way in the final.
 
 **Skipping forfeits unlocks.** Skipping any match in a tournament, from the bracket or from the pause menu, stamps that match with a small red cancel mark on the bracket. Nothing more can be unlocked for the rest of that tournament (anything already unlocked stays unlocked), and its results don't count towards lifetime stats (titles won, wins, and so on). The SKIP button warns you before the first skip. Quitting a tournament also throws away anything it would have unlocked.
 
@@ -240,7 +254,7 @@ Menus work with the keyboard (arrows + Enter, Esc to go back), the mouse, or tou
 
 The stickmen talk to each other, in speech bubbles over their heads. They don't talk all the time: a few lines per match, at moments that matter.
 
-- **Before the fight**, after the entrances, the two fighters trade words. Every one of the 325 possible matchups has its own exchange (Flaris and Cryonyx are fire and ice, Rucket keeps trying to rename Juko's spirit, Marrow fusses over everybody's posture, Maren has been keeping score on Flaris since they were kids, Sumi has painted everyone from the back row, Reva never stops talking, Hush never starts, Robyn and Ringo used to work the same fairgrounds (he still owes her a candyfloss), and nobody can get Somni to wake up...), and a second exchange comes up **mid-fight** in a lull.
+- **Before the fight**, after the entrances, the two fighters trade words. Every one of the 351 possible matchups has its own exchange (Flaris and Cryonyx are fire and ice, Rucket keeps trying to rename Juko's spirit, Marrow fusses over everybody's posture, Maren has been keeping score on Flaris since they were kids, Sumi has painted everyone from the back row, Reva never stops talking, Hush never starts, Robyn and Ringo used to work the same fairgrounds (he still owes her a candyfloss), and nobody can get Somni to wake up...), and a second exchange comes up **mid-fight** in a lull.
 - When someone gets **knocked down**, the one standing gets a word in, and the reply depends on who they said it to.
 - Surviving an **ultimate** gets a reaction. The **winner** gets the last word.
 - In the **semifinal** and the **Grand Final** they know what's at stake: each says what they're fighting for (a cold village, a sister asleep in the ice, a dry valley, freedom from an Order, a rematch across a bay, a ninth slot in the bracket...), and at low health they make a **last stand** on it.
@@ -254,7 +268,7 @@ Words change the fight. A line can leave a fighter in a **mood** for a few secon
 | **RATTLED** | hits 12% softer, takes 10% more damage, reacts slower |
 | **RESOLVE** | the last stand at 30% health: hits harder, takes 20% less damage. Sometimes in early rounds, likely in the semifinal, always in the Grand Final |
 
-How a taunt lands depends on who hears it: hot-heads (Flaris, Volt, Rucket, Keni, Echo, Maren, Solis, Reva, Robyn) get **enraged**, calm fighters (Cryonyx, Shin, Juko, Grudu, Orbit, Sikle, Zephra, Kari, Marrow, Valkyan, Ringo) shrug it off and get **focused**, Dimmi flips a coin, NULL, Sumi and Hush just get **rattled**, and taunting Spindle or Somni backfires: their answer leaves *you* **rattled**. Some matchup exchanges set a mood before the first punch. Pressing Enter during the pre-fight talk skips it (the moods still apply).
+How a taunt lands depends on who hears it: hot-heads (Flaris, Volt, Rucket, Keni, Echo, Maren, Solis, Reva, Robyn) get **enraged**, calm fighters (Cryonyx, Shin, Juko, Grudu, Orbit, Sikle, Zephra, Kari, Marrow, Valkyan, Ringo) shrug it off and get **focused**, Dimmi flips a coin, NULL, Sumi and Hush just get **rattled**, Duko takes taunts in turns (one half gets **enraged**, the next one only **focused**), and taunting Spindle or Somni backfires: their answer leaves *you* **rattled**. Some matchup exchanges set a mood before the first punch. Pressing Enter during the pre-fight talk skips it (the moods still apply).
 
 ## The arena
 
@@ -279,7 +293,7 @@ When two **weapon** fighters (Cryonyx's katana, Sikle's knives, Orbit's staff) s
 3. It registers itself with `SL.Roster.push(DEF)`. Add a `<script>` tag for it in `index.html`, under the other fighters.
 4. Optional: add a kill animation and Grand Final finale to `js/kills.js` (`SL.Kills.<id> = { kill, finale }`, each an `update(k, dt, m)` that returns true when done).
 5. Optional: add an ending in `js/endings/<name>-ending.js`. It's a list of cinematic shots played by `SL.Cutscene` (see the existing endings).
-6. Optional: give them a voice in `js/talk-lines.js`: a `temper` (`hot`, `cool`, `soft`, `dread` or `luck`), their taunts, replies, last stands, stakes and win lines (by round: `QF`, `SF`, `GF`), and a `P(...)` exchange against each other fighter. Without lines they still say a generic word or two.
+6. Optional: give them a voice in `js/talk-lines.js`: a `temper` (`hot`, `cool`, `soft`, `dread`, `luck` or `split`), their taunts, replies, last stands, stakes and win lines (by round: `QF`, `SF`, `GF`), and a `P(...)` exchange against each other fighter. Without lines they still say a generic word or two.
 
 7. Optional: make them **unlockable** by adding an `unlock` block to the definition:
    ```js
@@ -295,9 +309,10 @@ When two **weapon** fighters (Cryonyx's katana, Sikle's knives, Orbit's staff) s
    - `finalists(x, y)`
    - `titles(x, n)`: x has won n tournaments in total
    - `tourneys(n)`
+   - `betWins()`: the fighter you bet on wins the tournament; `betFinal()`: your bet makes the Grand Final; `betsWon(n)`: n bets won in total
    - `any(...)` and `all(...)` to combine them
 
-   `when` can also be any `(ev, stats) => boolean`. `ev` is a watched match (`{ type: 'match', winner, loser, round, final, perfect, hp, time, clock }`, where `clock` is what the match clock showed at the KO) or the finished tournament (`{ type: 'tourney', champion, runnerUp, entrants, matches }`). `stats` holds the saved totals from clean tournaments. For testing, `SL.Unlocks.reset()` forgets every unlock, and `SL.Unlocks.give(id)` grants one.
+   `when` can also be any `(ev, stats) => boolean`. `ev` is a watched match (`{ type: 'match', winner, loser, round, semi, final, perfect, hp, time, clock, bet }`, where `clock` is what the match clock showed at the KO and `bet` is the id of the fighter the player bet on, or `null`) or the finished tournament (`{ type: 'tourney', champion, runnerUp, entrants, matches, bet }`). `stats` holds the saved totals from clean tournaments. For testing, `SL.Unlocks.reset()` forgets every unlock, and `SL.Unlocks.give(id)` grants one.
 
 The tournament draw, HUD, AI, Fighters page and Endings gallery all pick up new fighters automatically.
 
@@ -319,8 +334,8 @@ js/fighters/          one file per stickman
 js/cutscene.js        ending player + cinematic drawing helpers
 js/endings/           one ending per stickman
 js/tournament.js      auto-built bracket (byes, simulation) and drawing
-js/unlocks.js         unlockable fighters: conditions, per-tournament tracking (skips forfeit), saved unlocks and stats
-js/scenes.js          title, bracket, VS splash, endings gallery, fighters page, game flow
+js/unlocks.js         unlockable fighters: conditions, per-tournament tracking (skips forfeit), bets, saved unlocks and stats
+js/scenes.js          title, bet screen, bracket, VS splash, endings gallery, fighters page, game flow
 js/main.js            boot, scaling, fixed-step loop
 ```
 

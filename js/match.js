@@ -880,7 +880,9 @@
         return;
       }
       const [a, b] = this.fighters;
-      const minx = Math.min(a.x, b.x), maxx = Math.max(a.x, b.x);
+      let minx = Math.min(a.x, b.x), maxx = Math.max(a.x, b.x);
+      // a fighter can ask for one more point to be kept in frame (Duko's Other)
+      for (const f of this.fighters) if (typeof f.camX === 'number') { minx = Math.min(minx, f.camX); maxx = Math.max(maxx, f.camX); }
       const top = Math.min(a.y, b.y) - 150, bot = Math.max(a.y, b.y);
       const z = U.clamp(Math.min(1280 / (maxx - minx + 600), 720 / (bot - top + 330)), 0.5, 1.12);
       let x = (minx + maxx) / 2;

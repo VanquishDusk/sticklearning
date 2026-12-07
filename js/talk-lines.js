@@ -5,6 +5,7 @@
      soft  : taunts leave them RATTLED
      dread : their answer is so chilling the TAUNTER ends up rattled
      luck  : a coin flip (Dimmi)
+     split : the two halves take turns: ENRAGED, then FOCUSED, then ENRAGED... (Duko)
    {o} = the opponent's name. A line wrapped in *asterisks* is an action, not speech. */
 (function () {
   'use strict';
@@ -587,6 +588,31 @@
       QF: ['*Catch.* And that\'s the show!', 'Round of applause for {o}, folks! They tried!', 'Didn\'t drop a thing.'],
       SF: ['The final! Somebody tell my cousin. He still owes me.'],
       GF: ['*He throws both chakram as high as they\'ll go, and catches them without looking.*', 'Never dropped one. Not one!'],
+    },
+  };
+
+  F.duko = {
+    temper: 'split',
+    hello: ['Hello. *The Other waves from the far side of the arena, a second too late.*', 'Two of us, one of you. Sorry. It wasn\'t our idea.'],
+    taunt: ['Look behind you, {o}. No, really.', 'We\'ve got you surrounded, {o}. Both of us.', 'Which way are you guarding, {o}? Wrong one.', '*Duko and the Other shrug at {o} at the same moment, from opposite sides.*'],
+    reply: {
+      enraged: ['Say that again. To both of us.', 'Right. That one was rude to BOTH halves.', '*The Other cracks its knuckles. So does Duko. They didn\'t plan that.*'],
+      focused: ['*The Other shakes its head: let it go.* ...Fine.', 'Half of me is furious. The other half isn\'t. We\'ll split the difference.', '*The Other answers for them both: one slow, calm shrug.*'],
+    },
+    hurt: ['Ow. *The Other winces too, a beat late.*', 'That hurt half of me. The other half is livid.', 'Hold together. Hold together.'],
+    resolve: {
+      QF: ['Left and right. Together, for once.', '*Duko nods at the Other. The Other nods back. A rare moment.*'],
+      SF: ['Same plan. No arguing. ...No arguing!'],
+      GF: ['Just this once, we agree on something.', '*Duko and the Other face the same way, for the first time all day.*'],
+    },
+    stakes: {
+      SF: ['Two more fights, and we get one wish. We still haven\'t agreed on it.'],
+      GF: ['One wish: to be one person, all the way through. The Other says it wants the same thing. I hope it means the same thing.'],
+    },
+    win: {
+      QF: ['Both sides at once, {o}. Nothing guards that.', '*Duko and the Other bow to {o} from opposite sides.*', 'Good teamwork. Don\'t tell it I said that.'],
+      SF: ['The final. *The Other high-fives the air where Duko\'s hand would be.*'],
+      GF: ['*Duko reaches across the arena for the Other\'s hand. For once, it reaches back first.*', 'We did it. ...I did it. ...We did it.'],
     },
   };
 
@@ -1608,5 +1634,84 @@
   P('ringo', 'zephra',
     [['zephra', 'Ha! Throw me a ring and I\'ll blow it right back at you!'], ['ringo', 'Lovely! Saves me a catch!']], null,
     [['zephra', 'Why do they keep coming BACK?!'], ['ringo', 'Because they like me, love.']], { zephra: 'enraged' });
+  // ---- Duko ----
+  P('duko', 'flaris',
+    [['flaris', 'Wait, there\'s TWO of you?! That\'s not fair!'], ['duko', 'Tell me about it. I have to share a wish with it.']], null,
+    [['flaris', 'Stop hitting me from BEHIND!'], ['duko', 'I\'m in front of you. *The Other waves from behind.*']], { flaris: 'enraged' });
+  P('cryonyx', 'duko',
+    [['duko', 'You don\'t talk much.'], ['cryonyx', '...'], ['duko', '*The Other nods at Cryonyx, approvingly.* Don\'t encourage him.']], null,
+    [['cryonyx', '*He looks at the Other. Then at Duko. He says nothing, twice.*'], ['duko', 'That was a very loud nothing.']], { duko: 'rattled' });
+  P('duko', 'volt',
+    [['volt', 'Two of you! Bet I\'m faster than BOTH of you!'], ['duko', 'Probably. But you can only run one way at a time.']], null,
+    [['volt', 'Which one\'s real?! WHICH ONE?!'], ['duko', 'We\'ve been asking that for years.']], { volt: 'rattled' });
+  P('duko', 'grudu',
+    [['grudu', 'The mountain has two faces, north and south. Both are the mountain.'], ['duko', '...Could you say that again, slower? *The Other is listening very hard.*']], { duko: 'focused' },
+    [['duko', 'Don\'t you get confused which one to hit?'], ['grudu', 'I hit what is in front of me. You are both in front of me.']], null);
+  P('duko', 'echo',
+    [['echo', 'Two heartbeats. You have two heartbeats.'], ['duko', '...You can hear the Other?']], null,
+    [['echo', 'They\'re out of time with each other! It\'s HORRIBLE!'], ['duko', 'We\'ve never once been in step. Welcome to my life.']], { echo: 'enraged' });
+  P('duko', 'sikle',
+    [['sikle', 'Two of you. Twice the pockets.'], ['duko', 'It doesn\'t have pockets. It\'s a reflection.'], ['sikle', 'Pity.']], null,
+    [['sikle', 'I\'ll cut the reflection first. See if you bleed.'], ['duko', '...Please don\'t find out.']], { duko: 'rattled' });
+  P('duko', 'rucket',
+    [['rucket', 'Gerald! There\'s two of them! Do we shoot both?!'], ['duko', 'Who\'s Gerald?'], ['rucket', 'Who\'s THAT?!']], null,
+    [['rucket', 'Gerald says your other half is the cute one.'], ['duko', '*The Other preens.* Don\'t. Don\'t you DARE.']], { duko: 'enraged' });
+  P('duko', 'orbit',
+    [['orbit', 'Every planet has a moon. Which one of you is the moon?'], ['duko', 'Neither of us wants to be the moon.']], null,
+    [['orbit', 'You two pull at each other. I can feel it from here.'], ['duko', 'Then you know why I\'m tired.']], { duko: 'focused' });
+  P('dimmi', 'duko',
+    [['dimmi', 'Heads or tails?'], ['duko', 'Yes.'], ['dimmi', '...I hate playing you.']], { dimmi: 'rattled' },
+    [['dimmi', 'Double or nothing. Literally, in your case.'], ['duko', 'Funny. *The Other is not laughing.*']], null);
+  P('duko', 'juko',
+    [['duko', 'You have one too. A shadow that isn\'t yours.'], ['juko', '...He is mine.'], ['duko', 'Lucky.']], null,
+    [['juko', '...Which of you do I stop?'], ['duko', 'If you work it out, let us know.']], { juko: 'focused' });
+  P('duko', 'marrow',
+    [['marrow', 'Two bodies, one soul. I would love to see how that is put together.'], ['duko', 'So would we. Not like that.']], { duko: 'rattled' },
+    [['marrow', 'When this is over, may I keep the spare?'], ['duko', 'There IS no spare!']], { duko: 'enraged' });
+  P('duko', 'shin',
+    [['shin', 'Two minds in one fight. You will trip over yourself.'], ['duko', 'Every day. Still standing.']], null,
+    [['shin', 'Your reflection is calmer than you are.'], ['duko', '*The Other bows to Shin. Duko did not ask it to.*']], { duko: 'enraged' });
+  P('duko', 'valkyan',
+    [['valkyan', 'A mortal and its shadow. How quaint.'], ['duko', 'It\'s not my shadow, it\'s my other half. There\'s a difference. ...Mostly.']], { duko: 'enraged' },
+    [['valkyan', 'I can see both of you from up here. Neither of you can reach me.'], ['duko', 'We don\'t need to reach you. We just need to be on both sides of you.']], { valkyan: 'rattled' });
+  P('duko', 'keni',
+    [['keni', 'You two argue? I argue with deserts.'], ['duko', 'Do you ever win?'], ['keni', 'Once.']], null,
+    [['keni', 'Bet your other half doesn\'t even like sand!'], ['duko', 'It doesn\'t like ANYTHING I like.']], { keni: 'focused' });
+  P('duko', 'solis',
+    [['solis', 'GOOD MORNING! And GOOD MORNING to you too, other one!'], ['duko', '*The Other waves back, delighted. Duko does not.*']], { duko: 'rattled' },
+    [['solis', 'Ha! You cast a shadow, friend, and it hits BACK!'], ['duko', 'It\'s not a shadow. ...It\'s not NOT a shadow.']], null);
+  P('duko', 'kari',
+    [['kari', 'Two of you. One field each.'], ['duko', 'We\'d only argue about the fence.']], null,
+    [['kari', 'Stop circling me.'], ['duko', 'I\'m not circling. I\'m just on both sides of you.']], { kari: 'enraged' });
+  P('duko', 'reva',
+    [['reva', 'TWO OF YOU?! I can cut you in half! Oh, wait. Somebody beat me to it!'], ['duko', 'Nobody cut us. We were born like this.']], { duko: 'enraged' },
+    [['reva', 'Hold STILL, both of you! I only have one saw!'], ['duko', 'And we only have one body between us. It\'s fair.']], null);
+  P('duko', 'robyn',
+    [['robyn', 'A double act! Oh, the crowd will LOVE this!'], ['duko', 'We\'re not an act. *The Other bows to the crowd anyway.*']], null,
+    [['duko', 'You can\'t aim at two places at once.'], ['robyn', 'Watch me!']], { robyn: 'focused' });
+  P('duko', 'ringo',
+    [['ringo', 'Two of you! You\'d make a lovely juggling act, mate. Throw, catch, throw.'], ['duko', 'We already do that. Mostly with each other.']], null,
+    [['ringo', 'Your mate keeps catching my rings and throwing them back!'], ['duko', 'It\'s not my mate. ...It IS a good catch, though.']], { ringo: 'rattled' });
+  P('duko', 'spindle',
+    [['spindle', 'Two puppets on one string. Who pulls whom, I wonder?'], ['duko', 'Nobody pulls anybody. ...Do they?']], { duko: 'rattled' },
+    [['spindle', 'Let me cut you apart. Properly, at last. Wouldn\'t that be a relief?'], ['duko', '*Duko and the Other answer together, for once:* No.']], { duko: 'focused' });
+  P('duko', 'maren',
+    [['maren', 'Two of you? So who keeps score?'], ['duko', 'It does. It\'s always winning. I\'m sure it cheats.']], null,
+    [['maren', 'Your reflection doesn\'t even get wet!'], ['duko', 'Water\'s just another mirror, to it.']], { maren: 'enraged' });
+  P('duko', 'null',
+    [['null', 'Y-you came out of a mirror. I came out of a gap. Are we... the same kind of thing?'], ['duko', 'Maybe. *The Other reaches out to Null. Duko pulls it back.*']], null,
+    [['null', 'Wh-which one of you is the copy?'], ['duko', 'Don\'t. Don\'t ask that.']], { duko: 'rattled' });
+  P('duko', 'zephra',
+    [['zephra', 'Ha! Blow one of you away and the other one\'s just standing there!'], ['duko', 'Try it. It comes back. It always comes back.']], null,
+    [['zephra', 'How is it ALWAYS behind me?!'], ['duko', 'Because you\'re always in front of me.']], { zephra: 'enraged' });
+  P('duko', 'sumi',
+    [['sumi', 'Hold still. Both of you. ...No, the other way.'], ['duko', 'We can\'t face the same way. We\'ve tried.']], null,
+    [['sumi', 'Every painting needs a light side and a dark side.'], ['duko', 'Which one am I?'], ['sumi', 'Ask your reflection.']], { duko: 'focused' });
+  P('duko', 'somni',
+    [['duko', 'It\'s asleep.'], ['somni', '*Snore.*'], ['duko', '*The Other yawns. Duko glares at it.*']], null,
+    [['somni', '...mmh... two of you... I\'m dreaming double...'], ['duko', 'That\'s every day, for me.']], { duko: 'rattled' });
+  P('duko', 'hush',
+    [['hush', '*He holds up an invisible mirror in front of Duko, and copies every move they make.*'], ['duko', 'Please. I already HAVE one of those.']], { duko: 'enraged' },
+    [['duko', 'Hang on. Where did my other half go?'], ['hush', '*He mimes putting something very carefully in his pocket.*']], { duko: 'rattled' });
   SL.TalkData = { fighters: F, pairs };
 })();

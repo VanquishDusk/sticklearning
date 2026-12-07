@@ -34,6 +34,8 @@
         this.rounds.push(arr);
       }
       this.champion = null;
+      /** the fighter the player backed on the Bet screen (null = no bet) */
+      this.bet = null;
       SL.Unlocks.begin(this);
       for (const m of this.rounds[0]) if (m.bye) this.record(m, m.a, { bye: true });
     }
@@ -137,6 +139,15 @@
       ctx.fillStyle = state === 'win' ? d.colors.main : INK;
       ctx.fillText(d.name, L + 56, y + 7);
       ctx.globalAlpha = 1;
+      // the fighter you bet on wears a little red chip
+      if (this.bet && d === this.bet) {
+        const cx = L + w - 20;
+        ctx.fillStyle = '#d9362b'; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, y, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.arc(cx, y, 7, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.font = 'italic 12px ' + UI.FONT; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('$', cx, y + 4.5);
+      }
       if (state === 'lose') {
         ctx.strokeStyle = '#d9362b';
         ctx.lineWidth = 3;

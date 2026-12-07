@@ -104,6 +104,15 @@
     if (ab.icon) ab.icon(ctx, s * 0.62);
     ctx.restore();
   }
+  /** a little red 'YOUR PICK' tab (the fighter you bet on) */
+  function betTag(ctx, x, y, t) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-0.06 + Math.sin(t * 5) * 0.02);
+    UI.slant(ctx, -66, -18, 132, 32, 8, '#d9362b', INK, 2.5);
+    UI.title(ctx, 'YOUR PICK', 0, 8, 22, { color: '#fff', outer: false });
+    ctx.restore();
+  }
   function floorShadow(ctx, x, y, w) {
     ctx.fillStyle = 'rgba(28,27,31,0.12)';
     ctx.beginPath();
@@ -341,6 +350,7 @@
       ctx.textAlign = 'left';
       ctx.fillStyle = INK;
       ctx.fillText(a.title.toUpperCase(), 44, 636);
+      if (this.bet === a) betTag(ctx, 400, 548, t);
       ctx.restore();
       ctx.save();
       ctx.translate(300 * (1 - kn), 0);
@@ -350,6 +360,7 @@
       ctx.textAlign = 'right';
       ctx.fillStyle = INK;
       ctx.fillText(b.title.toUpperCase(), 1236, 636);
+      if (this.bet === b) betTag(ctx, 880, 548, t);
       ctx.restore();
       if (t > 0.5) {
         const k = 1 + 2.5 * Math.max(0, 1 - (t - 0.5) / 0.15);
@@ -385,6 +396,128 @@
   Scenes.Battle = Battle;
 
   // =====================================================================
+  // BET: before the bracket, back one of the eight to win it all (one click)
+  // =====================================================================
+  class Bet {
+    constructor(T, then) {
+      this.T = T; this.then = then; this.t = 0;
+      this.pick = null; this.pt = 0; this.sel = -1;
+      this.list = T.rounds[0].reduce((a, m) => a.concat([m.a, m.b].filter(Boolean)), []);
+      this.shows = this.list.map((d) => new Showcase(d, 1.12));
+      this.noRect = { x: 520, y: 616, w: 240, h: 46 };
+      FX.reset();
+    }
+    get cols() { return Math.min(4, this.list.length); }
+    rect(i) {
+      const cols = this.cols, w = 262, h = 226, gx = 26, gy = 16;
+      const c = i % cols, r = Math.floor(i / cols), x0 = 640 - (cols * w + (cols - 1) * gx) / 2;
+      return { x: x0 + c * (w + gx), y: 128 + r * (h + gy), w, h };
+    }
+    choose(i) {
+      if (this.pick !== null) return;
+      this.pick = i;
+      this.pt = 0;
+      this.T.bet = i >= 0 ? this.list[i] : null;
+      if (i >= 0) {
+        const r = this.rect(i), d = this.list[i];
+        Au().play('coin', 1);
+        Au().play('select');
+        FX.ring(r.x + r.w / 2, r.y + 100, { r0: 20, r1: 190, life: 0.4, color: d.elementRGB || '255,255,255', w: 8 });
+      } else Au().play('ui');
+    }
+    update(dt) {
+      this.t += dt;
+      const I = In(), n = this.list.length;
+      UI.muteClick();
+      this.list.forEach((d, i) => {
+        const r = this.rect(i), c = i % this.cols, on = i === this.sel || i === this.pick;
+        const lift = on ? -6 : 0;
+        this.shows[i].update(dt, r.x + r.w / 2, r.y + lift + 168, c < this.cols / 2 ? 1 : -1, on ? (d.K && d.K.victory) || SL.POSES.castUp : null);
+      });
+      FX.update(dt);
+      if (this.pick !== null) {
+        this.pt += dt;
+        if (this.pt > (this.pick >= 0 ? 0.85 : 0.2) && !this.gone) { this.gone = true; this.then(); }
+        return;
+      }
+      if (backPressed(this.backRect)) { Au().play('back'); go(new Title()); return; }
+      // the mouse picks out whatever it's over; the keys walk the cards (the last stop is NO BET)
+      if (I.mouse.moved) {
+        let h = -1;
+        for (let i = 0; i < n; i++) if (UI.inRect(I.mouse.x, I.mouse.y, this.rect(i))) h = i;
+        if (UI.inRect(I.mouse.x, I.mouse.y, this.noRect)) h = n;
+        if (h !== this.sel && h >= 0) Au().play('ui', 0.5);
+        this.sel = h;
+      }
+      const cols = this.cols, prev = this.sel;
+      if (I.hit('mRight')) this.sel = this.sel < 0 ? 0 : (this.sel + 1) % (n + 1);
+      if (I.hit('mLeft')) this.sel = this.sel < 0 ? 0 : (this.sel + n) % (n + 1);
+      if (I.hit('mDown')) this.sel = this.sel < 0 ? 0 : this.sel >= n ? n : this.sel + cols < n ? this.sel + cols : n;
+      if (I.hit('mUp')) this.sel = this.sel < 0 ? 0 : this.sel >= n ? n - cols + Math.min(cols - 1, Math.floor(cols / 2)) : Math.max(0, this.sel - cols);
+      if (this.sel !== prev) Au().play('ui', 0.5);
+      if (I.hit('confirm') && this.sel >= 0) { this.choose(this.sel >= n ? -1 : this.sel); return; }
+      if (I.mouse.clicked) {
+        for (let i = 0; i < n; i++) if (UI.inRect(I.mouse.x, I.mouse.y, this.rect(i))) { I.mouse.clicked = false; this.choose(i); return; }
+        if (UI.inRect(I.mouse.x, I.mouse.y, this.noRect)) { I.mouse.clicked = false; this.choose(-1); }
+      }
+    }
+    draw(ctx) {
+      const t = this.t, n = this.list.length;
+      Scenes.bg(ctx, t);
+      header(ctx, 'PLACE YOUR BET', 'who wins it all? pick a fighter to back');
+      this.list.forEach((d, i) => {
+        const r = this.rect(i), on = i === this.sel, picked = i === this.pick, dim = this.pick !== null && !picked;
+        const lift = on || picked ? -6 : 0, x = r.x + r.w / 2, k = U.ease.outBack(U.clamp((t - i * 0.03) / 0.3, 0, 1));
+        ctx.save();
+        ctx.globalAlpha = dim ? 0.3 : 1;
+        ctx.translate(x, r.y + r.h / 2); ctx.scale(k, k); ctx.translate(-x, -(r.y + r.h / 2));
+        UI.slant(ctx, r.x, r.y + lift, r.w, r.h, 12, '#fff', on || picked ? inkCol(d) : INK, on || picked ? 4 : 2);
+        ctx.fillStyle = d.colors.main;
+        ctx.fillRect(r.x + 22, r.y + lift + 10, r.w - 44, 5);
+        floorShadow(ctx, x, r.y + lift + 170, 50);
+        this.shows[i].draw(ctx);
+        ctx.font = 'italic ' + (d.name.length > 9 ? 24 : 30) + 'px ' + UI.FONT;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = inkCol(d);
+        ctx.fillText(d.name, x, r.y + lift + 199);
+        ctx.font = '700 13px ' + UI.FONT2;
+        ctx.fillStyle = '#8e897f';
+        ctx.fillText(String(d.title || '').toUpperCase(), x, r.y + lift + 216);
+        ctx.restore();
+      });
+      FX.draw(ctx, 0);
+      FX.draw(ctx, 1);
+      // the stamp on the one you backed
+      if (this.pick !== null && this.pick >= 0) {
+        const r = this.rect(this.pick), k = 1 + 1.6 * Math.max(0, 1 - this.pt / 0.14);
+        ctx.save();
+        ctx.translate(r.x + r.w / 2, r.y + 92);
+        ctx.rotate(-0.16);
+        ctx.scale(k, k);
+        ctx.globalAlpha = Math.min(1, this.pt / 0.08);
+        UI.slant(ctx, -100, -26, 200, 52, 10, '#d9362b', INK, 3);
+        UI.title(ctx, 'YOUR PICK', 0, 15, 36, { color: '#fff' });
+        ctx.restore();
+      }
+      // or no bet at all
+      const nr = this.noRect, non = this.sel === n;
+      UI.slant(ctx, nr.x, nr.y, nr.w, nr.h, 10, non ? INK : '#fff', INK, 2.5);
+      ctx.font = 'italic 26px ' + UI.FONT;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = non ? '#fff' : INK;
+      ctx.fillText('NO BET', nr.x + nr.w / 2, nr.y + 32);
+      const S = SL.Unlocks.stats();
+      ctx.font = '700 15px ' + UI.FONT2;
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#77726a';
+      ctx.fillText('BETS WON  ' + (S.betWins || 0) + ' / ' + (S.bets || 0) + (SL.Unlocks.locked().length ? '   ·   a good bet can unlock a fighter' : ''), 1250, 646);
+      this.backRect = backHint(ctx);
+      UI.drawMute(ctx);
+    }
+  }
+  Scenes.Bet = Bet;
+
+  // =====================================================================
   // BRACKET
   // =====================================================================
   class Bracket {
@@ -393,10 +526,24 @@
       this.t = 0;
       this.last = last || null;
       this.toast = null;
-      if (last) this.toast = { text: last.w.name + ' advances!', t: 0, col: last.w.colors.main };
+      if (last) this.toast = this.betToast(last) || { text: last.w.name + ' advances!', t: 0, col: last.w.colors.main };
       FX.reset();
       Au().playMusic('menu');
       this.build();
+    }
+    /** your pick just went out: say so instead of who went through */
+    betToast(m) {
+      const b = this.T.bet;
+      if (!b || !m || m.w === b || (m.a !== b && m.b !== b)) return null;
+      return { text: b.name + ' is out! Your bet is lost.', t: 0, col: '#d9362b' };
+    }
+    /** how the bet went: still alive, out in some round, or the champion */
+    betLine() {
+      const T = this.T, b = T.bet;
+      if (!b) return null;
+      if (T.champion === b) return { text: 'YOUR BET WINS!', col: '#2a9d4b', d: b };
+      for (const round of T.rounds) for (const m of round) if (m.w && m.w !== b && (m.a === b || m.b === b)) return { text: 'OUT IN THE ' + T.roundName(m.r), col: '#d9362b', d: b, lost: true };
+      return { text: 'STILL IN IT', col: INK, d: b };
     }
     build() {
       const T = this.T, m = T.current();
@@ -421,7 +568,7 @@
         const m = this.m;
         T.simulate(m);
         Au().play('clash');
-        this.toast = { text: m.w.name + ' defeats ' + (m.w === m.a ? m.b : m.a).name + '!', t: 0, col: m.w.colors.main };
+        this.toast = this.betToast(m) || { text: m.w.name + ' defeats ' + (m.w === m.a ? m.b : m.a).name + '!', t: 0, col: m.w.colors.main };
         this.last = m;
         this.build();
         if (T.done()) Au().play('cheer');
@@ -439,6 +586,22 @@
         ctx.textAlign = 'right';
         ctx.fillStyle = '#d9362b';
         ctx.fillText('MATCH SKIPPED · NO UNLOCKS THIS TOURNAMENT', 1218, 77);
+      }
+      // your pick, top right
+      const bl = this.betLine();
+      if (bl) {
+        const x = 960, y = 92;
+        UI.slant(ctx, x, y, 286, 44, 10, '#fff', bl.lost ? '#a9a39a' : INK, 2.5);
+        ctx.globalAlpha = bl.lost ? 0.5 : 1;
+        UI.portrait(ctx, bl.d, x + 28, y + 22, 15, t, false);
+        ctx.globalAlpha = 1;
+        ctx.textAlign = 'left';
+        ctx.font = '700 12px ' + UI.FONT2;
+        ctx.fillStyle = '#8e897f';
+        ctx.fillText('YOUR BET: ' + bl.d.name, x + 52, y + 18);
+        ctx.font = 'italic 19px ' + UI.FONT;
+        ctx.fillStyle = bl.col;
+        ctx.fillText(bl.text, x + 52, y + 37);
       }
       if (T.champion) {
         const k = U.ease.outBack(Math.min(1, t / 0.6));
@@ -797,7 +960,7 @@
     drawRules(ctx) {
       const tips = [
         ['THE TOURNAMENT', 'Eight stickmen are drawn at random from the whole roster and seeded into a random bracket, so every tournament has a different line-up. You just sit back and watch.'],
-        ['WATCH OR SKIP', 'Before each match choose WATCH to see the fight, or SKIP to have the result decided instantly. You can also skip from the pause menu mid-fight.'],
+        ['BET, WATCH OR SKIP', 'Before the bracket, back one fighter to win it all (or don\'t): a good bet can unlock a new challenger. Then before each match choose WATCH, or SKIP to have it decided instantly.'],
         ['ABILITIES', 'Every fighter has five unique abilities on separate cooldowns. The icons along the bottom of the screen show what is ready.'],
         ['ULTIMATE', 'When a fighter drops to 50% health or less their ultimate awakens: a cinematic finisher they can use only ONCE per match.'],
         ['ELEMENTS', 'Fire BURNS. Ice CHILLS and FREEZES, and a frozen foe SHATTERS when hit. Lightning SHOCKS (slower, longer stuns). Earth PETRIFIES and CRUSHES GUARDS.'],
@@ -880,11 +1043,13 @@
   // =====================================================================
   const Flow = (SL.Flow = {
     tournament() {
-      go(new Bracket(new SL.Tournament()));
+      // the eight are drawn, then you back one of them (or don't), then the bracket
+      const T = new SL.Tournament();
+      go(new Bet(T, () => go(new Bracket(T))));
     },
     tourMatch(T, m) {
       const label = T.roundName(m.r), arena = T.arenaFor(m);
-      go(new Versus(m.a, m.b, label, arena, () => go(new Battle({
+      const vs = new Versus(m.a, m.b, label, arena, () => go(new Battle({
         a: m.a, b: m.b, arena, label, mode: 'tournament', tour: T,
         levels: ['showcase', 'showcase'],
         onEnd(r) {
@@ -895,11 +1060,13 @@
           else {
             T.record(m, r.winner, { hp: r.match ? Math.round(r.match.winner.hp) : 0 });
             const wf = r.match && r.match.winner;
-            if (r.winner && r.loser) SL.Unlocks.match(T, { winner: r.winner, loser: r.loser, round: T.roundName(m.r), final: m.r === T.R - 1, hp: wf ? wf.hp / wf.maxHp : 0, time: r.match ? r.match.t : 0, clock: r.match ? Math.ceil(r.match.timer) : 0, timeout: !!(r.match && r.match.timeOut), muted: !!(SL.Audio && SL.Audio.muted), combo: r.match ? Math.max(...r.match.fighters.map((f) => f.maxCombo || 0)) : 0, paused: r.match ? r.match.pausedT : 0 });
+            if (r.winner && r.loser) SL.Unlocks.match(T, { winner: r.winner, loser: r.loser, round: T.roundName(m.r), semi: m.r === T.R - 2, final: m.r === T.R - 1, hp: wf ? wf.hp / wf.maxHp : 0, time: r.match ? r.match.t : 0, clock: r.match ? Math.ceil(r.match.timer) : 0, timeout: !!(r.match && r.match.timeOut), muted: !!(SL.Audio && SL.Audio.muted), combo: r.match ? Math.max(...r.match.fighters.map((f) => f.maxCombo || 0)) : 0, paused: r.match ? r.match.pausedT : 0 });
             back();
           }
         },
-      }))));
+      })));
+      vs.bet = T.bet;
+      go(vs);
     },
     champion(T) {
       const c = T.champion;

@@ -414,7 +414,7 @@
     bio: 'Trained alone on a mountain for twenty years with no power, no weapon and no teacher. He fights with nothing but his hands and feet, and nobody has ever seen him waste a single movement.',
     style: { color: '#f6f3ec', colorBack: '#d8d2c4', glowRGB: '255,255,255', width: 6 },
     colors: { main: '#55524b', light: '#ffffff', dark: '#1c1b1f' },
-    stats: { hp: 1200, speed: 540, jump: 1100, toughness: 0.85 },
+    stats: { hp: 1200, speed: 540, jump: 1100, toughness: 1.0 },
     dash: { speed: 1350, dur: 0.17, cd: 0.5, air: 1 },
     ai: { range: [20, 72], abilityRate: 1.0, retreat: 0.08, dashRate: 2.2, antiProj: 2, counter: 2, aa: 3, think },
     poses: { idle: K.idle, cutin: K.stance, charge: K.stance, portrait: K.portrait, victory: K.victory, runArms: [1.0, 1.5, 0.3, 1.8] },

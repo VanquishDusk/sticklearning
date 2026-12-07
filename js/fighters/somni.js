@@ -12,7 +12,7 @@
 (function () {
   'use strict';
   /** how hard his whole kit hits, against the cast's own build-ups (tide, chips, strings...) */
-  const KIT = 1.3;
+  const KIT = 1.42;
   const SL = window.SL, U = SL.U, FX = SL.FX, P = SL.P, PO = SL.POSES;
   const Au = () => SL.Audio;
   const TAU = Math.PI * 2;
@@ -557,7 +557,7 @@
     },
     style: DAY_STYLE,
     colors: { main: LILAC, light: '#efe4fa', dark: '#3f2c52' },
-    stats: { hp: 1495, speed: 480, jump: 960, toughness: 0.86 },
+    stats: { hp: 1560, speed: 480, jump: 960, toughness: 0.86 },
     dash: { speed: 1250, dur: 0.2, cd: 0.55, air: 1 },
     ai: { range: [40, 200], abilityRate: 1.0, retreat: 0.12, dashRate: 1.2, think },
     poses: { idle: K.idle, cutin: K.cutin, charge: K.stretch, portrait: K.portrait, victory: K.victory, runArms: [1.5, 0.2, 1.3, 0.3] },

@@ -791,6 +791,8 @@
     if (dist < 150 && Math.abs(dy) < 90 && ai.ok(1) && r < 0.7) { ai.press('ab', 1); return true; }
     // cornered with them close: rocket jump out over their head
     if (cornered && dist < 230 && ai.ok(2) && r < 0.6) { ai.press('ab', 2); return true; }
+    // rushed with the boomstick down: spring up out of reach and empty both pistols on the way
+    if (dist < 220 && U.sign(o.vx) === -dir && Math.abs(o.vx) > 200 && ai.ok(0) && r < 0.5) { ai.press('ab', 0); return true; }
     // too close and nothing ready: dash back out to range
     if (dist < 170 && !cornered && !o.isHit() && f.dashCd <= 0 && r < 0.45) { ai.mx = -dir; ai.moveT = 0.3; ai.press('dash'); return true; }
     // sitting still behind a guard at range: hose it down
@@ -810,7 +812,7 @@
     bio: 'Nobody knows where he keeps them all. He has never walked anywhere in his life — only bounced — and he names every single gun. The minigun is called Gerald.',
     style: { color: '#18a999', colorBack: '#0f8478', glowRGB: TEAL, width: 6.0 },
     colors: { main: '#14998a', light: '#b8f2ea', dark: '#0a4f47' },
-    stats: { hp: 1100, speed: 560, jump: 1200, jumps: 3 },
+    stats: { hp: 1400, speed: 560, jump: 1200, jumps: 3 },
     dash: { speed: 1400, dur: 0.2, cd: 0.5, air: 1 },
     ai: { range: [260, 640], abilityRate: 2.0, retreat: 0.6, dashRate: 1.0, poke: [160, 760], think },
     bouncy: true,

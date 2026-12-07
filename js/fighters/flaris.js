@@ -853,7 +853,7 @@
     bio: 'A hot-blooded brawler from Ember Village whose fists burn hotter than the volcano he grew up beside. He fights for the people back home — and for the roar of a crowd.',
     style: { color: '#f26a1b', colorBack: '#d4540f', glowRGB: '242,106,27', width: 6.2 },
     colors: { main: '#f26a1b', light: '#ffd9a8', dark: '#9a3a0c' },
-    stats: { hp: 1000, speed: 420, jump: 1000 },
+    stats: { hp: 940, speed: 420, jump: 1000 },
     ai: { range: [50, 260], abilityRate: 1.0, retreat: 0.15, think },
     bounce: 7,
     poses: { idle: K.idle, cutin: K.cutin, charge: K.charge, portrait: K.portrait, runArms: [0.5, 1.9, 0.2, 2.0] },

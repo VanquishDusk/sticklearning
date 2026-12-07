@@ -1063,7 +1063,7 @@
     bio: 'A quiet geomancer from the terraced valleys of Mount Kog. He carved his gauntlets from the mountain itself and speaks to stone more often than to people. He came to the tournament because the mountain told him to.',
     style: { color: '#4f8a2e', colorBack: '#3f7224', glowRGB: '79,138,46', width: 6.8 },
     colors: { main: '#4f8a2e', light: '#d6e8c4', dark: '#2a4f16' },
-    stats: { hp: 1200, speed: 390, jump: 960, toughness: 0.82 },
+    stats: { hp: 1390, speed: 390, jump: 960, toughness: 0.82 },
     ai: { range: [70, 330], abilityRate: 1.2, retreat: 0.18, antiProj: 3, think },
     bounce: 3.5,
     poses: { idle: K.idle, block: K.block, cutin: K.cutin, charge: K.charge, portrait: K.portrait, runArms: [1.0, 1.6, 0.4, 1.9] },

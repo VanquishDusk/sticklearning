@@ -793,7 +793,7 @@
     },
     style: { color: SEA, colorBack: SEA_B, glowRGB: WATER, width: 6 },
     colors: { main: SEA, light: '#d8f0ff', dark: '#0f2f52' },
-    stats: { hp: 1380, speed: 530, jump: 1040, toughness: 0.8 },
+    stats: { hp: 1440, speed: 530, jump: 1040, toughness: 0.8 },
     dash: { speed: 1350, dur: 0.18, cd: 0.5, air: 1 },
     ai: { range: [80, 320], abilityRate: 1.6, retreat: 0.25, dashRate: 1, counter: 4, antiProj: 4, think },
     poses: { idle: K.idle, cutin: K.cutin, charge: K.raise, portrait: K.portrait, victory: K.victory, runArms: [0.9, 1.2, 1.3, 1.5] },

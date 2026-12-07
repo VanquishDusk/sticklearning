@@ -669,7 +669,7 @@
     bio: 'Grew up in a village the desert was slowly swallowing, and learned to talk the sand out of people\'s houses before he could read. Fights with his feet, because his hands are busy holding back the dunes.',
     style: { color: '#c99a4e', colorBack: '#9d7536', glowRGB: SAND, width: 6 },
     colors: { main: '#c99a4e', light: '#f3e2b8', dark: '#6b4e22' },
-    stats: { hp: 1080, speed: 500, jump: 1000 },
+    stats: { hp: 1290, speed: 500, jump: 1000 },
     dash: { speed: 1250, dur: 0.2, cd: 0.6, air: 1 },
     ai: { range: [60, 360], abilityRate: 1.05, retreat: 0.22, antiProj: 4, think },
     poses: { idle: K.idle, cutin: K.cutin, charge: K.raise, portrait: K.portrait, victory: K.victory, runArms: [0.9, 1.3, 0.2, 1.5] },

@@ -686,7 +686,7 @@
     bio: 'A street mime from the old theatre quarter. Twenty years on the same corner, in front of the same hat, and nobody has ever heard him say a word. Everything he mimes is really there. You just can\'t see it.',
     style: { color: WHITE, colorBack: WHITE_B, glowRGB: MIME, width: 6 },
     colors: { main: '#3a3a44', light: '#f3f0e8', dark: '#1a1a20' },
-    stats: { hp: 1800, speed: 540, jump: 1040, toughness: 1.0 },
+    stats: { hp: 1960, speed: 540, jump: 1040, toughness: 1.0 },
     dash: { speed: 1350, dur: 0.17, cd: 0.5, air: 1 },
     ai: { range: [70, 260], abilityRate: 1.1, retreat: 0.18, dashRate: 1.0, antiProj: 0, ender: 2, enderRate: 0.55, think },
     poses: { idle: K.idle, cutin: K.cutin, charge: K.heaveB, portrait: K.portrait, victory: K.flourish, runArms: [1.0, 1.4, -0.4, 1.6] },

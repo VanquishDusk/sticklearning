@@ -699,8 +699,11 @@
     if (ai.ok(4) && (o.res >= 3 || (o.res >= 2 && o.resT < 1.2)) && r < 0.85) { ai.press('ab', 4); return true; }
     // the echo double first: every attack after it lands twice
     if (ai.ok(3) && dist < 450 && (!f.reverb || f.reverb.dead) && r < 0.3) { ai.press('ab', 3); return true; }
-    // a guard up close: the scream goes straight through it
-    if (guarding && dist < 280 && Math.abs(dy) < 160 && ai.ok(1) && r < 0.6) { ai.press('ab', 1); return true; }
+    // a guard up close, or someone rushing her: the scream goes straight through it and blows them back out
+    const rushing = dist < 200 && U.sign(o.vx) === -c.dir && Math.abs(o.vx) > 200;
+    if ((guarding || rushing) && dist < 280 && Math.abs(dy) < 160 && ai.ok(1) && r < 0.65) { ai.press('ab', 1); return true; }
+    // crowded with nothing ready: slip back out to where the rings work
+    if (dist < 130 && !o.isHit() && !ai.ok(1) && f.dashCd <= 0 && r < 0.35) { ai.mx = -c.dir; ai.moveT = 0.3; ai.press('dash'); return true; }
     // build it up from range: rings of sound that pass through them
     if (dist > 150 && dist < 900 && Math.abs(dy) < 140 && o.res < 3 && ai.ok(0) && r < 0.5) { ai.press('ab', 0); return true; }
     return false;
@@ -718,7 +721,7 @@
     bio: 'Born hearing everything: every heartbeat, every footstep three streets away. The headphones keep the noise out. Take them off and she gives it all back at once.',
     style: { color: '#f064a8', colorBack: '#cf4689', glowRGB: PINK, width: 6.0 },
     colors: { main: '#e8559c', light: '#ffd1ea', dark: '#8a1f55' },
-    stats: { hp: 1060, speed: 540, jump: 1080 },
+    stats: { hp: 1420, speed: 540, jump: 1080 },
     dash: { speed: 1500, dur: 0.2, cd: 0.45, air: 1 },
     ai: { range: [90, 340], abilityRate: 1.5, retreat: 0.3, dashRate: 1.2, counter: 2, antiProj: 2, think },
     bounce: 8,

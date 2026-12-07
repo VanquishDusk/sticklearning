@@ -12,7 +12,7 @@
 (function () {
   'use strict';
   /** how hard his whole kit hits, against the cast's own build-ups (tide, chips, strings...) */
-  const KIT = 1.45;
+  const KIT = 1.5;
   const SL = window.SL, U = SL.U, FX = SL.FX, P = SL.P, PO = SL.POSES;
   const Au = () => SL.Audio;
   const TAU = Math.PI * 2;

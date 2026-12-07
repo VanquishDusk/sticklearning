@@ -11,7 +11,8 @@
    Conditions are checked against events from the current tournament:
      { type: 'match',   winner, loser, round, final, perfect, hp, time, clock, timeout, muted }
        (ids; hp = winner's health left, 0..1; clock = what the match clock showed at the KO;
-        timeout = the clock ran out and the match went to TIME!; muted = the sound was off when it ended)
+        timeout = the clock ran out and the match went to TIME!; muted = the sound was off when it ended;
+        combo = the biggest combo either fighter landed; paused = real seconds the match sat on the pause menu)
      { type: 'tourney', champion, runnerUp, entrants, matches }
    and the saved lifetime stats ({ tourneys, titles: {id: n}, wins: {id: n}, beats: {'a>b': n} }).
 

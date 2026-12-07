@@ -84,6 +84,7 @@
       this.callouts = [];
       this.paused = false;
       this.pauseMenu = null;
+      this.pausedT = 0;   // real seconds spent on the pause menu (an unlock watches it)
       this.winner = null;
       this.loser = null;
       this.resultMenu = null;
@@ -598,7 +599,7 @@
       const I = SL.Input;
       UI.muteClick();
       if (this.phase === 'result') { this.updateResult(dt); return; }
-      if (this.paused) { this.updatePause(dt); return; }
+      if (this.paused) { this.pausedT += Math.min(dt, 0.25); this.updatePause(dt); return; }
       const pauseTap = I.mouse.clicked && Math.hypot(I.mouse.x - 640, I.mouse.y - 134) < 26;
       if ((I.hit('pause') || pauseTap) && this.phase !== 'intro') {
         I.mouse.clicked = false;

@@ -893,7 +893,7 @@
           else {
             T.record(m, r.winner, { hp: r.match ? Math.round(r.match.winner.hp) : 0 });
             const wf = r.match && r.match.winner;
-            if (r.winner && r.loser) SL.Unlocks.match(T, { winner: r.winner, loser: r.loser, round: T.roundName(m.r), final: m.r === T.R - 1, hp: wf ? wf.hp / wf.maxHp : 0, time: r.match ? r.match.t : 0, clock: r.match ? Math.ceil(r.match.timer) : 0, timeout: !!(r.match && r.match.timeOut), muted: !!(SL.Audio && SL.Audio.muted) });
+            if (r.winner && r.loser) SL.Unlocks.match(T, { winner: r.winner, loser: r.loser, round: T.roundName(m.r), final: m.r === T.R - 1, hp: wf ? wf.hp / wf.maxHp : 0, time: r.match ? r.match.t : 0, clock: r.match ? Math.ceil(r.match.timer) : 0, timeout: !!(r.match && r.match.timeOut), muted: !!(SL.Audio && SL.Audio.muted), combo: r.match ? Math.max(...r.match.fighters.map((f) => f.maxCombo || 0)) : 0, paused: r.match ? r.match.pausedT : 0 });
             go(new Bracket(T, m));
           }
         },

@@ -225,9 +225,9 @@ There are seven so far:
 - **SPINDLE**, a marionette who only comes down from the rafters for an audience that stays for the whole show: watch one whole tournament without skipping a match.
 - **MAREN**, the lighthouse keeper from across the bay, who has been keeping score on Flaris since they were kids: watch Flaris win a tournament.
 - **NULL**, the ninth seed, who lives in the gaps of the scoreboard: watch a match that's won by a hair, with the winner left on 3% health or less.
-- **ZEPHRA**, the kite-maker from Highreach, who only drops in when something fast blows through the stands: watch a match that's over almost before it starts, won with 72 or more still on the clock.
+- **ZEPHRA**, the kite-maker from Highreach, who only drops in when something fast blows through the stands: watch a match where somebody lands a combo of **25 hits or more**.
 - **SUMI**, the painter from the cheap seats, who has painted every tournament you've watched: watch three tournaments all the way through.
-- **SOMNI**, the sleepwalker: watch a long, drawn-out match, one that's still going with **30 seconds or less on the clock** when it ends.
+- **SOMNI**, the sleepwalker, who dozes off whenever things go quiet: **pause** a match you're watching and leave it paused for **10 seconds**.
 - **HUSH**, the street mime, who has been sitting in the stands all along without making a sound: watch a Grand Final with the sound off (M mutes).
 
 **Skipping forfeits unlocks.** Skipping any match in a tournament, from the bracket or from the pause menu, stamps that match with a small red cancel mark on the bracket. Nothing can be unlocked for the rest of that tournament, and its results don't count towards lifetime stats (titles won, wins, and so on). The SKIP button warns you before the first skip. Quitting a tournament also throws away anything it would have unlocked.

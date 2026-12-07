@@ -552,9 +552,9 @@
     trailRGB: DREAM,
     bio: 'Fast asleep, and has been for the whole tournament. In a very nice dream he is fighting for the Heart of Legends, and his body, unfortunately for everyone else, is doing it for real. Nobody has the heart to wake him.',
     unlock: {
-      hint: 'Watch a long, drawn-out match: one that\'s still going with 30 seconds or less on the clock. Somebody in the stands has been asleep since the opening bell.',
-      // a watched match that ends with 30 or fewer seconds left on the clock (or goes to TIME!)
-      when: (ev) => ev.type === 'match' && ev.time > 0 && (!!ev.timeout || ev.clock <= 30),
+      hint: 'Pause a match you\'re watching and leave it paused for 10 seconds. Somebody in the stands takes the chance for a nap.',
+      // a watched match that sat on the pause menu for 10 seconds or more in all
+      when: (ev) => ev.type === 'match' && ev.paused >= 10,
     },
     style: DAY_STYLE,
     colors: { main: LILAC, light: '#efe4fa', dark: '#3f2c52' },

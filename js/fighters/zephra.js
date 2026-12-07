@@ -520,8 +520,8 @@
     trailRGB: GUST,
     bio: 'Builds kites on the windy cliffs above Highreach and has been blown off them more times than anyone can count. Never once hit the ground. Fights with two paper fans, and thinks floors are for other people.',
     unlock: {
-      hint: 'Watch a match that\'s over almost before it starts: won with 72 or more still on the clock. Something fast is blowing through the stands.',
-      when: (ev) => ev.type === 'match' && ev.clock >= 72,
+      hint: 'Watch a match where somebody lands a combo of 25 hits or more. Something that fast is bound to blow in from the stands.',
+      when: (ev) => ev.type === 'match' && ev.combo >= 25,
     },
     style: { color: MINT, colorBack: MINT_B, glowRGB: GUST, width: 6 },
     colors: { main: MINT, light: '#dcf5e8', dark: '#24583f' },

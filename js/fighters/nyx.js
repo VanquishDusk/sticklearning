@@ -19,7 +19,7 @@
   const Au = () => SL.Audio;
   const TAU = Math.PI * 2;
   /** balance: a flat damage multiplier on everything the kit does */
-  const KIT = 0.87;
+  const KIT = 0.89;
   const BLACK = '#16151b', BLACK_B = '#0e0d12', PALE = '#d4eafa', PALE_RGB = '212,234,250', GLOW_RGB = '150,200,240';
   const CUT_LIFE = 4.5, MAX_CUTS = 9, SHADOWS = 2, SHADOW_T = 3.2;
   const SINK = 1, ICE = 2, HOME = 3, SHEATHE = 4;

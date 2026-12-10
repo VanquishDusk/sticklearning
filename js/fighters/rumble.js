@@ -21,7 +21,7 @@
   const TAU = Math.PI * 2;
   const INK = SL.INK;
   /** balance: a flat damage multiplier on everything the kit does */
-  const KIT = 1.3;
+  const KIT = 1.4;
   const GREY = '#5d6677', GREY_B = '#4b5363', WOOD = '#d8b27a', WOOD_D = '#a87f48';
   const STORM_RGB = '150,165,195', FLASH_RGB = '255,238,150', WHITE = '255,255,255';
   const LATE = 0.42, RING_T = 1.4, BEAT_T = 0.45, MAX_BOUNCE = 3;

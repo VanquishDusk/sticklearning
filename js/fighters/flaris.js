@@ -1,12 +1,37 @@
 /* =====================================================================
    FLARIS — The Blazing Fist (fire)
    A hot-blooded martial artist. Rushdown brawler with fists of flame.
+   HEAT: every hit he lands (and every hit he shrugs off) stokes his fire.
+   The hotter he runs the harder and faster he fights; at full Heat he goes
+   BLAZING for a few seconds, and every special comes out bigger.
    ===================================================================== */
 (function () {
   'use strict';
   const SL = window.SL, U = SL.U, FX = SL.FX, P = SL.P, PO = SL.POSES;
   const Au = () => SL.Audio;
   const TAU = Math.PI * 2;
+
+  // ---------------- HEAT ----------------
+  const BLAZE_T = 7;
+  /** overall damage scale (his moves were tuned when he had far less health) */
+  const KIT = 0.53;
+  /** stoke his fire; a full gauge sets him BLAZING */
+  function addHeat(f, n) {
+    if (!f.m || f.blaze > 0 || f.state === 'ko') return;
+    f.heat = Math.min(100, (f.heat || 0) + n);
+    if (f.heat >= 100) ignite(f);
+  }
+  function ignite(f) {
+    f.blaze = BLAZE_T; f.heat = 100;
+    FX.text(f.x, f.y - 190, 'BLAZING!', '#ff9a1f', 46);
+    FX.fireBurst(f.x, f.y - 60, 40, 480, 1.3);
+    FX.ring(f.x, f.y - 60, { r0: 20, r1: 190, life: 0.4, color: '255,170,60', w: 8 });
+    FX.light(f.x, f.y - 60, 300, '255,120,40', 0.5, 0.6);
+    Au().play('fire'); Au().play('boom', 0.4);
+    if (f.m.cam) f.m.cam.shake(8);
+  }
+  /** is this special the BLAZING version? (decided when it starts) */
+  const ex = (f) => f.blaze > 0;
 
   // ---------------- poses ----------------
   const K = {
@@ -252,10 +277,11 @@
   const abilities = [
     {
       id: 'ember', name: 'Ember Volley', cd: 3.4,
-      desc: 'Hurl three blazing fireballs in a spread fan. Works in the air.',
+      desc: 'Hurl three blazing fireballs in a spread fan. Works in the air. BLAZING: five bigger ones.',
       icon: ICONS.ember,
       ai: { range: [230, 1100], w: 1.3 },
       start(f) {
+        f.d.ex = ex(f);
         f.vx *= 0.3;
         if (!f.onGround) { f.vy = Math.min(f.vy, 0) * 0.2; f.grav = 0.2; }
       },
@@ -272,9 +298,9 @@
           const o = f.opp;
           let base = Math.atan2(o.y - 62 - (f.y - 74), Math.abs(o.x - f.x) + 1);
           base = U.clamp(base, -0.45, 0.45);
-          for (const da of [-0.17, 0, 0.17]) {
+          for (const da of f.d.ex ? [-0.3, -0.15, 0, 0.15, 0.3] : [-0.17, 0, 0.17]) {
             const a = base + da;
-            fireball(f, f.x + f.facing * 42, f.y - 74, f.facing * Math.cos(a) * 980, Math.sin(a) * 980);
+            fireball(f, f.x + f.facing * 42, f.y - 74, f.facing * Math.cos(a) * 1060, Math.sin(a) * 1060, f.d.ex ? { r: 17, scale: 1.35, dmg: 30 } : null);
           }
           Au().play('fireball');
           m.cam.shake(4);
@@ -286,7 +312,7 @@
     },
     {
       id: 'rush', name: 'Phoenix Rush', cd: 5.5,
-      desc: 'Rocket forward wreathed in flame, scorching the ground, then a rising knee.',
+      desc: 'Rocket forward wreathed in flame, scorching the ground, then a rising knee. BLAZING: twice as far, and the knee launches higher.',
       icon: ICONS.rush,
       ai: { range: [0, 560], w: 1.1, cond: (f, o, d, dy) => Math.abs(dy) < 110 },
       start(f) {
@@ -294,6 +320,8 @@
         f.grav = 0;
         f.vy = 0;
         f.d.last = f.x;
+        f.d.ex = ex(f);
+        f.d.E = f.d.ex ? 0.18 : 0;
         Au().play('charge', 0.3);
       },
       update(f, t, dt, m) {
@@ -303,13 +331,14 @@
           fistFlames(f, 'F', 1);
           return false;
         }
-        if (t < 0.38) {
+        const E = f.d.E;
+        if (t < 0.38 + E) {
           if (f.at(0.12)) {
             Au().play('whoosh');
             Au().play('fire');
             f.ghost(0.3);
             f.passThrough = true;
-            f.hitbox({ ox: 30, oy: -60, hw: 46, hh: 42, life: 0.26, dmg: 42, kb: [420, -540], launch: true, burn: 2.4, heavy: true, clash: false });
+            f.hitbox({ ox: 30, oy: -60, hw: f.d.ex ? 60 : 46, hh: 42, life: 0.26 + E, dmg: 42, kb: [420, -540], launch: true, burn: 2.4, heavy: true, clash: false });
             m.speed(0.2, f.x, f.y - 60, '#ffd9a0');
             FX.ring(f.x, f.y - 60, { r0: 10, r1: 90, life: 0.25, color: '255,160,60', w: 5, flat: 1.5 });
           }
@@ -326,28 +355,30 @@
           }
           return false;
         }
-        if (f.at(0.38)) {
+        if (f.at(0.38 + E)) {
           f.vx = f.facing * 200;
           if (f.onGround) { f.vy = -640; f.onGround = false; f.plat = null; }
           f.passThrough = false;
           f.grav = 1;
-          f.hitbox({ ox: 22, oy: -70, hw: 30, hh: 36, life: 0.14, dmg: 26, kb: [160, -860], launch: true, burn: 1.5 });
+          f.hitbox({ ox: 22, oy: -70, hw: f.d.ex ? 44 : 30, hh: f.d.ex ? 50 : 36, life: 0.14, dmg: f.d.ex ? 36 : 26, kb: [160, f.d.ex ? -1050 : -860], launch: true, burn: 1.5 });
+          if (f.d.ex) FX.fireBurst(f.x + f.facing * 20, f.y - 70, 24, 380);
           Au().play('swing');
         }
-        f.keys(rushKnee, t - 0.38);
+        f.keys(rushKnee, t - 0.38 - E);
         f.pup.trailOn = 'footF';
-        if (t >= 0.66) return true;
+        if (t >= 0.66 + E) return true;
       },
       cancel(f) { f.passThrough = false; },
     },
     {
       id: 'pillar', name: 'Inferno Pillar', cd: 7,
-      desc: 'Punch the earth: a colossal pillar of fire erupts beneath the foe.',
+      desc: 'Punch the earth: a colossal pillar of fire erupts beneath the foe. BLAZING: three, one after another.',
       icon: ICONS.pillar,
       ai: { range: [170, 1500], w: 1.0 },
       start(f, m) {
         const o = f.opp;
         f.d.tx = U.clamp(o.x + o.vx * 0.35, 60, m.arena.width - 60);
+        f.d.ex = ex(f);
         f.vx = 0;
       },
       update(f, t, dt, m) {
@@ -362,19 +393,26 @@
           Au().play('boom', 0.45);
           m.cam.shake(8);
           m.addEnt(new Pillar(f, f.d.tx, f.x));
+          if (f.d.ex) {
+            // the second walks on past the foe, the third comes back behind them
+            const W = m.arena.width, dir = U.sign(f.d.tx - f.x) || f.facing;
+            m.addEnt(new Pillar(f, U.clamp(f.d.tx + dir * 170, 60, W - 60), f.d.tx, 0.28));
+            m.addEnt(new Pillar(f, U.clamp(f.d.tx - dir * 170, 60, W - 60), f.d.tx, 0.56));
+          }
         }
         if (t >= 0.5) { f.grav = 1; return true; }
       },
     },
     {
       id: 'cyclone', name: 'Blazing Cyclone', cd: 7.5,
-      desc: 'Spin into a roaring fire tornado that drags foes in, then blasts them away.',
+      desc: 'Spin into a roaring fire tornado that drags foes in, then blasts them away. BLAZING: a wider, stronger pull and a bigger blast.',
       icon: ICONS.cyclone,
       ai: { range: [0, 240], w: 1.25 },
       start(f) {
         f.hitbox({ ox: 0, oy: -62, hw: 92, hh: 72, life: 0.98, multi: 0.14, dmg: 8, kb: [70, -60], stun: 0.26, kbDir: 'away', burn: 1, clash: false, flip: false });
         f.armor = 1;
         f.d.spinT = 0;
+        f.d.ex = ex(f);
         Au().play('whoosh');
         Au().play('fire');
         if (!f.onGround) f.vy = -220;
@@ -389,14 +427,15 @@
         f.vx = U.damp(f.vx, want, 6, dt);
         f.grav = f.onGround ? 1 : 0.15;
         const dx = f.x - o.x;
-        if (Math.abs(dx) < 280 && Math.abs(o.y - f.y) < 220 && o.inv <= 0 && o.state !== 'ko' && o.state !== 'block') o.x += U.sign(dx) * 240 * dt;
+        const pull = f.d.ex ? 400 : 280;
+        if (Math.abs(dx) < pull && Math.abs(o.y - f.y) < 220 && o.inv <= 0 && o.state !== 'ko' && o.state !== 'block') o.x += U.sign(dx) * (f.d.ex ? 360 : 240) * dt;
         for (let i = 0; i < 5; i++) {
           const a = m.t * 16 + i * 1.256, h = U.rand(0, 150), r = 40 + h * 0.45;
           FX.add({ type: 'fire', x: f.x + Math.cos(a) * r, y: f.y - h, vx: -Math.sin(a) * 300, vy: -120, ay: -100, life: U.rand(0.2, 0.4), size: U.rand(12, 20), size1: 3, layer: Math.sin(a) > 0 ? 1 : 0 });
         }
         if (Math.random() < dt * 10) Au().play('swing', 0.6);
         if (f.at(0.98)) {
-          f.hitbox({ ox: 0, oy: -62, hw: 115, hh: 85, life: 0.1, dmg: 30, kb: [640, -580], kbDir: 'away', launch: true, burn: 2.5, heavy: true, clash: false, flip: false });
+          f.hitbox({ ox: 0, oy: -62, hw: f.d.ex ? 160 : 115, hh: f.d.ex ? 110 : 85, life: 0.1, dmg: f.d.ex ? 42 : 30, kb: [640, -580], kbDir: 'away', launch: true, burn: 2.5, heavy: true, clash: false, flip: false });
           FX.fireBurst(f.x, f.y - 60, 46, 520, 1.3);
           FX.ring(f.x, f.y - 60, { r0: 20, r1: 200, life: 0.35, color: '255,170,60', w: 7 });
           m.cam.shake(10);
@@ -408,11 +447,12 @@
     },
     {
       id: 'meteor', name: 'Meteor Crash', cd: 9,
-      desc: 'Leap into the sky and crash down like a meteor, leaving a blazing crater.',
+      desc: 'Leap into the sky and crash down like a meteor, leaving a blazing crater. BLAZING: a wider crash and walls of fire either side.',
       icon: ICONS.meteor,
       ai: { range: [120, 850], w: 1.0 },
       start(f) {
         f.d.ph = 0;
+        f.d.ex = ex(f);
         f.passThrough = true;
       },
       update(f, t, dt, m) {
@@ -488,7 +528,9 @@
     m.clearHitboxes(f);
     f.vx = 0;
     f.grav = 1;
-    f.hitbox({ ox: 0, oy: -40, hw: 175, hh: 75, life: 0.12, dmg: 68, kb: [660, -720], kbDir: 'away', launch: true, burn: 3, heavy: true, impact: true, clash: false, flip: false });
+    const big = f.d.ex;
+    f.hitbox({ ox: 0, oy: -40, hw: big ? 240 : 175, hh: 75, life: 0.12, dmg: 68, kb: [660, -720], kbDir: 'away', launch: true, burn: 3, heavy: true, impact: true, clash: false, flip: false });
+    if (big) for (const s of [-1, 1]) for (let i = 2; i <= 3; i++) groundFire(m, f, f.x + s * 110 * i, f.y, 3);
     FX.fireBurst(f.x, f.y - 20, 60, 620, 1.5);
     FX.ring(f.x, f.y, { r0: 20, r1: 320, life: 0.45, color: '255,170,60', w: 9, flat: 0.22 });
     FX.ring(f.x, f.y - 40, { r0: 20, r1: 180, life: 0.35, color: '255,240,200', w: 6 });
@@ -505,12 +547,12 @@
 
   /** Inferno Pillar entity: telegraph circle, then a massive eruption */
   class Pillar {
-    constructor(f, x, fromX) {
+    constructor(f, x, fromX, delay) {
       this.kind = 'hazard';
       this.f = f;
       this.x = x;
       this.fromX = fromX;
-      this.t = 0;
+      this.t = -(delay || 0);
       this.layer = 'front';
       this.erupted = false;
       this.dead = false;
@@ -518,6 +560,7 @@
     update(dt, m) {
       this.t += dt;
       const t = this.t;
+      if (t < 0) return;
       if (t < 0.55) {
         if (Math.random() < dt * 30) FX.add({ type: 'ember', x: this.x + U.rand(-50, 50), y: -4, vx: U.rand(-20, 20), vy: U.rand(-220, -80), life: 0.6, size: 3, color: '255,150,40' });
         // racing crack from Flaris to the target
@@ -545,6 +588,7 @@
     }
     draw(ctx, m) {
       const t = this.t;
+      if (t < 0) return;
       ctx.globalCompositeOperation = 'source-over';
       if (t < 0.55) {
         // warning: dashed ink ellipse + flickering orange marker
@@ -821,6 +865,35 @@
     },
   };
 
+  /** three flame pips over his head fill as he heats up; BLAZING sets his whole body alight */
+  function drawHeat(ctx, f) {
+    const J = f.pup.J, s = J.s || 1, t = f.m ? f.m.t : 0, h = f.heat || 0;
+    if (f.state === 'ko') return;
+    ctx.save();
+    if (f.blaze > 0) {
+      const fl = 0.22 + 0.08 * Math.sin(t * 22);
+      SL.drawSil(ctx, J, '#ff9a1f', 6 + 14, fl, false);
+      SL.drawSil(ctx, J, '#ffe878', 6 + 6, fl * 0.8, false);
+    }
+    if (h > 2 && f.state !== 'ult') {
+      const cx = J.head.x, cy = J.head.y - 50 * s;
+      for (let i = 0; i < 3; i++) {
+        const k = U.clamp((h - i * 33.4) / 33.3, 0, 1), x = cx + (i - 1) * 24 * s, y = cy - (i === 1 ? 5 : 0) * s;
+        const w = 9 * s, H = 22 * s * (0.8 + 0.2 * Math.sin(t * 13 + i * 2));
+        ctx.globalAlpha = 1;
+        // the empty slot: an ink outline
+        ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.strokeStyle = '#1c1b1f'; ctx.lineWidth = 2.5 * s;
+        flame(ctx, x, y, w, 21 * s); ctx.stroke();
+        if (k > 0) {
+          ctx.fillStyle = f.blaze > 0 ? '#ffe878' : k >= 1 ? '#ff9a1f' : '#e8481a';
+          flame(ctx, x, y, w * (0.5 + 0.5 * k), H * (0.4 + 0.6 * k));
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
   const introKeys = [[0, K.introA], [0.35, K.introA], [0.55, K.introB, U.ease.out], [0.9, K.introB], [1.2, K.idle]];
 
   // ---------------- definition ----------------
@@ -828,6 +901,16 @@
   function think(ai, f, o, c) {
     const r = Math.random(), dist = c.dist, dy = c.dy;
     const guarding = o.state === 'block' || o.state === 'blockstun';
+    // BLAZING: spend it. Every special is the big one now, so throw them out
+    if (f.blaze > 0) {
+      if (dist < 230 && ai.ok(3) && r < 0.5) { ai.press('ab', 3); return true; }
+      if (dist > 160 && dist < 620 && Math.abs(dy) < 110 && ai.ok(1) && r < 0.55) { ai.press('ab', 1); return true; }
+      if (dist > 200 && ai.ok(2) && r < 0.5) { ai.press('ab', 2); return true; }
+      if (dist > 260 && Math.abs(dy) < 200 && ai.ok(0) && r < 0.5) { ai.press('ab', 0); return true; }
+      if (dist > 300 && ai.ok(4) && r < 0.3) { ai.press('ab', 4); return true; }
+    }
+    // nearly full: stay in and keep swinging to finish the gauge
+    if ((f.heat || 0) > 70 && !f.blaze && dist > 140 && dist < 420 && Math.abs(dy) < 100 && r < 0.35) { ai.mx = c.dir; ai.moveT = 0.25; if (f.dashCd <= 0 && r < 0.15) ai.press('dash'); return true; }
     // a whiff (or a shot thrown) from out of reach: rocket in through it
     if ((c.rec > 0.12 || (o.state === 'ability' && !c.stance && dist > 240)) && dist > 130 && dist < 540 && Math.abs(dy) < 110 && ai.ok(1) && r < 0.7) { ai.press('ab', 1); return true; }
     // a turtle: the cyclone drags them off their feet, the pillar comes up from under them
@@ -850,11 +933,12 @@
     elementRGB: '242,106,27',
     ghostColor: 'rgb(242,106,27)',
     trailRGB: '242,106,27',
-    bio: 'A hot-blooded brawler from Ember Village whose fists burn hotter than the volcano he grew up beside. He fights for the people back home — and for the roar of a crowd.',
+    bio: 'A hot-blooded brawler from Ember Village whose fists burn hotter than the volcano he grew up beside. The longer a fight goes, the hotter he gets, until he catches fire altogether. He fights for the people back home, and for the roar of a crowd.',
     style: { color: '#f26a1b', colorBack: '#d4540f', glowRGB: '242,106,27', width: 6.2 },
     colors: { main: '#f26a1b', light: '#ffd9a8', dark: '#9a3a0c' },
-    stats: { hp: 940, speed: 420, jump: 1000 },
-    ai: { range: [50, 260], abilityRate: 1.0, retreat: 0.15, think },
+    stats: { hp: 1150, speed: 500, jump: 1060 },
+    dash: { speed: 1450, dur: 0.18, cd: 0.45, air: 1 },
+    ai: { range: [50, 240], abilityRate: 1.2, retreat: 0.1, dashRate: 1.4, think },
     bounce: 7,
     poses: { idle: K.idle, cutin: K.cutin, charge: K.charge, portrait: K.portrait, runArms: [0.5, 1.9, 0.2, 2.0] },
     combo,
@@ -864,9 +948,33 @@
     K,
     drawWings,
     decor: {},
+    overlay(ctx, f) { if (f.m) drawHeat(ctx, f); },
+    // HEAT: landing hits stokes it, taking them a little (he fights better angry)
+    onDealHit(f, o, h, dmg) {
+      addHeat(f, 3 + dmg * 0.22);
+      if (f.blaze > 0 && o.state !== 'ko') { o.burn = Math.max(o.burn, 1.6); o.burnTick = Math.min(o.burnTick, 0.25); }
+    },
+    onHurt(f, src, h, dmg) { addHeat(f, dmg * 0.08); },
     ambient(f, dt) {
       const J = f.pup.J;
-      if (Math.random() < dt * 6) FX.flame(J.hF.x, J.hF.y, 0.5, 0, -30);
+      if (f.m) {
+        f.heat = f.heat || 0;
+        if (f.blaze > 0) {
+          f.blaze -= dt;
+          f.heat = 100 * Math.max(0, f.blaze) / BLAZE_T;
+          if (f.blaze <= 0) { f.blaze = 0; f.heat = 0; FX.add({ type: 'smoke', x: f.x, y: f.y - 80, vx: 0, vy: -60, drag: 1.5, life: 0.9, size: 18, size1: 44, color: '120,110,108', add: false, alpha: 0.5, layer: 0 }); }
+          if (Math.random() < dt * 30) FX.flame(f.x + U.rand(-20, 20), f.y - U.rand(10, 120), 1, 0, -80);
+        } else if (f.m.phase === 'fight' && f.state !== 'ult') {
+          // it cools off if he isn't fighting
+          f.heat = Math.max(0, f.heat - dt * (f.state === 'idle' || f.state === 'block' ? 5 : 2.5));
+        }
+        // heat makes him hit harder and move faster
+        f.dmgMult = KIT * (1 + f.heat * 0.0016 + (f.blaze > 0 ? 0.12 : 0));
+        f.spdMult = 1 + f.heat * 0.0008 + (f.blaze > 0 ? 0.1 : 0);
+      }
+      const fl = 0.5 + (f.heat || 0) * 0.008;
+      if (Math.random() < dt * (6 + (f.heat || 0) * 0.15)) FX.flame(J.hF.x, J.hF.y, fl, 0, -30);
+      if ((f.heat || 0) > 40 && Math.random() < dt * (f.heat * 0.1)) FX.flame(J.hB.x, J.hB.y, fl, 0, -30);
       if (f.state === 'run' && Math.random() < dt * 20) FX.add({ type: 'fire', x: f.x - f.facing * 10, y: f.y - 3, vx: -f.facing * 60, vy: -50, life: 0.3, size: 8, size1: 2, layer: 0 });
     },
     dashFx(f) { FX.fireBurst(f.x, f.y - 50, 10, 200, 0.7); },

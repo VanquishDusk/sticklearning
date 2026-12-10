@@ -19,12 +19,12 @@ To run it locally, open `index.html` in a browser, or run any static server in t
 
 | | **FLARIS**, The Blazing Fist 炎 | **CRYONYX**, The Frozen Edge 氷 |
 |---|---|---|
-| Style | Hot-blooded rushdown brawler | Silent katana zoner |
-| Ability 1 | **Ember Volley**: a fan of three burning fireballs (works in the air) | **Frost Shards**: rapid icicle volley that chills |
-| Ability 2 | **Phoenix Rush**: blazing dash that leaves fire on the ground, then a rising knee | **Glacial Rupture**: a wave of ice spikes tears along the ground |
-| Ability 3 | **Inferno Pillar**: a telegraphed column of fire erupts beneath the foe | **Cryo Prison**: homing orb that freezes the foe solid (hit the ice to SHATTER it) |
-| Ability 4 | **Blazing Cyclone**: armored spinning fire tornado that pulls foes in | **Mirror Step**: exploding ice clone, then teleport behind the foe for a rising iaido slash |
-| Ability 5 | **Meteor Crash**: leap, aim and dive down like a meteor | **Hailstorm Requiem**: a storm cloud follows the foe and rains icicles |
+| Style | Hot-blooded rushdown brawler who runs on **HEAT**: three flame pips over his head fill as he lands hits (and a little when he takes them) and drain when he stops fighting. The hotter he is, the harder and faster he fights; at full Heat he goes **BLAZING** for 7 seconds (his whole body alight, every hit burns) and every special comes out bigger | Silent katana zoner |
+| Ability 1 | **Ember Volley**: a fan of three burning fireballs (works in the air). BLAZING: five bigger ones | **Frost Shards**: rapid icicle volley that chills |
+| Ability 2 | **Phoenix Rush**: blazing dash that leaves fire on the ground, then a rising knee. BLAZING: twice as far, and a higher launch | **Glacial Rupture**: a wave of ice spikes tears along the ground |
+| Ability 3 | **Inferno Pillar**: a telegraphed column of fire erupts beneath the foe. BLAZING: three, one after another | **Cryo Prison**: homing orb that freezes the foe solid (hit the ice to SHATTER it) |
+| Ability 4 | **Blazing Cyclone**: armored spinning fire tornado that pulls foes in. BLAZING: a wider pull and a bigger blast | **Mirror Step**: exploding ice clone, then teleport behind the foe for a rising iaido slash |
+| Ability 5 | **Meteor Crash**: leap, aim and dive down like a meteor. BLAZING: a wider crash and walls of fire either side | **Hailstorm Requiem**: a storm cloud follows the foe and rains icicles |
 | **Ultimate** | **Phoenix Ascension 鳳凰天翔**: rise on phoenix wings, dive, burning flurry, final uppercut | **Absolute Zero 絶対零度**: freeze the arena, stop time, cut the frozen foe eight ways, sheathe, shatter |
 
 | | **VOLT**, The Thunder Flash 雷 | **GRUDU**, The Living Mountain 岩 |

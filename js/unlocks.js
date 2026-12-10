@@ -51,7 +51,8 @@
     /** fighters that can be drawn into a tournament */
     available() { return SL.Roster.filter((d) => !this.isLocked(d)); },
     locked() { return SL.Roster.filter((d) => this.isLocked(d)); },
-    hint(d) { return d.unlock.secret ? '? ? ?' : d.unlock.hint || '? ? ?'; },
+    /** how to earn a locked fighter: secret ones too, so every locked page says what to do */
+    hint(d) { return d.unlock.hint || '? ? ?'; },
 
     // ---------------- one tournament run ----------------
     /** start tracking a tournament */

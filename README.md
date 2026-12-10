@@ -174,7 +174,7 @@ To run it locally, open `index.html` in a browser, or run any static server in t
 
 | | **BRAGG**, The Tall Tale 誇 *(secret unlockable)* |
 |---|---|
-| Unlock | ? ? ? (a secret: see *Unlockable fighters* below) |
+| Unlock | **Pledge** to a fighter (not Dimmi) and watch them win the whole tournament |
 | Style | Cyan, with a golden pompadour and three medals he says he won. Says he has won this tournament four times; he has never entered it. **His size is his ego**: every blow he lands puffs him up, every blow he takes lets the air out, and in a quiet moment he drifts back to his usual size. Big Bragg reaches further and hits harder but moves slower, and past a certain size he's **LEGENDARY** (a gold rim, and only a launcher makes him flinch); small Bragg is quick and weak. Everything he swings, throws or stomps grows with him |
 | Ability 1 | **The One That Got Away**: "It was THIS big." He measures out a fish between his hands, grabs it by the tail and clubs the foe with it. The bigger he is, the bigger the fish, and a big one launches |
 | Ability 2 | **Wrestled a Bear**: throws his arms wide and charges. If he catches the foe, a guard doesn't matter: a bear hug, a squeeze, and a suplex over the back of his head |
@@ -185,7 +185,7 @@ To run it locally, open `index.html` in a browser, or run any static server in t
 
 | | **TEMPO**, The Grandmaster 棋 *(secret unlockable)* |
 |---|---|
-| Unlock | ? ? ? (a secret: see *Unlockable fighters* below) |
+| Unlock | Keep a **second** pledge like BRAGG's (not on Dimmi), once BRAGG is already unlocked |
 | Style | Walnut and ivory, with a neat dark bob. Plays chess the way other people breathe. She fights on **a board only she can see**: squares stood up on edge behind the fight, and ivory pieces she sets down on them. Her pieces don't move when she does: they move on **her clock**, one move a tick, and the square a piece is about to take lights up a moment before it goes. A piece that attacks the foe's square takes it; two at once is **CHECK!** (harder, and no guard stops it). The foe can knock pieces off the board, but most of them can take a knock first |
 | Ability 1 | **Pawns**: two pawns on the floor in front of her. They step toward the foe and strike up and ahead; a pawn that walks five squares is **promoted** to a queen |
 | Ability 2 | **Rook**: slides straight along its rank (or up its file) and takes whatever is in the way. It crushes guards |
@@ -257,7 +257,7 @@ The Grand Final finale is shown in letterbox and ends on a big **終 FINAL BLOW*
 
 Some fighters start **locked**. They aren't drawn into tournaments, and on the Fighters page they appear as an ink silhouette (a **? ? ?** tab) with a hint for how to earn them: things like *X wins a tournament*, *X beats Y*, or *X and Y meet in the Grand Final*. Fighters unlock **as soon as you earn them**: the ones earned by something that happens mid-fight (Somni, Zephra) unlock the instant it happens, with a **NEW CHALLENGER!** banner on screen; the ones earned by how a match ends unlock when that match ends; and the ones earned over whole tournaments unlock when the tournament ends. Each one gets a full **NEW CHALLENGER!** reveal straight after the match (or after the champion's ending). From then on they enter tournaments like everyone else (the unlock is saved in the browser).
 
-There are ten so far (two of them secrets: their hints on the Fighters page just say **? ? ?** until you find them):
+There are ten so far (two of them secrets: they keep quiet in the menus, but their locked pages still say how to earn them):
 
 - **SPINDLE**, a marionette who only comes down from the rafters for an audience that stays for the whole show: watch one whole tournament without skipping a match.
 - **MAREN**, the lighthouse keeper from across the bay, who has been keeping score on Flaris since they were kids: watch Flaris win a tournament.
@@ -324,7 +324,7 @@ When two **weapon** fighters (Cryonyx's katana, Sikle's knives, Orbit's staff) s
 7. Optional: make them **unlockable** by adding an `unlock` block to the definition:
    ```js
    unlock: {
-     hint: 'Have Juko beat Valkyan in the Grand Final',   // shown on the locked page; secret: true shows ? ? ? instead
+     hint: 'Have Juko beat Valkyan in the Grand Final',   // shown on the locked page (secret: true marks a hidden fighter, but the hint still shows)
      when: SL.Unlocks.when.beat('juko', 'valkyan', { final: true }),
    },
    ```

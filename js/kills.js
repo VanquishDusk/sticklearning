@@ -4164,6 +4164,369 @@
       },
     },
   };
+  // ---------------- GIZ: a jack-in-the-box; and a big top that gives back a balloon ----------------
+  const GIZ_TUNE = [0, 2, 4, 5, 4, 2, 0, 4];
+  KILLS.giz = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, GK = SL.GizKit, K = GK.K, d = k.d, sd = k.sd, W = m.arena.width;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          d.ox = U.clamp(o.x, 320, W - 320); d.bx = d.ox - sd * 74; d.lid = 0; d.crank = 0; d.box = 0; d.glove = 0; d.gx = 0; d.gy = 0; d.rattle = 0;
+          m.addEnt(new Prop((ctx) => {
+            if (d.box <= 0.01) return;
+            const r = d.rattle > 0 ? Math.sin(k.t * 60) * 4 * d.rattle : 0;
+            ctx.save(); ctx.translate(d.bx + r, 0); ctx.scale(d.box, d.box);
+            if (d.glove > 0.01) GK.drawGlove(ctx, 0, -64, d.gx, d.gy, 1.25);
+            GK.drawBox(ctx, 0, 0, 64, d.lid, d.crank, -sd);
+            ctx.restore();
+          }, (p) => { if (k.done && k.after > 3) p.dead = true; }));
+        }
+        // ---- out comes a box; he walks up to it ----
+        if (k.t < 0.9) {
+          o.x = U.damp(o.x, d.ox, 5, dt);
+          victim(k, dt, m, PO.stand, 8);
+          if (at(k, 0.3)) { d.box = 0.01; puff(d.bx, -40); Au().play('pop', 0.8); }
+          if (d.box > 0) d.box = Math.min(1, d.box + dt * 6);
+          const tx = d.bx - sd * 64;
+          if (Math.abs(f.x - tx) > 6) { f.x += Math.sign(tx - f.x) * Math.min(Math.abs(tx - f.x), 460 * dt); SL.walkPose(TMP, k.t * 9); f.pup.set(TMP, 16); fall(f, dt, m); }
+          else winner(k, dt, m, K.point, 10);
+          focus(m, d.bx, -110, 1.4, 4);
+          return false;
+        }
+        // ---- he turns the crank and a little tune plays; they lean in to look ----
+        if (k.t < 2.3) {
+          d.box = 1;
+          const u = (k.t - 0.9) / 1.4;
+          d.crank = u * TAU * 3;
+          winner(k, dt, m, Math.floor(k.t * 6) % 2 ? K.crankA : K.crankB, 18);
+          for (let i = 0; i < GIZ_TUNE.length; i++) if (at(k, 0.95 + i * 0.16)) Au().play('tinkle', 0.9, GIZ_TUNE[i]);
+          o.x = d.ox; o.facing = -sd;
+          SL.copyPose(TMP, PO.look); TMP[0] = 0.25 + 0.25 * u; TMP[1] = 0.3 + 0.2 * u; o.pup.set(TMP, 6);
+          focus(m, (d.bx + d.ox) / 2, -100, U.lerp(1.4, 1.65, u), 3);
+          return false;
+        }
+        // ---- POP ----
+        if (at(k, 2.3)) {
+          d.lid = 1; d.glove = 1;
+          o.vx = sd * 60; o.vy = -2900; o.y = -4; o.onGround = false; k.spin = 0;
+          m.hitstop = 0.1; m.cam.shake(16); m.flash('255,255,255', 0.4); m.impact(o.x, -100, 0.08);
+          Au().play('boing', 1.3); Au().play('punch', 1); Au().play('heavy', 0.8);
+          say(d.bx, -240, 'POP!', '#ffe27a', 64);
+          GK.confetti(d.bx, -80, 30, 420);
+        }
+        // the glove springs up after them, then sags back down
+        const gu = span(k, 2.3, 2.42), gb = span(k, 2.9, 3.4);
+        d.gx = sd * U.lerp(10, 70, gu) * (1 - gb); d.gy = U.lerp(-64, -230, gu) * (1 - gb) - 64 * gb;
+        d.glove = 1 - span(k, 3.3, 3.45);
+        if (k.t < 3.7) {
+          // straight up and off the top of the screen
+          o.vy += 900 * dt; o.y += o.vy * dt; o.x += o.vx * dt;
+          SL.copyPose(TMP, PO.launched); k.spin += dt * 9 * sd; TMP[10] = k.spin; o.pup.set(TMP, 20);
+          winner(k, dt, m, k.t < 2.7 ? K.tada : K.lookUp, 10);
+          if (at(k, 3.0)) say(f.x, -220, '...', '#ffffff', 40);
+          focus(m, d.bx, -150, 1.2, 3);
+          return false;
+        }
+        // ---- ...and back down, right into the box. The lid snaps shut ----
+        if (at(k, 3.7)) { o.x = d.bx; o.y = -1400; o.vy = 1200; o.vx = 0; Au().play('whirr', 0.8); }
+        if (!d.boxed) {
+          o.vy += 2600 * dt; o.y += o.vy * dt; o.x = d.bx;
+          SL.copyPose(TMP, PO.launched); k.spin += dt * 12 * sd; TMP[10] = k.spin; o.pup.set(TMP, 20);
+          d.lid = U.damp(d.lid, 1, 8, dt);
+          winner(k, dt, m, K.lookUp, 10);
+          if (o.y >= -60) {
+            d.boxed = true; d.bt = k.t;
+            o.kv.hide = true; o.y = 0; o.vy = 0; o.onGround = true;
+            d.lid = 0; d.rattle = 1;
+            m.cam.shake(10); Au().play('thunk', 1); Au().play('clack', 0.8);
+            for (let i = 0; i < 8; i++) FX.add({ type: 'star', x: d.bx + U.rand(-40, 40), y: -70 + U.rand(-30, 20), size: U.rand(12, 20), life: 0.3, color: '255,236,120', rot: Math.random() * 6, add: false });
+          }
+          focus(m, d.bx, -150, 1.2, 3);
+          return k.t > 5.5;
+        }
+        // the box rattles, then goes still; he pats it, and honks
+        const u = k.t - d.bt;
+        d.rattle = u < 0.9 ? 1 - u / 0.9 : 0;
+        if (u > 0.2 && u < 0.9 && Math.random() < dt * 10) Au().play('thunk', 0.35);
+        winner(k, dt, m, u < 0.9 ? K.shush : u < 1.4 ? K.honk : K.tada, 12);
+        if (Math.abs(u - 1.0) < dt / 2 + 1e-6 || (d.pu < 1.0 && u >= 1.0)) { Au().play('honk', 1); f.pup.fx.honk = 0.4; say(d.bx, -170, 'NO REFUNDS.', '#ffffff', 36); }
+        d.pu = u;
+        focus(m, (d.bx + f.x) / 2, -120, 1.35, 3);
+        return u >= 2.0;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, GK = SL.GizKit, K = GK.K, d = k.d, sd = k.sd, W = m.arena.width;
+        const TW = 300, TH = 360;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          Au().stopMusic(0.3);
+          d.cx = U.clamp(o.x, 520, W - 520); d.ty = -1400; d.tv = 0; d.ta = 1; d.wob = 0; d.bal = null; d.ba = 0; d.lift = 0;
+          m.addEnt(new Prop((ctx) => {
+            if (d.bal && d.ba > 0.01) GK.drawBalloonMan(ctx, d.bal, d.bcol, k.t, d.ba, d.bal.s);
+            if (d.ty > -1390 && d.ta > 0.01) GK.drawTent(ctx, d.cx, d.ty, TW, TH, d.wob, d.ta);
+          }, (p) => { if (k.done) p.dead = true; }));
+        }
+        // ---- the lights go down; he bows to an audience nobody else can see ----
+        if (k.t < 1.4) {
+          o.x = U.damp(o.x, d.cx, 4, dt);
+          victim(k, dt, m, k.t < 0.7 ? KNEEL : PO.stand, 6);
+          const tx = d.cx - sd * 300;
+          f.x = U.damp(f.x, tx, 3, dt);
+          winner(k, dt, m, k.t < 0.5 ? K.idle : K.bow, 8);
+          if (at(k, 0.5)) say(d.cx - sd * 200, -320, 'LADIES AND GENTLEMEN...', '#ffffff', 40);
+          epicStart(k, m, U.lerp(0, 0.5, span(k, 0, 1.0)));
+          focus(m, d.cx - sd * 150, -170, 1.0, 3);
+          return false;
+        }
+        // ---- down comes the big top, right on top of them ----
+        if (k.t < 2.2) {
+          winner(k, dt, m, K.tada, 10);
+          o.x = d.cx; victim(k, dt, m, PO.look, 8); o.pup.set(PO.look, 8);
+          if (at(k, 1.4)) Au().play('whirr', 0.8);
+          d.tv += 5200 * dt; d.ty = Math.min(0, d.ty + d.tv * dt);
+          if ((d.ty >= 0 || k.t > 2.15) && !d.landed) {
+            d.ty = 0;
+            d.landed = true; o.kv.hide = true;
+            m.cam.shake(14); FX.dust(d.cx - TW / 2, 0, 10); FX.dust(d.cx + TW / 2, 0, 10);
+            Au().play('thunk', 1); Au().play('heavy', 0.7);
+          }
+          focus(m, d.cx - sd * 120, -200, 0.95, 3);
+          return false;
+        }
+        // ---- a drum roll; the tent jumps and bulges; things squeak in there ----
+        if (k.t < 4.6) {
+          d.ty = 0; o.kv.hide = true;
+          d.wob += dt * (6 + 10 * span(k, 2.2, 4.6));
+          winner(k, dt, m, Math.floor(k.t * 3) % 2 ? K.tada : K.laugh, 10);
+          if (Math.floor(k.t * 22) !== Math.floor(k.pt * 22)) Au().play('taiko', 0.25 + 0.35 * span(k, 2.2, 4.6));
+          for (const t0 of [2.6, 3.0, 3.3, 3.7, 3.9, 4.1, 4.3]) if (at(k, t0)) { Au().play(t0 % 0.6 < 0.3 ? 'creak' : 'boing', 0.8); m.cam.shake(4); FX.add({ type: 'star', x: d.cx + U.rand(-110, 110), y: -U.rand(80, 260), size: 16, life: 0.25, color: '255,236,120', rot: 0, add: false }); }
+          if (at(k, 3.2)) say(d.cx, -440, '*SQUEAK*', '#ffffff', 34);
+          focus(m, d.cx - sd * 90, -200, U.lerp(0.95, 1.1, span(k, 2.2, 4.6)), 3);
+          return false;
+        }
+        // ---- cymbal! Up goes the tent, and there they are: a balloon animal, in their own colours ----
+        if (at(k, 4.6)) {
+          SL.copyPose(TMP, PO.stand); TMP[2] = 2.6; TMP[4] = -2.6; o.pup.snap(TMP); o.pup.place(d.cx, 0, -sd, true); o.pup.update(0);
+          d.bal = GK.snapJ(o.pup.J); d.bcol = o.def.style.color; d.ba = 1;
+          Au().play('clang', 1); Au().play('applause', 0.8);
+          say(d.cx, -420, 'TA-DA!', '#ffe27a', 70);
+          GK.confetti(d.cx, -200, 50, 500);
+          m.flash('255,240,200', 0.3);
+        }
+        if (k.t < 6.2) {
+          d.lift += dt * 2.4; d.ty -= d.lift * 900 * dt; d.ta = 1 - span(k, 5.0, 5.6);
+          // he walks up with a pin and holds it up for everyone to see
+          const tx = d.cx - sd * 80;
+          if (k.t > 5.0 && Math.abs(f.x - tx) > 6) { f.x += Math.sign(tx - f.x) * Math.min(Math.abs(tx - f.x), 420 * dt); SL.walkPose(TMP, k.t * 9); f.pup.set(TMP, 16); }
+          else winner(k, dt, m, k.t < 5.0 ? K.tada : K.shush, 10);
+          if (at(k, 5.6)) Au().play('creak', 0.7);
+          focus(m, U.lerp(d.cx - sd * 90, d.cx - sd * 40, span(k, 5.0, 6.2)), -170, U.lerp(1.1, 1.35, span(k, 5.0, 6.2)), 3);
+          return false;
+        }
+        if (k.t < 6.5) { winner(k, dt, m, K.pinPoke, 16); focus(m, d.cx - sd * 40, -170, 1.4, 4); return false; }
+        // ---- pop ----
+        if (at(k, 6.5)) {
+          d.ba = 0;
+          Au().play('pop', 1.4); Au().play('boom', 0.6);
+          GK.confetti(d.cx, -110, 120, 700);
+          for (let i = 0; i < 3; i++) FX.ring(d.cx, -110, { r0: 10, r1: 180 + i * 110, life: 0.3 + i * 0.1, color: GK.CONF[i], w: 8 - i * 2 });
+          m.flash('255,255,255', 0.6); m.cam.shake(18); m.hitstop = 0.08;
+        }
+        if (at(k, 7.1)) say(d.cx, -250, 'THE END', '#ffffff', 80);
+        winner(k, dt, m, k.t < 7.3 ? K.pinPoke : K.bow, 8);
+        m.gradeT.dark = 0.5 * (1 - span(k, 7.4, 8.4));
+        if (at(k, 7.4)) { Au().play('applause', 1); Au().play('honk', 0.8); }
+        focus(m, U.lerp(d.cx, (d.cx + f.x) / 2, span(k, 6.6, 7.6)), -150, U.lerp(1.3, 1.15, span(k, 6.6, 7.6)), 2);
+        return k.t >= 8.8;
+      },
+    },
+  };
+  // ---------------- SUPERIOR: the floor, both sides, until it gives; and a trench across the whole stage ----------------
+  /** swing a held foe round a pivot (her hand) by the ankle: th = 0 straight overhead, ±2.48 face-down on the floor either side.
+      An airborne puppet turns about its torso centre, 70 above its origin, and its feet hang 68 below that */
+  function ankleSwing(o, px, py, th) {
+    o.facing = 1; o.onGround = false;
+    o.x = px + 68 * Math.sin(th); o.y = Math.min(py - 68 * Math.cos(th) + 70, 60);
+    SL.copyPose(TMP, PO.launched); TMP[10] = th; TMP[6] = 0.05; TMP[7] = 0; TMP[8] = -0.05; TMP[9] = 0;
+    o.pup.set(TMP, 60);
+  }
+  KILLS.superior = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, SK = SL.SuperiorKit, K = SK.K, d = k.d, sd = k.sd;
+        if (at(k, 0.01)) { faceVictim(k); d.th = 0; d.n = 0; }
+        // ---- she walks over and takes them by the ankle ----
+        if (k.t < 0.7) {
+          victim(k, dt, m, PO.down, 10);
+          const tx = o.x - sd * 40;
+          if (Math.abs(f.x - tx) > 6) { f.x += Math.sign(tx - f.x) * Math.min(Math.abs(tx - f.x), 520 * dt); SL.walkPose(TMP, k.t * 9); f.pup.set(TMP, 16); fall(f, dt, m); }
+          else winner(k, dt, m, K.grab, 12);
+          if (at(k, 0.45)) say(f.x, -230, 'UP YOU GET, CITIZEN!', '#ffffff', 30);
+          focus(m, (f.x + o.x) / 2, -110, 1.3, 4);
+          return false;
+        }
+        // ---- and swings them over her head into the floor: one side, the other, faster each time ----
+        const SL0 = [0.7, 1.25, 1.7, 2.05, 2.35];
+        if (k.t < 2.35) {
+          let i = 0; while (i < SL0.length - 2 && k.t >= SL0[i + 1]) i++;
+          const u = U.clamp((k.t - SL0[i]) / (SL0[i + 1] - SL0[i]), 0, 1);
+          const from = i === 0 ? sd * 2.48 : (i % 2 ? -1 : 1) * sd * 2.48, to = -from;
+          d.th = U.lerp(from, to, U.ease.in2(u));
+          if (i === 0) d.th = U.lerp(sd * 2.48, -sd * 2.48, U.ease.in2(u));
+          const J = f.pup.J, px = J.hF.x, py = Math.min(J.hF.y, -40);
+          f.y = 0; f.onGround = true;
+          f.pup.set(Math.abs(d.th) < 1.4 ? K.hold : K.hammerB, 30);
+          f.facing = d.th * sd < 0 ? -sd : sd;
+          ankleSwing(o, px, py, d.th);
+          for (let j = 1; j < SL0.length; j++) if (at(k, SL0[j])) {
+            const x = o.x;
+            SK.crater(m, x, j >= 3);
+            m.hitstop = 0.05 + j * 0.01; m.impact(x, -40, 0.07);
+            FX.debris(x, 0, 10, '140,130,120');
+            if (j === 2) say(f.x, -260, 'BAD!', '#ffffff', 40);
+            if (j === 3) say(f.x, -260, 'VERY BAD!', '#ffffff', 44);
+          }
+          focus(m, f.x, -150, 1.15, 5);
+          return false;
+        }
+        // ---- the last one stays down. She dusts off her hands, and gives the camera a thumbs up ----
+        if (at(k, 2.35)) {
+          SK.crater(m, o.x, true); m.flash('255,255,255', 0.3); m.hitstop = 0.1;
+          FX.debris(o.x, 0, 16, '140,130,120');
+        }
+        o.y = 0; o.onGround = true; o.vx = 0; o.pup.set(PO.down, 20);
+        winner(k, dt, m, k.t < 2.9 ? K.idle : K.thumb, 10);
+        if (k.t > 2.9) f.facing = sd;
+        if (at(k, 3.0)) { say(f.x, -250, 'ANOTHER CITIZEN... SAVED!', '#ffffff', 36); Au().play('chime', 0.9); }
+        focus(m, (f.x + o.x) / 2, -110, 1.35, 3);
+        return k.t >= 4.2;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, SK = SL.SuperiorKit, K = SK.K, d = k.d, sd = k.sd, W = m.arena.width;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          Au().stopMusic(0.3);
+          d.cx = U.clamp(o.x, 300, W - 300);
+          // she drags them towards whichever end of the stage is further away
+          d.dir = d.cx < W / 2 ? 1 : -1; d.x0 = d.cx; d.x1 = d.dir > 0 ? W - 260 : 260; d.tr = d.cx;
+          d.beam = 0; d.bx = d.x1;
+          m.addEnt(new Prop((ctx) => {
+            // the trench
+            const a = Math.min(d.x0, d.tr), b = Math.max(d.x0, d.tr);
+            if (b - a > 4) {
+              ctx.fillStyle = '#3a332e';
+              ctx.beginPath(); ctx.moveTo(a, 2);
+              for (let x = a; x <= b; x += 24) ctx.lineTo(x, 2 + 10 + Math.sin(x * 0.13) * 4);
+              ctx.lineTo(b, 2); ctx.closePath(); ctx.fill();
+              ctx.fillStyle = '#6a5f55';
+              for (let x = a; x <= b; x += 31) ctx.fillRect(x, -4 - Math.abs(Math.sin(x)) * 8, 10, 6);
+            }
+          }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'back'));
+          m.addEnt(new Prop((ctx) => {
+            if (d.beam <= 0.01) return;
+            ctx.save(); ctx.lineCap = 'round';
+            const y1 = 0;
+            for (const [w, col] of [[64, 'rgba(' + SK.EYE_RGB + ',0.3)'], [30, '#ff3a2e'], [11, '#fff4ee']]) {
+              ctx.globalAlpha = d.beam; ctx.strokeStyle = col; ctx.lineWidth = w * (0.9 + 0.1 * Math.sin(k.t * 50));
+              ctx.beginPath(); ctx.moveTo(d.bx, -2400); ctx.lineTo(d.bx, y1); ctx.stroke();
+            }
+            ctx.restore();
+          }, (p) => { if (k.done) p.dead = true; }));
+        }
+        // ---- she drifts down to them ----
+        if (k.t < 0.9) {
+          o.x = U.damp(o.x, d.cx, 4, dt);
+          victim(k, dt, m, KNEEL, 8);
+          f.x = U.damp(f.x, d.cx - d.dir * 70, 5, dt); f.y = U.damp(f.y, 0, 6, dt); f.onGround = f.y > -2;
+          f.facing = d.dir; o.facing = -d.dir;
+          f.pup.set(K.float, 8);
+          epicStart(k, m, U.lerp(0, 0.35, span(k, 0, 0.9)), '120,10,20', 0.2);
+          if (at(k, 0.4)) say(f.x, -260, 'CITIZEN! YOU\'RE UNDER ARREST!', '#ffffff', 32);
+          focus(m, d.cx, -140, 1.2, 4);
+          return false;
+        }
+        // ---- by the head, face-first into the floor, and away across the whole stage ----
+        if (k.t < 2.7) {
+          f.y = 0; f.onGround = true;
+          const u = span(k, 0.9, 2.5);
+          f.x = U.lerp(d.cx - d.dir * 70, d.x1 - d.dir * 70, U.ease.inOut ? U.ease.inOut(u) : u);
+          o.x = f.x + d.dir * 70; o.y = 0; o.onGround = true; o.facing = d.dir;
+          d.tr = o.x;
+          SL.copyPose(TMP, PO.launched); TMP[10] = d.dir * 1.9; o.pup.set(TMP, 30);
+          f.pup.set(K.drag, 20);
+          if (at(k, 0.9)) { SK.crater(m, o.x, false); Au().play('thunk', 1); }
+          if (u > 0 && u < 1) {
+            if (Math.random() < dt * 50) { FX.debris(o.x, 0, 2, '140,130,120'); FX.dust(o.x - d.dir * 30, 0, 2); }
+            if (Math.floor(k.t * 8) !== Math.floor(k.pt * 8)) { Au().play('crumble', 0.8); m.cam.shake(6); }
+          }
+          if (at(k, 1.5)) say(f.x, -240, 'MAKE WAY!', '#ffffff', 36);
+          focus(m, f.x, -120, 1.0, 5);
+          return false;
+        }
+        // ---- up into the sky they go, and up she goes after them ----
+        if (k.t < 3.6) {
+          if (at(k, 2.7)) { o.vy = -3400; o.vx = 0; Au().play('heavy', 1); Au().play('whoosh', 1); SK.crater(m, o.x, false); }
+          o.vy += 600 * dt; o.y += o.vy * dt; o.onGround = false;
+          SL.copyPose(TMP, PO.launched); TMP[10] = k.t * 12; o.pup.set(TMP, 30);
+          if (k.t < 2.95) f.pup.set(K.hero, 20);
+          else {
+            if (at(k, 2.95)) { SK.sonicRing(f.x, -40, 1, true); Au().play('sonic', 1); FX.dust(f.x, 0, 14); }
+            f.y -= 2800 * dt; f.onGround = false; f.pup.set(K.flyUp, 24);
+          }
+          focus(m, d.x1, -220, 0.85, 3);
+          return false;
+        }
+        // ---- a long, quiet moment. Then a red light, straight down out of the sky, and them in it ----
+        if (k.t < 3.9) { o.y = -2600; f.y = -2600; focus(m, d.x1, -260, 0.8, 3); return false; }
+        if (k.t < 4.6) {
+          if (at(k, 3.9)) { Au().play('laser', 1); Au().play('charge', 0.8); }
+          d.beam = Math.min(1, d.beam + dt * 8);
+          const u = span(k, 3.95, 4.55);
+          o.x = d.bx; o.y = U.lerp(-1500, 0, Math.pow(u, 1.6)); d.by = o.y;
+          if (Math.random() < dt * 30) { FX.sparks(d.bx, -4, 3, SK.EYE_RGB); FX.decal(d.bx, 0, 30, 'scorch', 3); }
+          SL.copyPose(TMP, PO.launched); TMP[10] = Math.PI; o.pup.set(TMP, 30);
+          if (Math.floor(k.t * 10) !== Math.floor(k.pt * 10)) Au().play('laser', 0.7);
+          for (let i = 0; i < 2; i++) FX.add({ type: 'fire', x: o.x + U.rand(-16, 16), y: o.y - U.rand(0, 60), vx: U.rand(-60, 60), vy: -400, life: 0.25, size: U.rand(14, 22), size1: 4 });
+          m.cam.shake(4);
+          focus(m, d.bx, -260, 0.8, 3);
+          return false;
+        }
+        if (at(k, 4.6) || !d.hit) {
+          d.hit = true; d.by = 0;
+          o.y = 0; o.onGround = true;
+          SK.crater(m, d.bx, true); SK.crater(m, d.bx, true);
+          FX.fireBurst(d.bx, -20, 40, 520, 1.3);
+          FX.decal(d.bx, 0, 200, 'scorch', 14);
+          m.flash('255,255,255', 0.7); m.hitstop = 0.12; m.impact(d.bx, -40, 0.12);
+          Au().play('boom', 1.2);
+        }
+        d.beam = Math.max(0, d.beam - dt * 3);
+        o.y = 0; o.pup.set(PO.down, 20);
+        // ---- she comes down slowly, cape and all, and lands on the rim ----
+        if (k.t < 6.2) {
+          const u = span(k, 4.9, 6.0);
+          f.x = d.bx - d.dir * 120; f.y = U.lerp(-1100, 0, U.ease.out(u)); f.onGround = u >= 1; f.facing = d.dir;
+          f.pup.set(u < 1 ? K.float : K.heroLand, 10);
+          if (at(k, 6.0)) { FX.dust(f.x, 0, 12); m.cam.shake(10); Au().play('land', 1); }
+          focus(m, U.lerp(d.bx, d.bx - d.dir * 60, u), -180, U.lerp(0.9, 1.15, u), 3);
+          return false;
+        }
+        f.y = 0; f.onGround = true;
+        if (k.t > 6.6) f.facing = -d.dir;
+        f.pup.set(k.t < 6.6 ? K.heroLand : k.t < 7.0 ? K.idle : K.thumb, 10);
+        if (at(k, 7.0)) { say(f.x, -260, 'TRUTH! JUSTICE! AND... UH... ME!', '#ffffff', 38); Au().play('chime', 1); }
+        m.gradeT.dark = 0.35 * (1 - span(k, 7.4, 8.4));
+        m.grade.tint && (m.gradeT.tintA = 0.2 * (1 - span(k, 7.4, 8.4)));
+        focus(m, (f.x + d.bx) / 2, -150, 1.25, 2);
+        return k.t >= 8.8;
+      },
+    },
+  };
   function puff(x, y) {
     for (let i = 0; i < 18; i++) FX.add({ type: 'smoke', x: x + U.rand(-30, 30), y: y + U.rand(-60, 60), vx: U.rand(-120, 120), vy: U.rand(-160, 20), drag: 2, life: U.rand(0.7, 1.2), size: 14, size1: 40, color: '236,232,224', add: false, alpha: 0.8, layer: 1 });
     for (let i = 0; i < 12; i++) FX.add({ type: 'star', x: x + U.rand(-50, 50), y: y + U.rand(-70, 70), size: U.rand(12, 22), life: U.rand(0.3, 0.5), color: '255,226,120', rot: Math.random() * 6, add: false });

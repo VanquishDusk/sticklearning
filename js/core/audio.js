@@ -69,7 +69,8 @@
       if (this.master) this.master.gain.setTargetAtTime(this.muted ? 0 : 0.85, this.ctx.currentTime, 0.05);
     },
 
-    play(name, v) {
+    /** n: an optional extra for sounds that take one (the note of a music-box tinkle) */
+    play(name, v, n) {
       if (!this.ready || this.muted) return;
       const fn = SFX[name];
       if (!fn) return;
@@ -77,7 +78,7 @@
       // throttle identical sounds stacking in the same instant
       if (this.lastPlay[name] && now - this.lastPlay[name] < 0.028) return;
       this.lastPlay[name] = now;
-      try { fn(now, v === undefined ? 1 : v); } catch (e) { /* never let audio crash the game */ }
+      try { fn(now, v === undefined ? 1 : v, n); } catch (e) { /* never let audio crash the game */ }
     },
 
     // ---------- primitives ----------
@@ -528,6 +529,40 @@
       T(t, 0.45, { type: 'sine', f0: 2350, f1: 2330, gain: 0.07 * v, verb: 0.4 });
       T(t, 0.3, { type: 'sine', f0: 3520, gain: 0.035 * v, verb: 0.4 });
       N(t, 0.03, { type: 'highpass', f0: 5000, gain: 0.15 * v });
+    },
+    /** a clown's bulb horn */
+    honk(t, v) {
+      v = v || 1;
+      T(t, 0.11, { type: 'square', f0: 330, f1: 390, gain: 0.07 * v, lp: 2200 });
+      T(t, 0.11, { type: 'sawtooth', f0: 165, f1: 196, gain: 0.05 * v, lp: 1600 });
+      T(t + 0.14, 0.16, { type: 'square', f0: 300, f1: 340, gain: 0.07 * v, lp: 2200 });
+      T(t + 0.14, 0.16, { type: 'sawtooth', f0: 150, f1: 170, gain: 0.05 * v, lp: 1600 });
+    },
+    /** a balloon popping */
+    pop(t, v) {
+      v = v || 1;
+      N(t, 0.07, { type: 'highpass', f0: 900, gain: 0.5 * v });
+      T(t, 0.06, { type: 'sine', f0: 700, f1: 120, gain: 0.18 * v });
+    },
+    /** a cream pie landing */
+    splat(t, v) {
+      v = v || 1;
+      N(t, 0.2, { type: 'lowpass', f0: 1400, f1: 300, gain: 0.5 * v });
+      T(t, 0.12, { type: 'sine', f0: 220, f1: 70, gain: 0.16 * v });
+    },
+    /** heat vision: a hot buzzing beam */
+    laser(t, v) {
+      v = v || 1;
+      T(t, 0.45, { type: 'sawtooth', f0: 1600, f1: 1250, gain: 0.05 * v, lp: 5200, attack: 0.02 });
+      T(t, 0.45, { type: 'square', f0: 820, f1: 610, gain: 0.03 * v, lp: 3000, attack: 0.02 });
+      N(t, 0.4, { type: 'bandpass', f0: 3200, q: 2, gain: 0.12 * v, attack: 0.02 });
+    },
+    /** a music-box note, n semitones above the C two octaves up */
+    tinkle(t, v, n) {
+      v = v || 1;
+      const f0 = 1046.5 * Math.pow(2, (n || 0) / 12);
+      T(t, 0.7, { type: 'sine', f0, gain: 0.09 * v, verb: 0.5 });
+      T(t, 0.25, { type: 'triangle', f0: f0 * 3, gain: 0.015 * v, verb: 0.4 });
     },
     chime(t) {
       [0, 4, 7, 12].forEach(function (n, i) { T(t + i * 0.08, 1.2, { type: 'sine', f0: 880 * Math.pow(2, n / 12), gain: 0.07, verb: 0.8 }); });

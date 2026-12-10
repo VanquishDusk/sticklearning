@@ -105,6 +105,8 @@
       this.c2 = o.c2 || '#ffb02e';
       this.rim = o.rim || 'rgba(0,0,0,0.6)';
       this.lift = o.lift === undefined ? 1 : o.lift;
+      // a cape widens toward its hem instead of tapering, and flaps less
+      this.cape = !!o.cape;
       this.pts = [];
       this.init = false;
     }
@@ -122,8 +124,9 @@
         const p = P[i];
         let vx = (p.x - p.px) * 0.92, vy = (p.y - p.py) * 0.92;
         p.px = p.x; p.py = p.y;
-        vx += (-facing * 520 + Math.sin(t * 7 + i * 0.7) * 380) * dt2;
-        vy += (900 * this.lift + Math.cos(t * 5.3 + i * 0.9) * 500) * dt2;
+        const wv = this.cape ? 0.45 : 1;
+        vx += (-facing * 520 + Math.sin(t * 7 + i * 0.7) * 380 * wv) * dt2;
+        vy += (900 * this.lift + Math.cos(t * 5.3 + i * 0.9) * 500 * wv) * dt2;
         p.x += vx; p.y += vy;
       }
       for (let it = 0; it < 4; it++) {
@@ -149,7 +152,7 @@
         let nx = -(b.y - a.y), ny = b.x - a.x;
         const d = Math.hypot(nx, ny) || 1;
         nx /= d; ny /= d;
-        const w = this.w * s * (1 - (i / P.length) * 0.75) * 0.5;
+        const w = this.w * s * (this.cape ? 0.4 + 0.6 * (i / (P.length - 1)) : 1 - (i / P.length) * 0.75) * 0.5;
         L.push([P[i].x + nx * w, P[i].y + ny * w]);
         R.push([P[i].x - nx * w, P[i].y - ny * w]);
       }
@@ -535,8 +538,13 @@
         ctx.strokeStyle = c; ctx.lineWidth = w; path(); ctx.stroke();
       };
       ctx.globalAlpha = alpha;
+      // a stickman can have a different colour on every limb (style.parts: armF, armB, legF, legB, torso, head)
+      const PT = !fl && st.parts;
+      const armB = () => { ctx.beginPath(); ctx.moveTo(J.sh.x, J.sh.y); ctx.lineTo(J.eB.x, J.eB.y); ctx.lineTo(J.hB.x, J.hB.y); };
+      const legB = () => { ctx.beginPath(); ctx.moveTo(J.hip.x, J.hip.y); ctx.lineTo(J.kB.x, J.kB.y); ctx.lineTo(J.fB.x, J.fB.y); };
       // back limbs
-      part(() => {
+      if (PT) { part(armB, PT.armB); part(legB, PT.legB); }
+      else part(() => {
         ctx.beginPath();
         ctx.moveTo(J.sh.x, J.sh.y); ctx.lineTo(J.eB.x, J.eB.y); ctx.lineTo(J.hB.x, J.hB.y);
         ctx.moveTo(J.hip.x, J.hip.y); ctx.lineTo(J.kB.x, J.kB.y); ctx.lineTo(J.fB.x, J.fB.y);
@@ -545,7 +553,10 @@
       if (decor.mid && !o.noDecor) decor.mid(ctx, this, J, alpha);
       ctx.globalAlpha = alpha;
       // torso + front leg
-      part(() => {
+      if (PT) {
+        part(() => { ctx.beginPath(); ctx.moveTo(J.hip.x, J.hip.y); ctx.lineTo(J.kF.x, J.kF.y); ctx.lineTo(J.fF.x, J.fF.y); }, PT.legF);
+        part(() => { ctx.beginPath(); ctx.moveTo(J.neck.x, J.neck.y); ctx.lineTo(J.hip.x, J.hip.y); }, PT.torso);
+      } else part(() => {
         ctx.beginPath();
         ctx.moveTo(J.neck.x, J.neck.y); ctx.lineTo(J.hip.x, J.hip.y);
         ctx.lineTo(J.kF.x, J.kF.y); ctx.lineTo(J.fF.x, J.fF.y);
@@ -555,7 +566,7 @@
       ctx.beginPath();
       ctx.arc(J.head.x, J.head.y, SK.head * s + (ow - w) / 2, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = col;
+      ctx.fillStyle = PT ? PT.head : col;
       ctx.beginPath();
       ctx.arc(J.head.x, J.head.y, SK.head * s, 0, Math.PI * 2);
       ctx.fill();
@@ -571,7 +582,7 @@
       part(() => {
         ctx.beginPath();
         ctx.moveTo(J.sh.x, J.sh.y); ctx.lineTo(J.eF.x, J.eF.y); ctx.lineTo(J.hF.x, J.hF.y);
-      }, col);
+      }, PT ? PT.armF : col);
       if (decor.front && !o.noDecor) decor.front(ctx, this, J, alpha);
       ctx.globalAlpha = 1;
     }

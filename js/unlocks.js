@@ -32,7 +32,7 @@
 
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
-  const blankStats = () => ({ tourneys: 0, titles: {}, wins: {}, beats: {}, bets: 0, betWins: 0 });
+  const blankStats = () => ({ tourneys: 0, titles: {}, wins: {}, beats: {}, bets: 0, betWins: 0, last: null });
 
   SL.Unlocks = {
     KEY: 'sl_unlocks',
@@ -123,6 +123,8 @@
       S.tourneys++;
       const champ = id(T.champion);
       S.titles[champ] = (S.titles[champ] || 0) + 1;
+      // the reigning champion, for the next tournament (stats.last)
+      S.last = champ;
       if (T.bet) { S.bets = (S.bets || 0) + 1; if (id(T.bet) === champ) S.betWins = (S.betWins || 0) + 1; }
       for (const e of run.matches) {
         S.wins[e.winner] = (S.wins[e.winner] || 0) + 1;
@@ -173,6 +175,8 @@
       betWins: () => (ev) => ev.type === 'tourney' && !!ev.bet && ev.champion === ev.bet,
       /** the fighter you bet on makes it to the Grand Final (handed out the moment they win their semifinal) */
       betFinal: () => (ev) => ev.type === 'match' && !!ev.bet && ((ev.semi && ev.winner === ev.bet) || (ev.final && (ev.winner === ev.bet || ev.loser === ev.bet))),
+      /** the champion of the last (clean) tournament gets knocked out of this one */
+      fallen: () => (ev, S) => ev.type === 'match' && !!S.last && ev.loser === S.last,
       /** n winning bets in all (clean tournaments only) */
       betsWon: (n) => (ev, S) => (S.betWins || 0) >= n,
       /** c, but only once X was already unlocked before the match that meets it */

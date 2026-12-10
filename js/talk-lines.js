@@ -660,6 +660,50 @@
     },
   };
 
+  F.giz = {
+    temper: 'dread',
+    hello: ['Hiya! Front row seat, {o}. Best in the house. You can\'t leave it, but it\'s the best.', '*Giz honks his nose at {o}, and waits, smiling, for a laugh that doesn\'t come.*'],
+    taunt: ['Smile, {o}! ...No? I can help with that.', 'Everybody\'s a critic, {o}. Everybody gets a pie.', '*Giz mimes crying, then pulls a face and laughs, much too long.*', 'Don\'t go, {o}! The show\'s only just started. It only ever just started.'],
+    reply: ['Oh, that\'s FUNNY. I\'m going to remember that one. I remember everyone.', '*Giz laughs. He keeps laughing. Nothing about his eyes is laughing.*', 'Heckler! I LOVE a heckler. They always stay to the end.'],
+    hurt: ['Ha! Ha ha! Ow. Ha!', '*honk*', 'Ooh, a pratfall! Do it again, I wasn\'t looking.'],
+    resolve: {
+      QF: ['Warm-up act. Keep it light.', '*Giz polishes his nose with his sleeve.*'],
+      SF: ['The audience is getting restless. Give them something to remember.', 'Bigger. Brighter. Louder.'],
+      GF: ['The finale. The finale! Everybody\'s finally watching.', 'Don\'t blink, everyone. You\'ll want to see this one forever.'],
+    },
+    stakes: {
+      SF: ['Two more shows, and then a much, much bigger one.'],
+      GF: ['A whole world in the seats, and none of them able to go home. Wouldn\'t that be FUN?'],
+    },
+    win: {
+      QF: ['Give it up for {o}, everybody! ...Give it UP.', '*Giz takes a deep bow over {o}, and honks.*', 'You were a wonderful audience, {o}. You were. Past tense.'],
+      SF: ['The final! Tell everyone to stay in their seats. Tell them nicely, first.'],
+      GF: ['Thank you, thank you! You\'ve been a wonderful audience. And you always will be.', '*Giz bows to the whole stadium. All of it. He doesn\'t stop until they clap.*'],
+    },
+  };
+
+  F.superior = {
+    temper: 'cool',
+    hello: ['FEAR NOT, CITIZEN! I\'m here to help. Please don\'t move.', '*Superior lands, cracks the floor, and gives {o} a big, warm thumbs up.*'],
+    taunt: ['Is that your best, {o}? Don\'t worry. Everybody\'s best is worse than mine.', 'Remember, kids: villains like {o} never win!', 'Stay down, citizen. It\'s safer down there.', '*Superior waves to the crowd while holding {o} at arm\'s length.*'],
+    reply: ['How rude. That\'s going on your permanent record.', '*Superior\'s eyes glow, just a little.*', 'Interesting. I was going to go easy on you, and now I\'m not.'],
+    hurt: ['Ha! A tickle!', 'Did you... did you just touch the cape?', 'That was assault on a hero, citizen.'],
+    resolve: {
+      QF: ['A warm-up. Gently, now. Gently.', '*Superior straightens her cape.*'],
+      SF: ['Two more villains between me and the world. Easy.'],
+      GF: ['The whole world is watching. Smile for them, everyone!', 'One more, and nobody ever needs another hero again.'],
+    },
+    stakes: {
+      SF: ['A world with a lot of heroes in it is a world with a lot of arguments.'],
+      GF: ['Win this, and the world gets one hero. Forever. And it\'ll be me. Won\'t that be NICE?'],
+    },
+    win: {
+      QF: ['ANOTHER CITIZEN SAVED! You\'re welcome, {o}.', '*Superior gives the cameras a thumbs up over {o}.*', 'Stay in school, kids. Or this happens.'],
+      SF: ['The final! Time to save everyone at once.'],
+      GF: ['JUSTICE... IS SERVED!', '*Superior hovers over the stadium, cape out, and doesn\'t come down for a very long time.*'],
+    },
+  };
+
   // =====================================================================================
   // EVERY MATCHUP: how they open, and what comes up mid-fight
   // =====================================================================================
@@ -1924,5 +1968,184 @@
   P('tempo', 'zephra',
     [['zephra', 'Your board\'s not going to blow away, is it?'], ['tempo', 'It\'s chess. Nothing in it is up to the wind.'], ['zephra', '...That sounds REALLY boring.']], null,
     [['zephra', 'Your bishops can\'t follow me up here!'], ['tempo', 'Bishops go on the diagonal. Up is a diagonal, if you go far enough.']], { zephra: 'rattled' });
+  // ---- Giz ----
+  P('giz', 'flaris',
+    [['giz', 'Fire-eater! Every good circus has one.'], ['flaris', 'I don\'t EAT it. I punch with it!'], ['giz', 'Even better. That\'s a whole new act.']], { flaris: 'enraged' },
+    [['flaris', 'Quit spraying soda on my fists!'], ['giz', 'But it puts the fire out. Everybody laughs when the fire goes out.']], { flaris: 'enraged' });
+  P('giz', 'cryonyx',
+    [['giz', 'A swordsman who never smiles! My favourite kind. It\'s a challenge.'], ['cryonyx', '...']], null,
+    [['giz', '*Giz stands an inch from Cryonyx\'s face and honks his nose.*'], ['cryonyx', '*For the first time anyone can remember, he takes a step back.*']], { cryonyx: 'rattled' });
+  P('giz', 'volt',
+    [['volt', 'Clown car? Please. I could lap your clown car twenty times.'], ['giz', 'Then you\'d have seen who\'s inside it. Twenty times.']], { volt: 'rattled' },
+    [['volt', 'How are you keeping up?!'], ['giz', 'I\'m not. I was already here. I\'m always already here.']], { volt: 'rattled' });
+  P('giz', 'grudu',
+    [['grudu', 'The mountain does not laugh.'], ['giz', 'Not YET.']], null,
+    [['giz', 'Knock knock!'], ['grudu', '...Who is there.'], ['giz', 'Exactly.']], { grudu: 'focused' });
+  P('giz', 'echo',
+    [['echo', 'Your heart. I can hear it. It\'s... it\'s laughing.'], ['giz', 'It does that.']], { echo: 'rattled' },
+    [['echo', 'Stop HONKING!'], ['giz', '*honk*']], { echo: 'enraged' });
+  P('giz', 'sikle',
+    [['sikle', 'Nobody sees me coming.'], ['giz', 'Oh, I saw. I always see. That\'s why I\'m smiling.']], { sikle: 'rattled' },
+    [['sikle', 'Where did you go?'], ['giz', 'Behind you. Now in front of you. Now behind you again. Peek-a-boo!']], { sikle: 'rattled' });
+  P('giz', 'rucket',
+    [['rucket', 'Gerald doesn\'t like clowns.'], ['giz', 'Nobody does, at first.']], null,
+    [['rucket', 'That pie went right down Gerald\'s barrel!'], ['giz', 'Lemon meringue. He\'ll come round to it.']], { rucket: 'enraged' });
+  P('giz', 'orbit',
+    [['orbit', 'Where did you fall from?'], ['giz', 'Same place as you, maybe. Up there. Nobody else came with me, either.']], { orbit: 'rattled' },
+    [['orbit', 'You\'re not floating. How are you up here?'], ['giz', 'Balloons. Lots and lots of balloons.']], null);
+  P('giz', 'dimmi',
+    [['dimmi', 'I read faces for a living, clown. Yours is painted on.'], ['giz', 'Is it?']], { dimmi: 'rattled' },
+    [['dimmi', 'What\'s the tell? Everybody has a tell!'], ['giz', 'I smile when I\'m happy. I\'m always happy.']], { dimmi: 'rattled' });
+  P('giz', 'juko',
+    [['giz', 'A big strong friend who never leaves your side. I\'ve got lots of those. They\'re all in the car.'], ['juko', '...']], null,
+    [['giz', 'Does the giant do tricks? Can he juggle? Make him juggle.'], ['juko', 'He is not a performer.'], ['giz', 'Everyone\'s a performer.']], { juko: 'focused' });
+  P('giz', 'marrow',
+    [['marrow', 'What lovely bones you must have under all that colour.'], ['giz', 'Want to see them? Everyone gets a turn. Then you go in the box.']], { marrow: 'focused' },
+    [['marrow', 'You don\'t flinch.'], ['giz', 'Neither do you. Let\'s see who laughs first.']], null);
+  P('giz', 'shin',
+    [['shin', 'Twenty years of training, to fight a clown.'], ['giz', 'Twenty years! And you never once learned to smile?']], null,
+    [['giz', '*Giz slips on nothing at all, flips, and lands right behind Shin.*'], ['shin', '...That was not luck.']], { shin: 'focused' });
+  P('giz', 'valkyan',
+    [['valkyan', 'I\'ve flown over a thousand battlefields. Never one with a clown on it.'], ['giz', 'You weren\'t looking hard enough. We\'re at all of them.']], { valkyan: 'rattled' },
+    [['valkyan', 'Cut the act.'], ['giz', 'What act?']], { valkyan: 'enraged' });
+  P('giz', 'keni',
+    [['keni', 'You\'re tracking sand everywhere with those shoes.'], ['giz', 'You\'re tracking it everywhere with that face! Ha! Wait. Hm.']], { keni: 'enraged' },
+    [['keni', 'I\'ll bury you in a dune!'], ['giz', 'Ooh! And I pop out of it later! Big laugh!']], null);
+  P('giz', 'solis',
+    [['solis', 'A fellow entertainer! I ring a gong, you know.'], ['giz', 'I know. Every morning. I watch you do it.'], ['solis', '...You what?']], { solis: 'rattled' },
+    [['solis', 'Stop laughing! It isn\'t that kind of fight!'], ['giz', 'It\'s always that kind of fight.']], { solis: 'enraged' });
+  P('giz', 'kari',
+    [['kari', 'You\'re standing in my reach.'], ['giz', 'I\'m standing in everybody\'s reach. Nobody ever does anything about it.']], null,
+    [['kari', 'Stop dodging and fight.'], ['giz', 'Fighting? I thought we were doing a sketch.']], { kari: 'focused' });
+  P('giz', 'reva',
+    [['reva', 'Okay, you are WAY too happy to be looking at a chainsaw.'], ['giz', 'Chainsaw juggling! I\'ve always wanted to try that. Pass it here.']], { reva: 'rattled' },
+    [['reva', 'Quit squeaking! Every step, it squeaks!'], ['giz', 'Big shoes, big squeak. You get used to it. Everybody gets used to it.']], { reva: 'enraged' });
+  P('giz', 'robyn',
+    [['robyn', 'Hey! You worked the fairground circuit too?'], ['giz', 'I worked ALL of them. You\'ve seen me. You just don\'t remember.']], { robyn: 'rattled' },
+    [['robyn', 'I shot the hat off a ringmaster once!'], ['giz', 'I know. I was the ringmaster. ...Ha! No I wasn\'t. Ha!']], { robyn: 'rattled' });
+  P('giz', 'ringo',
+    [['ringo', 'Another juggler? Didn\'t know this town was big enough for two of us.'], ['giz', 'It isn\'t.']], { ringo: 'rattled' },
+    [['ringo', 'I\'ve never dropped a thing in my life!'], ['giz', 'I\'ve never dropped a pin either. Usually, they go through people.']], { ringo: 'focused' });
+  P('giz', 'spindle',
+    [['spindle', 'The Lantern had a clown once. He went into the dressing room one night and never came out.'], ['giz', 'And then he did.']], { spindle: 'rattled' },
+    [['spindle', 'Hold still. I\'ll sew you to the floor.'], ['giz', 'Ooh, strings! We could do a puppet act. You can be the puppet again.']], { spindle: 'enraged' });
+  P('giz', 'maren',
+    [['maren', 'You\'re creepy. You know that, right?'], ['giz', 'Am I? Nobody tells me anything. They just scream.']], null,
+    [['maren', 'Try juggling a wave, clown!'], ['giz', 'Seltzer beats ocean! Everybody knows that!']], { maren: 'enraged' });
+  P('giz', 'null',
+    [['null', 'YOU\'RE NOT IN THE BRACKET FILE. WHERE DID YOU COME FROM?'], ['giz', 'Same place as you! The bit nobody finished.']], { null: 'rattled' },
+    [['null', 'SAVE. SAVE. SAVE.'], ['giz', 'Nobody saves. The show goes on.']], { null: 'rattled' });
+  P('giz', 'zephra',
+    [['zephra', 'Are those balloons? Can I have one?'], ['giz', 'You can have ALL of them. Hold on tight. Don\'t look down.']], { zephra: 'rattled' },
+    [['zephra', 'Your dog keeps chasing me!'], ['giz', 'He likes you! He wants to give you a big hug. And then pop.']], null);
+  P('giz', 'sumi',
+    [['sumi', 'May I paint you?'], ['giz', 'Use all the colours! Every one. I\'ll know if you leave one out.']], null,
+    [['sumi', 'I keep painting your smile, and it keeps coming out wrong.'], ['giz', 'It isn\'t wrong.']], { sumi: 'rattled' });
+  P('giz', 'somni',
+    [['somni', '*He mumbles in his sleep: no... not the clown... not the clown...*'], ['giz', 'Ha! He dreams about me! Everybody does, eventually.']], null,
+    [['giz', 'Wakey wakey!'], ['somni', '*He stirs, takes one look at Giz, and goes straight back to sleep, harder.*']], { giz: 'focused' });
+  P('giz', 'hush',
+    [['hush', '*He mimes a pane of glass between them, and presses his hands to it.*'], ['giz', '*Giz knocks on it. It\'s really there. Giz smiles wider.*']], null,
+    [['hush', '*He mimes a door, and gestures at Giz to leave through it.*'], ['giz', 'Nobody leaves before the finale.']], { hush: 'rattled' });
+  P('giz', 'duko',
+    [['duko', 'Two of us, and still we\'re the creepy one?'], ['giz', 'You\'re the creepy one? I hadn\'t heard.']], { duko: 'rattled' },
+    [['duko', 'The Other wants to know if you ever stop smiling.'], ['giz', 'Tell the Other to come round the back and ask me himself.']], null);
+  P('giz', 'bragg',
+    [['bragg', 'I once fought a clown the size of a house!'], ['giz', 'No you didn\'t.'], ['bragg', '...No, I didn\'t.']], { bragg: 'rattled' },
+    [['bragg', 'I\'ll knock that nose clean off!'], ['giz', 'Lots of people have tried. It doesn\'t come off. Want to see?']], { bragg: 'rattled' });
+  P('giz', 'tempo',
+    [['tempo', 'I can see every move you\'ll make.'], ['giz', 'Can you? Then why do you look so worried?']], { tempo: 'rattled' },
+    [['tempo', 'That move makes no sense!'], ['giz', 'That\'s the joke!']], { tempo: 'enraged' });
+  // ---- Superior ----
+  P('superior', 'flaris',
+    [['superior', 'A hothead! Don\'t worry, citizen. I\'ll put you out.'], ['flaris', 'I don\'t NEED putting out!']], { flaris: 'enraged' },
+    [['flaris', 'You punched me through the FLOOR!'], ['superior', 'And you\'re welcome. It\'s fireproof down there.']], { flaris: 'enraged' });
+  P('superior', 'cryonyx',
+    [['superior', 'The strong, silent type! I\'ll do the talking, then.'], ['cryonyx', '...']], null,
+    [['superior', 'Heat vision versus ice. Science says I win.'], ['cryonyx', '*He doesn\'t argue. He just draws.*']], { superior: 'focused' });
+  P('superior', 'volt',
+    [['volt', 'Bet you can\'t catch me!'], ['superior', 'I\'ve caught falling planes, son.'], ['volt', '...Planes are slow.']], null,
+    [['superior', 'Gotcha!'], ['volt', 'Let GO! You\'re pulling my ARM off!']], { volt: 'rattled' });
+  P('superior', 'grudu',
+    [['grudu', 'You landed on my mountain.'], ['superior', 'And I didn\'t even dent it! ...Much.']], { grudu: 'enraged' },
+    [['superior', 'Your rocks keep getting in the way of my justice.'], ['grudu', 'Then your justice is in the wrong place.']], null);
+  P('superior', 'echo',
+    [['echo', 'Your voice. It\'s so LOUD. Even when you whisper.'], ['superior', 'HEROES DON\'T WHISPER, CITIZEN.']], { echo: 'rattled' },
+    [['echo', 'I can hear you up there. I can always hear you.'], ['superior', 'Good. Then you\'ll know when I\'m coming.']], { echo: 'rattled' });
+  P('superior', 'sikle',
+    [['superior', 'An assassin! Shame on you. Hands where I can see them.'], ['sikle', 'You won\'t see them.']], null,
+    [['sikle', 'You keep finding me.'], ['superior', 'I can see through walls, sweetie. Hiding\'s a bit pointless.']], { sikle: 'rattled' });
+  P('superior', 'rucket',
+    [['rucket', 'Gerald thinks you\'re bulletproof.'], ['superior', 'Gerald is a very clever gun.']], { rucket: 'rattled' },
+    [['rucket', 'Gerald just bounced off your face!'], ['superior', 'Say sorry to Gerald for me. Then put him down.']], { rucket: 'rattled' });
+  P('superior', 'orbit',
+    [['orbit', 'You fell out of the sky too?'], ['superior', 'I didn\'t FALL. I arrived.']], null,
+    [['orbit', 'You don\'t care about gravity either.'], ['superior', 'Gravity and I have an understanding. It does what I say.']], { orbit: 'focused' });
+  P('superior', 'dimmi',
+    [['dimmi', 'Lady, the house always wins.'], ['superior', 'I just bought the house. And closed it.']], { dimmi: 'rattled' },
+    [['dimmi', 'What are the odds you\'re NOT bulletproof?'], ['superior', 'None, citizen. Fold.']], { dimmi: 'enraged' });
+  P('superior', 'juko',
+    [['superior', 'Who\'s your big glowing friend? He looks like he wants a hug.'], ['juko', 'He does not.']], null,
+    [['superior', '*She punches Sovereign square in the face, then looks at her fist, surprised.*'], ['juko', '...He felt that.']], { juko: 'enraged' });
+  P('superior', 'marrow',
+    [['marrow', 'I would dearly love to see your bones.'], ['superior', 'That\'s the creepiest thing anyone\'s ever said to me, and I\'ve been to the moon.']], null,
+    [['marrow', 'Not a crack in them. Remarkable.'], ['superior', 'Thank you! I drink a lot of milk.']], { marrow: 'focused' });
+  P('superior', 'shin',
+    [['shin', 'Twenty years of training.'], ['superior', 'Aw. I was born this good.']], { shin: 'focused' },
+    [['shin', 'You have never had to try.'], ['superior', 'And it\'s been WONDERFUL.']], { shin: 'enraged' });
+  P('superior', 'valkyan',
+    [['valkyan', 'Another one who thinks she owns the sky.'], ['superior', 'I don\'t think it, sweetie. I\'ve got the paperwork.']], { valkyan: 'enraged' },
+    [['valkyan', 'Get out of my clouds!'], ['superior', 'Your clouds? Citizen, I\'m going to have to see some ID.']], { valkyan: 'enraged' });
+  P('superior', 'keni',
+    [['keni', 'There\'s sand blowing in your eyes.'], ['superior', 'Not for long.'], ['keni', '*The sand turns to glass, and drops.*']], { keni: 'rattled' },
+    [['keni', 'You can\'t punch a desert!'], ['superior', 'Watch me!']], null);
+  P('superior', 'solis',
+    [['solis', 'A fellow hero! GOOD MORNING, FRIEND!'], ['superior', 'GOOD MORNING, CITIZEN! We\'re going to get along FAMOUSLY until I win.']], null,
+    [['solis', 'Heroes don\'t hit people through floors!'], ['superior', 'Says who? Show me where it\'s written.']], { solis: 'enraged' });
+  P('superior', 'kari',
+    [['kari', 'You\'re all noise.'], ['superior', 'And YOU\'RE all chain! Lots of chain! Is that legal?']], null,
+    [['kari', '*The chain wraps around Superior\'s arm. She pulls. Kari comes with it.*'], ['superior', 'Hello again!']], { kari: 'rattled' });
+  P('superior', 'reva',
+    [['reva', 'Okay so is the cape just for show, or—'], ['superior', 'Everything about me is for show, citizen. That\'s the point.']], null,
+    [['reva', 'My saw just went BLUNT on you!'], ['superior', 'Aw. Want me to sharpen it? With my eyes?']], { reva: 'rattled' });
+  P('superior', 'robyn',
+    [['robyn', 'Can I shoot an apple off your head?'], ['superior', 'You can try anything you like, sweetie.']], null,
+    [['robyn', 'You CAUGHT it?!'], ['superior', 'I catch everything. Arrows, bullets, villains. You\'re next.']], { robyn: 'rattled' });
+  P('superior', 'ringo',
+    [['ringo', 'Everything I throw comes back to me.'], ['superior', 'Let\'s test that, citizen. Throw yourself.']], { ringo: 'rattled' },
+    [['ringo', 'Hey! That ring was a family heirloom!'], ['superior', 'And now it\'s a bracelet. Heroes are very good at bending things.']], { ringo: 'enraged' });
+  P('superior', 'spindle',
+    [['spindle', 'I know what you are. You\'re someone\'s idea of a hero, with nobody holding the strings.'], ['superior', 'Isn\'t it GREAT?']], { spindle: 'rattled' },
+    [['spindle', 'Hold still. I\'ll sew you down.'], ['superior', '*The thread snaps. All of it. At once.*']], { spindle: 'rattled' });
+  P('superior', 'maren',
+    [['maren', 'You flew over the Salt Coast last week. You knocked my lighthouse over.'], ['superior', 'I was SAVING it. From standing up.']], { maren: 'enraged' },
+    [['maren', 'Try flying through a tidal wave!'], ['superior', 'I prefer going through people. They\'re softer.']], null);
+  P('superior', 'null',
+    [['null', 'YOU ARE NOT IN MY FILES.'], ['superior', 'Citizen, I\'m in EVERYBODY\'S files.']], { null: 'rattled' },
+    [['null', 'GLITCH. GLITCH. HER HEAT VISION IS DELETING ME.'], ['superior', 'Hold still, it\'ll go faster.']], { null: 'rattled' });
+  P('superior', 'zephra',
+    [['zephra', 'You fly! I fly! Race you!'], ['superior', 'Sweetie, I fly. You fall slowly.']], { zephra: 'enraged' },
+    [['zephra', 'You can\'t catch the wind!'], ['superior', 'No. But I can catch you.']], { zephra: 'rattled' });
+  P('superior', 'sumi',
+    [['sumi', 'May I paint you?'], ['superior', 'Get my good side! It\'s all of them.']], null,
+    [['sumi', 'I keep painting you, and the eyes keep coming out red.'], ['superior', 'That\'s accurate.']], { sumi: 'rattled' });
+  P('superior', 'somni',
+    [['superior', 'This one\'s asleep. On duty? Disgraceful.'], ['somni', '*Snore.*']], null,
+    [['somni', '...mmh... flying... I\'m flying...'], ['superior', 'Not in MY sky, you\'re not.']], { superior: 'focused' });
+  P('superior', 'hush',
+    [['hush', '*He mimes a cape, flaps it heroically, and trips over it.*'], ['superior', 'Mockery of a hero is a CRIME, citizen.']], { superior: 'enraged' },
+    [['hush', '*He mimes a wall between them. A real one. Superior walks straight through it.*'], ['superior', 'Was there something there? I didn\'t notice.']], { hush: 'rattled' });
+  P('superior', 'duko',
+    [['duko', 'Two against one.'], ['superior', 'Two villains, one hero. That\'s just a Tuesday, citizens.']], null,
+    [['duko', 'The Other says you never stop smiling.'], ['superior', 'Tell the Other I can see him. With both eyes. Hot ones.']], { duko: 'rattled' });
+  P('superior', 'bragg',
+    [['bragg', 'I once flew all the way to the moon!'], ['superior', 'Did you. I go there to think.']], { bragg: 'rattled' },
+    [['bragg', 'I\'m getting bigger! LOOK at me!'], ['superior', 'Oh, I am. Bigger just means you fall further.']], { bragg: 'enraged' });
+  P('superior', 'tempo',
+    [['tempo', 'I can see twelve moves ahead.'], ['superior', 'And I can see through your board, your table and the floor underneath it.']], null,
+    [['tempo', 'That\'s not a legal move!'], ['superior', 'I MAKE the rules, citizen. Ask anyone.']], { tempo: 'enraged' });
+  P('superior', 'giz',
+    [['giz', 'A hero! Ooh, can I have your autograph?'], ['superior', 'Of course, citizen! Who do I make it out to?'], ['giz', 'Everyone.']], { superior: 'rattled' },
+    [['superior', 'This is no laughing matter, clown!'], ['giz', 'Everything\'s a laughing matter. You just aren\'t laughing yet.']], { superior: 'enraged' });
   SL.TalkData = { fighters: F, pairs };
 })();

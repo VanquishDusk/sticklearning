@@ -4850,6 +4850,354 @@
     },
   };
 
+  // =====================================================================
+  // FERN — the foe turns into a shrub; the finale is a whole garden and one tree
+  // =====================================================================
+  function fernVines(ctx, x, h, t, FK) {
+    if (h <= 2) return;
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const ph of [0, Math.PI]) {
+      for (const [col, w] of [[INK, 7], [FK.LEAF_D, 4]]) {
+        ctx.strokeStyle = col; ctx.lineWidth = w;
+        ctx.beginPath();
+        for (let y = 0; y <= h; y += 6) { const xx = x + Math.sin(y * 0.07 + ph + t * 0.5) * (22 + y * 0.05); y ? ctx.lineTo(xx, -y) : ctx.moveTo(xx, -y); }
+        ctx.stroke();
+      }
+      for (let y = 18; y < h; y += 26) {
+        const xx = x + Math.sin(y * 0.07 + ph + t * 0.5) * (22 + y * 0.05);
+        FK.leaf(ctx, xx, -y, (ph ? Math.PI : 0) + Math.sin(y) * 0.5, 12, 5, FK.LEAF);
+      }
+    }
+    ctx.restore();
+  }
+  function fernBush(ctx, x, s, t, FK) {
+    if (s <= 0) return;
+    ctx.save(); ctx.lineJoin = 'round';
+    const r = U.rng(11);
+    for (let i = 0; i < 9; i++) {
+      const cx = x + (r() - 0.5) * 90 * s, cy = -22 - r() * 70 * s, R = (24 + r() * 14) * s;
+      ctx.fillStyle = i % 2 ? FK.LEAF : '#6fbf45'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx, Math.min(cy, -R * 0.6), R, 0, TAU); ctx.fill(); ctx.stroke();
+    }
+    // one flower on top
+    const fx = x + 6, fy = -110 * s - 8, R = 12 * s;
+    for (let i = 0; i < 5; i++) {
+      const a = i * TAU / 5 + t * 0.4;
+      ctx.fillStyle = FK.PINK; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(fx + Math.cos(a) * R, fy + Math.sin(a) * R, 10 * s, 7 * s, a, 0, TAU); ctx.fill(); ctx.stroke();
+    }
+    ctx.fillStyle = '#ffd94a'; ctx.beginPath(); ctx.arc(fx, fy, 7 * s, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  function canMouth(f) { const h = f.pup.J.hF; return { x: h.x + f.facing * 26, y: h.y + 4 }; }
+
+  KILLS.fern = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, FK = SL.FernKit, K = f.def.K, d = k.d, sd = k.sd;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          d.vx = o.x; d.vh = 0; d.bush = 0; d.seed = false;
+          m.addEnt(new Prop((ctx, p, mm) => {
+            if (d.seed && d.vh <= 2 && !d.bush) { ctx.fillStyle = '#b48a55'; ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(d.vx + sd * 22, -4, 4, 3, 0.3, 0, TAU); ctx.fill(); ctx.stroke(); }
+            if (!d.bush) fernVines(ctx, d.vx, d.vh, mm.t, FK);
+            fernBush(ctx, d.vx, d.bush, mm.t, FK);
+          }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'front'));
+        }
+        victim(k, dt, m, KNEEL, 10);
+        // ---- she trots up and pokes a seed into the floor next to them ----
+        if (k.t < 0.8) {
+          const tx = o.x - sd * 80;
+          if (Math.abs(f.x - tx) > 6 && k.t < 0.55) { f.x += Math.sign(tx - f.x) * Math.min(Math.abs(tx - f.x), 420 * dt); SL.walkPose(TMP, k.t * 9); f.pup.set(TMP, 16); fall(f, dt, m); }
+          else winner(k, dt, m, k.t < 0.65 ? K.toss0 : K.toss1, 14);
+          if (at(k, 0.65)) { d.seed = true; Au().play('pop', 0.6); }
+          focus(m, (f.x + o.x) / 2, -100, 1.4, 4);
+          return false;
+        }
+        // ---- and waters it ----
+        if (k.t < 1.5) {
+          winner(k, dt, m, K.pour, 12);
+          if (Math.random() < dt * 30) { const c = canMouth(f); FK.drops(c.x, c.y, 1, sd); }
+          if (at(k, 0.9)) Au().play('splat', 0.4);
+          focus(m, (f.x + o.x) / 2, -100, 1.4, 3);
+          return false;
+        }
+        // ---- it comes up round them, all the way up ----
+        if (k.t < 2.4) {
+          if (at(k, 1.5)) { Au().play('crumble', 0.6); FX.dust(o.x, 0, 8); }
+          const u = span(k, 1.5, 2.3);
+          d.vh = 150 * U.ease.out(u);
+          o.kv.sil = FK.LEAF_D; o.kv.silA = u * 0.85;
+          if (Math.random() < dt * 20) FK.leaves(o.x + U.rand(-30, 30), -d.vh, 1, 60, false);
+          if (Math.random() < dt * 6) Au().play('pluck', 0.3, U.rand(-2, 4));
+          // she steps back to watch it go
+          f.x = U.damp(f.x, o.x - sd * 160, 3, dt);
+          winner(k, dt, m, K.victory, 8);
+          focus(m, (f.x + o.x) / 2, -110, 1.35, 3);
+          return false;
+        }
+        // ---- pop: there is a bush where they were, and it has a flower on ----
+        if (at(k, 2.4)) {
+          o.kv.hide = true;
+          FK.leaves(o.x, -70, 26, 260, true);
+          Au().play('pop', 1); Au().play('chime', 0.8);
+          m.cam.shake(5);
+        }
+        d.bush = Math.min(1, d.bush + dt * 7);
+        f.x = U.damp(f.x, o.x - sd * 160, 3, dt);
+        winner(k, dt, m, k.t < 2.9 ? K.raise : K.victory, 8);
+        if (at(k, 2.75)) say(f.x, -230, 'Oh! You\'re a bush now!', '#ffffff', 26);
+        if (at(k, 3.35)) say(f.x, -270, '...a pretty one.', '#ffffff', 22);
+        focus(m, (f.x + o.x) / 2, -100, 1.3, 3);
+        return k.t >= 4.0;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, FK = SL.FernKit, K = f.def.K, d = k.d, sd = k.sd, W = m.arena.width;
+        if (at(k, 0.01)) {
+          faceVictim(k); epicStart(k, m, 0.3, '120,200,80', 0.15);
+          d.cx = U.clamp(o.x, 340, W - 340); d.H = 0; d.bloom = 0;
+          // a garden all along the floor, coming up in a wave from her can
+          d.plants = [];
+          for (let x = 40; x < W - 40; x += U.rand(48, 80)) if (Math.abs(x - d.cx) > 60) d.plants.push({ x, stage: 0, pop: 0, t: 0, due: 0 });
+          m.addEnt(new Prop((ctx, p, mm) => {
+            for (const q of d.plants) if (q.due > 0) FK.drawPlant(ctx, q, mm.t);
+          }, (p, dt2) => {
+            for (const q of d.plants) { q.pop += dt2; if (q.due > 0 && q.stage < 3 && k.t > q.due + q.stage * 0.35) { q.stage++; q.pop = 0; } }
+            if (k.done && k.after > 3) p.dead = true;
+          }, 'back'));
+          m.addEnt(new Prop((ctx, p, mm) => {
+            FK.drawTree(ctx, d.cx, d.H, d.bloom, mm.t);
+            if (d.H > 60 && !o.kv.hide) o.draw(ctx);
+          }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'front'));
+        }
+        // ---- the foe kneels in the middle; she kneels, and tips the can ----
+        if (k.t < 1.6) {
+          o.x = U.damp(o.x, d.cx, 6, dt);
+          victim(k, dt, m, KNEEL, 10);
+          f.x = U.damp(f.x, d.cx - sd * 150, 6, dt); f.y = 0; f.facing = sd;
+          winner(k, dt, m, k.t < 0.6 ? K.kneel : K.pour, 12);
+          if (at(k, 0.25)) say(f.x, -200, 'Stay right there!', '#ffffff', 24);
+          if (k.t > 0.6 && Math.random() < dt * 34) { const c = canMouth(f); FK.drops(c.x, c.y, 1, sd); }
+          if (at(k, 0.7)) {
+            Au().play('splat', 0.5);
+            for (const q of d.plants) q.due = 0.8 + Math.abs(q.x - f.x) / 1400;
+          }
+          for (const q of d.plants) if (at(k, q.due)) Au().play('pluck', 0.12, U.rand(-3, 5));
+          focus(m, (f.x + o.x) / 2, -110, 1.15, 3);
+          return false;
+        }
+        // ---- a tree comes up under them and carries them into its branches ----
+        if (k.t < 3.0) {
+          if (at(k, 1.6)) { Au().play('quake', 0.7); Au().play('crumble', 0.8); m.cam.shake(10); FX.debris(d.cx, 0, 14, '122,90,60'); }
+          d.H = 430 * U.ease.out(span(k, 1.6, 2.7));
+          o.x = d.cx; o.y = -d.H + 20; o.onGround = false;
+          SL.copyPose(TMP, PO.hurt); TMP[0] += Math.sin(k.t * 6) * 0.2; o.pup.set(TMP, 10);
+          if (Math.random() < dt * 24) FK.leaves(d.cx + U.rand(-120, 120), -d.H + U.rand(-40, 60), 1, 120, false);
+          winner(k, dt, m, K.raise, 8);
+          focus(m, d.cx - sd * 40, -d.H * 0.55 - 40, 0.95, 3);
+          return false;
+        }
+        // ---- the whole tree flowers ----
+        o.x = d.cx; o.y = -d.H + 20; o.onGround = false;
+        if (k.t < 4.3) {
+          d.bloom = span(k, 3.0, 3.9);
+          if (Math.random() < dt * 20) FK.leaves(d.cx + U.rand(-150, 150), -d.H + U.rand(-70, 70), 1, 60, true);
+          if (at(k, 3.0)) Au().play('chime', 0.7);
+          if (at(k, 3.5)) say(f.x, -220, 'Ooooh...', '#ffffff', 26);
+          SL.copyPose(TMP, PO.hurt); TMP[0] += Math.sin(k.t * 6) * 0.2; o.pup.set(TMP, 10);
+          f.x = U.damp(f.x, d.cx - sd * 46, 4, dt);
+          winner(k, dt, m, k.t < 3.9 ? K.victory : K.swing0, 10);
+          focus(m, d.cx, -d.H + 80, 0.95, 2);
+          return false;
+        }
+        // ---- she taps the trunk. Every flower goes off at once ----
+        if (at(k, 4.3)) {
+          for (let i = 0; i < 4; i++) FX.ring(d.cx, -d.H, { r0: 20, r1: 220 + i * 120, life: 0.35 + i * 0.08, color: i % 2 ? FK.PINK_RGB : '255,255,255', w: 10 - i * 2 });
+          for (let i = 0; i < 90; i++) FX.add({ type: 'petal', x: d.cx + U.rand(-160, 160), y: -d.H + U.rand(-80, 80), vx: U.rand(-700, 700), vy: U.rand(-700, 200), ay: 260, drag: 1.6, life: U.rand(1.4, 2.6), size: U.rand(4, 8), rot: Math.random() * 6, vr: U.rand(-10, 10), color: Math.random() < 0.75 ? FK.PINK_RGB : FK.GREEN_RGB, add: false, alpha: 1 });
+          m.flash('255,220,235', 0.7); m.impact(d.cx, -d.H, 0.12); m.cam.shake(18);
+          Au().play('pop', 1); Au().play('chime', 1); Au().play('boom', 0.6); Au().play('applause', 0.5);
+          say(d.cx, -d.H - 140, 'FULL BLOOM!', '#ffffff', 54);
+          o.kv.hide = true;
+          for (const q of d.plants) { q.stage = 3; FK.leaves(q.x, -60, 3, 160, true); }
+        }
+        if (Math.random() < dt * 40) FX.add({ type: 'petal', x: m.cam.x + U.rand(-900, 900), y: -900, vx: U.rand(-60, 60), vy: U.rand(60, 160), ay: 30, drag: 0.2, life: 4, size: U.rand(4, 7), rot: Math.random() * 6, vr: U.rand(-4, 4), color: FK.PINK_RGB, add: false, alpha: 1 });
+        winner(k, dt, m, k.t < 4.6 ? K.swing1 : K.victory, 8);
+        if (at(k, 5.3)) say(f.x, -240, 'Happy spring!', '#ffffff', 34);
+        m.gradeT.dark = 0.3 * (1 - span(k, 5.6, 6.6)); m.gradeT.tintA = 0.15 * (1 - span(k, 5.6, 6.6));
+        focus(m, (f.x + d.cx) / 2, -220, 0.9, 2);
+        return k.t >= 7.2;
+      },
+    },
+  };
+
+  // =====================================================================
+  // VESPER — the colony takes them; the finale is lights out and everybody singing
+  // =====================================================================
+  KILLS.vesper = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, VK = SL.VesperKit, K = f.def.K, d = k.d, sd = k.sd;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          d.bats = []; d.lift = 0;
+          m.addEnt(new Prop((ctx) => { for (const b of d.bats) VK.miniBat(ctx, b.x, b.y, 1.2, b.ph, b.a); },
+            (p, dt2) => {
+              for (const b of d.bats) {
+                b.ph += dt2 * 26;
+                if (b.mode === 'in') { b.ang += dt2 * b.w; const tx = o.x + Math.cos(b.ang) * b.r, ty = o.y - 60 - d.lift + Math.sin(b.ang) * b.r * 0.7; b.x = U.damp(b.x, tx, 6, dt2); b.y = U.damp(b.y, ty, 6, dt2); }
+                else { b.x += b.vx * dt2; b.y += b.vy * dt2; b.vy -= 300 * dt2; }
+              }
+              if (k.done && k.after > 3) p.dead = true;
+            }, 'front'));
+        }
+        victim(k, dt, m, KNEEL, 10);
+        // ---- he walks up and listens to them ----
+        if (k.t < 1.3) {
+          const tx = o.x - sd * 90;
+          if (Math.abs(f.x - tx) > 6 && k.t < 0.5) { f.x += Math.sign(tx - f.x) * Math.min(Math.abs(tx - f.x), 420 * dt); SL.walkPose(TMP, k.t * 8); f.pup.set(TMP, 16); fall(f, dt, m); }
+          else winner(k, dt, m, K.listen, 10);
+          const oc = o.center();
+          if (at(k, 0.6)) { VK.ping(oc.x, oc.y, false); say(oc.x, oc.y - 80, 'thump', '#d9c9ff', 18); Au().play('drum', 0.3, -6); }
+          if (at(k, 1.0)) { VK.ping(oc.x, oc.y, false); say(oc.x + 20, oc.y - 100, 'thump', '#d9c9ff', 18); Au().play('drum', 0.3, -6); }
+          focus(m, (f.x + o.x) / 2, -100, 1.4, 4);
+          return false;
+        }
+        // ---- wings open, and the colony comes ----
+        if (at(k, 1.3)) {
+          Au().play('screech', 0.5); Au().play('flap', 1);
+          for (let i = 0; i < 46; i++) {
+            const s = i % 2 ? 1 : -1;
+            d.bats.push({ x: o.x + s * U.rand(700, 1000), y: U.rand(-500, -100), ph: Math.random() * 6, a: 1, ang: Math.random() * TAU, r: U.rand(20, 70), w: U.rand(5, 9) * s, mode: 'in' });
+          }
+        }
+        if (k.t < 2.6) {
+          winner(k, dt, m, K.spread, 10);
+          o.kv.sil = VK.WING; o.kv.silA = span(k, 1.6, 2.4) * 0.9;
+          if (Math.random() < dt * 8) Au().play('flap', 0.3, U.rand(-2, 3));
+          focus(m, (f.x + o.x) / 2, -110, 1.3, 3);
+          return false;
+        }
+        // ---- he screams, and they go: all of them, up and away, and the foe with them ----
+        if (at(k, 2.6)) {
+          for (let i = 0; i < 5; i++) FX.ring(f.x + sd * 30, -130, { r0: 10, r1: 140 + i * 90, life: 0.3 + i * 0.07, color: i % 2 ? VK.SONAR_RGB : '255,255,255', w: 7 - i });
+          Au().play('sonic', 1); Au().play('screech', 1);
+          say(f.x, -240, 'EEEEEEEE!', '#ffffff', 36);
+          m.cam.shake(10);
+          for (const b of d.bats) { b.mode = 'out'; b.vx = U.rand(-160, 160); b.vy = -U.rand(300, 700); }
+        }
+        winner(k, dt, m, k.t < 3.0 ? K.scream : K.listen, 10);
+        if (k.t < 3.4) {
+          const u = span(k, 2.6, 3.4);
+          d.lift = u * u * 900;
+          o.y = -d.lift; o.onGround = false;
+          SL.copyPose(TMP, PO.launched); TMP[10] = Math.sin(k.t * 9) * 0.5; o.pup.set(TMP, 20);
+          o.kv.sil = VK.WING; o.kv.silA = 0.9;
+        } else o.kv.hide = true;
+        if (at(k, 3.5)) say(f.x, -220, '...gone quiet.', '#ffffff', 24);
+        focus(m, (f.x + o.x) / 2, -120, 1.25, 3);
+        return k.t >= 4.2;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, VK = SL.VesperKit, K = f.def.K, d = k.d, sd = k.sd, W = m.arena.width;
+        if (at(k, 0.01)) {
+          faceVictim(k); epicStart(k, m, 0.6, '70,55,110', 0.3);
+          d.cx = U.clamp(o.x, 340, W - 340); d.bats = []; d.eyes = []; d.lift = 0; d.sonar = 0; d.lit = false;
+          for (let i = 0; i < 70; i++) d.eyes.push({ x: d.cx + U.rand(-900, 900), y: U.rand(-700, -60), on: U.rand(0.9, 2.3), b: Math.random() * 6 });
+          // the eyes in the dark, and later the swarm
+          m.addEnt(new Prop((ctx, p, mm) => {
+            for (const e of d.eyes) {
+              if (k.t < e.on || d.lit) continue;
+              const bl = Math.sin(mm.t * 2 + e.b) > 0.96 ? 0.2 : 1;
+              ctx.fillStyle = 'rgba(255,190,220,' + (0.9 * bl) + ')';
+              ctx.beginPath(); ctx.arc(e.x - 3, e.y, 1.8, 0, TAU); ctx.arc(e.x + 3, e.y, 1.8, 0, TAU); ctx.fill();
+            }
+            if (d.hang) VK.ledge(ctx, f.x, VK.CEIL);
+            // the sonar sweep: the foe shows up pale in it
+            if (d.sonar > 0 && !o.kv.hide) { ctx.save(); ctx.globalAlpha = d.sonar; o.pup.draw(ctx, { sil: '#d9c9ff', alpha: 1 }); ctx.restore(); }
+            // bats, big enough to read in the dark, each with a pair of eyes
+            for (const b of d.bats) {
+              VK.miniBat(ctx, b.x, b.y, 2, b.ph, 1);
+              if (!d.lit) { ctx.fillStyle = 'rgba(255,190,220,0.9)'; ctx.fillRect(b.x - 3, b.y - 2, 2, 2); ctx.fillRect(b.x + 1, b.y - 2, 2, 2); }
+            }
+          }, (p, dt2) => {
+            d.sonar = Math.max(0, d.sonar - dt2 * 1.6);
+            for (const b of d.bats) {
+              b.ph += dt2 * 26;
+              if (b.mode === 'in') { b.ang += dt2 * b.w; const r = b.r * (1 - 0.6 * span(k, 3.6, 4.6)); const tx = o.x + Math.cos(b.ang) * r, ty = o.y - 60 + Math.sin(b.ang) * r * 0.75; b.x = U.damp(b.x, tx, 4, dt2); b.y = U.damp(b.y, ty, 4, dt2); }
+              else { b.x += b.vx * dt2; b.y += b.vy * dt2; b.vy -= 500 * dt2; }
+            }
+            if (k.done && k.after > 3) p.dead = true;
+          }, 'front'));
+        }
+        if (!d.lit) m.gradeT.dark = Math.max(m.gradeT.dark, 0.6 + 0.32 * span(k, 0.6, 1.4));
+        // ---- he goes up into the roof and hangs there; the lights go ----
+        if (k.t < 2.4) {
+          o.x = U.damp(o.x, d.cx, 6, dt);
+          victim(k, dt, m, KNEEL, 10);
+          const u = span(k, 0.1, 0.8);
+          f.x = U.damp(f.x, d.cx - sd * 20, 3, dt); f.y = U.lerp(0, VK.HANG_Y, U.ease.out(u)); f.onGround = false;
+          d.hang = u >= 1;
+          f.pup.set(u < 1 ? (Math.sin(k.t * 22) > 0 ? K.flapUp : K.flapDown) : K.hang, 18);
+          if (u < 1 && Math.random() < dt * 8) Au().play('flap', 0.5);
+          // three pings: each one finds them in the dark
+          for (const tp of [1.0, 1.5, 2.0]) if (at(k, tp)) {
+            VK.ping(f.x, f.y + 40, true);
+            FX.ring(f.x, f.y + 40, { r0: 20, r1: 1100, life: 0.7, color: VK.SONAR_RGB, w: 3 });
+            d.sonar = 1; Au().play('tinkle', 0.6, tp * 2);
+          }
+          if (at(k, 1.2)) say(f.x, f.y - 60, 'there you are.', '#d9c9ff', 22);
+          focus(m, d.cx, -200, 0.95, 3);
+          return false;
+        }
+        // ---- "everyone, sing": the eyes all come at once ----
+        if (at(k, 2.4)) {
+          say(f.x, f.y - 70, 'Everyone. Sing.', '#ffffff', 30);
+          Au().play('screech', 0.8); Au().play('flap', 1); Au().play('rumble', 0.5);
+          for (const e of d.eyes) d.bats.push({ x: e.x, y: e.y, ph: Math.random() * 6, ang: Math.random() * TAU, r: U.rand(40, 140), w: U.rand(4, 8) * (Math.random() < 0.5 ? -1 : 1), mode: 'in' });
+          d.eyes.length = 0;
+        }
+        if (k.t < 4.6) {
+          f.pup.set(K.hang, 10);
+          d.sonar = Math.max(d.sonar, 0.6);
+          const u = span(k, 2.8, 4.4);
+          o.x = d.cx; o.y = -280 * U.ease.inOut(u); o.onGround = o.y >= -1;
+          SL.copyPose(TMP, PO.launched); TMP[10] = Math.sin(k.t * 5) * 0.6; o.pup.set(TMP, 10);
+          o.kv.sil = VK.WING; o.kv.silA = span(k, 2.6, 3.6) * 0.95;
+          if (Math.random() < dt * 14) Au().play('flap', 0.25, U.rand(-3, 3));
+          if (Math.random() < dt * 4) Au().play('screech', 0.15, U.rand(-2, 6));
+          focus(m, d.cx, -240, 0.95, 2);
+          return false;
+        }
+        // ---- he screams once; the colony goes up through the roof, and takes them along ----
+        if (at(k, 4.6)) {
+          for (let i = 0; i < 6; i++) FX.ring(f.x, f.y + 40, { r0: 20, r1: 260 + i * 160, life: 0.4 + i * 0.08, color: i % 2 ? VK.SONAR_RGB : '255,255,255', w: 12 - i * 2 });
+          m.flash('217,201,255', 0.6); m.cam.shake(24);
+          Au().play('sonic', 1.2); Au().play('screech', 1.2); Au().play('boom', 0.6);
+          say(d.cx, -90, 'EEEEEEEEEEEE!', '#ffffff', 48);
+          for (const b of d.bats) { b.mode = 'out'; b.vx = U.rand(-120, 120); b.vy = -U.rand(400, 900); }
+          o.kv.hide = true;
+          FX.debris(d.cx, -280, 10, '47,40,64');
+        }
+        // ---- the lights come back; he drops down onto the floor ----
+        if (k.t > 5.2 && !d.lit) { d.lit = true; d.hang = false; Au().play('click', 0.8); }
+        if (d.lit) {
+          const u = span(k, 5.3, 5.7);
+          f.y = U.lerp(VK.HANG_Y, 0, u * u); f.onGround = u >= 1;
+          if (at(k, 5.7)) { FX.dust(f.x, 0, 6); Au().play('land', 0.6); }
+          f.pup.set(u < 1 ? K.fold : K.victory, 10);
+          m.gradeT.dark = 0.6 * (1 - span(k, 5.3, 6.6)); m.gradeT.tintA = 0.3 * (1 - span(k, 5.3, 6.6));
+        } else f.pup.set(K.hang, 14);
+        if (at(k, 6.1)) say(f.x, -230, '...thank you for listening.', '#ffffff', 26);
+        focus(m, (f.x + d.cx) / 2, -160, 1.05, 2);
+        return k.t >= 7.4;
+      },
+    },
+  };
+
   function puff(x, y) {
     for (let i = 0; i < 18; i++) FX.add({ type: 'smoke', x: x + U.rand(-30, 30), y: y + U.rand(-60, 60), vx: U.rand(-120, 120), vy: U.rand(-160, 20), drag: 2, life: U.rand(0.7, 1.2), size: 14, size1: 40, color: '236,232,224', add: false, alpha: 0.8, layer: 1 });
     for (let i = 0; i < 12; i++) FX.add({ type: 'star', x: x + U.rand(-50, 50), y: y + U.rand(-70, 70), size: U.rand(12, 22), life: U.rand(0.3, 0.5), color: '255,226,120', rot: Math.random() * 6, add: false });

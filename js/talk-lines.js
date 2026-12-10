@@ -746,6 +746,49 @@
     },
   };
 
+  F.fern = {
+    temper: 'soft',
+    hello: ["Hello! Hello! Is this a garden? It's very big for a garden.", "*Fern waves the watering can at everybody. Some of it goes on them.*"],
+    taunt: ["I'm going to plant you, {o}! In a nice sunny spot!", "Do you like water, {o}? Everybody likes water!", "*Fern pats the floor, very hopefully, and waits for something to come up.*", "I'm three weeks old, {o}! How old are YOU? Are you a tree?"],
+    reply: ["Oh! That's nice! Say it again!", "*Fern tilts her head, and the sprout on top tilts with her.*", "I don't know that word. Is it a flower?"],
+    hurt: ["Ow! That's not how you water things!", "*A couple of leaves fall off her. She picks them up and tucks them back in.*", "That's okay! I grow back!"],
+    resolve: {
+      QF: ["First one! Grow, grow, grow!", "*Fern scatters a handful of seeds round her feet for luck.*"],
+      SF: ["Two more! Grudu says don't pull up the little ones. I'm the little one."],
+      GF: ["The very last one. And then I'm going home to tell everybody.", "*Fern fills the can right up to the top. It sloshes.*"],
+    },
+    stakes: {
+      SF: ["If I win, I want to see a winter. Just to see what it's like. Is it nice?"],
+      GF: ["If I win, I'll wish for a spring for everybody. Everywhere that's dry. Just one each."],
+    },
+    win: {
+      QF: ["You grew so much, {o}! Sideways, mostly!", "*Fern waters {o}, very kindly, in case it helps.*", "Good game! Have a flower!"],
+      SF: ["I'm in the final! Grudu's going to say \"hm\" about it. That means he's proud."],
+      GF: ["I WON! I won I won I won! Is that a flower? Can I plant it?", "*Fern plants the trophy. It does not grow. She waters it anyway.*"],
+    },
+  };
+  F.vesper = {
+    temper: 'cool',
+    hello: ["...it's very loud in here. hello.", "*Vesper is hanging from the lighting rig. Nobody saw him get up there.*"],
+    taunt: ["your heart's going quick, {o}. i can hear it from here.", "*Vesper tilts his head, and listens to {o} breathe.*", "i don't need to see you, {o}. i've never needed to see anyone.", "shh. everybody's being so loud. i'm trying to hear you."],
+    reply: ["...yes. i heard you the first time. and the time before.", "*He blinks, slowly, upside down.*", "say it quieter. i'll still hear it."],
+    hurt: ["...ow.", "*Vesper flips over in the air and lands the right way up, which looks wrong on him.*", "you sound different when you're winning. it's not nice."],
+    resolve: {
+      QF: ["one. i'll listen carefully.", "*Vesper folds his wings and hangs very still.*"],
+      SF: ["two more... then it can be quiet again."],
+      GF: ["the last one. everyone's heartbeat is going at once. it's like a song.", "*Somewhere in the stands, a pair of headphones comes off.*"],
+    },
+    stakes: {
+      SF: ["if i win, i want somewhere quiet. a whole cave of it."],
+      GF: ["if i win... nobody who hears everything has to hear it on their own. not ever again."],
+    },
+    win: {
+      QF: ["...there. your heart's slowing down. that's better.", "*Vesper hangs over {o}, upside down, and listens until it's quiet.*", "thank you. that was a nice noise you made."],
+      SF: ["the final. she's going to be listening. i should say something nice."],
+      GF: ["...everyone's cheering. it's so loud.", "*Vesper hides under the scoreboard with his wings over his ears, smiling.*"],
+    },
+  };
+
   // =====================================================================================
   // EVERY MATCHUP: how they open, and what comes up mid-fight
   // =====================================================================================
@@ -2380,5 +2423,208 @@
   P('rumble', 'superior',
     [['superior', 'A storm! Don\'t worry, citizens, I\'ll punch it!'], ['rumble', 'You can\'t PUNCH a SOUND!']], null,
     [['superior', 'I break the sound barrier every morning, citizen.'], ['rumble', 'And I\'m the sound! ...It hurt, you know.']], { superior: 'focused' });
+  // ---- Fern ----
+  P('fern', 'grudu',
+    [['fern', 'GRUDU! It\'s me! From the mud! You let the river out and I came up!'], ['grudu', '...I remember. You were very small.'], ['fern', 'I\'m STILL very small!']], null,
+    [['grudu', 'You hit like a landslide, little one.'], ['fern', 'Is that good? It sounds good!'], ['grudu', '*He almost smiles.*']], { grudu: 'focused' });
+  P('fern', 'flaris',
+    [['flaris', 'A plant? Ha! I\'ll go easy, I promise. Fire and leaves, you know.'], ['fern', 'Ooh, you\'re warm! Like the sun but grumpier!']], { flaris: 'enraged' },
+    [['flaris', 'Stop watering me! You\'ll put me OUT!'], ['fern', 'You looked thirsty!']], { flaris: 'rattled' });
+  P('fern', 'cryonyx',
+    [['fern', 'You\'re so cold! Is it winter? Is THIS winter?'], ['cryonyx', '...Not yet.']], null,
+    [['fern', 'My leaves are going crunchy...'], ['cryonyx', '*He slows, just slightly.*']], { fern: 'rattled' });
+  P('fern', 'volt',
+    [['volt', 'Hi-bye-sorry-gotta-go!'], ['fern', 'Wait! I didn\'t get to water you!']], null,
+    [['fern', 'You\'re too fast to grow anything on!'], ['volt', 'That\'s the IDEA, sprout!']], { fern: 'focused' });
+  P('fern', 'echo',
+    [['echo', 'I can hear you growing. Did you know that? It\'s like a tiny creak.'], ['fern', 'REALLY? What does it sound like? Is it pretty?']], null,
+    [['echo', 'Your roots go \'shh\' in the floor.'], ['fern', 'Shh! They\'re sneaking!']], null);
+  P('fern', 'sikle',
+    [['fern', 'Where did you go? You were right there!'], ['sikle', '...Behind you.'], ['fern', 'Ooh! Do it again!']], { sikle: 'rattled' },
+    [['sikle', 'A blade should never be seen.'], ['fern', 'Then how do you find it in the morning?']], null);
+  P('fern', 'rucket',
+    [['rucket', 'Say hello to Gerald!'], ['fern', 'Hello, Gerald! Do you like water?'], ['rucket', '...No. No he does NOT.']], { rucket: 'rattled' },
+    [['fern', 'Why does everything you have go BANG?'], ['rucket', 'Because "BLOOM" is taken, kid.']], null);
+  P('fern', 'orbit',
+    [['fern', 'You\'re floating! Are you a seed? Seeds float sometimes!'], ['orbit', 'I came down from the stars. A bit like a seed, maybe.']], null,
+    [['orbit', 'Everything grows toward the light. Even you.'], ['fern', 'Especially me!']], null);
+  P('fern', 'dimmi',
+    [['dimmi', 'Want to make it interesting, sprout?'], ['fern', 'It IS interesting! Everything\'s interesting!']], { dimmi: 'rattled' },
+    [['dimmi', 'Ten chips says you wilt first.'], ['fern', 'What\'s a chip? Can you plant it?']], null);
+  P('fern', 'juko',
+    [['fern', 'Your big glowy friend is SO tall! Does he need watering?'], ['juko', '...No.']], null,
+    [['fern', '*Fern waters SOVEREIGN\'s foot anyway.*'], ['juko', '*SOVEREIGN looks down at its wet foot, then at Juko.*']], null);
+  P('fern', 'marrow',
+    [['marrow', 'Such a young little thing. Not a bone in your body.'], ['fern', 'Nope! Just stalk! Is that bad?']], null,
+    [['marrow', 'Everything I take grows back. Like you.'], ['fern', 'We\'re the SAME! Hi, same!']], { marrow: 'rattled' });
+  P('fern', 'shin',
+    [['shin', 'Twenty years on a mountain, and I never once saw a flower fight.'], ['fern', 'You weren\'t looking hard enough!']], null,
+    [['fern', 'You never waste anything! That\'s like a plant!'], ['shin', '...Perhaps.']], null);
+  P('fern', 'valkyan',
+    [['valkyan', 'A sapling? They\'re sending children now?'], ['fern', 'I\'m not a child! I\'m a FERN!']], { fern: 'enraged' },
+    [['valkyan', 'From up there, the green looks like nothing.'], ['fern', 'Come down and look properly, then!']], null);
+  P('fern', 'keni',
+    [['keni', 'The sand will swallow you, little plant.'], ['fern', 'I can grow on sand! Probably! Let\'s find out!']], null,
+    [['keni', 'My village was eaten by the desert.'], ['fern', '...Can I come and plant it? After?']], { keni: 'focused' });
+  P('fern', 'spindle',
+    [['spindle', 'Such lovely little limbs. You\'d look sweet on a string.'], ['fern', 'I grow on a STRING! Well, a stem! Same thing!']], null,
+    [['spindle', 'Hold still, dear.'], ['fern', 'Plants are ALWAYS still! That\'s our trick!']], { spindle: 'rattled' });
+  P('fern', 'maren',
+    [['maren', 'Another little one who likes the water.'], ['fern', 'I LOVE the water! Can you make it rain?']], null,
+    [['maren', 'Here, then.'], ['fern', '*Fern stands in the spray with her arms out, delighted, and forgets to block.*']], { fern: 'focused' });
+  P('fern', 'null',
+    [['null', 'Y0u w3re n0t in the l1st.'], ['fern', 'Neither were you! Hello, not-in-the-list!']], null,
+    [['null', 'Wh4t if th3 game cl0ses and we\'re g0ne?'], ['fern', 'Then we grow back. That\'s what spring is for.']], { null: 'focused' });
+  P('fern', 'zephra',
+    [['zephra', 'Up here! Come up! The wind\'s lovely!'], ['fern', 'I can\'t! I\'ve got ROOTS!']], null,
+    [['fern', 'Stop blowing my leaves off!'], ['zephra', 'They\'re dancing! Let them dance!']], { fern: 'rattled' });
+  P('fern', 'sumi',
+    [['sumi', 'Hold that pose. The light on your leaves is perfect.'], ['fern', '*Fern holds it so hard she wobbles.*']], null,
+    [['sumi', 'I paint every champion.'], ['fern', 'Paint me green! I\'m green!']], null);
+  P('fern', 'somni',
+    [['fern', 'He\'s asleep! Is he winter-sleeping? Is it winter already?'], ['somni', '*Somni murmurs something about a meadow.*']], null,
+    [['fern', 'Shh, everybody! He\'s dreaming about flowers!'], ['somni', '*Somni smiles in his sleep, and swings anyway.*']], null);
+  P('fern', 'solis',
+    [['fern', 'THE SUN! You\'re the actual sun! I\'ve wanted to meet you my WHOLE LIFE!'], ['solis', 'Your whole life?'], ['fern', 'Three weeks!']], null,
+    [['solis', 'Grow, then. I am all the light you need.'], ['fern', '*Fern turns to face him without meaning to. Plants do that.*']], { fern: 'focused' });
+  P('fern', 'kari',
+    [['kari', '...I cut things like you every harvest.'], ['fern', 'Oh no.'], ['kari', 'Don\'t take it personally.']], { fern: 'rattled' },
+    [['fern', 'You\'re from the terraces too! Grudu\'s terraces?'], ['kari', '...Next valley over. Hold still.']], null);
+  P('fern', 'reva',
+    [['reva', 'Sorry, sprout. I\'m a lumber kid. Nothing personal.'], ['fern', 'That\'s the SCARIEST thing anybody\'s said to me.']], { fern: 'rattled' },
+    [['fern', 'Please don\'t cut me down!'], ['reva', 'I\'ll... I\'ll just trim you. A little.']], { reva: 'rattled' });
+  P('fern', 'hush',
+    [['hush', '*Hush mimes watering a flower. A real one comes up in front of him.*'], ['fern', 'HOW DID YOU DO THAT? Teach me!']], null,
+    [['fern', 'Say something!'], ['hush', '*Hush mimes a wall between them. It is really there.*']], { fern: 'enraged' });
+  P('fern', 'robyn',
+    [['robyn', 'Hold still! I\'ll shoot the bud off your head! It\'s my best trick!'], ['fern', 'NO! That\'s MY HEAD!']], { fern: 'enraged' },
+    [['robyn', 'Ta-da! *She bows.*'], ['fern', '*Fern bows back, because it seems polite.*']], null);
+  P('fern', 'ringo',
+    [['ringo', 'Everything I throw comes back.'], ['fern', 'Everything I PLANT comes back! Every spring!']], null,
+    [['ringo', 'Catch!'], ['fern', '*Fern catches it, and tries to plant it.*']], null);
+  P('fern', 'duko',
+    [['fern', 'There\'s two of you! Did you get split? Like a cutting?'], ['duko', '...Nobody\'s ever put it like that.']], null,
+    [['fern', 'Cuttings grow into two whole plants! It\'s okay!'], ['duko', '*The reflection stops, just for a moment.*']], { duko: 'focused' });
+  P('fern', 'bragg',
+    [['bragg', 'I grew a pumpkin the size of a HOUSE, once.'], ['fern', 'WOW! Can I see it? Where is it?'], ['bragg', 'Ah. Well.']], { bragg: 'rattled' },
+    [['bragg', 'And it had a SMALLER house INSIDE it!'], ['fern', 'I believe you!'], ['bragg', '*Bragg grows a full foot, from sheer gratitude.*']], null);
+  P('fern', 'tempo',
+    [['tempo', 'You have no strategy at all, do you?'], ['fern', 'I have a watering can!']], { tempo: 'rattled' },
+    [['tempo', 'Every plant you put down is a piece on the board.'], ['fern', 'They\'re not pieces! They\'re my FRIENDS!']], null);
+  P('fern', 'giz',
+    [['giz', 'Flower on your lapel? Go on, smell it!'], ['fern', 'I AM the flower!'], ['giz', '...Huh.']], { giz: 'rattled' },
+    [['fern', 'You never stop smiling!'], ['giz', 'Neither do you, sprout. One of us is faking it.']], null);
+  P('fern', 'superior',
+    [['superior', 'Fear not, little citizen! I shall rescue you from this terrible fight!'], ['fern', 'But I\'m IN the fight! I\'m winning it!']], { superior: 'enraged' },
+    [['superior', 'Stop resisting rescue!'], ['fern', 'Stop resisting WATERING!']], null);
+  P('fern', 'nyx',
+    [['nyx', 'You grow toward the light. I grow away from it.'], ['fern', 'That sounds lonely. Do you want a flower?']], { nyx: 'rattled' },
+    [['fern', 'You don\'t have a shadow!'], ['nyx', 'I AM one.'], ['fern', 'Then stand next to me! I\'ll be your plant!']], null);
+  P('fern', 'rumble',
+    [['rumble', 'HELLO!'], ['fern', 'HELLO!'], ['rumble', '...I LIKE YOU!']], null,
+    [['rumble', 'Wait for it... wait for it...'], ['fern', 'I can wait! I\'m good at waiting! Plants are always waiting!']], { rumble: 'focused' });
+  // ---- Vesper ----
+  P('vesper', 'echo',
+    [['echo', '...it\'s you. The one who sang back.'], ['vesper', 'you heard me. from all the way over there.'], ['echo', 'I hear everything.'], ['vesper', '...me too.']], null,
+    [['echo', 'Your heart sounds like mine.'], ['vesper', 'i know. i\'ve been listening to it all fight.']], { echo: 'focused', vesper: 'focused' });
+  P('vesper', 'fern',
+    [['fern', 'You\'re upside down! Are you okay? Are you a fruit?'], ['vesper', '...no. i\'m a bat.']], null,
+    [['vesper', 'you creak when you grow. it\'s nice.'], ['fern', 'Everybody keeps SAYING that!']], null);
+  P('vesper', 'flaris',
+    [['flaris', 'Come down and fight properly!'], ['vesper', 'you\'re very loud. inside as well as out.']], { flaris: 'enraged' },
+    [['flaris', 'I\'ll light this whole place up!'], ['vesper', 'i don\'t need the light. you do.']], null);
+  P('vesper', 'cryonyx',
+    [['vesper', '...your heart barely beats.'], ['cryonyx', '...'], ['vesper', 'but there\'s two of them.']], { cryonyx: 'rattled' },
+    [['vesper', 'shh. i\'m listening to the other one.'], ['cryonyx', '*The cold in the arena deepens.*']], { cryonyx: 'enraged' });
+  P('vesper', 'volt',
+    [['volt', 'Bet you can\'t catch me, bat-boy!'], ['vesper', 'i don\'t have to see you. i can hear where you\'re going to be.']], { volt: 'rattled' },
+    [['volt', 'HOW are you keeping up?!'], ['vesper', 'your feet are very loud.']], null);
+  P('vesper', 'grudu',
+    [['grudu', 'You live in a cave. The mountain says you are a good tenant.'], ['vesper', '...tell it thank you.']], null,
+    [['vesper', 'you hum. inside. like a hill.'], ['grudu', 'I am told I do.']], null);
+  P('vesper', 'sikle',
+    [['sikle', 'You will not see me coming.'], ['vesper', 'i never see anything coming. i hear it.']], { sikle: 'rattled' },
+    [['vesper', 'your afterimage doesn\'t breathe. you do.'], ['sikle', '*Sikle holds his breath.*']], null);
+  P('vesper', 'rucket',
+    [['rucket', 'GERALD! SAY HI!'], ['vesper', '*Vesper folds his ears flat and hisses.*']], { vesper: 'enraged' },
+    [['vesper', 'please. stop. making. that. noise.'], ['rucket', 'Never!']], { vesper: 'enraged' });
+  P('vesper', 'orbit',
+    [['orbit', 'You hang down. I float up. Between us we cover it.'], ['vesper', '...i like that.']], null,
+    [['vesper', 'you don\'t make any sound when you move.'], ['orbit', 'Nothing up there does.']], null);
+  P('vesper', 'dimmi',
+    [['dimmi', 'Let\'s play a hand.'], ['vesper', 'your heart skips when you bluff.'], ['dimmi', '...Well, that\'s just cheating.']], { dimmi: 'rattled' },
+    [['dimmi', 'All in.'], ['vesper', 'skip. skip.']], { dimmi: 'enraged' });
+  P('vesper', 'juko',
+    [['vesper', 'your big one doesn\'t have a heartbeat.'], ['juko', '...No.'], ['vesper', 'but it\'s listening too.']], null,
+    [['vesper', 'it\'s very quiet, standing next to you.'], ['juko', '*SOVEREIGN tilts its head at the bat.*']], null);
+  P('vesper', 'marrow',
+    [['marrow', 'Such hollow little bones. Like a bird\'s.'], ['vesper', 'yours creak when you pull them out.']], null,
+    [['marrow', 'You can hear that?'], ['vesper', 'i hear all of it. i wish i couldn\'t.']], { marrow: 'focused' });
+  P('vesper', 'shin',
+    [['shin', 'A fighter who listens. Good.'], ['vesper', 'you\'re very quiet inside. how?'], ['shin', 'Twenty years.']], null,
+    [['vesper', 'i can\'t hear you coming.'], ['shin', 'Then you are learning.']], { vesper: 'rattled' });
+  P('vesper', 'valkyan',
+    [['valkyan', 'Another flier. Feathers or leather?'], ['vesper', '...leather.'], ['valkyan', 'Shame.']], null,
+    [['vesper', 'your wings are loud.'], ['valkyan', 'Yours are a cheap umbrella.']], { vesper: 'enraged' });
+  P('vesper', 'keni',
+    [['keni', 'The sand muffles everything. You\'ll hear nothing in it.'], ['vesper', '...that sounds lovely.']], { keni: 'rattled' },
+    [['vesper', 'there\'s sand in my ears now. thank you.'], ['keni', 'That wasn\'t the plan.']], null);
+  P('vesper', 'spindle',
+    [['spindle', 'You hang so prettily. Just like I used to.'], ['vesper', 'i don\'t need strings. just feet.']], null,
+    [['vesper', 'you creak. like an old stage.'], ['spindle', 'Ninety years, dear. Everything creaks.']], null);
+  P('vesper', 'maren',
+    [['maren', 'Caves by the sea are full of your kind.'], ['vesper', 'the sea\'s too loud. it never stops talking.']], null,
+    [['maren', 'Listen to the tide.'], ['vesper', 'i\'ve been listening. it\'s lonely.'], ['maren', '...It is, sometimes.']], { maren: 'focused' });
+  P('vesper', 'null',
+    [['vesper', 'you don\'t have a heartbeat. you have a... tick.'], ['null', 'Is th4t b4d?']], null,
+    [['vesper', 'you skip. like a scratched record.'], ['null', 'Ev3ryone says that.']], { null: 'rattled' });
+  P('vesper', 'zephra',
+    [['zephra', 'A fellow flyer! Race you to the roof!'], ['vesper', 'i live on the roof.']], null,
+    [['zephra', 'Can you even glide in this?'], ['vesper', 'i don\'t glide. i flap. it\'s different.']], null);
+  P('vesper', 'sumi',
+    [['sumi', 'Hang still. I\'ll paint you the right way up.'], ['vesper', '...this is the right way up.']], null,
+    [['vesper', 'your brush is very quiet.'], ['sumi', 'The good ones always are.']], null);
+  P('vesper', 'somni',
+    [['vesper', 'he\'s asleep. his heart\'s so slow.'], ['somni', '*Somni turns over in his sleep and swings at the ceiling.*']], null,
+    [['vesper', 'i sleep upside down too. it helps.'], ['somni', '*Somni snores, approvingly.*']], null);
+  P('vesper', 'solis',
+    [['solis', 'Creature of the night. Step into the noon.'], ['vesper', 'no thank you.']], { solis: 'rattled' },
+    [['solis', 'Nothing hides from the sun.'], ['vesper', 'i\'ve done it every day of my life.']], { solis: 'enraged' });
+  P('vesper', 'kari',
+    [['kari', 'Bats are good for the fields. They eat the bugs.'], ['vesper', '...thank you?']], null,
+    [['vesper', 'your chain jingles.'], ['kari', 'Only for you, apparently.']], null);
+  P('vesper', 'reva',
+    [['reva', 'Sorry in advance. It\'s a CHAINSAW.'], ['vesper', '*Vesper flattens his ears and hides behind his wings.*']], { vesper: 'rattled' },
+    [['vesper', 'turn. it. off.'], ['reva', 'It doesn\'t HAVE an off! I made sure!']], { vesper: 'enraged' });
+  P('vesper', 'hush',
+    [['hush', '*Hush mimes a finger to his lips.*'], ['vesper', '...thank you. finally.']], null,
+    [['vesper', 'you\'re the only quiet person here.'], ['hush', '*Hush bows, silently.*']], { vesper: 'focused' });
+  P('vesper', 'robyn',
+    [['robyn', 'Ooh, a moving target! My favourite!'], ['vesper', 'your bowstring sings before you let go.']], { robyn: 'rattled' },
+    [['robyn', 'Hold still for this one!'], ['vesper', 'twang.'], ['robyn', '...Stop doing that!']], { robyn: 'enraged' });
+  P('vesper', 'ringo',
+    [['ringo', 'Everything comes back to me.'], ['vesper', 'everything comes back to me too. that\'s how i see.']], null,
+    [['ringo', 'Catch!'], ['vesper', 'i heard it leave your hand.']], null);
+  P('vesper', 'duko',
+    [['vesper', 'two heartbeats. one of them is backwards.'], ['duko', 'You can HEAR that?']], { duko: 'rattled' },
+    [['vesper', 'they\'re arguing.'], ['duko', 'They always are.']], null);
+  P('vesper', 'bragg',
+    [['bragg', 'I once fought a bat as big as a barn!'], ['vesper', 'your heart sped up when you said that.'], ['bragg', '...Barn-ish.']], { bragg: 'rattled' },
+    [['bragg', 'And I won!'], ['vesper', 'skip.']], { bragg: 'rattled' });
+  P('vesper', 'tempo',
+    [['tempo', 'I\'ve already calculated where you\'ll be.'], ['vesper', 'i can hear you counting.']], { tempo: 'rattled' },
+    [['tempo', 'Check.'], ['vesper', 'your pulse says you\'re not sure.']], { tempo: 'enraged' });
+  P('vesper', 'giz',
+    [['giz', 'Knock knock!'], ['vesper', 'i heard you coming three rooms ago.'], ['giz', 'That\'s not how the joke goes!']], { giz: 'enraged' },
+    [['vesper', 'your heart doesn\'t laugh when you do.'], ['giz', '*For a second, the smile flickers.*']], { giz: 'rattled' });
+  P('vesper', 'superior',
+    [['superior', 'A vampire! Fear not, citizens, I shall deal with it!'], ['vesper', 'i\'m a bat. i eat fruit.']], null,
+    [['superior', 'I can hear a cry for help from across the planet!'], ['vesper', 'you can\'t. i can. you\'re lying.']], { superior: 'enraged' });
+  P('vesper', 'nyx',
+    [['nyx', 'You see in the dark too?'], ['vesper', 'i don\'t see. i listen. you\'re very loud for a shadow.']], { nyx: 'rattled' },
+    [['nyx', 'Lights out.'], ['vesper', 'that doesn\'t do anything to me.']], { nyx: 'enraged' });
+  P('vesper', 'rumble',
+    [['rumble', 'HELLO!'], ['vesper', '*Vesper falls off the ceiling.*']], { vesper: 'rattled' },
+    [['vesper', 'i heard that one before you did it.'], ['rumble', 'NOBODY hears it before I do it!'], ['vesper', 'i do.']], { rumble: 'enraged' });
   SL.TalkData = { fighters: F, pairs };
 })();

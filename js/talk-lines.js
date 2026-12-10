@@ -703,6 +703,48 @@
       GF: ['JUSTICE... IS SERVED!', '*Superior hovers over the stadium, cape out, and doesn\'t come down for a very long time.*'],
     },
   };
+  F.nyx = {
+    temper: 'cool',
+    hello: ['Evening, {o}. Don\'t mind me. I\'m just the part of him that talks.', '*Nyx rises up out of the floor in front of {o}, and smiles with a face that never does.*'],
+    taunt: ['You\'re standing in the light, {o}. I can see everything you\'re about to do.', 'He\'d never say this out loud, {o}, so I will: you\'re slow.', '*Nyx clicks his blade a finger\'s width out of the sheath, and back.*', 'Look down, {o}. See it? You still have one. For now.'],
+    reply: ['Oh, he heard that. He\'s just not going to answer. That\'s my job.', '*Nyx sinks into the floor halfway, and comes back up behind where he was.*', 'Charming. Write it down. I collect them.'],
+    hurt: ['Ha. Missed the important bit.', 'That one went through. Nothing in there to hit.', '*Nyx\'s outline flickers pale, and holds.*'],
+    resolve: {
+      QF: ['Warm-up. Quiet feet, quick hands.', '*Nyx checks the floor for his own shadow. There isn\'t one.*'],
+      SF: ['Two more, and I get a wish. He never got to make one.', 'Lights down. Let\'s get this over with.'],
+      GF: ['One more cut, and every shadow on Earth walks free.', 'Final. Funny. He\'s watching from the stands, you know. He won\'t clap.'],
+    },
+    stakes: {
+      SF: ['Somewhere in the North there\'s a little shadow in the ice, waiting for someone to answer it.'],
+      GF: ['Win this, and everybody gets to say what they never said. Starting with me.'],
+    },
+    win: {
+      QF: ['Goodnight, {o}.', '*Click.* That\'s the sound you\'ll remember.', 'You left something on the floor, {o}. I\'ll keep it.'],
+      SF: ['The final. He used to dream about the final. I remember all his dreams.'],
+      GF: ['Lights out.', '*Nyx sheathes his blade, and for a moment, the whole stadium has no shadows at all.*'],
+    },
+  };
+  F.rumble = {
+    temper: 'hot',
+    hello: ['DID I MISS IT? I MISSED IT. WHAT DID I MISS?', '*Rumble arrives with a crash of drumsticks on the floor, half a second after everyone looked round.*'],
+    taunt: ['ONE... TWO... THREE... and THERE it is!', 'You can see it coming, {o}. You just can\'t HEAR it yet.', '*Rumble twirls a drumstick, drops it, and catches it on the way back up.*', 'I\'m a LITTLE late. I\'m ALWAYS a little late. It still gets there, {o}.'],
+    reply: ['Eh? SAY THAT AGAIN. LOUDER.', '*Rumble cups his ear, and grins.*', 'Ha! Wait for it... wait for it... nope, I\'ve got nothing.'],
+    hurt: ['OW! ...Ow. That came back round.', 'You hit me first! I\'ll hit you after. That\'s how it WORKS.', '*BOOM*'],
+    resolve: {
+      QF: ['Sticks up! Floor\'s a drum! Let\'s go!', '*Rumble drums a roll on his own knees.*'],
+      SF: ['Two more. Be on time, Rumble. Be on TIME.'],
+      GF: ['The big one. I am NOT missing the big one.', 'Somewhere in the stands, a lightning bolt is watching. Wave, Volt!'],
+    },
+    stakes: {
+      SF: ['If I win, I want to be EARLY. Just once. Just to see what it\'s like.'],
+      GF: ['Win this, and I\'m never, ever late again. Not even for my own victory party.'],
+    },
+    win: {
+      QF: ['BOOM! ...Sorry. That was for the last fight.', '*Rumble counts to three over {o}, then a big, late BOOM rolls across the stadium.*', 'You were great, {o}! I think! I wasn\'t there yet!'],
+      SF: ['The FINAL! Ha! Tell me when it starts. No, tell me BEFORE it starts.'],
+      GF: ['DID YOU HEAR THAT?! THAT WAS ME!', '*Rumble beats the floor once. Three seconds later, the whole stadium shakes.*'],
+    },
+  };
 
   // =====================================================================================
   // EVERY MATCHUP: how they open, and what comes up mid-fight
@@ -2147,5 +2189,196 @@
   P('superior', 'giz',
     [['giz', 'A hero! Ooh, can I have your autograph?'], ['superior', 'Of course, citizen! Who do I make it out to?'], ['giz', 'Everyone.']], { superior: 'rattled' },
     [['superior', 'This is no laughing matter, clown!'], ['giz', 'Everything\'s a laughing matter. You just aren\'t laughing yet.']], { superior: 'enraged' });
+  // ---- Nyx ----
+  P('nyx', 'cryonyx',
+    [['nyx', 'Hello, brother. Say something.'], ['cryonyx', '...'], ['nyx', 'There he is.']], null,
+    [['nyx', 'She asks about you, you know. In the ice. I\'m the only one who answers.'], ['cryonyx', '*His blade comes out an inch. His hand is shaking.*']], { cryonyx: 'enraged' });
+  P('nyx', 'flaris',
+    [['flaris', 'Ha! A shadow! I make LIGHT, pal!'], ['nyx', 'Lovely. The brighter you burn, the darker I get.']], { flaris: 'rattled' },
+    [['flaris', 'Where\'d you GO?'], ['nyx', 'Behind you. Where your fire throws me.']], { flaris: 'enraged' });
+  P('nyx', 'volt',
+    [['volt', 'Bet you can\'t keep up with me!'], ['nyx', 'I don\'t have to keep up. I\'m already there. I\'m under your feet.']], { volt: 'rattled' },
+    [['volt', 'Stop following me!'], ['nyx', 'Every flash you make throws a shadow, sweetheart. You\'re feeding me.']], { volt: 'enraged' });
+  P('nyx', 'grudu',
+    [['grudu', 'The mountain casts a long shadow.'], ['nyx', 'Mm. I\'ll take it off its hands.']], null,
+    [['grudu', 'You move through the stone.'], ['nyx', 'Under it. Stone never looks down.']], { grudu: 'rattled' });
+  P('nyx', 'echo',
+    [['echo', 'There\'s no heartbeat in you. None.'], ['nyx', 'His is enough for two.']], { echo: 'rattled' },
+    [['echo', 'I can\'t hear you move!'], ['nyx', 'That\'s rather the point.']], { echo: 'enraged' });
+  P('nyx', 'sikle',
+    [['sikle', 'You hide well.'], ['nyx', 'I don\'t hide. I just stand where nobody looks.']], { sikle: 'focused' },
+    [['sikle', 'My afterimage. You cut it.'], ['nyx', 'It was the only bit of you standing still.']], { sikle: 'rattled' });
+  P('nyx', 'rucket',
+    [['rucket', 'Gerald! Light him up!'], ['nyx', 'Please do. Muzzle flash throws lovely shadows.']], null,
+    [['rucket', 'He\'s in the FLOOR, Gerald! Shoot the FLOOR!'], ['nyx', 'Gerald seems nice. Shame about you.']], { rucket: 'enraged' });
+  P('nyx', 'shin',
+    [['shin', 'An empty hand casts no shadow.'], ['nyx', 'Neither do I. Let\'s find out who\'s emptier.']], { shin: 'focused' },
+    [['shin', 'You waste nothing.'], ['nyx', 'I learned from someone who never wastes a word. Then I started using all of his.']], null);
+  P('nyx', 'juko',
+    [['nyx', 'Your big friend makes such a big shadow.'], ['juko', '...'], ['nyx', 'Oh, I like you. You\'re like him.']], null,
+    [['nyx', 'Hold still, Sovereign. I\'ll be out of your shadow in a second.'], ['juko', 'It doesn\'t have one.']], { nyx: 'rattled' });
+  P('nyx', 'maren',
+    [['maren', 'I keep a lighthouse. Shadows don\'t scare me.'], ['nyx', 'A lighthouse is the darkest place on the coast. Right underneath it.']], { maren: 'rattled' },
+    [['maren', 'Ice on my floor? That\'s new.'], ['nyx', 'Black ice. You won\'t see it until you\'re lying on it.']], { maren: 'enraged' });
+  P('nyx', 'null',
+    [['null', 'YOU HAVE NO SPRITE. WHERE IS YOUR SPRITE.'], ['nyx', 'Somebody forgot to draw me in. We have that in common.']], { null: 'rattled' },
+    [['null', 'I CAN\'T COPY YOU. THERE\'S NOTHING TO COPY.'], ['nyx', 'There\'s plenty. It\'s just all in the dark.']], { null: 'rattled' });
+  P('nyx', 'zephra',
+    [['zephra', 'You can\'t follow me up here!'], ['nyx', 'I don\'t have to. You have to come down sometime.']], null,
+    [['zephra', 'Your shadow\'s waiting for me where I\'ll land, isn\'t it.'], ['nyx', 'Clever kite.']], { zephra: 'rattled' });
+  P('nyx', 'sumi',
+    [['sumi', 'May I paint you?'], ['nyx', 'You\'ll need a lot of black ink.']], null,
+    [['sumi', 'I painted you, and the paper\'s blank.'], ['nyx', 'That\'s a very good likeness.']], { sumi: 'rattled' });
+  P('nyx', 'somni',
+    [['somni', '...mmh... it\'s dark in here...'], ['nyx', 'Sweet dreams. I\'ll keep the light off.']], null,
+    [['somni', '...somebody\'s under the bed...'], ['nyx', 'Wrong. Under the whole stadium.']], { somni: 'rattled' });
+  P('nyx', 'solis',
+    [['solis', 'At high noon, nothing has a shadow.'], ['nyx', 'Then I\'ll just have to wait for the afternoon.']], null,
+    [['solis', 'The sun is setting.'], ['nyx', 'I know. I can feel myself getting longer.']], { solis: 'rattled' });
+  P('nyx', 'kari',
+    [['kari', 'A sickle\'s for cutting what\'s ripe.'], ['nyx', 'And a katana\'s for cutting what\'s attached.']], null,
+    [['kari', 'My chain went straight through you.'], ['nyx', 'Through the dark. I was standing a bit further on.']], { kari: 'rattled' });
+  P('nyx', 'reva',
+    [['reva', 'Can\'t saw through a shadow, huh?'], ['nyx', 'Try. It\'s funny to watch.']], { reva: 'enraged' },
+    [['reva', 'You keep cutting my LIGHTS out!'], ['nyx', 'Your engine\'s loud. I don\'t need light to find you.']], { reva: 'enraged' });
+  P('nyx', 'spindle',
+    [['spindle', 'Ninety years in the wings, I lived in the shadows backstage.'], ['nyx', 'I know. I met yours. It said you\'re a terrible actor.']], { spindle: 'enraged' },
+    [['spindle', 'I cut my strings. You cut yourself off.'], ['nyx', 'Look at us. Two runaways.']], null);
+  P('nyx', 'robyn',
+    [['robyn', 'I can snuff a candle at fifty paces.'], ['nyx', 'Do. I\'d prefer the dark.']], null,
+    [['robyn', 'My arrows hit the floor where you WERE!'], ['nyx', 'Where I AM. You just can\'t see it.']], { robyn: 'rattled' });
+  P('nyx', 'orbit',
+    [['orbit', 'Where do the stars go in the daytime?'], ['nyx', 'Same place I do. They\'re still there. You just stopped looking.']], null,
+    [['orbit', 'You don\'t fall. You SINK.'], ['nyx', 'Gravity\'s a bit lazy, down where I live.']], null);
+  P('nyx', 'keni',
+    [['keni', 'In the desert, shade is precious.'], ['nyx', 'Lovely. Come and stand in me, then.']], null,
+    [['keni', 'The sand can\'t find you.'], ['nyx', 'It\'s looking at the top of the floor. I\'m under it.']], { keni: 'rattled' });
+  P('nyx', 'marrow',
+    [['marrow', 'No bones. How strange. May I look?'], ['nyx', 'There\'s nothing to set, doctor. I come in one piece. Black.']], null,
+    [['marrow', 'You\'re hollow, too, aren\'t you.'], ['nyx', 'Not hollow. Full of everything he never said.']], { marrow: 'focused' });
+  P('nyx', 'valkyan',
+    [['valkyan', 'From above, every soldier is a shadow.'], ['nyx', 'Then I\'m the only one looking back up at you.']], { valkyan: 'focused' },
+    [['valkyan', 'You never leave the ground.'], ['nyx', 'You never leave the sky. Somebody has to hold this end.']], null);
+  P('nyx', 'hush',
+    [['hush', '*He mimes a lamp, and switches it on with a click.*'], ['nyx', 'Oh, very good. Do the other click.']], null,
+    [['hush', '*He mimes looking for his own shadow, very worried.*'], ['nyx', 'Mm. That one\'s real, I\'m afraid.']], { hush: 'rattled' });
+  P('nyx', 'dimmi',
+    [['dimmi', 'I like my odds in the dark.'], ['nyx', 'You can\'t count cards you can\'t see.']], { dimmi: 'rattled' },
+    [['dimmi', 'House always wins.'], ['nyx', 'The house is very dark tonight. Somebody turned the lights off.']], { dimmi: 'rattled' });
+  P('nyx', 'ringo',
+    [['ringo', 'I never drop anything!'], ['nyx', 'Watch the floor while you juggle. Something down there\'s watching you.']], { ringo: 'rattled' },
+    [['ringo', 'Everything I throw comes back to me!'], ['nyx', 'Everything you throw has a shadow. They come back to me.']], null);
+  P('nyx', 'duko',
+    [['duko', 'You\'re someone\'s other half.'], ['nyx', 'And you\'re both of yours. How\'s that working out?']], { duko: 'focused' },
+    [['duko', 'The Other says you\'re worse than it.'], ['nyx', 'The Other\'s sweet. I\'m not the other. I\'m the whole of what he isn\'t.']], { duko: 'rattled' });
+  P('nyx', 'bragg',
+    [['bragg', 'I once beat my own shadow in a fist fight!'], ['nyx', 'No, you didn\'t. Ask him. He\'s right here, he\'s furious.']], { bragg: 'rattled' },
+    [['bragg', 'I\'m getting bigger and BIGGER!'], ['nyx', 'Big man, big shadow. More of me to go round.']], { bragg: 'enraged' });
+  P('nyx', 'tempo',
+    [['tempo', 'You\'re a mirror of a piece I\'ve already studied.'], ['nyx', 'Study harder. I go where he never would.']], { tempo: 'focused' },
+    [['tempo', 'That move\'s not on the board.'], ['nyx', 'It\'s under the board. Have a look.']], { tempo: 'rattled' });
+  P('nyx', 'giz',
+    [['giz', 'Ooh, a mime in black! Do the box!'], ['nyx', 'I\'ll put you in one.']], null,
+    [['giz', 'Everybody laughs in the end!'], ['nyx', 'Not in the dark, they don\'t. They hold their breath.']], { giz: 'focused' });
+  P('nyx', 'superior',
+    [['superior', 'A creature of darkness! Step into the light, villain!'], ['nyx', 'You first. Your eyes are glowing.']], null,
+    [['superior', 'I can see through walls!'], ['nyx', 'Can you see through floors? No? Then you can\'t see me.']], { superior: 'enraged' });
+  // ---- Rumble ----
+  P('rumble', 'volt',
+    [['rumble', 'VOLT! THERE YOU ARE! I\'ve been chasing you for YEARS!'], ['volt', 'Oh no. Oh NO. Not YOU.']], { volt: 'rattled' },
+    [['volt', 'You can\'t catch me! Nobody can!'], ['rumble', 'I don\'t have to catch you. I just have to arrive. Wait for it...']], { volt: 'enraged' });
+  P('rumble', 'nyx',
+    [['nyx', 'You\'re very loud for something that comes second.'], ['rumble', 'WHAT?'], ['nyx', 'Never mind.']], null,
+    [['rumble', 'Where\'d you GO?!'], ['nyx', 'Under you. Could you stop stamping? It\'s like living under a drum kit.']], { nyx: 'rattled' });
+  P('rumble', 'flaris',
+    [['flaris', 'Ha! You\'re loud! I LIKE loud!'], ['rumble', 'LOUDER THAN YOU! ...Eventually!']], { flaris: 'enraged' },
+    [['rumble', 'One... two... three...'], ['flaris', 'What are you COUNTING for? FIGHT ME!'], ['rumble', '...BOOM!']], { flaris: 'enraged' });
+  P('rumble', 'cryonyx',
+    [['rumble', 'HELLO!'], ['cryonyx', '...'], ['rumble', '...HELLO?!']], { rumble: 'enraged' },
+    [['rumble', 'Do you EVER make a sound?'], ['cryonyx', '*He sheathes his blade. The click is the loudest thing in the stadium.*']], { rumble: 'rattled' });
+  P('rumble', 'grudu',
+    [['grudu', 'The mountain hears you rumble.'], ['rumble', 'Does it rumble BACK?!']], null,
+    [['grudu', 'You shake my stone.'], ['rumble', 'Your stone shakes ME! It\'s a DUET!']], { grudu: 'focused' });
+  P('rumble', 'echo',
+    [['echo', 'Please. Please be QUIET.'], ['rumble', 'SORRY! ...SORRY! THAT WAS QUIETER!']], { echo: 'enraged' },
+    [['echo', 'Fine. You want loud? Here\'s ALL of it back.'], ['rumble', 'HA! FINALLY, A CROWD!']], { echo: 'enraged' });
+  P('rumble', 'sikle',
+    [['sikle', 'You\'ll never see me.'], ['rumble', 'I don\'t SEE things! I just go off!']], null,
+    [['sikle', 'Every step you take, the floor shouts where you are.'], ['rumble', 'IT\'S A DRUM! It\'s SUPPOSED to!']], { sikle: 'rattled' });
+  P('rumble', 'rucket',
+    [['rucket', 'Gerald! He\'s LOUDER than you!'], ['rumble', 'Who\'s Gerald? Is Gerald a drummer?']], { rucket: 'enraged' },
+    [['rucket', 'Gerald fires a thousand rounds a minute!'], ['rumble', 'I fire ONE. You\'ll HEAR it.']], null);
+  P('rumble', 'shin',
+    [['shin', 'Strike, then silence.'], ['rumble', 'Strike, then silence, then BOOM. You forgot the best bit.']], null,
+    [['shin', 'You fight like weather.'], ['rumble', 'I AM weather! The loud kind!']], { shin: 'focused' });
+  P('rumble', 'juko',
+    [['rumble', 'Ooh, he\'s big! Can he hear me up there?'], ['juko', 'He can hear you in the next town.']], null,
+    [['rumble', 'Big guy flinched!'], ['juko', 'Nobody flinches at thunder. They flinch at the light. You\'re just late.']], { rumble: 'enraged' });
+  P('rumble', 'maren',
+    [['maren', 'A storm on my coast? I\'ve weathered worse.'], ['rumble', 'Have you HEARD worse, though?']], null,
+    [['maren', 'Every storm out at sea, I hear you before I see it.'], ['rumble', 'Then I\'m doing my job RIGHT for once!']], null);
+  P('rumble', 'null',
+    [['null', 'AUDIO DESYNC. AUDIO DESYNC.'], ['rumble', 'THAT\'S JUST HOW I AM!']], { null: 'rattled' },
+    [['null', 'YOU ARE 0.42 SECONDS BEHIND THE ANIMATION.'], ['rumble', 'Nobody\'s EVER measured it before! Thank you!']], null);
+  P('rumble', 'zephra',
+    [['zephra', 'Storms are fun to fly in!'], ['rumble', 'And I\'m the FUN part!']], null,
+    [['zephra', 'You keep bouncing me higher!'], ['rumble', 'Floor\'s a drum! You\'re the drumstick! Up you go!']], { zephra: 'rattled' });
+  P('rumble', 'sumi',
+    [['sumi', 'How do I paint a sound?'], ['rumble', 'BIG LETTERS. B. O. O. M.']], null,
+    [['sumi', 'I painted you, and the canvas shook.'], ['rumble', 'That\'s a GOOD painting!']], null);
+  P('rumble', 'somni',
+    [['somni', '...zzz...'], ['rumble', 'WAKE UP! ...Huh. Even I can\'t wake him.']], { rumble: 'rattled' },
+    [['somni', '...mmh... is it raining?...'], ['rumble', 'NOT YET! I\'m early for once! ...No, wait, I\'m not.']], null);
+  P('rumble', 'solis',
+    [['solis', 'I ring a gong every morning.'], ['rumble', 'A GONG?! Can I have a go?'], ['solis', 'No.']], { rumble: 'enraged' },
+    [['solis', 'You echo in my bones.'], ['rumble', 'And you shine in my eyes! Fair\'s fair!']], null);
+  P('rumble', 'kari',
+    [['kari', 'Storms ruin the harvest.'], ['rumble', 'Storms WATER the harvest! The thunder\'s just the announcement!']], null,
+    [['kari', 'Out in the fields, we count after the flash.'], ['rumble', 'One... two... THREE! Hello!']], { kari: 'rattled' });
+  P('rumble', 'reva',
+    [['reva', 'Ha! Finally someone louder than my saw!'], ['rumble', 'Let\'s find out! REV IT!']], null,
+    [['reva', 'My engine\'s redlining!'], ['rumble', 'And mine\'s just warming UP!']], { reva: 'enraged' });
+  P('rumble', 'spindle',
+    [['spindle', 'In the theatre, the thunder was a sheet of tin.'], ['rumble', 'I KNOW. I was so EMBARRASSED.']], null,
+    [['spindle', 'Your cue was late!'], ['rumble', 'My cue is ALWAYS late! It\'s my whole character!']], { spindle: 'enraged' });
+  P('rumble', 'robyn',
+    [['robyn', 'I can hit you before you hear the bowstring.'], ['rumble', 'Everybody hits me before they hear ME!']], null,
+    [['robyn', 'Stop beating the floor, I can\'t aim!'], ['rumble', 'Can\'t STOP! It\'s a DRUMROLL!']], { robyn: 'enraged' });
+  P('rumble', 'orbit',
+    [['orbit', 'There\'s no sound in space, you know.'], ['rumble', 'NO SOUND?! How does anyone KNOW anything up there?!']], { rumble: 'rattled' },
+    [['orbit', 'You threw me higher than gravity.'], ['rumble', 'Gravity\'s just slow. Like me.']], null);
+  P('rumble', 'keni',
+    [['keni', 'In the desert, we pray for thunder.'], ['rumble', 'Well, HERE I AM!']], null,
+    [['keni', 'Where\'s the rain, then?'], ['rumble', 'It\'s running late. We\'ve all got that problem.']], { keni: 'rattled' });
+  P('rumble', 'marrow',
+    [['marrow', 'You make bones hum. Fascinating.'], ['rumble', 'Mine hum ALL THE TIME!']], null,
+    [['marrow', 'The shock goes in after the blow. Clever.'], ['rumble', 'Thank you, Doctor! It\'s not on purpose!']], null);
+  P('rumble', 'valkyan',
+    [['valkyan', 'Over every battlefield, I\'ve heard thunder.'], ['rumble', 'That was probably me! Sorry about the timing!']], null,
+    [['valkyan', 'You threw me out of my own sky.'], ['rumble', 'It\'s my sky TOO! I live up there!']], { valkyan: 'enraged' });
+  P('rumble', 'hush',
+    [['hush', '*He mimes a drum, and hits it. No sound comes out.*'], ['rumble', 'THAT\'S THE SADDEST THING I\'VE EVER SEEN.']], { rumble: 'rattled' },
+    [['hush', '*He mimes putting his fingers in his ears.*'], ['rumble', 'Doesn\'t WORK! I go through FLOORS!']], null);
+  P('rumble', 'dimmi',
+    [['dimmi', 'Place your bets on when the boom comes.'], ['rumble', 'Point four two seconds! Every time! Easy money!']], { dimmi: 'rattled' },
+    [['dimmi', 'You\'re rattling my chips!'], ['rumble', 'They SOUND rich!']], { dimmi: 'enraged' });
+  P('rumble', 'ringo',
+    [['ringo', 'I\'ve never dropped anything!'], ['rumble', 'I drop my sticks ALL the time! ...Then I catch them on the way up!']], null,
+    [['ringo', 'You bounced my rings off the floor!'], ['rumble', 'You bounced off the floor TOO! Twice!']], { ringo: 'enraged' });
+  P('rumble', 'duko',
+    [['duko', 'Two of us.'], ['rumble', 'Two of you, one of me, but I count as THREE. ONE, TWO, THREE!']], null,
+    [['duko', 'The Other says you hit after you hit.'], ['rumble', 'The Other gets it!']], null);
+  P('rumble', 'bragg',
+    [['bragg', 'I once shouted so loud I knocked a bird out of the sky!'], ['rumble', 'Show me! ...Go on! ...I\'ll WAIT!']], { bragg: 'rattled' },
+    [['bragg', 'I\'m the BIGGEST thing in this stadium!'], ['rumble', 'And I\'m the LOUDEST! Let\'s see who wins!']], { bragg: 'enraged' });
+  P('rumble', 'tempo',
+    [['tempo', 'Your timing is predictable to the millisecond.'], ['rumble', 'THANK YOU! Nobody ever compliments my timing!']], null,
+    [['tempo', 'Point four two seconds. You can\'t change it, can you.'], ['rumble', 'NOPE! And you still can\'t stop it!']], { tempo: 'rattled' });
+  P('rumble', 'giz',
+    [['giz', 'Ooh, a drummer! Every show needs one! Ba-dum-TSS!'], ['rumble', 'BA-DUM... TSS! Ha! I\'m late for that, too!']], null,
+    [['giz', 'Give us a drumroll for the finale, drummer!'], ['rumble', 'Drumroll\'s for ME, clown. Here it comes!']], { giz: 'focused' });
+  P('rumble', 'superior',
+    [['superior', 'A storm! Don\'t worry, citizens, I\'ll punch it!'], ['rumble', 'You can\'t PUNCH a SOUND!']], null,
+    [['superior', 'I break the sound barrier every morning, citizen.'], ['rumble', 'And I\'m the sound! ...It hurt, you know.']], { superior: 'focused' });
   SL.TalkData = { fighters: F, pairs };
 })();

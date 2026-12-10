@@ -564,6 +564,34 @@
       T(t, 0.7, { type: 'sine', f0, gain: 0.09 * v, verb: 0.5 });
       T(t, 0.25, { type: 'triangle', f0: f0 * 3, gain: 0.015 * v, verb: 0.4 });
     },
+    /** a blade going home in its sheath: one small, final click */
+    click(t, v) {
+      v = v || 1;
+      N(t, 0.025, { type: 'highpass', f0: 5000, gain: 0.4 * v });
+      T(t, 0.05, { type: 'square', f0: 2500, f1: 2300, gain: 0.05 * v, lp: 6000 });
+      T(t + 0.012, 0.09, { type: 'triangle', f0: 3700, gain: 0.05 * v, verb: 0.3 });
+    },
+    /** thunder rolling in from far away: no crack, just the low end */
+    rumble(t, v) {
+      v = v || 1;
+      N(t, 1.5, { type: 'lowpass', f0: 420, f1: 60, q: 0.4, gain: 0.7 * v, verb: 0.6, attack: 0.08 });
+      T(t, 1.2, { f0: 52, f1: 30, gain: 0.55 * v, attack: 0.06 });
+      for (let i = 0; i < 3; i++) N(t + 0.15 + i * 0.2 + Math.random() * 0.08, 0.3, { type: 'lowpass', f0: 300, gain: 0.25 * v, verb: 0.5 });
+    },
+    /** a big drum, n semitones up or down */
+    drum(t, v, n) {
+      v = v || 1;
+      const k = Math.pow(2, (n || 0) / 12);
+      T(t, 0.42, { f0: 150 * k, f1: 62 * k, gain: 0.85 * v, verb: 0.35 });
+      N(t, 0.07, { type: 'lowpass', f0: 1600, gain: 0.32 * v });
+    },
+    /** a stick cracked off the rim */
+    rim(t, v) {
+      v = v || 1;
+      N(t, 0.04, { type: 'highpass', f0: 2600, gain: 0.5 * v });
+      T(t, 0.06, { type: 'square', f0: 940, f1: 780, gain: 0.07 * v, lp: 4000 });
+      T(t, 0.12, { type: 'triangle', f0: 420, f1: 300, gain: 0.12 * v });
+    },
     chime(t) {
       [0, 4, 7, 12].forEach(function (n, i) { T(t + i * 0.08, 1.2, { type: 'sine', f0: 880 * Math.pow(2, n / 12), gain: 0.07, verb: 0.8 }); });
     },

@@ -533,8 +533,11 @@
       const w = st.width * s, ow = w + (st.outline === undefined ? 2.6 : st.outline) * s;
       // each part is stroked in ink first, slightly wider, then in colour: a thin outline that also
       // separates the front limbs from the body
+      // (style.rim: a coloured line just inside the ink outline, rimW wide)
+      const rw = st.rim ? (st.rimW || 2.4) * s : 0;
       const part = (path, c) => {
-        ctx.strokeStyle = INK; ctx.lineWidth = ow; path(); ctx.stroke();
+        if (rw) { ctx.strokeStyle = INK; ctx.lineWidth = ow + rw; path(); ctx.stroke(); }
+        ctx.strokeStyle = st.rim || INK; ctx.lineWidth = ow; path(); ctx.stroke();
         ctx.strokeStyle = c; ctx.lineWidth = w; path(); ctx.stroke();
       };
       ctx.globalAlpha = alpha;
@@ -562,7 +565,8 @@
         ctx.lineTo(J.kF.x, J.kF.y); ctx.lineTo(J.fF.x, J.fF.y);
       }, col);
       // head
-      ctx.fillStyle = INK;
+      if (rw) { ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(J.head.x, J.head.y, SK.head * s + (ow + rw - w) / 2, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = st.rim || INK;
       ctx.beginPath();
       ctx.arc(J.head.x, J.head.y, SK.head * s + (ow - w) / 2, 0, Math.PI * 2);
       ctx.fill();

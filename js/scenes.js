@@ -1,5 +1,5 @@
-/* Stick Legends — screens and game flow. The game is a spectator simulation:
-   the tournament draws eight fighters from SL.Roster and the CPUs fight it out. */
+/* Stick Legends — screens and game flow. Mostly a spectator simulation: the tournament draws eight
+   fighters from SL.Roster and the CPUs fight it out. PLAY puts you in the bracket as one of them. */
 (function () {
   'use strict';
   const SL = window.SL, U = SL.U, FX = SL.FX, Art = SL.Art, UI = SL.UI;
@@ -105,12 +105,12 @@
     ctx.restore();
   }
   /** a little red 'YOUR PICK' tab (the fighter you bet on) */
-  function betTag(ctx, x, y, t) {
+  function betTag(ctx, x, y, t, text) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(-0.06 + Math.sin(t * 5) * 0.02);
     UI.slant(ctx, -66, -18, 132, 32, 8, '#d9362b', INK, 2.5);
-    UI.title(ctx, 'YOUR PICK', 0, 8, 22, { color: '#fff', outer: false });
+    UI.title(ctx, text || 'YOUR PICK', 0, 8, 22, { color: '#fff', outer: false });
     ctx.restore();
   }
   function floorShadow(ctx, x, y, w) {
@@ -177,12 +177,14 @@
       this.left = new Showcase(pair[0], 2.5);
       this.right = new Showcase(pair[1] || pair[0], 2.5);
       const n = SL.Endings.all().length, total = r.filter((d) => d.ending).length;
+      const keys = SL.Play.hasKeyboard();
       this.menu = new UI.Menu([
         { label: 'START TOURNAMENT', sub: Math.min(r.length, SL.TOURNEY_SIZE || 8) + ' of ' + r.length + ' fighters · drawn at random', id: 'tour' },
+        { label: 'PLAY', sub: keys ? 'Pick a stickman and fight on the keyboard' : 'Needs a keyboard · computer only', id: 'play', disabled: !keys },
         { label: 'FIGHTERS', sub: 'Bios, abilities & ultimates' + (nLock ? ' · ' + nLock + ' locked' : ''), id: 'fighters' },
         { label: 'ENDINGS', sub: n + ' / ' + total + ' unlocked', id: 'gallery' },
         { label: 'SETTINGS', sub: 'Show or hide HUD icons & battle text', id: 'settings' },
-      ], { x: 640, y: 330, w: 400, h: 60, gap: 12, size: 30 });
+      ], { x: 640, y: 318, w: 400, h: 56, gap: 10, size: 30 });
       FX.reset();
       if (this.ready) Au().playMusic('menu');
     }
@@ -211,6 +213,7 @@
       const it = this.menu.update(dt);
       if (!it) return;
       if (it.id === 'tour') Flow.tournament();
+      else if (it.id === 'play') go(new PlaySelect());
       else if (it.id === 'fighters') go(new Fighters());
       else if (it.id === 'gallery') go(new Gallery());
       else if (it.id === 'settings') go(new Settings());
@@ -351,6 +354,7 @@
       ctx.fillStyle = INK;
       ctx.fillText(a.title.toUpperCase(), 44, 636);
       if (this.bet === a) betTag(ctx, 400, 548, t);
+      if (this.you === a) betTag(ctx, 400, 548, t, 'YOU');
       ctx.restore();
       ctx.save();
       ctx.translate(300 * (1 - kn), 0);
@@ -531,15 +535,24 @@
       Au().playMusic('menu');
       this.build();
     }
-    /** your pick just went out: say so instead of who went through */
+    /** your pick just went out: say so instead of who went through (play mode: how your own fight went) */
     betToast(m) {
+      const P = this.T.play;
+      if (P && m && (m.a === P.you || m.b === P.you)) return m.w === P.you ? { text: 'You win! On to the next round.', t: 0, col: '#2a9d4b' } : { text: 'You\'re out of the tournament!', t: 0, col: '#d9362b' };
       const b = this.T.bet;
       if (!b || !m || m.w === b || (m.a !== b && m.b !== b)) return null;
       return { text: b.name + ' is out! Your pledge falls.', t: 0, col: '#d9362b' };
     }
     /** how the bet went: still alive, out in some round, or the champion */
     betLine() {
-      const T = this.T, b = T.bet;
+      const T = this.T;
+      if (T.play) {
+        const y = T.play.you;
+        if (T.champion === y) return { text: 'CHAMPION!', col: '#2a9d4b', d: y, who: 'YOU' };
+        for (const round of T.rounds) for (const m of round) if (m.w && m.w !== y && (m.a === y || m.b === y)) return { text: 'OUT IN THE ' + T.roundName(m.r), col: '#d9362b', d: y, lost: true, who: 'YOU' };
+        return { text: 'STILL IN IT', col: INK, d: y, who: 'YOU' };
+      }
+      const b = T.bet;
       if (!b) return null;
       if (T.champion === b) return { text: 'YOUR PLEDGE WINS!', col: '#2a9d4b', d: b };
       for (const round of T.rounds) for (const m of round) if (m.w && m.w !== b && (m.a === b || m.b === b)) return { text: 'OUT IN THE ' + T.roundName(m.r), col: '#d9362b', d: b, lost: true };
@@ -549,9 +562,36 @@
       const T = this.T, m = T.current();
       this.m = m;
       let items;
+      const P = T.play;
+      if (P) {
+        const yours = m && (m.a === P.you || m.b === P.you);
+        const alive = !T.champion && !this.isOut();
+        if (!m) items = [{ label: 'CONTINUE', sub: '', id: 'champ' }];
+        else if (yours) items = [{ label: 'FIGHT!', sub: 'your match · ' + P.level, id: 'watch' }, { label: 'QUIT', sub: 'back to title', id: 'quit' }];
+        else items = [{ label: 'WATCH', sub: 'watch this match', id: 'watch' }, { label: 'SKIP', sub: 'simulate the result', id: 'sim' }, { label: alive ? 'TO MY FIGHT' : 'TO THE END', sub: alive ? 'skip to your next match' : 'skip the rest', id: 'skipall' }, { label: 'QUIT', sub: 'back to title', id: 'quit' }];
+        this.menu = new UI.Menu(items, { x: 640, y: 618, w: 250, h: 58, gap: 18, horizontal: true, size: 30 });
+        return;
+      }
       if (!m) items = [{ label: 'CONTINUE', sub: T.champion.ending ? 'to the champion\'s ending' : '', id: 'champ' }];
       else items = [{ label: 'WATCH', sub: 'watch this match', id: 'watch' }, { label: 'SKIP', sub: SL.Unlocks.clean(T) ? 'simulate · forfeits unlocks' : 'simulate the result', id: 'sim' }, { label: 'QUIT', sub: 'back to title', id: 'quit' }];
       this.menu = new UI.Menu(items, { x: 640, y: 618, w: 250, h: 58, gap: 18, horizontal: true, size: 30 });
+    }
+    /** play mode: you've been knocked out */
+    isOut() {
+      const T = this.T, y = T.play && T.play.you;
+      if (!y) return false;
+      for (const round of T.rounds) for (const m of round) if (m.w && m.w !== y && (m.a === y || m.b === y)) return true;
+      return false;
+    }
+    /** play mode: simulate everyone else's matches up to your next one (or to the end, once you're out) */
+    skipAll() {
+      const T = this.T, y = T.play.you;
+      let m;
+      while ((m = T.current()) && m.a !== y && m.b !== y) { T.simulate(m); this.last = m; }
+      this.toast = { text: T.current() ? 'Up next: your match!' : T.champion.name + ' wins the tournament!', t: 0, col: T.current() ? INK : T.champion.colors.main };
+      Au().play('clash');
+      this.build();
+      if (T.done()) Au().play('cheer');
     }
     update(dt) {
       this.t += dt;
@@ -564,6 +604,7 @@
       if (!it) return;
       if (it.id === 'quit') go(new Title());
       else if (it.id === 'watch') Flow.tourMatch(T, this.m);
+      else if (it.id === 'skipall') this.skipAll();
       else if (it.id === 'sim') {
         const m = this.m;
         T.simulate(m);
@@ -579,8 +620,14 @@
       Scenes.bg(ctx, t);
       header(ctx, 'TOURNAMENT OF LEGENDS', T.entrants + ' fighters entered');
       T.draw(ctx, t, this.m);
-      // a match was skipped: the run can't earn unlocks any more
-      if (!SL.Unlocks.clean(T)) {
+      // play mode: nothing to earn (yet)
+      if (T.play) {
+        ctx.font = '700 14px ' + UI.FONT2;
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#8e897f';
+        ctx.fillText('PLAY MODE · ' + T.play.level.toUpperCase() + ' CPUs · NO UNLOCKS OR ENDINGS YET', 1250, 77);
+      } else if (!SL.Unlocks.clean(T)) {
+        // a match was skipped: the run can't earn unlocks any more
         SL.drawCancel(ctx, 1240, 72, 13);
         ctx.font = '700 14px ' + UI.FONT2;
         ctx.textAlign = 'right';
@@ -598,7 +645,7 @@
         ctx.textAlign = 'left';
         ctx.font = '700 12px ' + UI.FONT2;
         ctx.fillStyle = '#8e897f';
-        ctx.fillText('YOUR PLEDGE: ' + bl.d.name, x + 52, y + 18);
+        ctx.fillText((bl.who ? bl.who + ': ' : 'YOUR PLEDGE: ') + bl.d.name, x + 52, y + 18);
         ctx.font = 'italic 19px ' + UI.FONT;
         ctx.fillStyle = bl.col;
         ctx.fillText(bl.text, x + 52, y + 37);
@@ -1039,6 +1086,228 @@
   Scenes.Fighters = Fighters;
 
   // =====================================================================
+  // PLAY: pick a stickman (and how hard the CPUs are), then fight your way through a bracket
+  // =====================================================================
+  const PKEY = 'sl_play';
+  function playPrefs() { try { return JSON.parse(localStorage.getItem(PKEY)) || {}; } catch (e) { return {}; } }
+  function savePlayPrefs(o) { try { localStorage.setItem(PKEY, JSON.stringify(o)); } catch (e) { /* private mode */ } }
+  const LEVEL_NAMES = { easy: 'EASY', normal: 'NORMAL', hard: 'HARD' };
+  const LEVEL_SUB = { easy: 'slow to react, rarely guards', normal: 'a fair fight', hard: 'reads you and punishes' };
+
+  class PlaySelect {
+    constructor() {
+      this.t = 0;
+      this.list = SL.Unlocks.available();
+      const P = playPrefs();
+      const last = this.list.findIndex((d) => d.id === P.id);
+      this.sel = last >= 0 ? last : 0;   // index into list; list.length = the RANDOM tile
+      this.level = SL.Play.LEVELS.indexOf(P.level) >= 0 ? P.level : 'normal';
+      this.keys = SL.Play.hasKeyboard();
+      this.cols = 9;
+      this.fightRect = { x: 1000, y: 628, w: 240, h: 58 };
+      this.show = null;
+      this.pick();
+      FX.reset();
+      Au().playMusic('menu');
+    }
+    get n() { return this.list.length + 1; }
+    rect(i) {
+      const w = 88, h = 92, g = 6, c = i % this.cols, r = Math.floor(i / this.cols);
+      return { x: 40 + c * (w + g), y: 124 + r * (h + g), w, h };
+    }
+    levelRect(k) { return { x: 160 + k * 128, y: 536, w: 120, h: 44 }; }
+    def() { return this.sel < this.list.length ? this.list[this.sel] : null; }
+    pick() {
+      const d = this.def();
+      this.show = d ? new Showcase(d, 2.2) : null;
+    }
+    move(d) {
+      const n = this.n, c = this.cols;
+      let i = this.sel;
+      if (d === 'l') i = (i + n - 1) % n;
+      else if (d === 'r') i = (i + 1) % n;
+      else if (d === 'u') i = i - c >= 0 ? i - c : i;
+      else if (d === 'd') i = i + c < n ? i + c : Math.min(n - 1, i);
+      if (i !== this.sel) { this.sel = i; this.pick(); Au().play('ui', 0.5); }
+    }
+    start() {
+      if (!this.keys) { Au().play('back'); return; }
+      let d = this.def();
+      if (!d) d = U.pick(this.list);
+      savePlayPrefs({ id: this.sel < this.list.length ? d.id : null, level: this.level });
+      Au().play('select');
+      Au().play('clash');
+      Flow.play(d, this.level);
+    }
+    update(dt) {
+      this.t += dt;
+      const I = In();
+      UI.muteClick();
+      if (this.show) this.show.update(dt, 1080, 470, -1, null);
+      FX.update(dt);
+      if (backPressed(this.backRect)) { Au().play('back'); go(new Title()); return; }
+      if (I.hit('mLeft')) this.move('l');
+      if (I.hit('mRight')) this.move('r');
+      if (I.hit('mUp')) this.move('u');
+      if (I.hit('mDown')) this.move('d');
+      if (I.keyPressed('Tab')) { const L = SL.Play.LEVELS; this.level = L[(L.indexOf(this.level) + 1) % L.length]; Au().play('ui'); }
+      if (I.mouse.moved) {
+        for (let i = 0; i < this.n; i++) if (UI.inRect(I.mouse.x, I.mouse.y, this.rect(i)) && i !== this.sel) { this.sel = i; this.pick(); Au().play('ui', 0.5); }
+      }
+      if (I.mouse.clicked) {
+        for (let i = 0; i < this.n; i++) if (UI.inRect(I.mouse.x, I.mouse.y, this.rect(i))) { I.mouse.clicked = false; if (i !== this.sel) { this.sel = i; this.pick(); Au().play('ui'); } else this.start(); return; }
+        SL.Play.LEVELS.forEach((lv, k) => { if (UI.inRect(I.mouse.x, I.mouse.y, this.levelRect(k))) { I.mouse.clicked = false; this.level = lv; Au().play('ui'); } });
+        if (UI.inRect(I.mouse.x, I.mouse.y, this.fightRect)) { I.mouse.clicked = false; this.start(); return; }
+      }
+      if (this.t > 0.2 && I.hit('confirm')) this.start();
+    }
+    draw(ctx) {
+      const t = this.t, d = this.def();
+      Scenes.bg(ctx, t, d ? { c0: d.colors.main, c1: d.colors.main } : {});
+      header(ctx, 'PICK YOUR FIGHTER', 'you fight your way through a tournament · no unlocks or endings in play mode yet');
+      // the grid
+      for (let i = 0; i < this.n; i++) {
+        const r = this.rect(i), on = i === this.sel, f = this.list[i];
+        const lift = on ? -4 : 0;
+        UI.slant(ctx, r.x, r.y + lift, r.w, r.h, 8, on ? INK : '#fff', on ? INK : '#a9a39a', on ? 3 : 2);
+        if (f) {
+          ctx.fillStyle = f.colors.main;
+          ctx.fillRect(r.x + 10, r.y + lift + 6, r.w - 20, 4);
+          UI.portrait(ctx, f, r.x + r.w / 2, r.y + lift + 40, 25, t, false);
+          ctx.font = 'italic ' + (f.name.length > 7 ? 14 : 17) + 'px ' + UI.FONT;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = on ? '#fff' : INK;
+          ctx.fillText(f.name, r.x + r.w / 2, r.y + lift + 84);
+        } else {
+          UI.title(ctx, '?', r.x + r.w / 2, r.y + lift + 58, 48, { color: on ? '#fff' : INK, outer: false });
+          ctx.font = 'italic 15px ' + UI.FONT;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = on ? '#fff' : INK;
+          ctx.fillText('RANDOM', r.x + r.w / 2, r.y + lift + 84);
+        }
+      }
+      // the one you're on
+      const px = 1080;
+      if (d) {
+        ctx.font = '900 220px ' + UI.JP;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(28,27,31,0.07)';
+        ctx.fillText(d.kanji, px, 380);
+        floorShadow(ctx, px, 472, 70);
+        this.show.draw(ctx);
+        UI.title(ctx, d.name, px, 162, 56, { color: inkCol(d) });
+        ctx.font = '700 16px ' + UI.FONT2;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = INK;
+        ctx.fillText(String(d.title).toUpperCase() + '  ·  ' + String(d.element).toUpperCase(), px, 188);
+      } else {
+        UI.title(ctx, '? ? ?', px, 330, 90);
+        ctx.font = '700 16px ' + UI.FONT2;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = INK;
+        ctx.fillText('a random fighter', px, 372);
+      }
+      FX.draw(ctx, 0);
+      FX.draw(ctx, 1);
+      // how hard the CPUs fight
+      ctx.font = '700 15px ' + UI.FONT2;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#77726a';
+      ctx.fillText('CPU', 40, 552);
+      ctx.fillText('[TAB]', 40, 572);
+      SL.Play.LEVELS.forEach((lv, k) => {
+        const r = this.levelRect(k), on = lv === this.level;
+        UI.slant(ctx, r.x, r.y, r.w, r.h, 9, on ? INK : '#fff', INK, on ? 3 : 2);
+        ctx.font = 'italic 24px ' + UI.FONT;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = on ? '#fff' : INK;
+        ctx.fillText(LEVEL_NAMES[lv], r.x + r.w / 2, r.y + 31);
+      });
+      ctx.font = '600 14px ' + UI.FONT2;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#77726a';
+      ctx.fillText(LEVEL_SUB[this.level], 556, 563);
+      // the keys, in short (the full card is on the pause screen)
+      const L = SL.Play.LABEL;
+      const lines = [
+        'A D / ← →  move   ·   W / ↑ / SPACE  jump   ·   S / ↓  guard   ·   ' + L.attack + ' / Z  attack   ·   ' + L.dash + ' / X / SHIFT  dash',
+        L.ab.join(' ') + '  or  1–5  abilities   ·   ' + L.ult + ' / C  ultimate   ·   ESC  pause (with the full list of keys)',
+      ];
+      ctx.font = '700 15px ' + UI.FONT2;
+      ctx.fillStyle = INK;
+      lines.forEach((ln, i) => ctx.fillText(ln, 40, 620 + i * 24));
+      // go
+      const fr = this.fightRect, pulse = 1 + 0.04 * Math.sin(t * 6);
+      ctx.save();
+      ctx.translate(fr.x + fr.w / 2, fr.y + fr.h / 2);
+      ctx.scale(pulse, pulse);
+      UI.slant(ctx, -fr.w / 2 + 5, -fr.h / 2 + 5, fr.w, fr.h, 14, d ? d.colors.main : '#d9362b');
+      UI.slant(ctx, -fr.w / 2, -fr.h / 2, fr.w, fr.h, 14, this.keys ? INK : '#b9b4ab', INK, 3);
+      UI.title(ctx, this.keys ? 'FIGHT!' : 'NO KEYBOARD', 0, 12, this.keys ? 40 : 28, { color: '#fff', outer: false });
+      ctx.restore();
+      if (!this.keys) {
+        ctx.font = '700 14px ' + UI.FONT2;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#d9362b';
+        ctx.fillText('play mode is for computers: it needs a keyboard', fr.x + fr.w / 2, fr.y - 12);
+      }
+      this.backRect = backHint(ctx);
+      UI.drawMute(ctx);
+    }
+  }
+  Scenes.PlaySelect = PlaySelect;
+
+  /** a play-mode tournament is over: who won it (no ending, nothing unlocked) */
+  class PlayResult {
+    constructor(T) {
+      this.T = T; this.t = 0;
+      this.you = T.play.you;
+      this.won = T.champion === this.you;
+      this.sc = new Showcase(T.champion, 3.2);
+      FX.reset();
+      Au().playMusic(this.won ? 'victory' : 'menu');
+      if (this.won) { Au().play('cheer'); SL.Cine && SL.Cine.confetti && SL.Cine.confetti(100, 1180, -20, 80); }
+    }
+    update(dt) {
+      this.t += dt;
+      UI.muteClick();
+      const d = this.T.champion;
+      this.sc.update(dt, 900, 620, -1, (d.K && d.K.victory) || SL.POSES.castUp);
+      FX.update(dt);
+      const I = In();
+      if (this.t > 1 && (I.hit('confirm') || I.click() || I.hit('back'))) { Au().play('select'); go(new Title()); }
+    }
+    draw(ctx) {
+      const t = this.t, d = this.T.champion;
+      Scenes.bg(ctx, t, { c0: d.colors.main, c1: d.colors.main });
+      floorShadow(ctx, 900, 622, 110);
+      this.sc.draw(ctx);
+      FX.draw(ctx, 0);
+      FX.draw(ctx, 1);
+      const k = U.ease.outBack(Math.min(1, t / 0.6));
+      ctx.save();
+      ctx.translate(380, 250);
+      ctx.scale(k, k);
+      UI.title(ctx, this.won ? 'CHAMPION!' : d.name + ' WINS IT', 0, 0, this.won ? 96 : 64, { color: this.won ? d.colors.main : INK });
+      ctx.restore();
+      ctx.font = '700 20px ' + UI.FONT2;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = INK;
+      ctx.fillText(this.won ? 'You won the whole tournament as ' + d.name + '.' : 'You played as ' + this.you.name + '.', 380, 320);
+      ctx.font = '600 16px ' + UI.FONT2;
+      ctx.fillStyle = '#77726a';
+      ctx.fillText('Play mode doesn\'t unlock fighters or endings yet. Rewards are coming soon.', 380, 352);
+      if (t > 1) {
+        ctx.globalAlpha = 0.6 + 0.4 * Math.sin(t * 4);
+        UI.title(ctx, SL.Input.touchMode ? 'TAP TO CONTINUE' : 'PRESS ENTER', 380, 470, 40);
+        ctx.globalAlpha = 1;
+      }
+      UI.drawMute(ctx);
+    }
+  }
+  Scenes.PlayResult = PlayResult;
+
+  // =====================================================================
   // FLOW: how the scenes chain together
   // =====================================================================
   const Flow = (SL.Flow = {
@@ -1047,7 +1316,32 @@
       const T = new SL.Tournament();
       go(new Bet(T, () => go(new Bracket(T))));
     },
+    /** PLAY: you're one of the eight. Nothing in a play-mode tournament unlocks anything (yet), endings included */
+    play(def, level) {
+      const T = new SL.Tournament({ you: def });
+      T.play = { you: def, level: level || 'normal' };
+      SL.Unlocks.taint(T);
+      go(new Bracket(T));
+    },
+    /** your own match in a play-mode tournament: you're always on the left */
+    playMatch(T, m) {
+      const you = T.play.you, foe = m.a === you ? m.b : m.a;
+      const label = T.roundName(m.r), arena = T.arenaFor(m), lvl = T.play.level;
+      const vs = new Versus(you, foe, label, arena, () => go(new Battle({
+        a: you, b: foe, arena, label, mode: 'tournament', tour: T, player: 0,
+        levels: [lvl, lvl],
+        onEnd(r) {
+          if (r.action === 'menu') go(new Title());
+          else if (r.action === 'retry') Flow.playMatch(T, m);
+          else if (r.action === 'skip') { T.simulate(m); go(new Bracket(T, m)); }
+          else { T.record(m, r.winner, { hp: r.match ? Math.round(r.match.winner.hp) : 0 }); go(new Bracket(T, m)); }
+        },
+      })));
+      vs.you = you;
+      go(vs);
+    },
     tourMatch(T, m) {
+      if (T.play && (m.a === T.play.you || m.b === T.play.you)) { Flow.playMatch(T, m); return; }
       const label = T.roundName(m.r), arena = T.arenaFor(m);
       const vs = new Versus(m.a, m.b, label, arena, () => go(new Battle({
         a: m.a, b: m.b, arena, label, mode: 'tournament', tour: T,
@@ -1069,6 +1363,7 @@
       go(vs);
     },
     champion(T) {
+      if (T.play) { go(new PlayResult(T)); return; }
       const c = T.champion;
       // whatever this tournament unlocked is revealed after the champion's ending
       const got = SL.Unlocks.finish(T);

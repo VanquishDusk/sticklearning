@@ -3,7 +3,7 @@
   'use strict';
   const SL = window.SL;
 
-  // Action -> keys. The game is spectator-only, so these are just for menus and watching.
+  // Action -> keys for the menus and for watching. A fighter you play has its own keys (js/player.js).
   const MAP = {
     confirm: ['Enter', 'Space', 'NumpadEnter'],
     back: ['Escape', 'Backspace'],
@@ -19,6 +19,8 @@
     MAP,
     down: Object.create(null),
     pressed: Object.create(null),
+    /** every key press, in order, with when it happened (see js/player.js) */
+    q: [],
     mouse: { x: 0, y: 0, down: false, clicked: false, moved: false },
     touchMode: false,
     anyKey: false,
@@ -28,7 +30,12 @@
       const block = { Space: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, Tab: 1 };
       window.addEventListener('keydown', function (e) {
         if (block[e.code]) e.preventDefault();
-        if (!self.down[e.code]) self.pressed[e.code] = true;
+        if (!self.down[e.code]) {
+          self.pressed[e.code] = true;
+          // a played fighter reads its presses from here, so one made during hit-stop isn't lost
+          self.q.push({ code: e.code, t: performance.now() });
+          if (self.q.length > 24) self.q.shift();
+        }
         self.down[e.code] = true;
         self.anyKey = true;
         self.touchMode = false;

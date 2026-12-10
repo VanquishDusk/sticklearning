@@ -10,9 +10,12 @@
   SL.TOURNEY_SIZE = SL.TOURNEY_SIZE || 8;
 
   class Tournament {
-    constructor() {
+    constructor(opts) {
       // eight fighters per tournament, drawn at random from everyone who has been unlocked
-      const roster = U.shuffle(SL.Unlocks.available()).slice(0, SL.TOURNEY_SIZE);
+      // (play mode: the fighter you play is always one of them)
+      const you = opts && opts.you;
+      let roster = U.shuffle(SL.Unlocks.available().filter((d) => d !== you)).slice(0, SL.TOURNEY_SIZE - (you ? 1 : 0));
+      if (you) roster = U.shuffle(roster.concat([you]));
       let size = 2;
       while (size < roster.length) size *= 2;
       const pairs = size / 2, fights = roster.length - pairs; // first-round matches that are real fights
@@ -139,6 +142,12 @@
       ctx.fillStyle = state === 'win' ? d.colors.main : INK;
       ctx.fillText(d.name, L + 56, y + 7);
       ctx.globalAlpha = 1;
+      // the fighter you play wears a red YOU tag
+      if (this.play && d === this.play.you) {
+        const cx = L + w - 26;
+        UI.slant(ctx, cx - 22, y - 11, 44, 22, 5, '#d9362b', INK, 2);
+        ctx.font = 'italic 14px ' + UI.FONT; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('YOU', cx, y + 5);
+      }
       // the fighter you bet on wears a little red chip
       if (this.bet && d === this.bet) {
         const cx = L + w - 20;

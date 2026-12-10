@@ -166,14 +166,27 @@
   /** a move of his has landed: sink out of it into the floor and come up behind them into another one */
   function sinkCancel(f, m) {
     const d = f.d;
-    if (!d.landed || d.chained || d.aiTried || f.abI === SINK || f.abI === HOME) return false;
+    if (!d.landed || d.chained || f.abI === SINK || f.abI === HOME) return false;
     if (f.st < (f.ab.chainAt || 0.1)) return false;
     const S = shadeOf(f);
-    if (S.n < 1 || !(f.ctrl instanceof SL.AIController)) return false;
-    d.aiTried = true;
-    if (Math.random() > f.ctrl.L.combo * 1.1) return false;
-    const next = nextMove(f);
-    if (next < 0) return false;
+    if (S.n < 1) return false;
+    let next;
+    if (f.ctrl instanceof SL.AIController) {
+      if (d.aiTried) return false;
+      d.aiTried = true;
+      if (Math.random() > f.ctrl.L.combo * 1.1) return false;
+      next = nextMove(f);
+      if (next < 0) return false;
+    } else {
+      // played by hand: press a move's key once this one lands to sink into it (Shadow Sink's own key: come up with the rising cut)
+      const b = f.buf;
+      if (!b || b.a !== 'ab') return false;
+      const o = f.opp, i = b.i;
+      if (i === SINK) next = -1;
+      else if (i !== HOME && i !== f.abI && f.cds[i] <= 0 && (i !== ICE || o.onGround)) next = i;
+      else return false;
+      f.buf = null;
+    }
     d.chained = true;
     S.n--;
     if (f.ab.cancel) f.ab.cancel(f, m);

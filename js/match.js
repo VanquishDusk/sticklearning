@@ -25,10 +25,25 @@
 
   SL.TimeSphere = TimeSphere;
 
+  /** a little key cap with a label on it, centred on x */
+  function keyCap(ctx, label, x, y) {
+    ctx.font = '700 12px ' + UI.FONT2;
+    const w = Math.max(16, ctx.measureText(label).width + 8);
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(x - w / 2, y - 9, w, 15);
+    ctx.strokeRect(x - w / 2, y - 9, w, 15);
+    ctx.fillStyle = INK;
+    ctx.textAlign = 'center';
+    ctx.fillText(label, x, y + 3);
+  }
+  SL.keyCap = keyCap;
+
   class Match {
     /**
-     * o: { a: def, b: def, arena: id, levels: [lvl,lvl], label, mode, onEnd(res) }
-     * Every fight is CPU vs CPU: the game is a spectator simulation.
+     * o: { a: def, b: def, arena: id, levels: [lvl,lvl], label, mode, onEnd(res), player? }
+     * Fights are CPU vs CPU, unless o.player (0 or 1) names a side you play yourself on the keyboard.
      */
     constructor(o) {
       this.o = o;
@@ -49,8 +64,10 @@
       this.fighters[1].x = W / 2 + 340;
       this.fighters[0].facing = 1;
       this.fighters[1].facing = -1;
+      /** the fighter you're playing (null: you're watching) */
+      this.player = o.player === 0 || o.player === 1 ? this.fighters[o.player] : null;
       this.fighters.forEach((f, i) => {
-        f.ctrl = new SL.AIController(f, (o.levels && o.levels[i]) || 'showcase');
+        f.ctrl = f === this.player ? new SL.PlayerController(f) : new SL.AIController(f, (o.levels && o.levels[i]) || 'showcase');
         f.pup.place(f.x, f.y, f.facing, true);
         f.pup.update(1 / 60);
       });
@@ -602,11 +619,13 @@
       this.updateUnlocks(dt);
       if (this.paused) { this.pausedT += Math.min(dt, 0.25); this.updatePause(dt); return; }
       const pauseTap = I.mouse.clicked && Math.hypot(I.mouse.x - 640, I.mouse.y - 134) < 26;
-      if ((I.hit('pause') || pauseTap) && this.phase !== 'intro') {
+      if ((this.pauseKey() || pauseTap) && this.phase !== 'intro') {
         I.mouse.clicked = false;
         this.paused = true;
-        const pm = [{ label: 'RESUME', id: 'resume' }, { label: 'SKIP MATCH', id: 'skip', sub: 'decide the result instantly' }, { label: 'QUIT TO TITLE', id: 'quit' }];
-        this.pauseMenu = new UI.Menu(pm, { x: 640, y: 330, w: 360 });
+        const pm = this.player
+          ? [{ label: 'RESUME', id: 'resume' }, { label: 'RESTART MATCH', id: 'restart', sub: 'start this fight again' }, { label: 'QUIT TO TITLE', id: 'quit' }]
+          : [{ label: 'RESUME', id: 'resume' }, { label: 'SKIP MATCH', id: 'skip', sub: 'decide the result instantly' }, { label: 'QUIT TO TITLE', id: 'quit' }];
+        this.pauseMenu = new UI.Menu(pm, { x: 640, y: this.player ? 220 : 330, w: 360 });
         Au().play('back');
         return;
       }
@@ -684,6 +703,7 @@
     }
 
     updateFight(dt) {
+      this.fightT = (this.fightT || 0) + dt;
       const TS = this.timeStop;
       if (!TS) this.timer -= dt * (this.timerRate || 1);
       if (this.timer <= 0) { this.timer = 0; this.timeUp(); }
@@ -736,8 +756,11 @@
       this.phase = 'result';
       this.rt = 0;
       this.anns.length = 0; // the result panel replaces the "X WINS!" banner
-      const items = [{ label: 'CONTINUE', id: 'continue' }, { label: 'QUIT TO TITLE', id: 'menu' }];
-      this.resultMenu = new UI.Menu(items, { x: 990, y: 490, w: 360, h: 52, accent: [this.winner.def.colors.main, this.winner.def.colors.dark] });
+      const lost = this.player && this.winner !== this.player;
+      const items = lost
+        ? [{ label: 'TRY AGAIN', id: 'retry' }, { label: 'CONTINUE', id: 'continue', sub: 'you\'re out: watch the rest' }, { label: 'QUIT TO TITLE', id: 'menu' }]
+        : [{ label: 'CONTINUE', id: 'continue' }, { label: 'QUIT TO TITLE', id: 'menu' }];
+      this.resultMenu = new UI.Menu(items, { x: 990, y: lost ? 470 : 490, w: 360, h: 52, accent: [this.winner.def.colors.main, this.winner.def.colors.dark] });
     }
     updateResult(dt) {
       this.rt += dt;
@@ -789,13 +812,20 @@
       UI.title(ctx, d.name + ' UNLOCKED', 0, 46, 36, { color: d.colors.main });
       ctx.restore();
     }
+    /** the pause key: Esc or P while watching; only Esc while you're playing (P is an ability) */
+    pauseKey() {
+      const I = SL.Input;
+      if (!this.player) return I.hit('pause');
+      return I.keyPressed('Escape');
+    }
     updatePause(dt) {
       const I = SL.Input;
-      if (I.hit('pause') || I.hit('back')) { this.paused = false; return; }
+      if (this.pauseKey() || (!this.player && I.hit('back'))) { this.paused = false; return; }
       const it = this.pauseMenu.update(dt);
       if (!it) return;
       if (it.id === 'resume') this.paused = false;
       else if (it.id === 'skip') this.finish('skip');
+      else if (it.id === 'restart') this.finish('retry');
       else if (it.id === 'quit') this.finish('menu');
     }
 
@@ -927,6 +957,7 @@
       if (this.cut) this.drawCutIn(ctx);
       if (this.phase !== 'result' && !this.cut && !finale) { this.cam.screen(ctx); this.talk.draw(ctx); }
       this.drawAnns(ctx);
+      if (!this.paused) this.drawKeysHint(ctx);
       if ((this.phase === 'fight' || this.phase === 'ult') && !this.paused) this.drawPauseBtn(ctx);
       if (this.phase === 'result') this.drawResult(ctx);
       if (this.paused) this.drawPause(ctx);
@@ -1167,7 +1198,22 @@
         ctx.scale(pulse, pulse);
         UI.slant(ctx, -s / 2, -s / 2, s, s, 6, null, INK, ready ? 3 : 2);
         ctx.restore();
+        // your fighter: which key fires it
+        if (f === this.player) keyCap(ctx, ult ? SL.Play.LABEL.ult : SL.Play.LABEL.ab[i] + ' ' + SL.Play.LABEL.abAlt[i], x + s / 2, yy - 9);
       }
+    }
+    /** while you play: the main keys along the bottom for the first few seconds of a fight, then on the pause screen */
+    drawKeysHint(ctx) {
+      const P = this.player;
+      if (!P || this.phase !== 'fight') return;
+      const k = this.fightT || 0, a = k < 0.4 ? k / 0.4 : k > 7 ? Math.max(0, 1 - (k - 7) / 0.8) : 1;
+      if (a <= 0) return;
+      const L = SL.Play.LABEL;
+      ctx.save();
+      ctx.globalAlpha = a;
+      UI.slant(ctx, 360, 600, 560, 36, 10, 'rgba(255,255,255,0.92)', INK, 2);
+      Art.text(ctx, 'A D move  ·  W jump  ·  S guard  ·  ' + L.attack + ' attack  ·  ' + L.dash + ' dash  ·  ' + L.ab.join(' ') + ' moves  ·  ' + L.ult + ' ultimate', 640, 624, { size: 15, font: UI.FONT2, weight: '700', color: INK });
+      ctx.restore();
     }
 
     drawCallouts(ctx) {
@@ -1318,7 +1364,8 @@
       ctx.closePath();
       ctx.fill();
       const x = 990 + (1 - k) * 200;
-      Art.text(ctx, 'WINNER', x, 120, { size: 34, font: UI.FONT2, weight: '700', color: '#8e897f' });
+      const pl = this.player;
+      Art.text(ctx, pl ? (w === pl ? 'YOU WIN!' : 'YOU LOSE') : 'WINNER', x, 120, { size: 34, font: UI.FONT2, weight: '700', color: pl && w !== pl ? '#d9362b' : '#8e897f' });
       UI.title(ctx, w.def.name, x, 210, 92, { color: w.def.colors.main });
       Art.text(ctx, w.def.title, x, 250, { size: 24, font: UI.FONT2, weight: '700', color: INK });
       const stats = [
@@ -1346,6 +1393,12 @@
     drawPause(ctx) {
       ctx.fillStyle = 'rgba(246,242,234,0.88)';
       ctx.fillRect(0, 0, 1280, 720);
+      if (this.player) {
+        UI.title(ctx, 'PAUSED', 640, 160, 90);
+        this.pauseMenu.draw(ctx);
+        SL.Play.drawControls(ctx, 640, 440, this.player.def);
+        return;
+      }
       UI.title(ctx, 'PAUSED', 640, 250, 100);
       this.pauseMenu.draw(ctx);
     }

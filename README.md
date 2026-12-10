@@ -1,6 +1,6 @@
 # Stick Legends: Tournament of Elements
 
-A 2D stickman tournament **simulation** that runs in the browser. You don't play: you watch. Eight fighters are drawn at random from the roster into an automatically drawn bracket, the CPU stickmen fight it out with their elemental powers, and the champion gets an animated ending showing what happens to them afterwards.
+A 2D stickman tournament **simulation** that runs in the browser. Mostly you watch (or, on a computer, pick a stickman and fight in **PLAY** mode yourself; see below). Eight fighters are drawn at random from the roster into an automatically drawn bracket, the CPU stickmen fight it out with their elemental powers, and the champion gets an animated ending showing what happens to them afterwards.
 
 It's drawn in a minimalist, old-school flash-stickman style: flat-coloured stick figures with round heads and a thin black outline, fighting on an empty paper plane with a single black line for the ground, with flat comic-style effects.
 
@@ -324,6 +324,32 @@ The Grand Final finale is shown in letterbox and ends on a big **終 FINAL BLOW*
 - **Settings** has five toggles (saved in the browser): hide the **ability icons and cooldowns** under the health bars, the **move names** that pop up over fighters' heads, the **CLASH!** text, turn **fight dialogue** off, and turn **stage terrain** off (see below).
 - **Fighters** shows how the tournament works plus each stickman's bio, abilities and ultimate.
 
+### Play mode (computer only)
+
+**PLAY** on the title screen lets you fight as a stickman yourself, on the keyboard. It's switched off on phones and tablets.
+
+1. Pick any fighter you've unlocked (or **RANDOM**) and how good the CPUs are: **EASY**, **NORMAL** or **HARD** (Tab cycles it). The pick is remembered.
+2. You're dropped into a normal 8-fighter tournament as one of the eight. The bracket tags you with a red **YOU** chip and the corner pill tracks how you're doing.
+3. In your own matches you're always on the left. Everyone else's matches can be watched, skipped, or skipped in one go with **TO MY FIGHT** (or **TO THE END** once you're out).
+4. Lose and you can **TRY AGAIN**, carry on as a spectator, or quit. Esc pauses, and the pause menu has **RESTART MATCH** and the full list of keys for your fighter.
+
+Nobody gets new moves: you press the same buttons the CPU brain presses, so every fighter has exactly the kit they have when you watch them.
+
+| Key | What it does |
+|---|---|
+| A / D or ← / → | move (you always face the foe) |
+| W, ↑ or Space | jump (again in the air for a double jump). Valkyan flies: hold W to climb higher |
+| S or ↓ (hold) | guard. S + jump drops through a platform |
+| J or Z | basic attack (keep pressing for the full combo) |
+| K, X or Shift | dash |
+| Y U I O P or 1 to 5 | the fighter's five abilities, in the order the Fighters page lists them |
+| L or C | ultimate (once you're at 50% health or lower) |
+| Esc | pause |
+
+Move chains that the CPU uses work by hand too: for example press Giz's or Nyx's next ability key while the current one lands.
+
+**No rewards yet.** Play mode doesn't unlock fighters or endings, doesn't play the champion's ending and doesn't count towards stats. Rewards for it are coming later.
+
 ### Unlockable fighters
 
 Some fighters start **locked**. They aren't drawn into tournaments, and on the Fighters page they appear as an ink silhouette (a **? ? ?** tab) with a hint for how to earn them: things like *X wins a tournament*, *X beats Y*, or *X and Y meet in the Grand Final*. Fighters unlock **as soon as you earn them**: the ones earned by something that happens mid-fight (Somni, Zephra) unlock the instant it happens, with a **NEW CHALLENGER!** banner on screen; the ones earned by how a match ends unlock when that match ends; and the ones earned over whole tournaments unlock when the tournament ends. Each one gets a full **NEW CHALLENGER!** reveal straight after the match (or after the champion's ending). From then on they enter tournaments like everyone else (the unlock is saved in the browser).
@@ -428,6 +454,7 @@ js/terrain.js         stage terrain (a Settings toggle): platforms, breakable pr
 js/fighter.js         fighter physics, states, hit reactions, statuses, projectiles
 js/attackfx.js        basic-attack effects: element shedding off swings, impacts, finisher glint, guard sparks
 js/ai.js              CPU brain that fights every match
+js/player.js          play mode: keyboard controls for the fighter you play, and the controls card
 js/match.js           a single fight: hit-stop, impact frames, ultimate cinematics, kill animations, camera, HUD
 js/kills.js           every fighter's kill animation and Grand Final finale
 js/talk.js            fight dialogue: speech bubbles, when the fighters talk, and moods
@@ -437,7 +464,7 @@ js/cutscene.js        ending player + cinematic drawing helpers
 js/endings/           one ending per stickman
 js/tournament.js      auto-built bracket (byes, simulation) and drawing
 js/unlocks.js         unlockable fighters: conditions, per-tournament tracking (skips forfeit), bets, saved unlocks and stats
-js/scenes.js          title, pledge screen, bracket, VS splash, endings gallery, fighters page, game flow
+js/scenes.js          title, pledge screen, play-mode fighter select, bracket, VS splash, endings gallery, fighters page, game flow
 js/main.js            boot, scaling, fixed-step loop
 ```
 

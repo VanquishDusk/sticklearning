@@ -536,7 +536,7 @@
   const ultimate = {
     name: 'Checkmate',
     kanji: '詰み',
-    desc: 'The whole stage becomes her board. A full set of pieces is set down round the foe, every one of them attacking the same square. Then they all take it, one after another, and she walks up and tips the foe over with one finger, like a king that\'s lost. Once per match.',
+    desc: 'The stage becomes her board. A full set of pieces surrounds the foe and takes their square one after another, then she tips the foe over with one finger, like a lost king. Once per match.',
     icon: ICONS.ult,
     start(c, m) {
       const f = c.f, o = c.o, B = boardOf(f);

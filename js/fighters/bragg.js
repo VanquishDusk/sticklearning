@@ -22,7 +22,7 @@
   const TAU = Math.PI * 2;
   const INK = SL.INK;
   /** balance: a flat damage multiplier on everything the kit does (tuned against the whole roster) */
-  const KIT = 2.4;
+  const KIT = 2.62;
   const CYAN = '#19a9c8', CYAN_B = '#12849e', CYAN_L = '#c9f0f8', CYAN_D = '#0b4f60', CYAN_RGB = '25,169,200';
   const GOLD = '#f2c14e', GOLD_D = '#a8791c', GOLD_RGB = '242,193,78';
   const HAIR = '#e8b13c', HAIR_D = '#b5841f';

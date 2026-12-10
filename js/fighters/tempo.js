@@ -24,13 +24,13 @@
   const TAU = Math.PI * 2;
   const INK = SL.INK;
   /** balance: a flat damage multiplier on everything the kit does (tuned against the whole roster) */
-  const KIT = 0.68;
+  const KIT = 0.82;
   const WALNUT = '#7a4a2a', WALNUT_B = '#5e381f', IVORY = '#f3ead6', IVORY_D = '#d9c9a6', EBONY = '#2e1c10';
   const WALNUT_RGB = '122,74,42', IVORY_RGB = '243,234,214', RED_RGB = '216,50,60', RED = '#d8323c';
   /** one square of the board, in world units */
   const SQ = 84;
   /** her clock: one move every TICK seconds */
-  const TICK = 0.45;
+  const TICK = 0.38;
   /** most pieces she keeps on the board at once */
   const MAXP = 5;
   const RANKS = 5;
@@ -677,7 +677,7 @@
     }
     // close: a sweep to make room, or step back
     if (dist < 120 && Math.abs(c.dy) < 80 && r < 0.35) { ai.press('attack'); return true; }
-    if (dist < 240 && !cornered && r < 0.3) { ai.mx = -dir; ai.moveT = 0.3; if (f.dashCd <= 0 && r < 0.12) ai.press('dash'); return true; }
+    if (dist < 170 && !cornered && r < 0.18) { ai.mx = -dir; ai.moveT = 0.3; if (f.dashCd <= 0 && r < 0.12) ai.press('dash'); return true; }
     return false;
   }
 
@@ -700,9 +700,9 @@
     },
     style: STYLE,
     colors: { main: WALNUT, light: IVORY, dark: EBONY },
-    stats: { hp: 1500, speed: 470, jump: 1000 },
+    stats: { hp: 1150, speed: 470, jump: 1000 },
     dash: { speed: 1300, dur: 0.2, cd: 0.6, air: 1 },
-    ai: { range: [260, 640], abilityRate: 2.2, retreat: 0.6, dashRate: 1.0, think },
+    ai: { range: [200, 520], abilityRate: 2.6, retreat: 0.3, dashRate: 1.0, think },
     poses: { idle: K.idle, cutin: K.cutin, charge: K.charge, portrait: K.portrait, dash: K.dash, victory: K.victory, runArms: [0.6, 1.8, 0.4, 1.9] },
     combo,
     air,

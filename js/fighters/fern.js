@@ -19,7 +19,7 @@
   const TAU = Math.PI * 2;
   const INK = SL.INK;
   /** balance: a flat damage multiplier on everything the kit does */
-  const KIT = 1.2;
+  const KIT = 1.26;
   const GREEN = '#5aa83a', GREEN_B = '#46882c', LEAF = '#8fd15a', LEAF_D = '#3d7a26', PINK = '#f27aa8', TIN = '#8fa3b8', TIN_D = '#5f7286';
   const GREEN_RGB = '120,200,80', PINK_RGB = '242,122,168', WATER_RGB = '120,185,240', SOIL = '#7a5a3c';
   const MAX_PLANTS = 5, GROW_T = 2.4, PLANT_LIFE = 16;

@@ -19,7 +19,7 @@
   const TAU = Math.PI * 2;
   const INK = SL.INK;
   /** balance: a flat damage multiplier on everything the kit does */
-  const KIT = 1.6;
+  const KIT = 2.1;
   const DUSK = '#5a4f72', DUSK_B = '#463d5c', WING = '#2f2840', EAR = '#e48fb4';
   const SONAR_RGB = '200,170,255', PINK_RGB = '255,143,190', WHITE = '255,255,255';
   const PING_T = 5, CEIL = -430, HANG_Y = -320;

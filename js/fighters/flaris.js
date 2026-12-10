@@ -13,8 +13,8 @@
 
   // ---------------- HEAT ----------------
   const BLAZE_T = 7;
-  /** overall damage scale (his moves were tuned when he had far less health) */
-  const KIT = 0.53;
+  /** overall damage scale, for balancing */
+  const KIT = 1.0;
   /** stoke his fire; a full gauge sets him BLAZING */
   function addHeat(f, n) {
     if (!f.m || f.blaze > 0 || f.state === 'ko') return;
@@ -118,6 +118,13 @@
         ctx.restore();
       },
       onDie(p, m, why) {
+        if (o.boom) {
+          m.addHitbox({ owner: f, x: p.x, y: p.y, hw: 95, hh: 90, life: 0.06, dmg: 18, kb: [420, -560], kbDir: U.sign(p.vx) || 1, launch: true, burn: 2.4, element: 'fire', clash: false });
+          FX.fireBurst(p.x, p.y, 40, 480, 1.3);
+          FX.ring(p.x, p.y, { r0: 10, r1: 150, life: 0.3, color: '255,170,60', w: 7 });
+          m.cam.shake(9);
+          Au().play('boom', 0.6);
+        }
         FX.fireBurst(p.x, p.y, 14, 220, 0.8);
         FX.light(p.x, p.y, 110, '255,120,40', 0.25);
         if (why === 'ground') FX.decal(p.x, 0, 30, 'scorch', 4);
@@ -255,6 +262,27 @@
       ctx.moveTo(0.08 * s, 0.07 * s); ctx.lineTo(-0.45 * s, -0.45 * s); ctx.lineTo(0.33 * s, 0.08 * s);
       ctx.fill();
     },
+    fist(ctx, s) {
+      // a fist with a fireball coming off it
+      ctx.fillRect(-0.48 * s, -0.16 * s, 0.34 * s, 0.32 * s);
+      ctx.beginPath(); ctx.arc(0.22 * s, 0, 0.2 * s, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0.1 * s, -0.17 * s); ctx.lineTo(-0.1 * s, 0); ctx.lineTo(0.1 * s, 0.17 * s); ctx.fill();
+    },
+    rise(ctx, s) {
+      flame(ctx, 0, 0.45 * s, 0.22 * s, 0.6 * s);
+      ctx.beginPath(); ctx.moveTo(0, -0.5 * s); ctx.lineTo(0.22 * s, -0.22 * s); ctx.lineTo(-0.22 * s, -0.22 * s); ctx.fill();
+      ctx.fillRect(-0.06 * s, -0.25 * s, 0.12 * s, 0.3 * s);
+    },
+    step(ctx, s) {
+      flame(ctx, -0.22 * s, 0.32 * s, 0.14 * s, 0.4 * s);
+      flame(ctx, 0.2 * s, 0.1 * s, 0.14 * s, 0.4 * s);
+      ctx.fillRect(-0.48 * s, 0.38 * s, 0.96 * s, 0.07 * s);
+    },
+    slam(ctx, s) {
+      ctx.beginPath(); ctx.moveTo(0, 0.3 * s); ctx.lineTo(0.26 * s, -0.02 * s); ctx.lineTo(-0.26 * s, -0.02 * s); ctx.fill();
+      ctx.fillRect(-0.07 * s, -0.48 * s, 0.14 * s, 0.48 * s);
+      ctx.fillRect(-0.48 * s, 0.38 * s, 0.96 * s, 0.07 * s);
+    },
     phoenix(ctx, s) {
       ctx.beginPath();
       ctx.moveTo(0, 0.1 * s);
@@ -270,257 +298,345 @@
   };
 
   // ---------------- abilities ----------------
-  const emberKeys = [[0, K.ember0], [0.14, K.ember0], [0.19, K.ember1, U.ease.out], [0.34, K.ember1], [0.44, K.idle]];
-  const rushKnee = [[0, K.rushB], [0.08, K.knee, U.ease.out], [0.28, K.idle]];
-  const pillarKeys = [[0, K.idle], [0.16, K.pillar0], [0.22, K.pillar1, U.ease.in2], [0.4, K.pillar1], [0.5, K.idle]];
+  const fistKeys = [[0, K.jab0], [0.07, K.ember1, U.ease.out], [0.2, K.ember1], [0.3, K.idle]];
+
+  /** a foe he can get his hands on */
+  function grabbable(o, m) {
+    return m.phase === 'fight' && o.hp > 0 && o.inv <= 0 && o.state !== 'ko' && o.state !== 'ultVictim' && o.state !== 'strung' && o.state !== 'frozen' && o.state !== 'down';
+  }
+  function letGo(o) {
+    if (!o) return;
+    o.grav = 1;
+    if (o.state === 'strung') { o.toFree(); o.inv = Math.max(o.inv, 0.15); }
+  }
+  /** a blow on a foe he's holding: lands through a guard, and he keeps hold */
+  function heldHit(f, o, dmg, opt) {
+    const c = o.center();
+    const res = o.takeHit(Object.assign({ dmg, kb: [0, 0], stun: 0.6, unblockable: true, force: true, element: 'fire', clash: false, x: o.x }, opt || {}), f, c.x, c.y);
+    if (res === 'hit' && (!opt || !opt.release) && o.hp > 0) { o.setState('strung', true); o.vx = o.vy = 0; }
+    return res;
+  }
+
+  /** Flame Step's mark: a burning brand on the foe that goes off a moment later */
+  class Brand {
+    constructor(f, o, big) { this.f = f; this.o = o; this.big = big; this.t = 0; this.kind = 'fx'; this.layer = 'front'; this.dead = false; }
+    update(dt, m) {
+      this.t += dt;
+      const o = this.o;
+      if (o.state === 'ko' || m.phase !== 'fight') { this.dead = true; return; }
+      if (Math.random() < dt * 40) FX.flame(o.x + U.rand(-12, 12), o.y - U.rand(40, 90), 0.8, 0, -60);
+      if (this.t >= 0.55) {
+        this.dead = true;
+        const x = o.x, y = o.y - 60, dir = U.sign(o.x - this.f.x) || this.f.facing;
+        m.addHitbox({ owner: this.f, x, y, hw: this.big ? 95 : 70, hh: this.big ? 90 : 70, life: 0.07, dmg: this.big ? 38 : 30, kb: [380, -720], kbDir: dir, launch: true, burn: 2.4, heavy: true, element: 'fire', clash: false });
+        FX.fireBurst(x, y, this.big ? 46 : 30, this.big ? 520 : 400, 1.2);
+        FX.ring(x, y, { r0: 10, r1: this.big ? 170 : 120, life: 0.3, color: '255,170,60', w: 7 });
+        FX.light(x, y, 260, '255,120,40', 0.5);
+        m.cam.shake(10);
+        Au().play('boom', 0.7); Au().play('fire');
+      }
+    }
+    draw(ctx) {
+      const o = this.o, k = this.t / 0.55, x = o.x, y = o.y - 64;
+      // a burning ring that tightens, with a pulse as it's about to go
+      ctx.save();
+      ctx.strokeStyle = '#e8481a'; ctx.lineWidth = 5;
+      ctx.globalAlpha = 0.6 + 0.4 * Math.sin(this.t * 40);
+      ctx.beginPath(); ctx.arc(x, y, 60 - 34 * k, 0, TAU); ctx.stroke();
+      ctx.fillStyle = '#ffe878'; ctx.globalAlpha = 0.9;
+      flame(ctx, x, y + 10, 12, 30 + 10 * k);
+      ctx.restore();
+    }
+  }
 
   const abilities = [
     {
-      id: 'ember', name: 'Ember Volley', cd: 3.4,
-      desc: 'Hurl three blazing fireballs in a spread fan. Works in the air. BLAZING: five bigger ones.',
-      icon: ICONS.ember,
-      ai: { range: [230, 1100], w: 1.3 },
+      id: 'fist', name: 'Fire Fist', cd: 2.4,
+      desc: 'A quick straight punch that throws a fireball off his knuckles. Fast to throw and fast to recover. Works in the air. BLAZING: a huge fireball that explodes.',
+      icon: ICONS.fist,
+      ai: { range: [220, 1100], w: 1.2, poke: true },
       start(f) {
         f.d.ex = ex(f);
         f.vx *= 0.3;
         if (!f.onGround) { f.vy = Math.min(f.vy, 0) * 0.2; f.grav = 0.2; }
       },
       update(f, t, dt, m) {
-        f.keys(emberKeys, t);
-        if (t < 0.16) {
-          const J = f.pup.J;
-          for (let i = 0; i < 2; i++) {
-            const a = Math.random() * TAU;
-            FX.add({ type: 'fire', x: J.hF.x + Math.cos(a) * 40, y: J.hF.y + Math.sin(a) * 40, vx: -Math.cos(a) * 240, vy: -Math.sin(a) * 240, life: 0.16, size: 9, size1: 3 });
-          }
-        }
-        if (f.at(0.17)) {
-          const o = f.opp;
-          let base = Math.atan2(o.y - 62 - (f.y - 74), Math.abs(o.x - f.x) + 1);
-          base = U.clamp(base, -0.45, 0.45);
-          for (const da of f.d.ex ? [-0.3, -0.15, 0, 0.15, 0.3] : [-0.17, 0, 0.17]) {
-            const a = base + da;
-            fireball(f, f.x + f.facing * 42, f.y - 74, f.facing * Math.cos(a) * 1060, Math.sin(a) * 1060, f.d.ex ? { r: 17, scale: 1.35, dmg: 30 } : null);
-          }
+        f.keys(fistKeys, t);
+        if (t < 0.07) fistFlames(f, 'F', 2);
+        if (f.at(0.08)) {
+          const o = f.opp, J = f.pup.J;
+          let a = Math.atan2(o.y - 62 - (f.y - 76), Math.abs(o.x - f.x) + 1);
+          a = U.clamp(a, -0.35, 0.35);
+          const big = f.d.ex;
+          fireball(f, J.hF.x + f.facing * 14, f.y - 76, f.facing * Math.cos(a) * (big ? 1000 : 1300), Math.sin(a) * (big ? 1000 : 1300), big ? { r: 28, scale: 2.1, dmg: 30, boom: true } : { r: 14, dmg: 24 });
           Au().play('fireball');
-          m.cam.shake(4);
-          FX.fireBurst(f.x + f.facing * 40, f.y - 74, 10, 200, 0.7);
-          f.vx = -f.facing * 140;
+          FX.fireBurst(J.hF.x, J.hF.y, big ? 18 : 10, 220, 0.7);
+          m.cam.shake(big ? 6 : 3);
+          f.vx = -f.facing * 90;
         }
-        if (t >= 0.44) { f.grav = 1; return true; }
+        if (t >= 0.3) { f.grav = 1; return true; }
       },
+      cancel(f) { f.grav = 1; },
     },
     {
-      id: 'rush', name: 'Phoenix Rush', cd: 5.5,
-      desc: 'Rocket forward wreathed in flame, scorching the ground, then a rising knee. BLAZING: twice as far, and the knee launches higher.',
-      icon: ICONS.rush,
-      ai: { range: [0, 560], w: 1.1, cond: (f, o, d, dy) => Math.abs(dy) < 110 },
+      id: 'rise', name: 'Rising Phoenix', cd: 4.2,
+      desc: 'A flaming uppercut that carries him up through anything that jumps at him: he can\'t be hit as it starts. BLAZING: higher, harder, and it leaves a column of fire behind.',
+      icon: ICONS.rise,
+      ai: { range: [0, 170], w: 1.0, cond: (f, o, d, dy) => dy > -260 },
       start(f) {
-        f.inv = 0.12;
-        f.grav = 0;
-        f.vy = 0;
-        f.d.last = f.x;
         f.d.ex = ex(f);
-        f.d.E = f.d.ex ? 0.18 : 0;
+        f.inv = 0.22;
+        f.vx = 0;
         Au().play('charge', 0.3);
       },
       update(f, t, dt, m) {
-        if (t < 0.12) {
-          f.pose(K.rushA, 40);
-          f.vx = U.damp(f.vx, 0, 20, dt);
-          fistFlames(f, 'F', 1);
-          return false;
+        const big = f.d.ex;
+        if (t < 0.05) { f.pose(PO.crouch, 40); fistFlames(f, 'F', 2); return false; }
+        if (f.at(0.05)) {
+          f.vy = big ? -1350 : -1150;
+          f.vx = f.facing * 160;
+          f.onGround = false; f.plat = null;
+          f.grav = 0.9;
+          f.hitbox({ ox: 24, oy: -96, hw: big ? 52 : 40, hh: 64, life: 0.3, multi: 0.1, dmg: 8, kb: [60, -560], stun: 0.32, burn: 1, clash: false });
+          Au().play('whoosh'); Au().play('fire', 0.7);
+          FX.fireBurst(f.x, f.y - 10, 16, 260);
+          if (big) { const P0 = new Pillar(f, f.x + f.facing * 20, f.x, 0, 20); P0.t = 0.5; m.addEnt(P0); }
         }
-        const E = f.d.E;
-        if (t < 0.38 + E) {
-          if (f.at(0.12)) {
-            Au().play('whoosh');
-            Au().play('fire');
-            f.ghost(0.3);
-            f.passThrough = true;
-            f.hitbox({ ox: 30, oy: -60, hw: f.d.ex ? 60 : 46, hh: 42, life: 0.26 + E, dmg: 42, kb: [420, -540], launch: true, burn: 2.4, heavy: true, clash: false });
-            m.speed(0.2, f.x, f.y - 60, '#ffd9a0');
-            FX.ring(f.x, f.y - 60, { r0: 10, r1: 90, life: 0.25, color: '255,160,60', w: 5, flat: 1.5 });
-          }
-          f.vx = f.facing * 1500;
-          f.vy = 0;
-          f.pose(K.rushB, 44);
-          f.pup.trailOn = 'handF';
-          for (let i = 0; i < 4; i++) {
-            FX.add({ type: 'fire', x: f.x + U.rand(-30, 30), y: f.y - U.rand(20, 100), vx: -f.facing * U.rand(200, 500), vy: U.rand(-160, -20), ay: -150, life: U.rand(0.25, 0.5), size: U.rand(14, 26), size1: 3 });
-          }
-          if (f.onGround && Math.abs(f.x - f.d.last) > 70) {
-            groundFire(m, f, f.x - f.facing * 20, f.y);
-            f.d.last = f.x;
-          }
-          return false;
-        }
-        if (f.at(0.38 + E)) {
-          f.vx = f.facing * 200;
-          if (f.onGround) { f.vy = -640; f.onGround = false; f.plat = null; }
-          f.passThrough = false;
-          f.grav = 1;
-          f.hitbox({ ox: 22, oy: -70, hw: f.d.ex ? 44 : 30, hh: f.d.ex ? 50 : 36, life: 0.14, dmg: f.d.ex ? 36 : 26, kb: [160, f.d.ex ? -1050 : -860], launch: true, burn: 1.5 });
-          if (f.d.ex) FX.fireBurst(f.x + f.facing * 20, f.y - 70, 24, 380);
+        if (f.at(0.34)) {
+          f.hitbox({ ox: 22, oy: -112, hw: big ? 56 : 46, hh: 48, life: 0.1, dmg: big ? 30 : 22, kb: [300, big ? -1050 : -880], launch: true, heavy: true, burn: 2, clash: false });
+          FX.ring(f.x + f.facing * 20, f.y - 120, { r0: 10, r1: 90, life: 0.25, color: '255,170,60', w: 5 });
           Au().play('swing');
         }
-        f.keys(rushKnee, t - 0.38 - E);
-        f.pup.trailOn = 'footF';
-        if (t >= 0.66 + E) return true;
+        f.pose(K.upper, 40);
+        f.pup.trailOn = 'handF';
+        for (let i = 0; i < 3; i++) FX.add({ type: 'fire', x: f.x + U.rand(-20, 20), y: f.y - U.rand(20, 130), vx: U.rand(-60, 60), vy: U.rand(60, 200), life: U.rand(0.2, 0.35), size: U.rand(12, 22), size1: 3 });
+        if (t >= 0.55) { f.grav = 1; return true; }
+        return false;
       },
-      cancel(f) { f.passThrough = false; },
+      cancel(f) { f.grav = 1; },
     },
     {
-      id: 'pillar', name: 'Inferno Pillar', cd: 7,
-      desc: 'Punch the earth: a colossal pillar of fire erupts beneath the foe. BLAZING: three, one after another.',
-      icon: ICONS.pillar,
-      ai: { range: [170, 1500], w: 1.0 },
-      start(f, m) {
-        const o = f.opp;
-        f.d.tx = U.clamp(o.x + o.vx * 0.35, 60, m.arena.width - 60);
+      id: 'step', name: 'Flame Step', cd: 4.5,
+      desc: 'An untouchable burst of flame carries him through the foe and brands them. The brand explodes a moment later. BLAZING: through and back again.',
+      icon: ICONS.step,
+      ai: { range: [60, 480], w: 1.1, cond: (f, o, d, dy) => Math.abs(dy) < 120 },
+      start(f) {
         f.d.ex = ex(f);
+        f.d.leg = 0;
+        f.d.side = U.sign(f.opp.x - f.x) || f.facing;
+        f.d.branded = false;
         f.vx = 0;
       },
       update(f, t, dt, m) {
-        f.keys(pillarKeys, t);
-        if (!f.onGround) f.grav = 1.8;
-        if (t < 0.18) fistFlames(f, 'F', 2);
-        if (f.at(0.22)) {
-          const J = f.pup.J;
-          FX.fireBurst(J.hF.x, f.y - 6, 18, 260);
-          FX.ring(J.hF.x, f.y, { r0: 10, r1: 120, life: 0.3, color: '255,140,40', w: 5, flat: 0.25 });
-          FX.dust(J.hF.x, f.y, 8);
-          Au().play('boom', 0.45);
-          m.cam.shake(8);
-          m.addEnt(new Pillar(f, f.d.tx, f.x));
-          if (f.d.ex) {
-            // the second walks on past the foe, the third comes back behind them
-            const W = m.arena.width, dir = U.sign(f.d.tx - f.x) || f.facing;
-            m.addEnt(new Pillar(f, U.clamp(f.d.tx + dir * 170, 60, W - 60), f.d.tx, 0.28));
-            m.addEnt(new Pillar(f, U.clamp(f.d.tx - dir * 170, 60, W - 60), f.d.tx, 0.56));
-          }
-        }
-        if (t >= 0.5) { f.grav = 1; return true; }
-      },
-    },
-    {
-      id: 'cyclone', name: 'Blazing Cyclone', cd: 7.5,
-      desc: 'Spin into a roaring fire tornado that drags foes in, then blasts them away. BLAZING: a wider, stronger pull and a bigger blast.',
-      icon: ICONS.cyclone,
-      ai: { range: [0, 240], w: 1.25 },
-      start(f) {
-        f.hitbox({ ox: 0, oy: -62, hw: 92, hh: 72, life: 0.98, multi: 0.14, dmg: 8, kb: [70, -60], stun: 0.26, kbDir: 'away', burn: 1, clash: false, flip: false });
-        f.armor = 1;
-        f.d.spinT = 0;
-        f.d.ex = ex(f);
-        Au().play('whoosh');
-        Au().play('fire');
-        if (!f.onGround) f.vy = -220;
-      },
-      update(f, t, dt, m) {
-        const o = f.opp;
-        f.d.spinT += dt;
-        if (f.d.spinT > 0.065) { f.d.spinT = 0; f.facing *= -1; }
-        f.pose(K.cyclone, 70);
-        f.pup.trailOn = 'feet';
-        const want = f.in.mx ? f.in.mx * 230 : U.sign(o.x - f.x) * 150;
-        f.vx = U.damp(f.vx, want, 6, dt);
-        f.grav = f.onGround ? 1 : 0.15;
-        const dx = f.x - o.x;
-        const pull = f.d.ex ? 400 : 280;
-        if (Math.abs(dx) < pull && Math.abs(o.y - f.y) < 220 && o.inv <= 0 && o.state !== 'ko' && o.state !== 'block') o.x += U.sign(dx) * (f.d.ex ? 360 : 240) * dt;
-        for (let i = 0; i < 5; i++) {
-          const a = m.t * 16 + i * 1.256, h = U.rand(0, 150), r = 40 + h * 0.45;
-          FX.add({ type: 'fire', x: f.x + Math.cos(a) * r, y: f.y - h, vx: -Math.sin(a) * 300, vy: -120, ay: -100, life: U.rand(0.2, 0.4), size: U.rand(12, 20), size1: 3, layer: Math.sin(a) > 0 ? 1 : 0 });
-        }
-        if (Math.random() < dt * 10) Au().play('swing', 0.6);
-        if (f.at(0.98)) {
-          f.hitbox({ ox: 0, oy: -62, hw: f.d.ex ? 160 : 115, hh: f.d.ex ? 110 : 85, life: 0.1, dmg: f.d.ex ? 42 : 30, kb: [640, -580], kbDir: 'away', launch: true, burn: 2.5, heavy: true, clash: false, flip: false });
-          FX.fireBurst(f.x, f.y - 60, 46, 520, 1.3);
-          FX.ring(f.x, f.y - 60, { r0: 20, r1: 200, life: 0.35, color: '255,170,60', w: 7 });
-          m.cam.shake(10);
-          Au().play('boom', 0.6);
-        }
-        if (t >= 1.16) { f.armor = 0; f.face(); return true; }
-      },
-      cancel(f) { f.armor = 0; },
-    },
-    {
-      id: 'meteor', name: 'Meteor Crash', cd: 9,
-      desc: 'Leap into the sky and crash down like a meteor, leaving a blazing crater. BLAZING: a wider crash and walls of fire either side.',
-      icon: ICONS.meteor,
-      ai: { range: [120, 850], w: 1.0 },
-      start(f) {
-        f.d.ph = 0;
-        f.d.ex = ex(f);
-        f.passThrough = true;
-      },
-      update(f, t, dt, m) {
-        const d = f.d;
-        if (d.ph === 0) {
-          f.pose(PO.crouch, 40);
-          if (t >= 0.1 || !f.onGround) {
-            d.ph = 1;
-            f.vy = f.onGround ? -1450 : -700;
-            f.vx = f.facing * 120;
-            f.onGround = false;
-            f.plat = null;
-            Au().play('whoosh');
-            FX.dust(f.x, f.y, 10);
-            FX.fireBurst(f.x, f.y - 5, 16, 260);
-          }
-        } else if (d.ph === 1) {
-          const tk = SL.copyPose(f._tmp2, K.tuck);
-          tk[10] = (t - 0.1) * 16;
-          f.pup.set(tk, 60);
-          FX.flame(f.x, f.y - 50, 1.2, 0, 100);
-          if (f.vy > -120 || t > 0.7) { d.ph = 2; d.t2 = t; f.grav = 0; f.vy = 0; f.vx = 0; Au().play('charge', 0.4); }
-        } else if (d.ph === 2) {
-          f.pose(K.meteorAim, 30);
-          for (let i = 0; i < 3; i++) {
-            const a = Math.random() * TAU;
-            FX.add({ type: 'fire', x: f.x + Math.cos(a) * 90, y: f.y - 50 + Math.sin(a) * 90, vx: -Math.cos(a) * 420, vy: -Math.sin(a) * 420, life: 0.2, size: 14, size1: 4 });
-          }
-          if (t - d.t2 > 0.18) {
-            const o = f.opp;
-            let dx = o.x - f.x, dy = o.y - f.y;
-            if (dy < 250) dy = 250;
-            const L = Math.hypot(dx, dy);
-            d.vx = (dx / L) * 1800;
-            d.vy = (dy / L) * 1800;
-            d.ph = 3;
-            f.face();
-            Au().play('fireball');
-            f.ghost(1.5);
-            f.hitbox({ ox: 10, oy: -30, hw: 42, hh: 42, life: 1.5, dmg: 38, kb: [300, -420], launch: true, burn: 2, heavy: true, clash: false });
-          }
-        } else if (d.ph === 3) {
-          f.vx = d.vx;
-          f.vy = d.vy;
-          f.grav = 0;
-          f.pose(K.meteorDive, 50);
-          f.pup.trailOn = 'footF';
-          for (let i = 0; i < 6; i++) {
-            FX.add({ type: 'fire', x: f.x + U.rand(-25, 25), y: f.y - U.rand(10, 80), vx: -d.vx * 0.25 + U.rand(-60, 60), vy: -d.vy * 0.25, life: U.rand(0.2, 0.4), size: U.rand(18, 34), size1: 4 });
-          }
-          m.speed(0.05, f.x, f.y, '#ffd9a0');
-          if (f.onGround) {
-            meteorBlast(f, m);
-            d.ph = 4;
-            d.t4 = t;
-          } else if (t > 2.4) {
-            f.grav = 1;
-            f.passThrough = false;
-            return true;
-          }
-        } else {
-          f.pose(K.heroLand, 30);
+        const d = f.d, o = f.opp, legs = d.ex ? 2 : 1, L = 0.24, lt = t - 0.06 - d.leg * (L + 0.06);
+        if (t < 0.06) { f.pose(K.rushA, 40); fistFlames(f, 'F', 1); return false; }
+        if (d.leg >= legs) {
+          f.pose(K.idle, 20);
           f.vx = U.damp(f.vx, 0, 14, dt);
-          if (t - d.t4 > 0.34) { f.passThrough = false; return true; }
+          if (t >= d.endT) { f.passThrough = false; f.grav = 1; return true; }
+          return false;
+        }
+        if (lt < 0) { f.vx = 0; return false; }
+        if (lt < dt * 1.01 || !d.going) {
+          d.going = true;
+          f.facing = U.sign(o.x - f.x) || f.facing;
+          d.side = U.sign(o.x - f.x) || f.facing;
+          f.inv = Math.max(f.inv, L + 0.05);
+          f.passThrough = true;
+          f.ghost(0.3);
+          Au().play('whoosh'); Au().play('fire', 0.6);
+          FX.fireBurst(f.x, f.y - 60, 14, 260, 0.8);
+        }
+        f.grav = 0; f.vy = 0;
+        f.vx = f.facing * 1700;
+        f.pose(K.rushB, 50);
+        for (let i = 0; i < 3; i++) FX.add({ type: 'fire', x: f.x + U.rand(-20, 20), y: f.y - U.rand(20, 110), vx: -f.facing * U.rand(150, 400), vy: U.rand(-120, -20), ay: -150, life: U.rand(0.2, 0.4), size: U.rand(12, 22), size1: 3 });
+        // passed through them: brand them
+        if (U.sign(o.x - f.x) !== d.side && Math.abs(o.y - f.y) < 140 && o.inv <= 0 && o.state !== 'ko' && !d.brandedLeg) {
+          d.brandedLeg = true;
+          if (!d.branded) { d.branded = true; m.addEnt(new Brand(f, o, d.ex)); FX.text(o.x, o.y - 170, 'BRANDED', '#ff9a1f', 26); Au().play('fire'); }
+        }
+        if (lt >= L) {
+          d.leg++; d.going = false; d.brandedLeg = false;
+          f.vx = f.facing * 300;
+          if (d.leg >= legs) { d.endT = t + 0.18; f.face(); }
         }
         return false;
       },
-      cancel(f) { f.passThrough = false; },
+      cancel(f) { f.passThrough = false; f.grav = 1; },
+    },
+    {
+      id: 'slam', name: 'Volcano Slam', cd: 6.5,
+      desc: 'A lunging grab that beats a guard. He leaps up with the foe overhead and drives them into the floor. BLAZING: harder, with walls of fire.',
+      icon: ICONS.slam,
+      ai: { range: [0, 210], w: 1.0, ground: true, gb: true },
+      ground: true,
+      start(f) { f.vx = 0; f.d.held = false; f.d.ex = ex(f); Au().play('charge', 0.35); },
+      update(f, t, dt, m) {
+        const o = f.opp, d = f.d;
+        if (!d.held) {
+          if (t < 0.1) { f.face(); f.pose(PO.crouch, 30); return false; }
+          if (t < 0.34) {
+            f.pose(K.rushA, 36);
+            f.vx = f.facing * 900;
+            fistFlames(f, 'F', 1);
+            if (grabbable(o, m) && Math.abs(o.x - f.x) < 80 && Math.abs(o.y - f.y) < 110) {
+              d.held = true; d.ht = t; d.gy = f.y;
+              o.interrupt();
+              o.setState('strung', true);
+              o.vx = o.vy = 0; o.grav = 0;
+              f.vx = 0;
+              FX.text(o.x, o.y - 170, 'GOT YOU!', '#ff9a1f', 30);
+              Au().play('thunk', 0.9);
+              heldHit(f, o, 6, { stun: 0.8 });
+            }
+            return false;
+          }
+          // missed
+          f.pose(K.idle, 12);
+          f.vx = U.damp(f.vx, 0, 10, dt);
+          return t >= 0.6;
+        }
+        const h = t - d.ht;
+        if (o.state !== 'strung' && h < 0.62) { d.held = false; f.grav = 1; return true; }
+        o.vx = o.vy = 0; f.vx = 0; f.vy = 0;
+        SL.copyPose(o._tmp2, PO.launched); o._tmp2[10] = Math.PI; o.pup.set(o._tmp2, 20);
+        if (h < 0.34) {
+          // up, with them over his head
+          const u = U.ease.out(h / 0.34);
+          f.grav = 0; f.onGround = false; f.plat = null;
+          f.y = d.gy - u * 200;
+          f.pose(K.pillar0, 20);
+          o.x = U.damp(o.x, f.x + f.facing * 6, 20, dt);
+          o.y = f.y - 150;
+          o.onGround = false;
+          if (Math.random() < 0.5) FX.flame(f.x + U.rand(-20, 20), f.y - U.rand(0, 60), 1, 0, 80);
+          return false;
+        }
+        if (h < 0.5) {
+          // and down
+          const u = U.ease.in2((h - 0.34) / 0.16);
+          f.y = d.gy - 200 * (1 - u);
+          f.pose(K.pillar1, 30);
+          o.x = f.x + f.facing * 30;
+          o.y = f.y - 90 * (1 - u) - 10;
+          for (let i = 0; i < 3; i++) FX.add({ type: 'fire', x: o.x + U.rand(-20, 20), y: o.y - U.rand(0, 60), vx: U.rand(-60, 60), vy: -300, life: 0.25, size: U.rand(14, 24), size1: 3 });
+          return false;
+        }
+        if (!d.slam) {
+          d.slam = true;
+          f.y = d.gy; f.onGround = true; f.grav = 1;
+          o.y = d.gy - 4;
+          heldHit(f, o, d.ex ? 56 : 42, { kb: [240, -760], kbDir: f.facing, launch: true, heavy: true, release: true, stun: 0.6, burn: 2.5 });
+          letGo(o);
+          FX.fireBurst(o.x, d.gy - 10, 50, 560, 1.4);
+          FX.ring(o.x, d.gy, { r0: 20, r1: 260, life: 0.4, color: '255,170,60', w: 8, flat: 0.22 });
+          FX.debris(o.x, d.gy, 12, '255,120,40');
+          FX.decal(o.x, d.gy, 120, 'scorch', 8);
+          FX.light(o.x, d.gy - 40, 320, '255,110,30', 0.5, 1);
+          FX.text(o.x, d.gy - 260, 'ERUPTION!', '#ff9a1f', 42);
+          groundFire(m, f, o.x - 90, d.gy, 2.2);
+          groundFire(m, f, o.x + 90, d.gy, 2.2);
+          if (d.ex) for (const sd of [-1, 1]) for (let i = 2; i <= 3; i++) groundFire(m, f, o.x + sd * 100 * i, d.gy, 3);
+          m.cam.shake(18); m.cam.zoomPunch(0.06);
+          m.hitstop = Math.max(m.hitstop, 0.07);
+          Au().play('boom'); Au().play('fire');
+        }
+        f.pose(K.heroLand, 20);
+        return h >= 0.85;
+      },
+      cancel(f) { if (f.d.held) letGo(f.opp); f.grav = 1; },
+    },
+    {
+      id: 'meteor', name: 'Meteor Drop Kick', cd: 5,
+      desc: 'A hop and a flaming drop kick with no wind-up. On a hit he bounces off, ready to go again; a miss still burns where he lands. BLAZING: a crater and walls of fire.',
+      icon: ICONS.meteor,
+      ai: { range: [140, 720], w: 1.1 },
+      start(f) {
+        f.d.ph = f.onGround ? 0 : 1;
+        f.d.t1 = 0;
+        f.d.ex = ex(f);
+        f.d.kicked = false;
+        f.passThrough = true;
+      },
+      update(f, t, dt, m) {
+        const d = f.d, o = f.opp;
+        if (d.ph === 0) {
+          f.pose(PO.crouch, 40);
+          if (t >= 0.06) {
+            d.ph = 1; d.t1 = t;
+            f.vy = -1050; f.vx = f.facing * 260;
+            f.onGround = false; f.plat = null;
+            Au().play('whoosh'); FX.dust(f.x, f.y, 8); FX.fireBurst(f.x, f.y - 5, 12, 220);
+          }
+          return false;
+        }
+        if (d.ph === 1) {
+          const tk = SL.copyPose(f._tmp2, K.tuck);
+          tk[10] = (t - d.t1) * 18 * f.facing;
+          f.pup.set(tk, 60);
+          FX.flame(f.x, f.y - 50, 1, 0, 80);
+          if (t - d.t1 > 0.22 || f.vy > -300 || (t > 0.04 && d.t1 === 0 && t > 0.08)) {
+            // aim at them and go
+            let dx = o.x - f.x, dy = (o.y - 40) - (f.y - 40);
+            if (dy < Math.abs(dx) * 0.6) dy = Math.abs(dx) * 0.6;
+            if (dy < 120) dy = 120;
+            const Ln = Math.hypot(dx, dy), sp = 2000;
+            d.vx = (dx / Ln) * sp; d.vy = (dy / Ln) * sp;
+            f.facing = U.sign(dx) || f.facing;
+            d.ph = 2; d.t2 = t;
+            f.ghost(0.8);
+            f.hitbox({ ox: 18, oy: -34, hw: 46, hh: 44, life: 1.2, dmg: 40, kb: [420, -620], launch: true, burn: 2, heavy: true, clash: false, dk: true });
+            Au().play('fireball');
+          }
+          return false;
+        }
+        if (d.ph === 2) {
+          f.vx = d.vx; f.vy = d.vy; f.grav = 0;
+          f.pose(K.meteorDive, 50);
+          f.pup.trailOn = 'footF';
+          for (let i = 0; i < 4; i++) FX.add({ type: 'fire', x: f.x + U.rand(-20, 20), y: f.y - U.rand(10, 70), vx: -d.vx * 0.2 + U.rand(-60, 60), vy: -d.vy * 0.2, life: U.rand(0.2, 0.35), size: U.rand(16, 28), size1: 4 });
+          if (d.kicked) {
+            // off their chest and back up, ready to go
+            m.clearHitboxes(f);
+            d.ph = 3; d.t3 = t;
+            f.vx = -f.facing * 320; f.vy = -760; f.grav = 1;
+            f.passThrough = false;
+            FX.fireBurst(f.x + f.facing * 20, f.y - 40, 26, 380);
+            m.cam.shake(8);
+            Au().play('boom', 0.5);
+            return false;
+          }
+          if (f.onGround) {
+            m.clearHitboxes(f);
+            if (d.ex) meteorBlast(f, m);
+            else {
+              f.hitbox({ ox: 0, oy: -30, hw: 110, hh: 50, life: 0.08, dmg: 22, kb: [420, -520], kbDir: 'away', launch: true, burn: 2, clash: false, flip: false });
+              FX.fireBurst(f.x, f.y - 10, 30, 400);
+              FX.ring(f.x, f.y, { r0: 10, r1: 160, life: 0.3, color: '255,170,60', w: 6, flat: 0.25 });
+              FX.decal(f.x, f.y, 80, 'scorch', 6);
+              groundFire(m, f, f.x, f.y, 1.6);
+              m.cam.shake(8);
+              Au().play('boom', 0.5);
+            }
+            f.vx = 0; f.grav = 1;
+            d.ph = 4; d.t4 = t;
+          } else if (t - d.t2 > 1.0) { f.grav = 1; f.passThrough = false; return true; }
+          return false;
+        }
+        if (d.ph === 3) {
+          // the bounce: a flip back, and he's free as soon as he's falling
+          const tk = SL.copyPose(f._tmp2, K.tuck);
+          tk[10] = -(t - d.t3) * 14 * f.facing;
+          f.pup.set(tk, 50);
+          return t - d.t3 > 0.3 || f.onGround;
+        }
+        f.pose(K.heroLand, 30);
+        f.vx = U.damp(f.vx, 0, 14, dt);
+        if (t - d.t4 > (d.ex ? 0.3 : 0.18)) { f.passThrough = false; return true; }
+        return false;
+      },
+      cancel(f) { f.passThrough = false; f.grav = 1; },
     },
   ];
 
@@ -547,7 +663,8 @@
 
   /** Inferno Pillar entity: telegraph circle, then a massive eruption */
   class Pillar {
-    constructor(f, x, fromX, delay) {
+    constructor(f, x, fromX, delay, dmg) {
+      this.dmg = dmg || 82;
       this.kind = 'hazard';
       this.f = f;
       this.x = x;
@@ -569,7 +686,7 @@
         if (k < 1) FX.add({ type: 'fire', x: cx, y: -4, vy: -60, life: 0.3, size: 10, size1: 2, layer: 0 });
       } else if (!this.erupted) {
         this.erupted = true;
-        m.addHitbox({ owner: this.f, x: this.x, y: -270, hw: 64, hh: 270, life: 0.32, dmg: 82, kb: [90, -1150], kbDir: 'away', launch: true, burn: 2.6, heavy: true, element: 'fire', spin: 6 });
+        m.addHitbox({ owner: this.f, x: this.x, y: -270, hw: 64, hh: 270, life: 0.32, dmg: this.dmg, kb: [90, -1150], kbDir: 'away', launch: true, burn: 2.6, heavy: true, element: 'fire', spin: 6 });
         Au().play('boom');
         Au().play('fire');
         m.cam.shake(16);
@@ -901,26 +1018,27 @@
   function think(ai, f, o, c) {
     const r = Math.random(), dist = c.dist, dy = c.dy;
     const guarding = o.state === 'block' || o.state === 'blockstun';
-    // BLAZING: spend it. Every special is the big one now, so throw them out
-    if (f.blaze > 0) {
-      if (dist < 230 && ai.ok(3) && r < 0.5) { ai.press('ab', 3); return true; }
-      if (dist > 160 && dist < 620 && Math.abs(dy) < 110 && ai.ok(1) && r < 0.55) { ai.press('ab', 1); return true; }
-      if (dist > 200 && ai.ok(2) && r < 0.5) { ai.press('ab', 2); return true; }
-      if (dist > 260 && Math.abs(dy) < 200 && ai.ok(0) && r < 0.5) { ai.press('ab', 0); return true; }
-      if (dist > 300 && ai.ok(4) && r < 0.3) { ai.press('ab', 4); return true; }
+    const open = c.rec > 0.12 || (o.state === 'ability' && !c.stance);
+    const hot = f.blaze > 0;
+    // jumping at him: the uppercut goes straight through them
+    if (!o.onGround && dy < -40 && dy > -260 && dist < 170 && ai.ok(1) && r < 0.7) { ai.press('ab', 1); return true; }
+    // a guard: grab them off it
+    if (guarding && dist < 190 && Math.abs(dy) < 80 && f.onGround && ai.ok(3) && r < 0.65) { ai.press('ab', 3); return true; }
+    // a whiff or a shot from mid-range: step through it and brand them, or come down on them
+    if (open && dist > 90 && dist < 470 && Math.abs(dy) < 120 && ai.ok(2) && r < 0.6) { ai.press('ab', 2); return true; }
+    if (open && dist > 160 && dist < 700 && ai.ok(4) && r < 0.5) { ai.press('ab', 4); return true; }
+    // BLAZING: spend it
+    if (hot) {
+      if (dist < 200 && f.onGround && Math.abs(dy) < 80 && ai.ok(3) && r < 0.45) { ai.press('ab', 3); return true; }
+      if (dist > 220 && Math.abs(dy) < 200 && ai.ok(0) && r < 0.5) { ai.press('ab', 0); return true; }
+      if (dist > 150 && dist < 700 && ai.ok(4) && r < 0.4) { ai.press('ab', 4); return true; }
+      if (dist > 80 && dist < 470 && Math.abs(dy) < 120 && ai.ok(2) && r < 0.35) { ai.press('ab', 2); return true; }
     }
     // nearly full: stay in and keep swinging to finish the gauge
-    if ((f.heat || 0) > 70 && !f.blaze && dist > 140 && dist < 420 && Math.abs(dy) < 100 && r < 0.35) { ai.mx = c.dir; ai.moveT = 0.25; if (f.dashCd <= 0 && r < 0.15) ai.press('dash'); return true; }
-    // a whiff (or a shot thrown) from out of reach: rocket in through it
-    if ((c.rec > 0.12 || (o.state === 'ability' && !c.stance && dist > 240)) && dist > 130 && dist < 540 && Math.abs(dy) < 110 && ai.ok(1) && r < 0.7) { ai.press('ab', 1); return true; }
-    // a turtle: the cyclone drags them off their feet, the pillar comes up from under them
-    if (guarding && dist < 200 && ai.ok(3) && r < 0.55) { ai.press('ab', 3); return true; }
-    if (guarding && dist > 170 && ai.ok(2) && r < 0.55) { ai.press('ab', 2); return true; }
-    // someone keeping their distance: fireballs to make them move, a meteor when they're far
-    if (dist > 320 && dist < 900 && Math.abs(dy) < 160 && ai.ok(0) && r < 0.45) { ai.press('ab', 0); return true; }
-    if (dist > 420 && o.onGround && ai.ok(4) && r < 0.3) { ai.press('ab', 4); return true; }
-    // otherwise, in: a phoenix rush from mid-range, then strings
-    if (dist > 200 && dist < 480 && Math.abs(dy) < 100 && ai.ok(1) && r < 0.3) { ai.press('ab', 1); return true; }
+    if ((f.heat || 0) > 70 && !hot && dist > 140 && dist < 420 && Math.abs(dy) < 100 && r < 0.35) { ai.mx = c.dir; ai.moveT = 0.25; if (f.dashCd <= 0 && r < 0.15) ai.press('dash'); return true; }
+    // keeping away from him: fire fists to make them move, a drop kick to close it
+    if (dist > 300 && dist < 1000 && Math.abs(dy) < 180 && ai.ok(0) && r < 0.45) { ai.press('ab', 0); return true; }
+    if (dist > 260 && dist < 700 && ai.ok(4) && r < 0.3) { ai.press('ab', 4); return true; }
     return false;
   }
 
@@ -938,7 +1056,7 @@
     colors: { main: '#f26a1b', light: '#ffd9a8', dark: '#9a3a0c' },
     stats: { hp: 1150, speed: 500, jump: 1060 },
     dash: { speed: 1450, dur: 0.18, cd: 0.45, air: 1 },
-    ai: { range: [50, 240], abilityRate: 1.2, retreat: 0.1, dashRate: 1.4, think },
+    ai: { range: [50, 240], abilityRate: 1.2, retreat: 0.1, dashRate: 1.4, aa: 1, think },
     bounce: 7,
     poses: { idle: K.idle, cutin: K.cutin, charge: K.charge, portrait: K.portrait, runArms: [0.5, 1.9, 0.2, 2.0] },
     combo,
@@ -951,6 +1069,7 @@
     overlay(ctx, f) { if (f.m) drawHeat(ctx, f); },
     // HEAT: landing hits stokes it, taking them a little (he fights better angry)
     onDealHit(f, o, h, dmg) {
+      if (h.dk && f.state === 'ability') f.d.kicked = true;
       addHeat(f, 3 + dmg * 0.22);
       if (f.blaze > 0 && o.state !== 'ko') { o.burn = Math.max(o.burn, 1.6); o.burnTick = Math.min(o.burnTick, 0.25); }
     },

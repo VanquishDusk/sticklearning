@@ -20,11 +20,11 @@ To run it locally, open `index.html` in a browser, or run any static server in t
 | | **FLARIS**, The Blazing Fist 炎 | **CRYONYX**, The Frozen Edge 氷 |
 |---|---|---|
 | Style | Hot-blooded rushdown brawler who runs on **HEAT**: three flame pips over his head fill as he lands hits (and a little when he takes them) and drain when he stops fighting. The hotter he is, the harder and faster he fights; at full Heat he goes **BLAZING** for 7 seconds (his whole body alight, every hit burns) and every special comes out bigger | Silent katana zoner |
-| Ability 1 | **Ember Volley**: a fan of three burning fireballs (works in the air). BLAZING: five bigger ones | **Frost Shards**: rapid icicle volley that chills |
-| Ability 2 | **Phoenix Rush**: blazing dash that leaves fire on the ground, then a rising knee. BLAZING: twice as far, and a higher launch | **Glacial Rupture**: a wave of ice spikes tears along the ground |
-| Ability 3 | **Inferno Pillar**: a telegraphed column of fire erupts beneath the foe. BLAZING: three, one after another | **Cryo Prison**: homing orb that freezes the foe solid (hit the ice to SHATTER it) |
-| Ability 4 | **Blazing Cyclone**: armored spinning fire tornado that pulls foes in. BLAZING: a wider pull and a bigger blast | **Mirror Step**: exploding ice clone, then teleport behind the foe for a rising iaido slash |
-| Ability 5 | **Meteor Crash**: leap, aim and dive down like a meteor. BLAZING: a wider crash and walls of fire either side | **Hailstorm Requiem**: a storm cloud follows the foe and rains icicles |
+| Ability 1 | **Fire Fist**: a quick punch that throws a fireball, fast to recover (works in the air). BLAZING: a huge fireball that explodes | **Frost Shards**: rapid icicle volley that chills |
+| Ability 2 | **Rising Phoenix**: an invincible flaming uppercut that goes through anything jumping at him. BLAZING: higher, harder, with a column of fire | **Glacial Rupture**: a wave of ice spikes tears along the ground |
+| Ability 3 | **Flame Step**: an untouchable dash straight through the foe that brands them; the brand explodes a moment later. BLAZING: through and back again | **Cryo Prison**: homing orb that freezes the foe solid (hit the ice to SHATTER it) |
+| Ability 4 | **Volcano Slam**: a lunging grab that beats a guard; he leaps up with the foe overhead and drives them into the floor, which erupts. BLAZING: harder, with walls of fire | **Mirror Step**: exploding ice clone, then teleport behind the foe for a rising iaido slash |
+| Ability 5 | **Meteor Drop Kick**: a hop and an instant flaming drop kick (at once from the air); on a hit he bounces off, ready to go again. BLAZING: a crater and walls of fire | **Hailstorm Requiem**: a storm cloud follows the foe and rains icicles |
 | **Ultimate** | **Phoenix Ascension 鳳凰天翔**: rise on phoenix wings, dive, burning flurry, final uppercut | **Absolute Zero 絶対零度**: freeze the arena, stop time, cut the frozen foe eight ways, sheathe, shatter |
 
 | | **VOLT**, The Thunder Flash 雷 | **GRUDU**, The Living Mountain 岩 |

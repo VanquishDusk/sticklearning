@@ -620,6 +620,12 @@
       if (this.phase === 'result') { this.updateResult(dt); return; }
       this.updateUnlocks(dt);
       if (this.paused) { this.pausedT += Math.min(dt, 0.25); this.updatePause(dt); return; }
+      // fight speed: 1x / 2x / 4x (T, or the button beside pause). The scene runs the extra steps
+      if ((this.phase === 'fight' || this.phase === 'ult') && (I.keyPressed('KeyT') || (I.mouse.clicked && Math.abs(I.mouse.x - 690) < 26 && Math.abs(I.mouse.y - 134) < 18))) {
+        I.mouse.clicked = false;
+        SL.Game.speed = (SL.Game.speed || 1) >= 4 ? 1 : (SL.Game.speed || 1) * 2;
+        Au().play('ui');
+      }
       const pauseTap = I.mouse.clicked && Math.hypot(I.mouse.x - 640, I.mouse.y - 134) < 26;
       if ((this.pauseKey() || pauseTap) && this.phase !== 'intro') {
         I.mouse.clicked = false;
@@ -1349,6 +1355,14 @@
       ctx.fillStyle = INK;
       ctx.fillRect(633, 126, 5, 16);
       ctx.fillRect(642, 126, 5, 16);
+      // the speed toggle beside it
+      const sp = SL.Game.speed || 1;
+      ctx.globalAlpha = sp > 1 ? 0.95 : SL.Input.touchMode ? 0.8 : 0.45;
+      UI.slant(ctx, 668, 121, 44, 26, 6, sp > 1 ? '#d9362b' : '#fff', INK, 2.5);
+      ctx.font = 'italic 20px ' + UI.FONT;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = sp > 1 ? '#fff' : INK;
+      ctx.fillText(sp + '×', 690, 142);
       ctx.globalAlpha = 1;
     }
 

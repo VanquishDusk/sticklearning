@@ -394,7 +394,13 @@
   // =====================================================================
   class Battle {
     constructor(o) { this.match = new SL.Match(o); }
-    update(dt) { this.match.update(dt); }
+    update(dt) {
+      const m = this.match;
+      m.update(dt);
+      // 2x / 4x: run the fight extra steps per frame (not the intro, the pause menu or the result card)
+      const sp = SL.Game.speed || 1;
+      for (let i = 1; i < sp && !m.paused && (m.phase === 'fight' || m.phase === 'ult' || m.phase === 'ko'); i++) m.update(dt);
+    }
     draw(ctx) { this.match.render(ctx); }
   }
   Scenes.Battle = Battle;

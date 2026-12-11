@@ -217,7 +217,10 @@
     p.t = t;
     p.glow = 0.4;
     p.update(1 / 60);
+    // the puppet sets its own alpha when it draws: carry over whatever fade the caller is in
+    p.alpha = ctx.globalAlpha;
     p.draw(ctx);
+    p.alpha = 1;
     ctx.restore();
     ctx.lineWidth = 3;
     ctx.strokeStyle = SL.INK;

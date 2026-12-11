@@ -163,13 +163,15 @@
         FX.text(tgt.x, tgt.y - 150, 'SHOCKED!', '#ffe14d', 32);
       }
       if (tgt.shock <= 0) tgt.shockShown = false;
-      const stone = tgt.encase === 'stone';
-      if (shatter) {
+      const stone = tgt.encase === 'stone', EN = SL.Encase[tgt.encase];
+      if (shatter && EN && EN.shatter) EN.shatter(tgt);
+      else if (shatter) {
         if (stone) { FX.rockBurst(tgt.x, tgt.y - 55, 30, 620, 1.3, tgt.y); Au().play('crumble'); }
         else { FX.iceBurst(tgt.x, tgt.y - 55, 34, 520, 1.3); Au().play('shatter'); }
         FX.text(tgt.x, tgt.y - 150, stone ? 'SHATTERED!' : 'SHATTER!', stone ? '#e8d3b0' : '#c8f4ff', 38);
       }
-      if (kind === 'freeze') {
+      if (kind === 'freeze' && EN && EN.on) EN.on(tgt);
+      else if (kind === 'freeze') {
         if (stone) { FX.rockBurst(tgt.x, tgt.y - 30, 14, 320, 0.9, tgt.y); Au().play('rock'); }
         else { FX.iceBurst(tgt.x, tgt.y - 55, 16, 300); Au().play('freeze'); }
         FX.text(tgt.x, tgt.y - 150, stone ? 'PETRIFIED!' : 'FROZEN!', stone ? '#e8d3b0' : '#c8f4ff', 34);
@@ -1182,7 +1184,14 @@
           ctx.fill();
           ctx.restore();
           Art.text(ctx, cd.toFixed(cd < 1 ? 1 : 0), 0, 8, { size: 20, color: INK, stroke: '#fff', sw: 4 });
-        }
+          // somebody has taken this move off them for now (f.abLock[i] = the colour of whoever did): a padlock in the corner
+          const lk = f.abLock && f.abLock[i];
+          if (lk) {
+            ctx.fillStyle = lk; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+            ctx.fillRect(s * 0.12, -s * 0.5, 13, 10); ctx.strokeRect(s * 0.12, -s * 0.5, 13, 10);
+            ctx.beginPath(); ctx.arc(s * 0.12 + 6.5, -s * 0.5, 4.5, Math.PI, 0); ctx.stroke();
+          }
+        } else if (!ult && f.abLock && f.abLock[i]) f.abLock[i] = null;
         if (ult && used) {
           ctx.strokeStyle = '#d9362b';
           ctx.lineWidth = 3;

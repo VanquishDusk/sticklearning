@@ -789,6 +789,50 @@
     },
   };
 
+  F.techmaster = {
+    temper: 'cool',
+    hello: ['*Every screen in the stadium flickers purple for a second.* ...Good evening.', 'You\'re watching channel ninety-nine. Please don\'t touch the dial.', '*TechMaster tunes in: a burst of static, and then he\'s just there.*'],
+    taunt: ['Hold still, {o}. You\'re out of frame.', '*TechMaster points the remote at {o}, and doesn\'t press anything. Yet.*', 'Everything you do, {o}, I get a copy of.', 'We\'ll be right back. You won\'t.'],
+    reply: ['Noted. Recorded. Rewound.', '*A little loading bar fills up across his visor, and then a thumbs up.*', 'I\'ve heard that one before. I have it on tape.'],
+    hurt: ['...interference.', '*TechMaster\'s picture rolls, and steadies again.*', 'Please stand by.'],
+    resolve: {
+      QF: ['Round one. Nobody changes the channel yet.', '*He adjusts the aerial on a set nobody else can see.*'],
+      SF: ['Two more. Then the broadcast\'s mine.'],
+      GF: ['Last fight. Every screen in the world is watching. Good.', '*Somewhere, a thousand old televisions switch themselves on at once.*'],
+    },
+    stakes: {
+      SF: ['If I win, I get the screens. All of them.'],
+      GF: ['If I win: eleven minutes. Every screen on Earth. Nothing on but a sunset.'],
+    },
+    win: {
+      QF: ['...and that\'s the end of the programme.', '*TechMaster bows to a camera that wasn\'t there a second ago.*', 'Thank you for watching, {o}.'],
+      SF: ['The final. Better tune in.'],
+      GF: ['*Every screen in the stadium shows a sunset. Nobody switches over.*', 'Signal acquired.'],
+    },
+  };
+  F.shutter = {
+    temper: 'hot',
+    hello: ['*FLASH.* ...Sorry. Reflex. Hi!', 'Shutter, Daily Stick, yes the press pass is real, let\'s GO.', '*Shutter climbs out of the press pit, and the camera comes up before she does.*'],
+    taunt: ['Hold STILL, {o}!', 'Smile, {o}. Or don\'t. I\'ll use the ugly one.', '*Shutter wipes her lens with her thumb, and never takes her eyes off {o}.*', 'I\'ve got eleven years of film, {o}. You\'ve only got the one face.'],
+    reply: ['Quote of the day. Printing that.', '*Click.* Got your face doing that, by the way.', 'Say it again, the light was bad.'],
+    hurt: ['Not the CAMERA!', '*She checks the lens before she checks herself.*', 'That one\'s going to come out blurry.'],
+    resolve: {
+      QF: ['First round. Nobody blinks.', '*She winds the film on with one thumb. Twenty-four shots left.*'],
+      SF: ['Two more fights, and I\'m closer than the press pit ever got me.'],
+      GF: ['The final. Best seat in the house, and I\'m IN it.', '*Shutter loads her last roll. She\'s been saving it for eleven years.*'],
+    },
+    stakes: {
+      SF: ['If I win, I get the podium. Do you know how close that is to the champion?'],
+      GF: ['If I win: every photo anybody ever lost goes home. Every single one.'],
+    },
+    win: {
+      QF: ['*Click.* That\'s a keeper.', 'Lovely, {o}! Hold that! Hold it! ...Okay, you can fall down now.', 'Front page, {o}. Below the fold.'],
+      SF: ['The final. Somebody get me a fresh roll.'],
+      GF: ['*For once, every camera in the stadium is pointed at her. She has no idea what to do with her hands.*', '...Say cheese?'],
+    },
+  };
+
+
   // =====================================================================================
   // EVERY MATCHUP: how they open, and what comes up mid-fight
   // =====================================================================================
@@ -2626,5 +2670,221 @@
   P('vesper', 'rumble',
     [['rumble', 'HELLO!'], ['vesper', '*Vesper falls off the ceiling.*']], { vesper: 'rattled' },
     [['vesper', 'i heard that one before you did it.'], ['rumble', 'NOBODY hears it before I do it!'], ['vesper', 'i do.']], { rumble: 'enraged' });
+  // ---- TechMaster ----
+  P('techmaster', 'flaris',
+    [['flaris', 'Hey! Are you the guy who keeps cutting the final off for a sunset?!'], ['techmaster', 'Eleven seconds. You were losing anyway.']], { flaris: 'enraged' },
+    [['flaris', 'Give it back! That was MY move!'], ['techmaster', 'Yours is still there. I just have one too.']], { flaris: 'enraged' });
+  P('techmaster', 'cryonyx',
+    [['techmaster', 'Nothing to say, Cryonyx? Good. You\'re easier to record.'], ['cryonyx', '...']], null,
+    [['techmaster', '*His visor plays back a clip of Cryonyx, on mute.*'], ['cryonyx', '*Cryonyx cuts the air right where the picture is.*']], { cryonyx: 'focused' });
+  P('techmaster', 'volt',
+    [['volt', 'Hey-hey, signal guy! Bet you can\'t keep up!'], ['techmaster', 'I don\'t need to keep up. I\'ll pause you.']], { volt: 'enraged' },
+    [['volt', 'Did you just PAUSE me?! Nobody pauses me!'], ['techmaster', 'Frame by frame, you\'re very slow.']], { volt: 'rattled' });
+  P('techmaster', 'grudu',
+    [['grudu', 'The mountain does not have a television.'], ['techmaster', 'Everything has a television. It just isn\'t switched on.']], null,
+    [['grudu', 'You speak like a radio with nobody behind it.'], ['techmaster', '...The mountain\'s very perceptive.']], null);
+  P('techmaster', 'echo',
+    [['echo', 'You\'re so LOUD. Not you. The signal. It hums.'], ['techmaster', 'Sixty hertz. Sorry. I can\'t turn it down.']], { echo: 'rattled' },
+    [['echo', 'There\'s no heartbeat in there. Nothing at all.'], ['techmaster', 'No. There isn\'t.']], { echo: 'rattled' });
+  P('techmaster', 'sikle',
+    [['techmaster', 'I slowed you down to one frame a second, Sikle. You were still a blur.'], ['sikle', 'Good.']], null,
+    [['techmaster', '*He rewinds. Sikle is a red smear. He rewinds again. Still a smear.*'], ['sikle', 'Don\'t blink. Not even on tape.']], { sikle: 'focused' });
+  P('techmaster', 'rucket',
+    [['techmaster', 'You fired every gun you own into the air at once, Rucket. You knocked my satellite down.'], ['rucket', 'GERALD! We got a SATELLITE!']], null,
+    [['rucket', 'You gonna steal Gerald? NOBODY steals Gerald!'], ['techmaster', 'I don\'t want Gerald. I just want what Gerald does.']], { rucket: 'enraged' });
+  P('techmaster', 'orbit',
+    [['orbit', 'Are you from up there too? You sound like a satellite.'], ['techmaster', 'I\'ve borrowed a few.']], null,
+    [['orbit', 'Where does the signal go, after?'], ['techmaster', 'Out. Forever. Somebody a long way off is watching this.']], null);
+  P('techmaster', 'dimmi',
+    [['dimmi', 'Fifty chips says I can tell what you\'re thinking.'], ['techmaster', 'There\'s nobody in here to think it.']], { dimmi: 'rattled' },
+    [['dimmi', 'No tell, no face, no pulse. I hate this table.'], ['techmaster', 'The house always wins. I\'m the house.']], { dimmi: 'rattled' });
+  P('techmaster', 'juko',
+    [['juko', '...'], ['techmaster', '...'], ['juko', '*SOVEREIGN leans in to look at the empty space behind the visor, and leans back out.*']], null,
+    [['techmaster', 'Nice giant. Does it come in widescreen?'], ['juko', '...No.']], null);
+  P('techmaster', 'marrow',
+    [['marrow', 'Good evening. I would dearly love to see your skeleton.'], ['techmaster', 'So would I.']], null,
+    [['marrow', 'Extraordinary. There\'s nothing in there to set. Not one bone.'], ['techmaster', 'Please don\'t poke the visor.']], { marrow: 'focused' });
+  P('techmaster', 'shin',
+    [['shin', '*He bows.*'], ['techmaster', '*TechMaster bows back, half a second later, exactly the same.*']], null,
+    [['techmaster', 'Twenty years on a mountain. I copied it in one second.'], ['shin', 'You copied the shape. Not the twenty years.']], { techmaster: 'rattled' });
+  P('techmaster', 'valkyan',
+    [['valkyan', 'Let\'s see what you\'re made of.'], ['techmaster', 'Static, mostly.']], null,
+    [['valkyan', 'I\'ve flown over every battlefield there is. Never one on a screen.'], ['techmaster', 'Every battlefield\'s on a screen now.']], null);
+  P('techmaster', 'keni',
+    [['keni', 'You look like the telly we had before the sand ate it.'], ['techmaster', 'Did it get good reception?'], ['keni', '...It got sand.']], null,
+    [['keni', 'Get out of my head! It\'s full enough already!'], ['techmaster', 'Plenty of room in mine.']], { keni: 'enraged' });
+  P('techmaster', 'spindle',
+    [['spindle', '*A string creaks.* Another puppet. How sweet.'], ['techmaster', 'I don\'t have strings. I have a signal. It goes further.']], { spindle: 'focused' },
+    [['spindle', 'And whose hand is on YOUR remote, little set?'], ['techmaster', '...Nobody\'s.']], { techmaster: 'rattled' });
+  P('techmaster', 'maren',
+    [['maren', 'Hope you\'re waterproof.'], ['techmaster', 'There\'s nothing in here to short out.']], null,
+    [['maren', 'I saw you once, in the lighthouse lamp. A sunset, at three in the morning.'], ['techmaster', 'You were the only one awake. That one was for you.']], null);
+  P('techmaster', 'null',
+    [['null', 'You\'re a broadcast? So you\'re sort of... not finished either?'], ['techmaster', 'I\'m finished. I\'m just not anybody.']], { null: 'rattled' },
+    [['null', 'Please don\'t copy me. I\'m already a copy.'], ['techmaster', 'Then I\'ll take the copy of the copy.']], { null: 'rattled' });
+  P('techmaster', 'zephra',
+    [['zephra', 'Ooh, rabbit ears! Do they pick up wind?'], ['techmaster', 'Everything picks up wind, up where you live.']], null,
+    [['zephra', 'Hey! That was my gust! Get your own!'], ['techmaster', 'I just did.']], { zephra: 'enraged' });
+  P('techmaster', 'sumi',
+    [['sumi', '*He bows.* I\'ve painted you before. A purple smudge, on every screen.'], ['techmaster', 'That\'s a very accurate portrait.']], null,
+    [['sumi', 'There\'s nothing behind the visor to paint.'], ['techmaster', 'Paint the visor. That\'s all anyone ever sees.']], { sumi: 'rattled' });
+  P('techmaster', 'somni',
+    [['somni', '*Snore.*'], ['techmaster', '*TechMaster turns the volume down on him. It doesn\'t help.*']], null,
+    [['somni', 'Mmh... the telly\'s still on... turn the telly off...'], ['techmaster', '*For the first time in years, somebody has asked him to switch off. He very nearly does.*']], { techmaster: 'rattled' });
+  P('techmaster', 'solis',
+    [['solis', 'GOOD MORNING! Ah, you\'re the sunset chap!'], ['techmaster', 'And you\'re the sunrise. We work opposite shifts.']], null,
+    [['solis', 'Is it true you show everybody a sunset? Lovely! Can I watch?'], ['techmaster', '...You\'re the first person who ever asked.']], { techmaster: 'focused' });
+  P('techmaster', 'kari',
+    [['kari', '*She tips her hat.* We don\'t get a signal out on the terraces.'], ['techmaster', 'You do now.']], null,
+    [['kari', 'Give me my hook back.'], ['techmaster', 'Borrowed. Returned in the same condition.']], { kari: 'focused' });
+  P('techmaster', 'reva',
+    [['reva', 'Ooh-ooh, can you get the racing? Can you get it in my ARM?!'], ['techmaster', 'Your arm is a two-stroke engine. It doesn\'t get channels.']], null,
+    [['reva', 'HEY! That\'s MY saw! You haven\'t even got the arm for it!'], ['techmaster', 'I haven\'t got the arms for anything. It works anyway.']], { reva: 'enraged' });
+  P('techmaster', 'hush',
+    [['hush', '*Hush mimes an old television, and fiddles with the aerial.*'], ['techmaster', '*The picture on TechMaster\'s visor gets clearer.*']], null,
+    [['techmaster', 'Twenty years without a word. I could put you on every screen in the world.'], ['hush', '*Hush shakes his head, and puts a finger to his lips.*']], null);
+  P('techmaster', 'robyn',
+    [['robyn', 'Ladies and gentlemen... oh! Are we on the telly?!'], ['techmaster', 'You\'re always on the telly. I just changed which one.']], null,
+    [['robyn', 'You stole my trick shot! And you didn\'t even take a bow!'], ['techmaster', '*TechMaster takes a bow. It\'s a perfect copy of hers.*']], { robyn: 'enraged' });
+  P('techmaster', 'ringo',
+    [['ringo', 'Roll up, roll up! Watch the rings, not the hands!'], ['techmaster', 'I watch the replay. In slow motion.']], { ringo: 'focused' },
+    [['ringo', 'Everything I throw comes back to me.'], ['techmaster', 'Everything you throw comes to me first.']], null);
+  P('techmaster', 'duko',
+    [['duko', '*The Other stares into TechMaster\'s visor. The reflection stares back, the right way round.*'], ['techmaster', 'Two of you. Two channels. Easy.']], null,
+    [['duko', 'Which one of us are you copying?'], ['techmaster', 'Both, at once. It\'s called stereo.']], { duko: 'rattled' });
+  P('techmaster', 'bragg',
+    [['bragg', 'I\'ve been on the telly, you know. Every channel. All at once.'], ['techmaster', 'No you haven\'t. I\'d have seen it.']], { bragg: 'enraged' },
+    [['bragg', 'When I win, I\'m getting my OWN channel!'], ['techmaster', 'I\'ll put you on at four in the morning.']], { bragg: 'enraged' });
+  P('techmaster', 'tempo',
+    [['tempo', 'I\'ve already seen how this ends.'], ['techmaster', 'So have I. I recorded it. Want to watch?']], { tempo: 'focused' },
+    [['tempo', 'You can\'t plan against a player who plays your own moves.'], ['techmaster', 'Then stop moving.']], { tempo: 'rattled' });
+  P('techmaster', 'giz',
+    [['giz', 'Hiya! You\'re the telly! I love the telly! I\'ve been on it!'], ['techmaster', '...That was a public information film. About clowns.']], null,
+    [['giz', 'Change the channel! Change the channel! Change the channel!'], ['techmaster', '*Every channel he flicks to has Giz on it, smiling.*']], { techmaster: 'rattled' });
+  P('techmaster', 'superior',
+    [['superior', 'FEAR NOT, CITIZEN! This is an EMERGENCY BROADCAST!'], ['techmaster', 'We interrupt this broadcast.']], { superior: 'enraged' },
+    [['superior', 'How DARE you cut away from my hero shot!'], ['techmaster', 'The ratings were down.']], { superior: 'enraged' });
+  P('techmaster', 'nyx',
+    [['nyx', 'Evening. You\'re hollow too. I like you already.'], ['techmaster', 'A shadow with nobody behind it. A signal with nobody behind it.']], null,
+    [['nyx', 'So who\'s watching, when nobody\'s home?'], ['techmaster', 'Everybody else.']], null);
+  P('techmaster', 'rumble',
+    [['rumble', 'IS THIS THING ON?! IS THIS THING ON?!'], ['techmaster', '*TechMaster turns the volume all the way down. It is still very loud.*']], { rumble: 'enraged' },
+    [['rumble', 'STOP TURNING ME DOWN!'], ['techmaster', 'You\'re clipping. You\'ve been clipping all match.']], { rumble: 'enraged' });
+  P('techmaster', 'fern',
+    [['fern', 'Oh! Your head is see-through! Can I grow something in it?'], ['techmaster', '...Nobody\'s ever asked that.']], null,
+    [['fern', 'Is the sunset in there real? Do plants grow under it?'], ['techmaster', 'It\'s only a picture. ...Maybe a small one would.']], { techmaster: 'focused' });
+  P('techmaster', 'vesper',
+    [['vesper', '...you hum. very quietly. sixty times a second.'], ['techmaster', 'You can hear that?'], ['vesper', 'i can hear everything. there\'s nothing in there but the hum.']], { techmaster: 'rattled' },
+    [['techmaster', 'I\'ve broadcast on every channel there is. Nobody ever listened back.'], ['vesper', '...i\'m listening.']], null);
+  // ---- Shutter ----
+  P('shutter', 'flaris',
+    [['shutter', 'Flaris! Big fan! Do the fist thing, the fire one! Hold it there, HOLD IT—'], ['flaris', 'I can\'t just HOLD it, it\'s fire! It goes!']], null,
+    [['flaris', 'Stop taking pictures and FIGHT me!'], ['shutter', 'I\'m doing both! Chin up! Angrier! PERFECT!']], { flaris: 'enraged' });
+  P('shutter', 'cryonyx',
+    [['shutter', 'You\'re the easiest man in the whole bracket to photograph. You never move.'], ['cryonyx', '...'], ['shutter', 'See? Gorgeous.']], null,
+    [['shutter', 'Eleven years I\'ve shot you, and you\'ve never once looked at the lens.'], ['cryonyx', '*He looks at the lens. She nearly drops the camera.*']], { shutter: 'rattled' });
+  P('shutter', 'volt',
+    [['volt', 'Heyheyhey PRESS! You want a shot? Over here! Here! Now here! Now HERE!'], ['shutter', 'You\'re worse than Sikle. At least Sikle doesn\'t WAVE.']], null,
+    [['shutter', 'I\'ve got two hundred photos of you, Volt. Every one of them is a yellow line.'], ['volt', 'That\'s my GOOD side!']], { shutter: 'enraged' });
+  P('shutter', 'grudu',
+    [['grudu', 'You may take your picture. I will stand very still. I am good at it.'], ['shutter', '...You\'re the nicest person I\'ve ever met. Chin a little to the left.']], null,
+    [['shutter', 'Oh, the light on the stone. Don\'t move. Don\'t you DARE move.'], ['grudu', '*He does not move. A rock comes up through the floor under her instead.*']], null);
+  P('shutter', 'echo',
+    [['echo', 'Your camera clicks so loud. Every time. Like a little heartbeat.'], ['shutter', 'It\'s a shutter. That\'s my name. ...Wait, you can hear it from the PIT?']], null,
+    [['echo', 'And your heart jumps every single time you press it.'], ['shutter', 'Okay, that\'s private, that\'s off the record, STOP listening.']], { shutter: 'rattled' });
+  P('shutter', 'sikle',
+    [['shutter', 'Eleven years. Four thousand photos. Every single one of them is a red smear.'], ['sikle', 'Then you have four thousand photos of me.'], ['shutter', 'I want ONE. Of YOU. Standing STILL.']], { shutter: 'enraged' },
+    [['sikle', '*For half a heartbeat, Sikle stops dead, right in front of her lens.*'], ['shutter', '...I forgot to press it. I FORGOT TO PRESS IT.']], { shutter: 'rattled' });
+  P('shutter', 'rucket',
+    [['rucket', 'PRESS! Get one of me and Gerald! Gerald, SMILE!'], ['shutter', 'Which one\'s Gerald? ...The minigun. Of course it\'s the minigun.']], null,
+    [['rucket', 'Did you get the explosion? Did you get it? Want me to do it again?'], ['shutter', 'Do it again. Do it AGAIN. Slower!']], { rucket: 'focused' });
+  P('shutter', 'orbit',
+    [['shutter', 'How am I supposed to frame you? You\'re upside down.'], ['orbit', 'Am I? It all looks the same from up here.']], null,
+    [['orbit', 'Your flash is like a little star. A very rude one.'], ['shutter', 'Come down here and say that.'], ['orbit', 'No, thank you.']], { shutter: 'enraged' });
+  P('shutter', 'dimmi',
+    [['dimmi', 'Ten chips says your next shot comes out blurry.'], ['shutter', 'Twenty says I get your tell on film.']], null,
+    [['shutter', 'There! Left eyebrow! You twitch it right before you bluff!'], ['dimmi', '...Burn that negative.']], { dimmi: 'rattled' });
+  P('shutter', 'juko',
+    [['shutter', 'Can I get one of the big glowy one? Is it okay if I ask it? Does it pose?'], ['juko', '...'], ['juko', '*SOVEREIGN strikes a pose. Juko sighs.*']], null,
+    [['shutter', 'It keeps stepping in front of you! I can\'t get one clean shot of YOU!'], ['juko', 'That is the point.']], null);
+  P('shutter', 'marrow',
+    [['marrow', 'You\'ll want my good side. I have spares.'], ['shutter', 'Did you just take your arm off? Do that again. Do that AGAIN.']], null,
+    [['shutter', 'Nobody at the paper is ever going to believe this.'], ['marrow', 'Nobody ever does. Hold still, your wrist is out.']], null);
+  P('shutter', 'shin',
+    [['shutter', 'No glow, no fire, no weapon. You\'re the hardest thing to photograph in the whole tournament.'], ['shin', 'Then put the camera down.']], null,
+    [['shin', '*Shin stops a kick an inch from her lens.*'], ['shutter', '...Okay. Okay, THAT was a picture.']], { shutter: 'focused' });
+  P('shutter', 'valkyan',
+    [['valkyan', 'I have seen a lot of soldiers with cameras. They all took the same picture. The sky, burning.'], ['shutter', 'I\'m not a war photographer. I do sport. ...This is sport, right?']], null,
+    [['shutter', 'Wings out! Wider! The red behind you is UNREAL!'], ['valkyan', 'You are standing where I land.']], null);
+  P('shutter', 'keni',
+    [['keni', 'Careful. Sand gets in the gears of those things.'], ['shutter', 'Don\'t you dare. This camera\'s older than you are.']], null,
+    [['keni', '*A thin trickle of sand starts creeping towards her camera.*'], ['shutter', 'THAT\'S IT. You\'re getting the ugly photo.']], { shutter: 'enraged' });
+  P('shutter', 'solis',
+    [['solis', 'Don\'t shoot into the sun. You\'ll get nothing but white.'], ['shutter', 'Thank you! FINALLY! Somebody in this bracket who understands LIGHT!']], null,
+    [['shutter', 'Golden hour, all day long. Do you know how rare you are?'], ['solis', 'I always know exactly what time it is.']], null);
+  P('shutter', 'kari',
+    [['kari', 'If you\'re going to stand that close, keep your head down. The chain doesn\'t care who\'s got a camera.'], ['shutter', 'The chain\'s the best part! Swing it again, I want the arc!']], null,
+    [['kari', 'Did you just ask me to do that slower?'], ['shutter', 'Little slower. ...Little more. Lovely.']], { kari: 'enraged' });
+  P('shutter', 'reva',
+    [['reva', 'You want a photo? It\'s a chainsaw. It\'s loud. It\'s orange. Go.'], ['shutter', 'Oh, I LOVE you.']], null,
+    [['shutter', 'Rev it! Rev it again! The SPARKS!'], ['reva', 'You\'re the first person who\'s ever asked me to do it MORE.']], { reva: 'focused' });
+  P('shutter', 'robyn',
+    [['robyn', 'One shot each. Yours makes a click. Mine makes a hole.'], ['shutter', 'Mine makes the front page.']], null,
+    [['robyn', 'You\'re quick with that thing. Nearly as quick as a bowstring.'], ['shutter', 'Nearly? I can catch an apple in midair. Watch.'], ['robyn', '*Robyn watches. It is a very good photo of an apple.*']], null);
+  P('shutter', 'ringo',
+    [['ringo', 'Catch!'], ['shutter', '*She catches the ring with one hand and takes his picture with the other.*'], ['ringo', '...Oh, you\'re good.']], null,
+    [['shutter', 'Eight rings in the air! Hold it! I\'ve nearly got all eight in frame!'], ['ringo', 'I never drop anything. But I do get tired.']], null);
+  P('shutter', 'giz',
+    [['giz', 'Say CHEESE!'], ['shutter', 'That\'s MY line. ...Why have you got a camera? Why is it SQUIRTING?']], { shutter: 'enraged' },
+    [['shutter', 'Every photo I take of you, you\'re looking straight down the lens. How?'], ['giz', '*He keeps smiling. He is smiling in every single one.*']], { shutter: 'rattled' });
+  P('shutter', 'spindle',
+    [['spindle', 'Ninety years on stage, and nobody ever took my picture. They were all looking at the hero.'], ['shutter', 'Well, I\'m looking at you. Strings and all. Chin up.']], null,
+    [['spindle', 'Is this... is this one for the paper?'], ['shutter', 'Page three. You\'ve earned page three.']], { spindle: 'focused' });
+  P('shutter', 'maren',
+    [['maren', 'Careful, you\'re standing on a wet floor. Well. It\'s about to be.'], ['shutter', 'Waves! Do the wave thing! It\'s a waterproof lens, go wild!']], null,
+    [['shutter', 'It\'s not waterproof. It\'s NOT waterproof. The man in the shop LIED.'], ['maren', '*Maren looks at the dripping camera, and winces.*']], { shutter: 'enraged' });
+  P('shutter', 'null',
+    [['shutter', 'Every picture I take of you comes out as a different fighter.'], ['null', 'Oh. Which one did I come out as? ...Can I see?']], null,
+    [['null', '*NULL skips a frame. In the next photo, he\'s already standing behind her.*'], ['shutter', '...I\'m not printing that one.']], { shutter: 'rattled' });
+  P('shutter', 'zephra',
+    [['zephra', 'Get one of the kites! The orange one! It\'s new!'], ['shutter', 'Got it. And the blue one. And you falling off the cliff in the back.']], null,
+    [['shutter', 'You were upside down in that last one, and SMILING.'], ['zephra', 'Best way to fly!']], null);
+  P('shutter', 'sumi',
+    [['sumi', 'You sat three rows below me for years, with a camera in your lap. I painted you once.'], ['shutter', 'You painted ME? I want to see it. I want to see it RIGHT NOW.']], null,
+    [['shutter', 'Paint\'s too slow. You\'ll miss everything.'], ['sumi', 'You took four thousand photos, and you missed everything, didn\'t you?']], { shutter: 'enraged' });
+  P('shutter', 'somni',
+    [['shutter', 'He\'s ASLEEP. The best pose in the whole bracket, and he\'s asleep.'], ['somni', '*Snore.* ...cheese... *Snore.*']], null,
+    [['shutter', 'You walk straight through the flash. Not even a flinch.'], ['somni', 'Mmh... turn the big light off... it\'s not morning yet...']], null);
+  P('shutter', 'hush',
+    [['hush', '*Hush mimes holding up a camera, and takes Shutter\'s picture.*'], ['shutter', '...Did it come out?'], ['hush', '*He mimes shaking a polaroid, looks at it, and gives her a slow thumbs up.*']], null,
+    [['shutter', 'You\'re the only one in this whole tournament who can hold a pose.'], ['hush', '*He holds the pose. He holds it for a very, very long time.*']], null);
+  P('shutter', 'duko',
+    [['shutter', 'Both of you! Together! Closer! ...Why is the other one only in the mirror?'], ['duko', 'Check the photo.']], null,
+    [['shutter', '...There\'s somebody standing next to you in every picture.'], ['duko', 'There always is.']], { shutter: 'rattled' });
+  P('shutter', 'bragg',
+    [['bragg', 'The paper, huh? I\'ve been on the front page eleven times. Had to ask them to stop.'], ['shutter', 'I WORK for the paper. You have never once been on the front page.']], { bragg: 'enraged' },
+    [['bragg', 'Get my good side! Get both of them!'], ['shutter', 'You don\'t fit in the frame any more. You did a minute ago.']], null);
+  P('shutter', 'tempo',
+    [['tempo', 'You\'ll take your next shot from the left, at the halfway mark. I\'ve already moved.'], ['shutter', 'Then I\'ll take one of wherever you moved TO.']], null,
+    [['shutter', 'Got you! Mid-thought! You look WORRIED!'], ['tempo', 'I do not look worried. Develop it again.']], { tempo: 'rattled' });
+  P('shutter', 'superior',
+    [['superior', 'Get my best angle, citizen. The public deserves it.'], ['shutter', 'I\'ll get the angle where you knocked over the hot dog stand, actually.']], { superior: 'enraged' },
+    [['superior', 'That photo will NOT be printed.'], ['shutter', 'You can\'t save anybody from a story.']], null);
+  P('shutter', 'nyx',
+    [['nyx', 'Go on, take one. Shadows never come out.'], ['shutter', 'You look like Cryonyx with the lights off.']], null,
+    [['shutter', 'Every negative of you is just black. Solid black.'], ['nyx', 'Told you. Nobody home.']], { shutter: 'rattled' });
+  P('shutter', 'rumble',
+    [['rumble', 'SAY CHEESE?! I\'LL SAY CHEESE! CHEEEEESE!!'], ['shutter', 'You came out after the flash. Again. Light first, then you.']], { rumble: 'enraged' },
+    [['rumble', 'I KNOW I\'M LATE! I\'M ALWAYS LATE!'], ['shutter', 'Sound never makes it into the picture. Sorry, pal.']], { rumble: 'enraged' });
+  P('shutter', 'fern',
+    [['fern', 'Ooh! Can I see? Can I see the picture? Is it me?'], ['shutter', 'It\'s you! Look, you\'re blooming in it!']], null,
+    [['fern', 'Will you take one of the valley? Grudu says it\'s all green now.'], ['shutter', 'After this. Promise. The best light\'s in the morning.']], null);
+  P('shutter', 'vesper',
+    [['vesper', '...too bright. your little sun hurts.'], ['shutter', 'One flash. Just one. You live in a cave, nobody\'s EVER got you on film.']], null,
+    [['shutter', '*FLASH.*'], ['vesper', '*Vesper screeches, and every bat in the stadium screeches back.*']], { vesper: 'enraged' });
+  P('shutter', 'techmaster',
+    [['techmaster', 'Eleven years I\'ve watched you on the broadcast, down in the pit. You never get the shot.'], ['shutter', 'Because you cut to a SUNSET every time I nearly do!']], null,
+    [['techmaster', '*He points the remote at her camera. The film rewinds itself.*'], ['shutter', 'You did NOT just rewind my film.']], { shutter: 'enraged' });
+
   SL.TalkData = { fighters: F, pairs };
 })();

@@ -565,15 +565,24 @@
         ctx.lineTo(J.kF.x, J.kF.y); ctx.lineTo(J.fF.x, J.fF.y);
       }, col);
       // head
-      if (rw) { ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(J.head.x, J.head.y, SK.head * s + (ow + rw - w) / 2, 0, Math.PI * 2); ctx.fill(); }
-      ctx.fillStyle = st.rim || INK;
-      ctx.beginPath();
-      ctx.arc(J.head.x, J.head.y, SK.head * s + (ow - w) / 2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = PT ? PT.head : col;
-      ctx.beginPath();
-      ctx.arc(J.head.x, J.head.y, SK.head * s, 0, Math.PI * 2);
-      ctx.fill();
+      if (st.hollow) {
+        // a hollow head (style.hollow = ring thickness): just the rim, and you can see straight through it
+        const hw = st.hollow * s, e = (ow - w) / 2, rr = SK.head * s - hw / 2;
+        ctx.strokeStyle = INK; ctx.lineWidth = hw + 2 * e;
+        ctx.beginPath(); ctx.arc(J.head.x, J.head.y, rr, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = PT ? PT.head : col; ctx.lineWidth = hw;
+        ctx.beginPath(); ctx.arc(J.head.x, J.head.y, rr, 0, Math.PI * 2); ctx.stroke();
+      } else {
+        if (rw) { ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(J.head.x, J.head.y, SK.head * s + (ow + rw - w) / 2, 0, Math.PI * 2); ctx.fill(); }
+        ctx.fillStyle = st.rim || INK;
+        ctx.beginPath();
+        ctx.arc(J.head.x, J.head.y, SK.head * s + (ow - w) / 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = PT ? PT.head : col;
+        ctx.beginPath();
+        ctx.arc(J.head.x, J.head.y, SK.head * s, 0, Math.PI * 2);
+        ctx.fill();
+      }
       if (decor.hair && !o.noDecor) decor.hair(ctx, this, J, alpha);
       if (this.def.trailRGB) {
         this.trailA.draw(ctx, this.def.trailRGB);

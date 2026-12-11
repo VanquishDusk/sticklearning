@@ -19,6 +19,8 @@
   /* Element registry: hit/jump effects and colours per element. Fighter files may add their own:
      { rgb, hit(x, y, power), jump(x, y), mote(x, y, vx, vy), card: particle type for intro cards, sfx } */
   const EL = SL.Elements = SL.Elements || {};
+  /** custom things a fighter can be frozen in (h.encase): { draw(ctx, f), out(f) when it wears off, shatter(f) when a blow breaks it } */
+  SL.Encase = SL.Encase || {};
   EL.fire = {
     rgb: '242,106,27', card: 'ember', sfx: 'fire',
     hit(x, y, p) { FX.fireBurst(x, y, 8 * p, 240, 0.8); Au().play('fire', 0.6); },
@@ -641,7 +643,9 @@
           this.vx = U.damp(this.vx, 0, 6, dt);
           this.frozen -= dt;
           if (this.frozen <= 0) {
-            if (this.encase === 'stone') { FX.rockBurst(this.x, this.y - 55, 14, 380, 1, this.y); Au().play('crumble', 0.7); }
+            const EN = SL.Encase[this.encase];
+            if (EN && EN.out) EN.out(this);
+            else if (this.encase === 'stone') { FX.rockBurst(this.x, this.y - 55, 14, 380, 1, this.y); Au().play('crumble', 0.7); }
             else { FX.iceBurst(this.x, this.y - 55, 14, 300); Au().play('shatter', 0.6); }
             this.inv = 0.25;
             this.toFree();
@@ -906,7 +910,9 @@
           ctx.fill(); ctx.stroke();
         }
       }
-      if (this.state === 'frozen' && this.encase === 'stone') drawStoneBlock(ctx, this);
+      const EN = this.state === 'frozen' && SL.Encase[this.encase];
+      if (EN) EN.draw(ctx, this);
+      else if (this.state === 'frozen' && this.encase === 'stone') drawStoneBlock(ctx, this);
       else if (this.state === 'frozen' || (this.state === 'ultVictim' && this.iced)) drawIceBlock(ctx, this);
       if (this.state === 'ultVictim' && this.stoned) drawStoneBlock(ctx, this);
       if (this.state === 'block' || this.state === 'blockstun') drawBarrier(ctx, this);

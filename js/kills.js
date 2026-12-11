@@ -5198,6 +5198,358 @@
     },
   };
 
+  // =====================================================================
+  // TECHMASTER — paused, then switched off like an old set; the finale drops a set on them
+  // =====================================================================
+  /** a little "NO SIGNAL" box, the kind that drifts round a screen nobody is watching */
+  function noSignal(ctx, x, y, a, s) {
+    s = s || 1;
+    ctx.save(); ctx.globalAlpha = a; ctx.lineJoin = 'round';
+    ctx.fillStyle = '#1a0b33'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(x - 78 * s, y - 22 * s, 156 * s, 44 * s, 6 * s); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#b25cff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(x - 72 * s, y - 16 * s, 144 * s, 32 * s, 4 * s); ctx.stroke();
+    ctx.font = 'bold ' + Math.round(19 * s) + "px 'Courier New', Courier, monospace"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffffff'; ctx.fillText('NO SIGNAL', x, y + 1);
+    ctx.textBaseline = 'alphabetic';
+    ctx.restore();
+  }
+  /** the giant set in the finale, with whatever channel is on */
+  function tmBigTV(ctx, d, o, m, TK) {
+    const w = 360;
+    ctx.save();
+    ctx.translate(d.cx, d.tvY);
+    TK.drawTV(ctx, 0, 0, w, m.t, {
+      label: d.off > 0 || !d.tvIn ? null : 'CH ' + (d.ch + 2),
+      inside(c, sx, sy, sw, sh) {
+        const ch = d.tvIn ? d.ch : -1;
+        if (d.off > 0) {
+          // switching off: the picture folds into a line, then a dot
+          c.fillStyle = '#07040c'; c.fillRect(sx, sy, sw, sh);
+          const u = Math.min(1, d.off / 0.18), v = U.clamp((d.off - 0.18) / 0.2, 0, 1), fade = U.clamp((d.off - 0.4) / 0.6, 0, 1);
+          const cx = sx + sw / 2, cy = sy + sh / 2;
+          c.fillStyle = '#ffffff';
+          if (v < 1) c.fillRect(cx - sw / 2 * (1 - v) - 3, cy - Math.max(2, sh / 2 * (1 - u)), sw * (1 - v) + 6, Math.max(4, sh * (1 - u)));
+          else { c.globalAlpha = 1 - fade; c.beginPath(); c.arc(cx, cy, 5, 0, TAU); c.fill(); c.globalAlpha = (1 - fade) * 0.35; c.beginPath(); c.arc(cx, cy, 14, 0, TAU); c.fill(); c.globalAlpha = 1; }
+          return;
+        }
+        if (ch === 1) {
+          const cols = ['#c0c0c0', '#c0c000', '#00c0c0', '#00c000', '#c000c0', '#c00000', '#0000c0'];
+          for (let i = 0; i < 7; i++) { c.fillStyle = cols[i]; c.fillRect(sx + i * sw / 7, sy, sw / 7 + 1, sh * 0.75); }
+          c.fillStyle = '#131313'; c.fillRect(sx, sy + sh * 0.75, sw, sh * 0.25);
+        } else if (ch === 2) TK.drawSunset(c, sx, sy, sw, sh, m.t);
+        else if (ch === 3) {
+          // live: their own face, looking out at them from inside the set
+          c.fillStyle = '#2b0f55'; c.fillRect(sx, sy, sw, sh);
+          SL.UI.portrait(c, o.def, sx + sw / 2, sy + sh * 0.56, sh * 0.34, m.t, false);
+          c.fillStyle = '#ff3b5c'; c.beginPath(); c.arc(sx + sw - 54, sy + 24, 7, 0, TAU); c.fill();
+          c.font = "bold 18px 'Courier New', Courier, monospace"; c.textAlign = 'left'; c.fillStyle = '#ffffff'; c.fillText('LIVE', sx + sw - 44, sy + 30);
+        }
+      },
+    });
+    ctx.restore();
+  }
+  KILLS.techmaster = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, TK = SL.TechKit, K = f.def.K, d = k.d, sd = k.sd;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          d.paused = 0; d.dot = 0; d.box = null;
+          m.addEnt(new Prop((ctx, p, mm) => {
+            // paused: tracking lines rolling up through them, and the OSD
+            if (d.paused) {
+              for (let i = 0; i < 3; i++) {
+                const H = 170, yy = o.y - ((mm.t * 110 + i * H / 3) % H);
+                ctx.globalAlpha = 0.5; ctx.fillStyle = '#ffffff'; ctx.fillRect(o.x - 42 + U.rand(-3, 3), yy, 84, 4);
+                ctx.globalAlpha = 0.45; ctx.fillStyle = i % 2 ? TK.PINK : TK.CYAN; ctx.fillRect(o.x - 38, yy + 4, 76, 1.5);
+              }
+              ctx.globalAlpha = 1;
+              TK.osdPause(ctx, o.x - 34, o.y - 176);
+            }
+            // switched off: a bright dot where they were, fading
+            if (d.dot > 0) {
+              const cx = o.x, cy = o.y - 58;
+              ctx.save(); ctx.globalAlpha = d.dot;
+              ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.beginPath(); ctx.arc(cx, cy, 16, 0, TAU); ctx.fill();
+              ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, TAU); ctx.fill(); ctx.stroke();
+              ctx.restore();
+            }
+            if (d.box) noSignal(ctx, d.box.x, d.box.y, d.box.a);
+          }, (p, dt2) => {
+            const b = d.box;
+            if (b) {
+              b.a = Math.min(1, b.a + dt2 * 4);
+              b.x += b.vx * dt2; b.y += b.vy * dt2;
+              if (b.x < b.x0 - 140 || b.x > b.x0 + 140) { b.vx = -b.vx; b.x = U.clamp(b.x, b.x0 - 140, b.x0 + 140); }
+              if (b.y < -250 || b.y > -50) { b.vy = -b.vy; b.y = U.clamp(b.y, -250, -50); }
+            }
+            if (k.done && k.after > 3) p.dead = true;
+          }, 'front'));
+        }
+        const beam = () => { const J = f.pup.J; m.addEnt(new TK.Beam(J.hF.x + f.facing * 16, J.hF.y, o.x, o.y - 70)); f.pup.fx.lit = 1; };
+        if (f.pup.fx.lit > 0) f.pup.fx.lit = Math.max(0, f.pup.fx.lit - dt * 6);
+        // ---- they stagger; he levels the remote ----
+        if (k.t < 0.55) {
+          victim(k, dt, m, KNEEL, 10);
+          winner(k, dt, m, k.t < 0.3 ? K.idle : K.point, 14);
+          focus(m, (f.x + o.x) / 2, -100, 1.35, 4);
+          return false;
+        }
+        // ---- PAUSE: they stop dead, and he walks up to have a look ----
+        if (at(k, 0.55)) {
+          beam(); d.paused = 1;
+          o.kv.sil = '#c8b6e6'; o.kv.silA = 0.45;
+          Au().play('click', 1); Au().play('vhs', 0.8);
+        }
+        if (k.t < 1.75) {
+          fall(o, dt, m);
+          const tx = o.x - sd * 74;
+          if (k.t > 0.8 && Math.abs(f.x - tx) > 6 && k.t < 1.3) { f.x += Math.sign(tx - f.x) * Math.min(Math.abs(tx - f.x), 300 * dt); SL.walkPose(TMP, k.t * 8); f.pup.set(TMP, 14); fall(f, dt, m); }
+          else winner(k, dt, m, k.t < 0.8 ? K.click : K.lean, 8);
+          if (at(k, 1.3)) say(f.x, -220, 'Nothing good on.', '#efdcff', 24);
+          focus(m, (f.x + o.x) / 2, -100, 1.5, 3);
+          return false;
+        }
+        // ---- POWER: they go off like an old set. A line, a dot, nothing ----
+        if (at(k, 1.75)) {
+          beam(); d.paused = 0;
+          o.kv.sil = '#ffffff'; o.kv.silA = 1; o.kv.cx = o.x; o.kv.cy = o.y - 58;
+          Au().play('click', 1); Au().play('tvoff', 1.2);
+          m.flash('255,255,255', 0.25);
+        }
+        const u = span(k, 1.78, 1.98), v = span(k, 1.98, 2.14);
+        if (!o.kv.hide) { o.kv.sy = Math.max(0.025, 1 - u); o.kv.sx = Math.max(0.001, 1 + u * 0.5 - v * 1.5); }
+        if (v >= 1 && !o.kv.hide) { o.kv.hide = true; d.dot = 1; }
+        if (d.dot > 0 && k.t > 2.2) d.dot = Math.max(0, d.dot - dt * 2.4);
+        if (at(k, 2.55)) { d.box = { x: o.x, x0: o.x, y: -150, vx: 95 * sd, vy: -70, a: 0 }; Au().play('chip', 0.5); }
+        winner(k, dt, m, k.t < 2.3 ? K.click : k.t < 2.9 ? K.idle : K.cross, 8);
+        focus(m, (f.x + o.x) / 2, -110, 1.4, 3);
+        return k.t >= 4.0;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, TK = SL.TechKit, K = f.def.K, d = k.d, sd = k.sd, W = m.arena.width;
+        if (at(k, 0.01)) {
+          faceVictim(k); epicStart(k, m, 0.3, '178,92,255', 0.18);
+          d.cx = U.clamp(o.x, 380, W - 380); d.set = 0; d.bars = 0; d.tvY = -1500; d.tvIn = false; d.ch = 0; d.off = 0; d.lost = 0;
+          // the whole stage becomes his channel
+          m.addEnt(new Prop((ctx, p, mm) => {
+            if (d.set > 0.01) { mm.cam.screen(ctx); TK.drawSet(ctx, mm, d.set, mm.t); mm.cam.world(ctx); }
+          }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'back'));
+          m.addEnt(new Prop((ctx, p, mm) => { if (d.tvY > -1450) tmBigTV(ctx, d, o, mm, TK); }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'front'));
+          m.addEnt(new Prop((ctx, p, mm) => {
+            mm.cam.screen(ctx);
+            if (d.bars > 0.01) {
+              ctx.save(); ctx.globalAlpha = d.bars; TK.drawBars0(ctx);
+              ctx.fillStyle = '#ffffff'; ctx.font = "bold 40px 'Courier New', Courier, monospace"; ctx.textAlign = 'center';
+              ctx.fillText('WE INTERRUPT THIS BROADCAST', 640, 600);
+              ctx.restore();
+            }
+            if (d.set > 0.01) TK.drawBezel(ctx, d.set);
+            if (d.lost > 0) {
+              ctx.save(); ctx.globalAlpha = Math.min(1, d.lost * 3) * d.set;
+              ctx.font = "bold 64px 'Courier New', Courier, monospace"; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+              ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.strokeText('SIGNAL LOST', 640, 170);
+              ctx.fillStyle = '#ffffff'; ctx.fillText('SIGNAL LOST', 640, 170);
+              ctx.restore();
+            }
+            mm.cam.world(ctx);
+          }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'front'));
+        }
+        if (f.pup.fx.lit > 0) f.pup.fx.lit = Math.max(0, f.pup.fx.lit - dt * 6);
+        const click = () => { f.pup.fx.lit = 1; Au().play('click', 1); };
+        // ---- WE INTERRUPT THIS BROADCAST ----
+        if (k.t < 0.9) {
+          d.bars = k.t < 0.08 ? k.t / 0.08 : k.t > 0.72 ? Math.max(0, (0.9 - k.t) / 0.18) : 1;
+          if (at(k, 0.04)) Au().play('testtone', 0.8);
+        } else d.bars = 0;
+        if (k.t > 0.7 && k.t < 6.3) d.set = Math.min(1, d.set + dt * 4);
+        // ---- the foe kneels in the middle of his channel ----
+        if (!d.tvIn) {
+          o.x = U.damp(o.x, d.cx, 6, dt);
+          victim(k, dt, m, KNEEL, 10);
+        }
+        f.x = U.damp(f.x, d.cx - sd * 270, 4, dt); f.y = 0; f.facing = sd;
+        if (k.t < 1.6) {
+          winner(k, dt, m, k.t < 1.1 ? K.idle : K.victory, 10);
+          if (at(k, 1.2)) { click(); say(f.x, -240, 'One more channel.', '#efdcff', 26); }
+          focus(m, d.cx - sd * 100, -140, 1.0, 3);
+          return false;
+        }
+        // ---- a set the size of a car comes down on them ----
+        if (k.t < 2.15) {
+          const u = span(k, 1.6, 2.1);
+          d.tvY = -1500 + 1500 * u * u;
+          if (at(k, 1.65)) Au().play('whoosh', 1);
+          winner(k, dt, m, K.victory, 10);
+          focus(m, d.cx - sd * 60, -200, 0.9, 4);
+          return false;
+        }
+        if (at(k, 2.15)) {
+          d.tvY = 0; d.tvIn = true; o.kv.hide = true;
+          Au().play('boom', 1); Au().play('crunch', 0.8); Au().play('vhs', 0.6);
+          m.cam.shake(22); m.impact(d.cx, -100, 0.1);
+          FX.dust(d.cx - 170, 0, 10); FX.dust(d.cx + 170, 0, 10); FX.debris(d.cx, 0, 14, '43,34,64');
+        }
+        // ---- he flicks through the channels. They're on one of them ----
+        if (k.t < 4.6) {
+          const ch = Math.min(3, Math.floor((k.t - 2.45) / 0.5) + 1);
+          if (k.t > 2.45 && ch !== d.ch) { d.ch = ch; click(); FX.text(d.cx, -330, 'CH ' + (ch + 2), '#ffffff', 26); }
+          if (at(k, 4.0)) say(f.x, -240, '...that one\'s you.', '#efdcff', 24);
+          winner(k, dt, m, f.pup.fx.lit > 0.5 ? K.click : K.point, 12);
+          focus(m, d.cx - sd * 90, -170, 0.98, 3);
+          return false;
+        }
+        // ---- POWER ----
+        if (at(k, 4.6)) { click(); d.off = 0.001; Au().play('tvoff', 1.4); m.flash('255,255,255', 0.3); }
+        if (d.off > 0) d.off += dt;
+        if (at(k, 5.2)) { d.lost = 0.001; Au().play('thunk', 0.6); m.cam.shake(6); }
+        if (d.lost > 0) d.lost += dt;
+        winner(k, dt, m, k.t < 5.0 ? K.click : k.t < 5.9 ? K.cross : K.bow, k.t < 5.9 ? 10 : 6);
+        if (at(k, 6.1)) say(f.x, -220, 'Thank you for watching.', '#ffffff', 28);
+        if (k.t > 6.3) { d.set = Math.max(0, d.set - dt * 1.6); m.gradeT.dark = 0.3 * d.set; m.gradeT.tintA = 0.18 * d.set; }
+        // the set goes back up where it came from, with them still in it
+        if (k.t > 6.45) { const u = span(k, 6.45, 7.3); d.tvY = -1520 * u * u; }
+        if (at(k, 6.5)) Au().play('whoosh', 0.8);
+        focus(m, d.cx - sd * 120, -150, 1.0, 2);
+        return k.t >= 7.4;
+      },
+    },
+  };
+
+  // =====================================================================
+  // SHUTTER — one flash, and they're a polaroid; the finale is every camera in the stadium going off
+  // =====================================================================
+  KILLS.shutter = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, SK = SL.ShutterKit, K = f.def.K, d = k.d, sd = k.sd, fx = f.pup.fx;
+        if (at(k, 0.01)) { faceVictim(k); d.dev = 0; }
+        if (fx.flash > 0) fx.flash = Math.max(0, fx.flash - dt * 3);
+        // ---- they stagger; she gets down on one knee and lines it up ----
+        if (k.t < 0.7) {
+          victim(k, dt, m, KNEEL, 10);
+          const tx = o.x - sd * 170;
+          if (Math.abs(f.x - tx) > 8 && k.t < 0.45) { f.x += Math.sign(tx - f.x) * Math.min(Math.abs(tx - f.x), 380 * dt); SL.walkPose(TMP, k.t * 9); f.pup.set(TMP, 16); fall(f, dt, m); }
+          else winner(k, dt, m, K.shootLow, 12);
+          if (at(k, 0.45)) say(f.x, -200, 'Hold still...', '#ffe1d9', 24);
+          focus(m, (f.x + o.x) / 2, -100, 1.4, 4);
+          return false;
+        }
+        // ---- FLASH ----
+        if (at(k, 0.7)) {
+          fx.flash = 1; o.kv.sil = '#ffffff'; o.kv.silA = 1;
+          m.flash('255,255,255', 1); m.cam.shake(6);
+          Au().play('flashpop', 1); Au().play('shutter', 1.2);
+          SK.sparkle(o.x, o.y - 60, 20, 360);
+        }
+        if (k.t < 1.05) { winner(k, dt, m, K.shootLow, 12); fall(o, dt, m); o.kv.silA = 1; focus(m, (f.x + o.x) / 2, -100, 1.4, 4); return false; }
+        // ---- and where they stood there's nothing. The picture comes out of the camera ----
+        if (at(k, 1.05)) { o.kv.hide = true; Au().play('whirr', 0.8); SK.sparkle(o.x, o.y - 60, 10, 200); }
+        if (k.t > 1.3) { fx.pola = { def: o.def, w: 34, dev: d.dev, rot: Math.sin(k.t * 30) * 0.25 * span(k, 1.5, 2.8) * (1 - span(k, 2.8, 3.0)) }; d.dev = Math.min(1, d.dev + dt * 0.55); fx.camB = true; }
+        // she shakes it, the way you're not supposed to
+        if (k.t < 3.0) {
+          if (k.t < 1.5) winner(k, dt, m, K.shoot, 10);
+          else winner(k, dt, m, Math.floor(k.t * 12) % 2 ? K.hold : K.shake, 30);
+          if (at(k, 1.6)) Au().play('flap', 0.4);
+          focus(m, f.x + sd * 30, -120, 1.6, 3);
+          return false;
+        }
+        fx.pola.rot = 0; fx.pola.dev = 1;
+        winner(k, dt, m, K.hold, 8);
+        if (at(k, 3.15)) say(f.x, -230, 'Got you.', '#ffffff', 28);
+        focus(m, f.x + sd * 30, -120, 1.6, 3);
+        if (k.t >= 4.0) { fx.pola = null; fx.camB = false; return true; }
+        return false;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, SK = SL.ShutterKit, K = f.def.K, d = k.d, sd = k.sd, W = m.arena.width, fx = f.pup.fx;
+        if (at(k, 0.01)) {
+          faceVictim(k); epicStart(k, m, 0.6, '40,30,60', 0.2);
+          d.cx = U.clamp(o.x, 340, W - 340); d.pops = []; d.paper = 0; d.storm = false;
+          // the stands: every camera in the stadium, going off (screen space)
+          m.addEnt(new Prop((ctx, p, mm) => {
+            mm.cam.screen(ctx);
+            for (const q of d.pops) {
+              const a = 1 - q.t / q.life;
+              if (a <= 0) continue;
+              ctx.save(); ctx.globalAlpha = a; ctx.globalCompositeOperation = 'lighter';
+              const g = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, q.r);
+              g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,248,225,0.6)'); g.addColorStop(1, 'rgba(255,248,225,0)');
+              ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, TAU); ctx.fill();
+              ctx.restore();
+            }
+            if (d.paper > 0) {
+              const kk = Math.min(1, d.paper / 0.5), e = U.ease.out(kk);
+              ctx.save(); ctx.globalAlpha = d.paperA === undefined ? 1 : d.paperA;
+              SK.paper(ctx, 640, 320, 600 * e, o.def, mm.t, (1 - e) * TAU * 2 + 0.05, 'CAUGHT!', 'THE FINAL, IN ONE PICTURE');
+              ctx.restore();
+            }
+            mm.cam.world(ctx);
+          }, (p, dt2) => {
+            for (const q of d.pops) q.t += dt2;
+            d.pops = d.pops.filter((q) => q.t < q.life);
+            if (k.done && k.after > 3) p.dead = true;
+          }, 'front'));
+        }
+        if (fx.flash > 0) fx.flash = Math.max(0, fx.flash - dt * 4);
+        const pop = (n) => { for (let i = 0; i < n; i++) d.pops.push({ x: U.rand(20, 1260), y: Math.random() < 0.5 ? U.rand(60, 240) : U.rand(520, 690), r: U.rand(30, 90), t: 0, life: U.rand(0.12, 0.25) }); };
+        // ---- the foe on their knees in the middle; she walks out in front of the press ----
+        if (k.t < 1.4) {
+          o.x = U.damp(o.x, d.cx, 6, dt);
+          victim(k, dt, m, KNEEL, 10);
+          f.x = U.damp(f.x, d.cx - sd * 230, 4, dt); f.y = 0; f.facing = sd;
+          winner(k, dt, m, k.t < 0.9 ? K.idle : K.flashUp, 10);
+          if (at(k, 0.9)) say(f.x, -230, 'Everybody! Get this!', '#ffffff', 28);
+          focus(m, (f.x + d.cx) / 2, -110, 1.1, 3);
+          return false;
+        }
+        // ---- and they do: the whole stadium goes off at once ----
+        if (k.t < 3.6) {
+          if (!d.storm) { d.storm = true; Au().play('applause', 0.6); }
+          const rate = 30 + 40 * span(k, 1.4, 2.6);
+          if (Math.random() < dt * rate) { pop(1 + (Math.random() < 0.3 ? 1 : 0)); if (Math.random() < 0.5) Au().play('shutter', U.rand(0.2, 0.5)); }
+          if (Math.random() < dt * 8) { o.kv.sil = '#ffffff'; o.kv.silA = 1; }
+          o.kv.silA = Math.max(0, (o.kv.silA || 0) - dt * 6);
+          SL.copyPose(TMP, Math.floor(k.t * 7) % 2 ? PO.hurt : PO.hurt2); TMP[0] += Math.sin(k.t * 20) * 0.1;
+          o.pup.set(TMP, 18);
+          winner(k, dt, m, Math.floor(k.t * 4) % 2 ? K.shoot : K.flashUp, 12);
+          if (Math.random() < dt * 4) fx.flash = 1;
+          focus(m, d.cx, -110, 1.0 + 0.2 * span(k, 1.4, 3.6), 2);
+          return false;
+        }
+        // ---- quiet. Hold still... ----
+        if (k.t < 4.4) {
+          o.kv.silA = 0;
+          winner(k, dt, m, K.kneel, 10);
+          if (at(k, 3.7)) say(f.x, -200, '...hold still.', '#ffe1d9', 26);
+          o.pup.set(KNEEL, 6);
+          focus(m, (f.x + d.cx) / 2, -90, 1.5, 3);
+          return false;
+        }
+        // ---- the one that makes the front page ----
+        if (at(k, 4.4)) {
+          fx.flash = 1; o.kv.sil = '#ffffff'; o.kv.silA = 1;
+          m.flash('255,255,255', 1); m.cam.shake(14);
+          Au().play('flashpop', 1.2); Au().play('shutter', 1.4); Au().play('boom', 0.5);
+          pop(14);
+        }
+        if (at(k, 4.75)) { o.kv.hide = true; d.paper = 0.001; Au().play('whoosh', 0.8); }
+        if (d.paper > 0) { d.paper += dt; if (at(k, 5.25)) { Au().play('thunk', 0.7); Au().play('cheer', 0.6); m.cam.shake(4); } }
+        winner(k, dt, m, k.t < 5.6 ? K.kneel : K.tip, 8);
+        if (at(k, 6.5)) say(f.x, -210, 'Front page.', '#ffffff', 30);
+        m.gradeT.dark = 0.6 * (1 - span(k, 5.0, 6.4)); m.gradeT.tintA = 0.2 * (1 - span(k, 5.0, 6.4));
+        if (k.t > 6.0) d.paperA = Math.max(0, 1 - (k.t - 6.0) * 2.5);
+        focus(m, (f.x + d.cx) / 2, -110, 1.15, 2);
+        return k.t >= 7.6;
+      },
+    },
+  };
+
   function puff(x, y) {
     for (let i = 0; i < 18; i++) FX.add({ type: 'smoke', x: x + U.rand(-30, 30), y: y + U.rand(-60, 60), vx: U.rand(-120, 120), vy: U.rand(-160, 20), drag: 2, life: U.rand(0.7, 1.2), size: 14, size1: 40, color: '236,232,224', add: false, alpha: 0.8, layer: 1 });
     for (let i = 0; i < 12; i++) FX.add({ type: 'star', x: x + U.rand(-50, 50), y: y + U.rand(-70, 70), size: U.rand(12, 22), life: U.rand(0.3, 0.5), color: '255,226,120', rot: Math.random() * 6, add: false });

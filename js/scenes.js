@@ -183,8 +183,9 @@
         { label: 'PLAY', sub: keys ? 'Pick a stickman and fight on the keyboard' : 'Needs a keyboard · computer only', id: 'play', disabled: !keys },
         { label: 'FIGHTERS', sub: 'Bios, abilities & ultimates' + (nLock ? ' · ' + nLock + ' locked' : ''), id: 'fighters' },
         { label: 'ENDINGS', sub: n + ' / ' + total + ' unlocked', id: 'gallery' },
+        { label: 'TIER LIST', sub: (SL.Tiers.data().tourneys || 0) + ' completed tournaments, ranked F to A', id: 'tiers' },
         { label: 'SETTINGS', sub: 'Show or hide HUD icons & battle text', id: 'settings' },
-      ], { x: 640, y: 318, w: 400, h: 56, gap: 10, size: 30 });
+      ], { x: 640, y: 296, w: 400, h: 50, gap: 8, size: 28 });
       FX.reset();
       if (this.ready) Au().playMusic('menu');
     }
@@ -216,6 +217,7 @@
       else if (it.id === 'play') go(new PlaySelect());
       else if (it.id === 'fighters') go(new Fighters());
       else if (it.id === 'gallery') go(new Gallery());
+      else if (it.id === 'tiers') go(new TierList());
       else if (it.id === 'settings') go(new Settings());
     }
     draw(ctx) {
@@ -898,6 +900,72 @@
   Scenes.Gallery = Gallery;
 
   // =====================================================================
+  // TIER LIST: everyone who has been through a completed tournament, F to A
+  // =====================================================================
+  class TierList {
+    constructor() {
+      this.t = 0;
+      this.list = SL.Tiers.list();
+      this.n = SL.Tiers.data().tourneys || 0;
+      this.hover = null;
+      Au().playMusic('menu');
+      // lay the icons out: each tier is a row, two lines of icons if it fills up
+      this.rows = SL.Tiers.TIERS.map((tier, i) => ({ tier, y: 116 + i * 92, h: 84, items: this.list.filter((e) => e.tier === tier.id) }));
+      for (const row of this.rows) row.items.forEach((e, j) => {
+        const per = 25, line = Math.floor(j / per), col = j % per, two = row.items.length > per;
+        e.x = 172 + col * 42; e.y = row.y + (two ? 22 + line * 40 : row.h / 2); e.r = 18;
+      });
+    }
+    update(dt) {
+      this.t += dt;
+      const I = In();
+      UI.muteClick();
+      if (backPressed(this.backRect)) { Au().play('back'); go(new Title()); return; }
+      const h = this.list.find((e) => Math.hypot(I.mouse.x - e.x, I.mouse.y - e.y) < e.r + 3) || null;
+      if (h && h !== this.hover) Au().play('ui', 0.4);
+      this.hover = h;
+    }
+    draw(ctx) {
+      const t = this.t;
+      Scenes.bg(ctx, t);
+      header(ctx, 'TIER LIST', this.n ? 'from ' + this.n + ' completed tournament' + (this.n === 1 ? '' : 's') + ' · the further they go, the higher they climb' : 'no completed tournaments yet');
+      for (const row of this.rows) {
+        UI.slant(ctx, 40, row.y, 100, row.h, 10, row.tier.color, INK, 3);
+        UI.title(ctx, row.tier.id, 90, row.y + row.h / 2 + 20, 54, { color: INK });
+        UI.slant(ctx, 150, row.y, 1090, row.h, 10, 'rgba(255,255,255,0.85)', INK, 2);
+        row.items.forEach((e, j) => {
+          const k = U.ease.outBack(U.clamp((t - 0.05 - j * 0.03) / 0.3, 0, 1));
+          if (k <= 0) return;
+          UI.portrait(ctx, e.def, e.x, e.y, e.r * k * (e === this.hover ? 1.15 : 1), t, false);
+          if (e.titles) { ctx.fillStyle = '#f2b81f'; ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(e.x + 13, e.y - 13, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+        });
+      }
+      if (!this.list.length) {
+        UI.slant(ctx, 340, 360, 600, 60, 12, '#fff', INK, 3);
+        ctx.font = '700 20px ' + UI.FONT2; ctx.textAlign = 'center'; ctx.fillStyle = INK;
+        ctx.fillText('Finish a tournament and the stickmen in it show up here.', 640, 397);
+      }
+      // what's under the mouse
+      const e = this.hover;
+      if (e) {
+        const w = 300, h = 118, x = U.clamp(e.x - w / 2, 20, 1260 - w), y = e.y + 28 + h > 700 ? e.y - 28 - h : e.y + 28;
+        UI.slant(ctx, x, y, w, h, 10, '#fff', INK, 3);
+        ctx.textAlign = 'left';
+        ctx.font = 'italic 28px ' + UI.FONT; ctx.fillStyle = inkCol(e.def);
+        ctx.fillText(e.def.name, x + 18, y + 34);
+        ctx.font = '700 15px ' + UI.FONT2; ctx.fillStyle = INK;
+        ctx.fillText(e.n + ' tournament' + (e.n === 1 ? '' : 's') + ' · ' + e.titles + ' title' + (e.titles === 1 ? '' : 's') + ' · ' + e.finals + ' final' + (e.finals === 1 ? '' : 's'), x + 18, y + 60);
+        ctx.fillText(e.wins + ' match win' + (e.wins === 1 ? '' : 's'), x + 18, y + 82);
+        ctx.fillStyle = '#77726a';
+        ctx.fillText('score ' + e.avg.toFixed(1) + ' per tournament · tier ' + e.tier, x + 18, y + 104);
+      }
+      this.backRect = backHint(ctx);
+      UI.drawMute(ctx);
+    }
+  }
+  Scenes.TierList = TierList;
+
+  // =====================================================================
   // SETTINGS: display toggles
   // =====================================================================
   class Settings {
@@ -1371,6 +1439,7 @@
     champion(T) {
       if (T.play) { go(new PlayResult(T)); return; }
       const c = T.champion;
+      SL.Tiers.record(T);
       // whatever this tournament unlocked is revealed after the champion's ending
       const got = SL.Unlocks.finish(T);
       const next = () => Flow.reveal(got, () => go(new Title()));

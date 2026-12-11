@@ -348,6 +348,7 @@ The Grand Final finale is shown in letterbox and ends on a big **終 FINAL BLOW*
 - The champion's ending plays after the Grand Final and is saved to the **Endings** gallery. Not every champion is a good one, and nobody's pre-fight chatter will warn you which.
 - **Settings** has five toggles (saved in the browser): hide the **ability icons and cooldowns** under the health bars, the **move names** that pop up over fighters' heads, the **CLASH!** text, turn **fight dialogue** off, and turn **stage terrain** off (see below).
 - **Fighters** shows how the tournament works plus each stickman's bio, abilities and ultimate.
+- **Tier List** ranks every stickman from **A** down to **F** by how they've done in **completed tournaments** (ones played all the way to a champion; quitting doesn't count, and play-mode tournaments aren't included). Each tournament scores them on how far they got (out in the first round 1, semifinal 3, final 6, champion 10) and their tier comes from their average. Only stickmen who have been through a completed tournament appear, as icons in their row (a gold dot means they've won a title). Hover an icon for its record. It's saved in the browser automatically.
 
 ### Play mode (computer only)
 
@@ -490,6 +491,7 @@ js/fighters/          one file per stickman
 js/cutscene.js        ending player + cinematic drawing helpers
 js/endings/           one ending per stickman
 js/tournament.js      auto-built bracket (byes, simulation) and drawing
+js/tiers.js           the tier list: every completed tournament tallied, saved in the browser
 js/unlocks.js         unlockable fighters: conditions, per-tournament tracking (skips forfeit), bets, saved unlocks and stats
 js/scenes.js          title, pledge screen, play-mode fighter select, bracket, VS splash, endings gallery, fighters page, game flow
 js/main.js            boot, scaling, fixed-step loop

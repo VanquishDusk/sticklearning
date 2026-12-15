@@ -374,7 +374,7 @@ Nobody gets new moves: you press the same buttons the CPU brain presses, so ever
 
 Move chains that the CPU uses work by hand too: for example press Giz's or Nyx's next ability key while the current one lands.
 
-**Rewards.** A play-mode tournament counts just like a watched one: fighters unlock the same way (as long as you don't skip a match), and if you win the whole thing as a fighter with an ending, their ending plays and goes into the gallery. Play-mode tournaments aren't added to the tier list.
+**Rewards (Normal or Hard only).** A play-mode tournament against **Normal** or **Hard** CPUs counts just like a watched one: fighters unlock the same way (as long as you don't skip a match), and if you win the whole thing, that stickman's ending plays and goes into the gallery. Winning also earns that stickman their **CHAMPION skin** (a new colourway and a little gold crown; greys and blacks turn gold) and a gold **mark of completion** (a rosette with a tick) on the fighter select grid, their Fighters page and the result card. The skin goes on straight away; press **K** (or click the skin button) on the fighter select screen to switch between CHAMPION and CLASSIC. **Easy** CPUs earn nothing: no unlocks, endings or skins. All of it is saved in the browser. Play-mode tournaments aren't added to the tier list.
 
 ### Unlockable fighters
 
@@ -492,6 +492,7 @@ js/cutscene.js        ending player + cinematic drawing helpers
 js/endings/           one ending per stickman
 js/tournament.js      auto-built bracket (byes, simulation) and drawing
 js/tiers.js           the tier list: every completed tournament tallied, saved in the browser
+js/skins.js           play-mode rewards: champion skins and marks of completion
 js/unlocks.js         unlockable fighters: conditions, per-tournament tracking (skips forfeit), bets, saved unlocks and stats
 js/scenes.js          title, pledge screen, play-mode fighter select, bracket, VS splash, endings gallery, fighters page, game flow
 js/main.js            boot, scaling, fixed-step loop

@@ -1129,6 +1129,7 @@
       show.draw(ctx);
       FX.draw(ctx, 1);
       UI.portrait(ctx, d, 100, 236, 48, t, false);
+      if (SL.Skins.has(d.id)) SL.Skins.mark(ctx, 140, 200, 15);
       UI.title(ctx, d.name, 168, 240, 56, { align: 'left', color: d.colors.main });
       ctx.font = '700 18px ' + UI.FONT2;
       ctx.textAlign = 'left';
@@ -1193,7 +1194,7 @@
     def() { return this.sel < this.list.length ? this.list[this.sel] : null; }
     pick() {
       const d = this.def();
-      this.show = d ? new Showcase(d, 2.2) : null;
+      this.show = d ? new Showcase(SL.Skins.forPlay(d), 2.2) : null;
     }
     move(d) {
       const n = this.n, c = this.cols;
@@ -1224,6 +1225,11 @@
       if (I.hit('mRight')) this.move('r');
       if (I.hit('mUp')) this.move('u');
       if (I.hit('mDown')) this.move('d');
+      if (I.keyPressed('KeyK') || (I.mouse.clicked && this.skinRect && UI.inRect(I.mouse.x, I.mouse.y, this.skinRect))) {
+        I.mouse.clicked = false;
+        const d = this.def();
+        if (d && SL.Skins.has(d.id)) { SL.Skins.toggle(d.id); this.pick(); Au().play('select'); } else Au().play('back');
+      }
       if (I.keyPressed('Tab')) { const L = SL.Play.LEVELS; this.level = L[(L.indexOf(this.level) + 1) % L.length]; Au().play('ui'); }
       if (I.mouse.moved) {
         for (let i = 0; i < this.n; i++) if (UI.inRect(I.mouse.x, I.mouse.y, this.rect(i)) && i !== this.sel) { this.sel = i; this.pick(); Au().play('ui', 0.5); }
@@ -1238,7 +1244,7 @@
     draw(ctx) {
       const t = this.t, d = this.def();
       Scenes.bg(ctx, t, d ? { c0: d.colors.main, c1: d.colors.main } : {});
-      header(ctx, 'PICK YOUR FIGHTER', 'you fight your way through a tournament · win it to see your ending, and unlocks count');
+      header(ctx, 'PICK YOUR FIGHTER', 'win a tournament on Normal or Hard: unlocks, their ending, a champion skin and a mark of completion');
       // the grid
       for (let i = 0; i < this.n; i++) {
         const r = this.rect(i), on = i === this.sel, f = this.list[i];
@@ -1247,7 +1253,8 @@
         if (f) {
           ctx.fillStyle = f.colors.main;
           ctx.fillRect(r.x + 10, r.y + lift + 6, r.w - 20, 4);
-          UI.portrait(ctx, f, r.x + r.w / 2, r.y + lift + 40, 25, t, false);
+          UI.portrait(ctx, SL.Skins.forPlay(f), r.x + r.w / 2, r.y + lift + 40, 25, t, false);
+          if (SL.Skins.has(f.id)) SL.Skins.mark(ctx, r.x + r.w - 14, r.y + lift + 18, 10);
           ctx.font = 'italic ' + (f.name.length > 7 ? 14 : 17) + 'px ' + UI.FONT;
           ctx.textAlign = 'center';
           ctx.fillStyle = on ? '#fff' : INK;
@@ -1274,7 +1281,14 @@
         ctx.textAlign = 'center';
         ctx.fillStyle = INK;
         ctx.fillText(String(d.title).toUpperCase() + '  ·  ' + String(d.element).toUpperCase(), px, 188);
+        // the champion skin: earned by winning a play-mode tournament as them (Normal or Hard)
+        const sr = this.skinRect = { x: px - 120, y: 500, w: 240, h: 34 }, has = SL.Skins.has(d.id), on = SL.Skins.on(d.id);
+        UI.slant(ctx, sr.x, sr.y, sr.w, sr.h, 8, on ? SL.Skins.GOLD : '#fff', has ? INK : '#b9b4ab', 2);
+        ctx.font = '700 15px ' + UI.FONT2; ctx.fillStyle = has ? INK : '#9a958c';
+        ctx.fillText(has ? (on ? '[K] SKIN: CHAMPION' : '[K] SKIN: CLASSIC') : 'WIN ON NORMAL+ FOR A SKIN', px, sr.y + 23);
+        if (has) SL.Skins.mark(ctx, px + 150, 216, 16);
       } else {
+        this.skinRect = null;
         UI.title(ctx, '? ? ?', px, 330, 90);
         ctx.font = '700 16px ' + UI.FONT2;
         ctx.textAlign = 'center';
@@ -1370,7 +1384,11 @@
       ctx.fillText(this.won ? 'You won the whole tournament as ' + d.name + '.' : 'You played as ' + this.you.name + '.', 380, 320);
       ctx.font = '600 16px ' + UI.FONT2;
       ctx.fillStyle = '#77726a';
-      ctx.fillText(this.won ? 'Win it with someone who has an ending to see theirs.' : 'Fighters you unlocked along the way are yours to keep.', 380, 352);
+      const P = this.T.play, base = this.you.base || this.you;
+      ctx.fillText(P.level === 'easy' ? 'Easy CPUs don\'t count: no unlocks, endings or skins. Try Normal or Hard.'
+        : this.won ? (P.firstWin ? 'CHAMPION SKIN unlocked for ' + base.name + ', and their mark of completion!' : base.name + ' already has the champion skin and the mark. Nice repeat.')
+          : 'Fighters you unlocked along the way are yours to keep.', 380, 352);
+      if (this.won && P.level !== 'easy') SL.Skins.mark(ctx, 380, 410, 26 * U.ease.outBack(U.clamp((t - 0.5) / 0.4, 0, 1)) + 0.01);
       if (t > 1) {
         ctx.globalAlpha = 0.6 + 0.4 * Math.sin(t * 4);
         UI.title(ctx, SL.Input.touchMode ? 'TAP TO CONTINUE' : 'PRESS ENTER', 380, 470, 40);
@@ -1392,8 +1410,11 @@
     },
     /** PLAY: you're one of the eight. Unlocks and endings are earned just like in a watched tournament */
     play(def, level) {
+      def = SL.Skins.forPlay(def);
       const T = new SL.Tournament({ you: def });
       T.play = { you: def, level: level || 'normal' };
+      // Easy CPUs don't count: no unlocks, endings or skins
+      if (T.play.level === 'easy') SL.Unlocks.taint(T);
       go(new Bracket(T));
     },
     /** a match was played to the end: tell the unlocks about it */
@@ -1446,10 +1467,13 @@
     champion(T) {
       if (T.play) {
         // play mode: unlocks count, and if you won it's your ending
+        const counts = T.play.level !== 'easy', won = T.champion === T.play.you;
         const got = SL.Unlocks.finish(T);
+        const base = T.play.you.base || T.play.you;
+        T.play.firstWin = won && counts ? SL.Skins.award(base.id) : false;
         const next = () => Flow.reveal(got, () => go(new Title()));
-        if (T.champion === T.play.you && T.champion.ending) go(new Ending(T.champion.ending, next));
-        else go(new PlayResult(T, next));
+        const ending = won && counts && base.ending;
+        go(new PlayResult(T, ending ? () => go(new Ending(base.ending, next)) : next));
         return;
       }
       const c = T.champion;

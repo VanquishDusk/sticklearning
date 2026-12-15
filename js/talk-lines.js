@@ -833,6 +833,50 @@
   };
 
 
+  F.aster = {
+    temper: 'cool',
+    hello: ['Hello, down here.', '*Aster looks round the arena as if she has only ever seen it from very far above. She has.*', 'I\'ve watched this place from up there for years. It looked smaller.'],
+    taunt: ['You\'d make a lovely constellation, {o}.', 'Hold still. I\'m joining up your dots.', '*Aster traces a line in the air from one of {o}\'s elbows to the other, thoughtfully.*', 'I\'ve watched a thousand years of fights from up there, {o}. Yours isn\'t the best one.'],
+    reply: ['I\'ve been called worse by comets.', 'That was a long way to shout. I heard it anyway.', '*Aster just twinkles at {o}.*'],
+    hurt: ['Oh. That knocked a star loose.', '*A star on her elbow flickers, and comes back on.*', 'Ow. I felt that in the Northern Hemisphere.'],
+    resolve: {
+      QF: ['First night down here. Let\'s make it a good one.', '*She counts the stars on her own fingers. All there.*'],
+      SF: ['I came a very long way. I\'m not going back up empty-handed.'],
+      GF: ['There\'s a hole in me exactly the shape of something. I think the prize might fit it.', '*Aster puts her hand over the empty place in her chest.*'],
+    },
+    stakes: {
+      SF: ['Win this, and I get the podium. It\'s the closest thing down here to a sky.'],
+      GF: ['If I win, I can mend the hole in the sky. The one Orbit left.'],
+    },
+    win: {
+      QF: ['There. Now you\'re a constellation.', 'Look up tonight, {o}. You\'re in it.'],
+      SF: ['One more. Then I can go home.'],
+      GF: ['*Aster looks up, and for once the stars are looking down at HER.*', 'I think I fit.'],
+    },
+  };
+  F.queenie = {
+    temper: 'cool',
+    hello: ['Keep your eye on the Lady.', '*Queenie fans a deck at {o}. Every card is the Queen of Hearts. Then none of them are.*', 'Thirty years up a sleeve, darling. It\'s lovely to stretch.'],
+    taunt: ['Pick a card, {o}. Wrong.', 'You\'re following the wrong hand, sweetheart.', '*Queenie shuffles with one hand and checks her nails with the other.*', 'Nobody\'s found me in thirty years, {o}. You won\'t be the first.'],
+    reply: ['Mm. A bluff. Cute.', 'I\'ve heard worse from the dealer.', '*Queenie doesn\'t even look up from the deck.*'],
+    hurt: ['Mind the edges! I crease.', '*She smooths herself flat again.*', 'Ooh. That\'s a dog-ear.'],
+    resolve: {
+      QF: ['Cut the deck. Let\'s play.', '*Queenie riffles the deck. It sounds like applause.*'],
+      SF: ['Thirty years on that table and I never once got to win. That ends today.'],
+      GF: ['Somebody always finds the Lady in the end. Not today.', '*She tucks one card up her sleeve, and taps it twice, for luck.*'],
+    },
+    stakes: {
+      SF: ['Win this and I\'m in the final. Imagine. A card that gets to play.'],
+      GF: ['If I win, every crooked game in the world comes up honest. Just for one night.'],
+    },
+    win: {
+      QF: ['Is this your card?', 'Better luck next time, {o}.'],
+      SF: ['House rules: everybody goes home with something. You get to go home.'],
+      GF: ['*Queenie curtsies to all four sides of the arena, slowly, like a card being turned over.*', 'Found her. Finally.'],
+    },
+  };
+
+
   // =====================================================================================
   // EVERY MATCHUP: how they open, and what comes up mid-fight
   // =====================================================================================
@@ -2886,5 +2930,232 @@
     [['techmaster', 'Eleven years I\'ve watched you on the broadcast, down in the pit. You never get the shot.'], ['shutter', 'Because you cut to a SUNSET every time I nearly do!']], null,
     [['techmaster', '*He points the remote at her camera. The film rewinds itself.*'], ['shutter', 'You did NOT just rewind my film.']], { shutter: 'enraged' });
 
+  // ---- Aster ----
+  P('aster', 'flaris',
+    [['flaris', 'Whoa, you\'re all lit up! You on fire too?'], ['aster', 'No. I\'m just very, very far away.']], null,
+    [['flaris', 'Stand still so I can see you!'], ['aster', 'You\'re the brightest thing down here. It\'s hard to see past you.']], { flaris: 'focused' });
+  P('aster', 'cryonyx',
+    [['aster', 'You\'re cold. Space is cold too. I like you already.'], ['cryonyx', '...']], null,
+    [['cryonyx', '*He looks at the stars on her joints for a long moment.*'], ['aster', 'Go on. Count them. Everybody does.']], null);
+  P('aster', 'volt',
+    [['volt', 'Are those stars? Real ones? Can I have one?'], ['aster', 'You\'d only run off with it.']], null,
+    [['volt', 'You light up like ME!'], ['aster', 'You go out faster.']], { volt: 'enraged' });
+  P('aster', 'grudu',
+    [['grudu', 'The mountain has seen you every night for a thousand years.'], ['aster', 'And I\'ve seen the mountain. You\'ve got smaller, Grudu.']], null,
+    [['aster', 'The valley is green again. I saw it from up there.'], ['grudu', '*Grudu nods, slowly, once.*']], { grudu: 'focused' });
+  P('aster', 'echo',
+    [['echo', 'You\'re so quiet. I can\'t hear a single thing from you.'], ['aster', 'Stars don\'t make a sound. It\'s very restful.']], null,
+    [['echo', 'Finally. Somebody who doesn\'t shout.'], ['aster', 'Shh.']], null);
+  P('aster', 'sikle',
+    [['sikle', 'Don\'t blink.'], ['aster', 'I\'m a star. I twinkle. It\'s not the same thing.']], null,
+    [['aster', 'From up there you\'re just a red streak. Like a comet.'], ['sikle', 'Comets don\'t miss.']], { sikle: 'focused' });
+  P('aster', 'rucket',
+    [['rucket', 'Gerald, look! A lady made of space!'], ['aster', 'Is Gerald the rocket? Hello, Gerald.']], null,
+    [['rucket', 'Gerald wants to go up there one day.'], ['aster', 'Tell Gerald it\'s quieter than it looks.']], null);
+  P('aster', 'orbit',
+    [['orbit', '...You. I know you. I\'ve looked up at you every night of my life.'], ['aster', 'And I\'ve looked down. You grew.']], null,
+    [['orbit', 'I\'m sorry I fell out.'], ['aster', 'Don\'t be. You were always going to land somewhere lovely.']], { orbit: 'focused' });
+  P('aster', 'dimmi',
+    [['dimmi', 'Ten chips says you\'re a star sign. Lemme guess. Scorpio.'], ['aster', 'I\'m not a sign. I\'m a stickman.']], null,
+    [['dimmi', 'What are the odds, a constellation in the tournament?'], ['aster', 'About one in a sky.']], null);
+  P('aster', 'juko',
+    [['juko', '...'], ['aster', '*Aster bows back. Several of her stars wobble.*']], null,
+    [['aster', 'You fight like a sunrise. Slowly, then all at once.'], ['juko', '*Juko\'s fists glow a little brighter.*']], { juko: 'focused' });
+  P('aster', 'marrow',
+    [['marrow', 'Good evening. Do stand up straight, my dear.'], ['aster', 'I\'ve been standing up straight for a thousand years.']], null,
+    [['marrow', 'Stars on every joint. How very... anatomical.'], ['aster', 'You\'re all joints. You\'d make a lovely constellation.']], { marrow: 'rattled' });
+  P('aster', 'shin',
+    [['shin', '*He bows.*'], ['aster', 'I watched you practise on a hill every night for ten years. You got good.']], null,
+    [['shin', '*He sheathes his sword, and looks up for a moment.*'], ['aster', 'Yes. That one\'s mine.']], null);
+  P('aster', 'valkyan',
+    [['valkyan', 'Let\'s see what you\'re made of.'], ['aster', 'Hydrogen, mostly.']], null,
+    [['valkyan', 'You hit like a falling star.'], ['aster', 'I\'ve had practice.']], { valkyan: 'enraged' });
+  P('aster', 'keni',
+    [['keni', 'Let\'s kick some sand!'], ['aster', 'Every grain of it is a little star, you know. Just smaller than me.']], null,
+    [['keni', 'Sand in your stars!'], ['aster', 'Oh, that\'s just a nebula now.']], null);
+  P('aster', 'solis',
+    [['solis', 'GOOD MORNING!'], ['aster', 'It\'s night where I\'m from. It\'s always night where I\'m from.']], null,
+    [['solis', 'Oh, you\'re a star too? We\'re practically family!'], ['aster', 'You\'re very close. Too close. Everybody squints.']], { solis: 'rattled' });
+  P('aster', 'kari',
+    [['kari', 'Let\'s get this done before dark.'], ['aster', 'Dark is when I get started.']], null,
+    [['kari', '*She glances at the sky, and pulls her hat down.*'], ['aster', 'You can\'t hide from the sky under a hat.']], { kari: 'focused' });
+  P('aster', 'reva',
+    [['reva', 'You\'re SPARKLY! Can I SAW you?'], ['aster', 'You can try. I\'m mostly gaps.']], null,
+    [['reva', 'Hold STILL!'], ['aster', 'I\'ve been holding still since before you were born.']], { reva: 'enraged' });
+  P('aster', 'robyn',
+    [['robyn', 'Ladies and gentlemen, a constellation in the ring!'], ['aster', 'You\'ve aimed at me before, you know. I saw the arrow. It came down eventually.']], null,
+    [['robyn', 'Hold that pose, I\'m aiming for the brightest one!'], ['aster', 'That\'s my nose.']], null);
+  P('aster', 'ringo',
+    [['ringo', 'Watch the rings, not the hands!'], ['aster', 'I\'ve watched Saturn\'s. Yours wobble.']], null,
+    [['ringo', 'Round and round!'], ['aster', 'That\'s all anything ever does, up there.']], { ringo: 'rattled' });
+  P('aster', 'giz',
+    [['giz', 'Ooh, can you do a trick? Make a wish on yourself!'], ['aster', 'I don\'t grant wishes. I just get them shouted at me.']], null,
+    [['giz', '*Giz honks at a star on her elbow. It twinkles back.*'], ['aster', 'Don\'t encourage him.']], null);
+  P('aster', 'spindle',
+    [['spindle', 'Strings, from the sky. We have something in common.'], ['aster', 'Mine are made of light. Yours are made of string.']], null,
+    [['spindle', 'I could pull your lines.'], ['aster', 'You\'d need a very long ladder.']], { spindle: 'focused' });
+  P('aster', 'maren',
+    [['maren', 'I steer by you. Did you know that?'], ['aster', 'I know. I always tried to point the right way.']], null,
+    [['maren', 'Tide\'s coming in!'], ['aster', 'That\'s the moon\'s fault. Don\'t look at me.']], null);
+  P('aster', 'null',
+    [['null', 'Y-you\'re made of dots too. Pixels?'], ['aster', 'Stars. They\'re just further apart.']], null,
+    [['null', 'Are we... the same kind of thing?'], ['aster', 'Something that only makes sense from far away. Yes. I think so.']], { null: 'focused' });
+  P('aster', 'zephra',
+    [['zephra', 'Nice breeze up there?'], ['aster', 'No wind at all. That\'s the trouble.']], null,
+    [['zephra', 'I\'ll blow the stars out!'], ['aster', 'That\'s not how stars work, Zephra.']], null);
+  P('aster', 'sumi',
+    [['sumi', 'I\'ve painted you before. From much further away.'], ['aster', 'You got my left foot wrong.']], null,
+    [['sumi', '*He dabs a dot of white ink on the floor.*'], ['aster', 'That\'s not one of mine. ...Is it?']], { aster: 'rattled' });
+  P('aster', 'somni',
+    [['somni', '*Snore.*'], ['aster', 'Sleep. I\'ll keep watch. I always do.']], null,
+    [['somni', 'Mmh... you\'re in all my dreams...'], ['aster', 'I\'m in everyone\'s. I\'m very easy to find.']], null);
+  P('aster', 'hush',
+    [['hush', '*Hush mimes pulling a star out of the sky, and putting it in his pocket.*'], ['aster', 'Hey. Give that back.']], null,
+    [['hush', '*He mimes joining up the dots on her arm, very carefully.*'], ['aster', 'You missed one.']], { hush: 'focused' });
+  P('aster', 'duko',
+    [['duko', 'Two of us, one of you.'], ['aster', 'I\'m one of me, or twenty-two of me. It depends how you count.']], null,
+    [['duko', '*The Other looks up at her, and waves.*'], ['aster', '*Aster waves back. At both of them.*']], null);
+  P('aster', 'bragg',
+    [['bragg', 'Have I told you about the time I hung a constellation in the sky?'], ['aster', 'Yes. You put a Bragg up there. Nobody can see it.']], null,
+    [['bragg', 'I\'m bigger than you!'], ['aster', 'I\'m a hundred light years across, Bragg.']], { bragg: 'enraged' });
+  P('aster', 'tempo',
+    [['tempo', 'I\'ve seen how this ends.'], ['aster', 'So have I. I\'ve seen how everything ends. It\'s mostly very slow.']], null,
+    [['tempo', 'Your stars are all on the wrong squares.'], ['aster', 'The sky isn\'t a board, Tempo.']], { tempo: 'focused' });
+  P('aster', 'superior',
+    [['superior', 'FEAR NOT, CITIZEN! I\'ll rescue you from the sky!'], ['aster', 'I don\'t need rescuing. I need you to stop flying through me.']], null,
+    [['superior', 'I\'ve flown higher than you!'], ['aster', 'You\'ve flown through my knee. Twice.']], { superior: 'enraged' });
+  P('aster', 'nyx',
+    [['nyx', 'Evening.'], ['aster', 'You\'re the dark bit in between me. I\'ve always wondered who you were.']], null,
+    [['nyx', 'Stars are only holes in the night, you know.'], ['aster', 'Then you\'re what holds me together.']], { nyx: 'rattled' });
+  P('aster', 'rumble',
+    [['rumble', 'WHAT\'S UP?'], ['aster', 'Me, usually.']], null,
+    [['rumble', 'I CAN SEE YOU FROM THE BACK ROW!'], ['aster', 'You can see me from Antarctica.']], null);
+  P('aster', 'fern',
+    [['fern', 'You\'re pretty! Do you grow?'], ['aster', 'Very, very slowly.']], null,
+    [['fern', 'Plants follow the sun. Do they follow you too?'], ['aster', 'Only the night ones.']], null);
+  P('aster', 'vesper',
+    [['vesper', '...you\'re the only light I like.'], ['aster', 'I\'m very dim. On purpose.']], null,
+    [['vesper', '...I fly by you, at night.'], ['aster', 'I know. I see you go past.']], { vesper: 'focused' });
+  P('aster', 'techmaster',
+    [['techmaster', 'Channel ninety-nine. The night sky, live.'], ['aster', 'You can\'t broadcast me. I\'m already on everywhere.']], null,
+    [['techmaster', '*He points the remote at her. Nothing happens.*'], ['aster', 'There\'s no off switch on a sky.']], { techmaster: 'rattled' });
+  P('aster', 'shutter',
+    [['shutter', 'Do NOT move. Long exposure. You\'re perfect.'], ['aster', 'I\'ve been perfect for a thousand years. Take your time.']], null,
+    [['shutter', 'You\'re the only thing that\'s ever stayed still for me!'], ['aster', 'You\'re welcome.']], { shutter: 'focused' });
+  P('aster', 'queenie',
+    [['queenie', 'Pick a card.'], ['aster', 'I pick... that one. The one up your sleeve.']], null,
+    [['queenie', 'How did you KNOW?'], ['aster', 'I can see everything from up there, Queenie. Even sleeves.']], { queenie: 'rattled' });
+  // ---- Queenie ----
+  P('queenie', 'flaris',
+    [['flaris', 'Let\'s give \'em a show!'], ['queenie', 'Darling, I was the show before you could light a match.']], null,
+    [['flaris', 'Watch it, you\'re paper!'], ['queenie', 'And you\'re a match. Whoever\'s quicker.']], { flaris: 'enraged' });
+  P('queenie', 'cryonyx',
+    [['queenie', 'Strong, silent type. I\'ve sat across from a hundred of you.'], ['cryonyx', '...']], null,
+    [['queenie', 'No tells at all. It\'s quite rude.'], ['cryonyx', '*He does not blink.*']], { queenie: 'focused' });
+  P('queenie', 'volt',
+    [['volt', 'Ooh, cards! Show me a trick! Quick!'], ['queenie', 'I already did. You missed it.']], null,
+    [['volt', 'Which card? Which one? WHICH ONE?'], ['queenie', 'Too slow, sweetheart.']], { volt: 'enraged' });
+  P('queenie', 'grudu',
+    [['grudu', 'The mountain does not gamble.'], ['queenie', 'Then the mountain never loses. How dull.']], null,
+    [['queenie', 'Pick a card, big fellow.'], ['grudu', '*Grudu picks up the whole table.*']], { queenie: 'rattled' });
+  P('queenie', 'echo',
+    [['echo', 'I can hear your cards. All of them. And which one is you.'], ['queenie', 'Oh, that is NOT fair.']], null,
+    [['echo', 'The left one. You breathe like paper.'], ['queenie', 'Nobody has ever said that to me.']], { queenie: 'rattled' });
+  P('queenie', 'sikle',
+    [['sikle', 'Don\'t blink.'], ['queenie', 'Darling, I haven\'t got eyelids. I\'m a card.']], null,
+    [['sikle', 'Fast hands.'], ['queenie', 'Faster than yours. Thirty years of practice.']], { sikle: 'focused' });
+  P('queenie', 'rucket',
+    [['rucket', 'Gerald, a card lady!'], ['queenie', 'Gerald\'s welcome to cut the deck.']], null,
+    [['rucket', 'Gerald picks... the middle one!'], ['queenie', 'Gerald loses.']], null);
+  P('queenie', 'orbit',
+    [['orbit', 'You\'re very flat. It must be easy to float.'], ['queenie', 'I\'ve never tried. I usually just get dealt.']], null,
+    [['orbit', 'Which way is up, for a card?'], ['queenie', 'Face up, darling. Always face up, now.']], null);
+  P('queenie', 'dimmi',
+    [['dimmi', '...Queenie? QUEENIE?! You were up the dealer\'s sleeve for thirty years!'], ['queenie', 'And you were the only kid who ever looked there.']], null,
+    [['dimmi', 'Every night I picked the middle card. Every night, you were up his sleeve.'], ['queenie', 'I know, darling. I watched. You never stopped picking.']], { dimmi: 'focused' });
+  P('queenie', 'juko',
+    [['juko', '...'], ['queenie', 'Another one who won\'t talk. Lovely. I\'ll do the talking.']], null,
+    [['queenie', 'You\'re watching my hands. Watch my feet.'], ['juko', '*Juko is already watching her feet.*']], { queenie: 'rattled' });
+  P('queenie', 'marrow',
+    [['marrow', 'Good evening, madam. Do stand up straight.'], ['queenie', 'I\'m a card, darling. I\'m nothing BUT straight.']], null,
+    [['marrow', 'A queen. How civilised.'], ['queenie', 'And a skeleton in a waistcoat. We\'d make a lovely hand.']], null);
+  P('queenie', 'shin',
+    [['shin', '*He bows.*'], ['queenie', '*Queenie curtsies. Exactly as low.*']], null,
+    [['shin', '*His blade stops a hair from her edge.*'], ['queenie', 'Careful. I cut back.']], { shin: 'focused' });
+  P('queenie', 'valkyan',
+    [['valkyan', 'Let\'s see what you\'re made of.'], ['queenie', 'Card stock, darling. Good quality.']], null,
+    [['valkyan', 'Stop hiding!'], ['queenie', 'I\'m not hiding. I\'m being lost. It\'s different.']], { valkyan: 'enraged' });
+  P('queenie', 'keni',
+    [['keni', 'Let\'s kick some sand!'], ['queenie', 'Not on the felt, please.']], null,
+    [['keni', 'I got sand in your deck!'], ['queenie', 'You\'ve RUINED the shuffle.']], { queenie: 'enraged' });
+  P('queenie', 'solis',
+    [['solis', 'GOOD MORNING!'], ['queenie', 'Mornings are for the people who lost last night.']], null,
+    [['solis', 'Turn over! Let\'s see your face!'], ['queenie', 'You\'ll have to find it first.']], null);
+  P('queenie', 'kari',
+    [['kari', '*She tips her hat.*'], ['queenie', 'A hat. Sleeves. You\'ve got places to hide things too.']], null,
+    [['kari', 'Which card. Quick.'], ['queenie', 'The one you\'re not looking at, cowgirl.']], { kari: 'focused' });
+  P('queenie', 'reva',
+    [['reva', 'CARDS! I LOVE CARDS! I can\'t play any!'], ['queenie', 'I\'ll teach you. Rule one: sit down.']], null,
+    [['reva', 'I pick... ALL OF THEM!'], ['queenie', 'That\'s... actually allowed.']], { queenie: 'rattled' });
+  P('queenie', 'robyn',
+    [['robyn', 'A queen! Your majesty! *curtsy*'], ['queenie', '*Queenie curtsies back, lower.* Your highness.']], null,
+    [['robyn', 'I can pin a card to a wall from forty paces!'], ['queenie', 'Lucky I\'m never where the card is.']], null);
+  P('queenie', 'ringo',
+    [['ringo', 'Watch the rings, not the hands!'], ['queenie', 'Oh, you\'re in the TRADE.']], null,
+    [['ringo', 'Professional courtesy?'], ['queenie', 'Never heard of it.']], { ringo: 'focused' });
+  P('queenie', 'giz',
+    [['giz', 'Pick a card! Any card! ...Aw, they\'re all jokers.'], ['queenie', 'Don\'t mind him. He\'s from a different deck.']], null,
+    [['giz', '*Giz pulls a string of hankies out of her sleeve.*'], ['queenie', 'THOSE AREN\'T MINE.']], { queenie: 'enraged' });
+  P('queenie', 'spindle',
+    [['spindle', 'The show must go on.'], ['queenie', 'Strings. I can see your strings, darling.']], null,
+    [['spindle', 'And I can see your sleeve.'], ['queenie', 'Touché.']], null);
+  P('queenie', 'maren',
+    [['maren', 'Hope you can swim.'], ['queenie', 'I\'m PAPER. Please don\'t.']], null,
+    [['maren', 'Tide\'s coming in!'], ['queenie', 'Not on the cards! Not on the cards!']], { queenie: 'rattled' });
+  P('queenie', 'null',
+    [['null', 'Are you... the card the game picks when it crashes?'], ['queenie', 'Sweetheart, I\'m the card the game hides.']], null,
+    [['null', 'I can\'t find you either.'], ['queenie', 'Nobody ever can. Nobody ever looks up the sleeve.']], null);
+  P('queenie', 'zephra',
+    [['zephra', 'Hold onto something!'], ['queenie', 'Oh no. Oh, no no no.']], null,
+    [['zephra', '*A gust sends half the deck across the arena.*'], ['queenie', 'Fifty-Two Pickup is MY move!']], { queenie: 'enraged' });
+  P('queenie', 'sumi',
+    [['sumi', 'I\'ve painted cards. Never one that moved.'], ['queenie', 'Paint me and I\'ll walk right off the canvas.']], null,
+    [['sumi', '*He paints a fourth card on the floor.*'], ['queenie', 'That one\'s not mine! ...Where am I?']], { queenie: 'rattled' });
+  P('queenie', 'somni',
+    [['somni', '*Snore.*'], ['queenie', 'Asleep at the table. Classic mark.']], null,
+    [['somni', 'Mmh... which card... the dream one...'], ['queenie', 'He\'s RIGHT. How is he right?']], { queenie: 'rattled' });
+  P('queenie', 'hush',
+    [['hush', '*Hush mimes pulling a card out from behind her ear.*'], ['queenie', 'Oh, a PROFESSIONAL.']], null,
+    [['hush', '*He mimes looking up her sleeve.*'], ['queenie', 'Don\'t you dare.']], { hush: 'focused' });
+  P('queenie', 'duko',
+    [['duko', 'Two of us. Which one do you think is the real one?'], ['queenie', 'Darling, I invented that game.']], null,
+    [['duko', '*The Other points at the left card. Duko points at the right one.*'], ['queenie', 'Both wrong. Lovely.']], null);
+  P('queenie', 'bragg',
+    [['bragg', 'Did I ever tell you about the time I found the Lady?'], ['queenie', 'No, Bragg. Because you didn\'t.']], null,
+    [['bragg', 'I\'m the King of Hearts, you know.'], ['queenie', 'You\'re the two of clubs, darling.']], { bragg: 'enraged' });
+  P('queenie', 'tempo',
+    [['tempo', 'I\'ve seen how this ends.'], ['queenie', 'Then you know where I am. Which is cheating.']], null,
+    [['tempo', 'Three cards. Six swaps. You\'re on the left.'], ['queenie', 'Lucky guess.']], { queenie: 'rattled' });
+  P('queenie', 'superior',
+    [['superior', 'FEAR NOT! I\'ll find the Lady!'], ['queenie', 'With X-ray eyes? That\'s CHEATING, dear.']], null,
+    [['superior', 'Rules are for citizens!'], ['queenie', 'And sleeves are for queens.']], { superior: 'enraged' });
+  P('queenie', 'nyx',
+    [['nyx', 'Evening.'], ['queenie', 'Lovely to meet another one who lives in the dark bit.']], null,
+    [['nyx', 'I could come up out of any of those cards, you know.'], ['queenie', 'So could I, darling. That\'s rather the point.']], null);
+  P('queenie', 'rumble',
+    [['rumble', 'DID I MISS THE TRICK?'], ['queenie', 'Yes. Twice.']], null,
+    [['rumble', 'DO IT AGAIN!'], ['queenie', 'A magician never repeats a trick. A card does it every night.']], null);
+  P('queenie', 'fern',
+    [['fern', 'Is that a leaf? It\'s very flat for a leaf.'], ['queenie', 'I\'m a CARD, darling.']], null,
+    [['fern', 'Can I water you?'], ['queenie', 'PLEASE don\'t water me.']], { queenie: 'rattled' });
+  P('queenie', 'vesper',
+    [['vesper', '...you\'re very quiet when you move.'], ['queenie', 'Paper\'s quiet. You\'re the first to notice.']], null,
+    [['vesper', '...the left one. i can hear you.'], ['queenie', 'Oh, not ANOTHER one.']], { queenie: 'rattled' });
+  P('queenie', 'techmaster',
+    [['techmaster', 'Late-night card show. Channel ninety-nine.'], ['queenie', 'I\'ve been on those. They hide the camera up the sleeve.']], null,
+    [['techmaster', '*He cuts the broadcast to a close-up of her sleeve.*'], ['queenie', 'Turn that OFF.']], { queenie: 'enraged' });
+  P('queenie', 'shutter',
+    [['shutter', 'Hold still! Which one are you?'], ['queenie', 'If you can photograph it, darling, it isn\'t magic.']], null,
+    [['shutter', '*FLASH.* Got all three cards! ...They\'re all blank.'], ['queenie', '*Queenie smiles from somewhere else entirely.*']], { shutter: 'rattled' });
   SL.TalkData = { fighters: F, pairs };
 })();

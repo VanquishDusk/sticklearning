@@ -5550,6 +5550,341 @@
     },
   };
 
+  // =====================================================================
+  // ASTER — a star with your name on it
+  // =====================================================================
+  KILLS.aster = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, AK = SL.AsterKit, K = f.def.K, d = k.d, sd = k.sd;
+        if (at(k, 0.01)) {
+          faceVictim(k); d.star = null; d.label = 0;
+          m.addEnt(new Prop((ctx) => {
+            if (!d.star) return;
+            AK.drawStar(ctx, d.star.x, d.star.y, d.star.r * (0.85 + 0.15 * Math.sin(k.t * 7)), d.star.a === undefined ? 1 : d.star.a, AK.STAR_RGB, k.t * 0.5);
+            if (d.trail) AK.starLine(ctx, d.star.x, d.star.y + 4, d.star.x, d.star.y + d.trail, 0.45, 2);
+            if (d.label > 0) {
+              ctx.save(); ctx.globalAlpha = Math.min(1, d.label) * (d.star.a === undefined ? 1 : d.star.a);
+              ctx.font = "italic 15px Georgia, 'Times New Roman', serif"; ctx.textAlign = 'left'; ctx.fillStyle = AK.PALE;
+              ctx.fillText(o.def.name.charAt(0) + o.def.name.slice(1).toLowerCase(), d.star.x + 18, d.star.y + 5);
+              ctx.restore();
+            }
+          }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'front'));
+        }
+        // ---- they sink to their knees; she comes over and kneels with them ----
+        if (k.t < 0.8) {
+          victim(k, dt, m, KNEEL, 10);
+          const tx = o.x - sd * 74;
+          if (Math.abs(f.x - tx) > 8 && k.t < 0.6) { f.x += Math.sign(tx - f.x) * Math.min(Math.abs(tx - f.x), 360 * dt); SL.walkPose(TMP, k.t * 9); f.pup.set(TMP, 16); fall(f, dt, m); }
+          else winner(k, dt, m, K.kneel, 10);
+          focus(m, (f.x + o.x) / 2, -90, 1.5, 4);
+          return false;
+        }
+        // ---- her hands round their chest; they go pale, and small, and bright (and the stage goes dim) ----
+        if (k.t < 1.8) {
+          m.gradeT.dark = 0.5 * span(k, 0.8, 1.5);
+          winner(k, dt, m, K.cup, 10);
+          o.pup.set(KNEEL, 8);
+          o.kv.sil = '#dfe6ff'; o.kv.silA = span(k, 0.8, 1.45);
+          const sc = 1 - 0.94 * U.ease.in(span(k, 1.1, 1.75));
+          o.kv.sx = sc; o.kv.sy = sc; o.kv.cx = o.x; o.kv.cy = o.y - 64;
+          if (Math.random() < dt * 18) { const q = bodyPts(o, 1)[0]; AK.sparkle(U.lerp(q.x, o.x, 1 - sc), U.lerp(q.y, o.y - 64, 1 - sc), 1, 60); }
+          if (at(k, 0.85)) Au().play('chime', 0.6);
+          if (at(k, 1.75)) { o.kv.hide = true; d.star = { x: o.x, y: o.y - 64, r: 10 }; Au().play('twinkle', 1); AK.sparkle(o.x, o.y - 64, 12, 200); }
+          focus(m, (f.x + o.x) / 2, -70, 1.8, 4);
+          return false;
+        }
+        // ---- she stands up with it, and lets it go ----
+        const J = f.pup.J;
+        if (k.t < 2.5) {
+          m.gradeT.dark = 0.5;
+          winner(k, dt, m, k.t < 2.05 ? K.cup : K.offer, 7);
+          const hx = (J.hF.x + J.hB.x) / 2, hy = (J.hF.y + J.hB.y) / 2 - 10;
+          d.star.x = U.damp(d.star.x, hx, 10, dt); d.star.y = U.damp(d.star.y, hy, 10, dt);
+          focus(m, f.x, -120, 1.5, 3);
+          return false;
+        }
+        if (at(k, 2.5)) { Au().play('whoosh', 0.4); Au().play('twinkle', 0.8); d.y0 = d.star.y; d.x0 = d.star.x; }
+        const u = U.ease.inOut(span(k, 2.5, 3.7));
+        d.star.y = d.y0 - 260 * u; d.star.x = d.x0 + sd * 30 * u; d.trail = 60 * Math.sin(u * Math.PI);
+        if (k.t > 3.3) d.label = Math.min(1, (k.t - 3.3) * 2);
+        winner(k, dt, m, k.t < 3.9 ? K.offer : K.idle, 6);
+        if (at(k, 3.9)) say(f.x, -150, 'There. Now everyone can find you.', '#dfe6ff', 22);
+        m.gradeT.dark = 0.5 * (1 - span(k, 4.4, 5.0));
+        focus(m, f.x + sd * 20, U.lerp(-120, -230, u), U.lerp(1.5, 1.15, u), 3);
+        return k.t >= 5.0;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, AK = SL.AsterKit, K = f.def.K, d = k.d, sd = k.sd, W = m.arena.width;
+        if (at(k, 0.01)) {
+          faceVictim(k); epicStart(k, m, 0.8, '30,40,120', 0.25);
+          d.cx = U.clamp(o.x, 360, W - 360); d.sky = 0; d.ring = []; d.big = null; d.lines = 0;
+          m.addEnt(new Prop((ctx, p, mm) => {
+            if (d.sky > 0.01) { mm.cam.screen(ctx); ctx.save(); ctx.globalAlpha = d.sky; SL.Art.stars(ctx, 77, 220, mm.t, 0, 1280, 0, 620); ctx.restore(); mm.cam.world(ctx); }
+            for (const s of d.ring) {
+              if (s.trail) AK.starLine(ctx, s.x, s.y, s.x - s.vx * 0.05, s.y - s.vy * 0.05, 0.6, 2);
+              AK.drawStar(ctx, s.x, s.y, 8 * (0.85 + 0.15 * Math.sin(mm.t * 8 + s.i)), d.ringA === undefined ? 1 : d.ringA, AK.STAR_RGB, mm.t + s.i);
+            }
+            if (d.lines > 0 && d.ring.length) for (let i = 0; i < d.ring.length; i++) { const a = d.ring[i], b = d.ring[(i + 1) % d.ring.length]; AK.starLine(ctx, a.x, a.y, b.x, b.y, d.lines * (d.ringA === undefined ? 1 : d.ringA), 2); }
+            if (d.big) {
+              if (d.big.y0 !== undefined) AK.starLine(ctx, d.big.x, d.big.y, d.big.x, Math.min(d.big.y0, d.big.y + 260), 0.5 * (d.big.trailA === undefined ? 1 : d.big.trailA), 3);
+              AK.drawStar(ctx, d.big.x, d.big.y, d.big.r * (0.9 + 0.1 * Math.sin(mm.t * 6)), 1, AK.STAR_RGB, mm.t * 0.4);
+              if (d.pulse > 0) { ctx.save(); ctx.globalAlpha = Math.max(0, 1 - d.pulse); ctx.strokeStyle = 'rgba(214,226,255,0.9)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(d.big.x, d.big.y, 20 + d.pulse * 160, 0, TAU); ctx.stroke(); ctx.restore(); }
+            }
+          }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'front'));
+        }
+        const cy = -70;
+        // ---- night; the foe on their knees in the middle; she lifts her arms ----
+        if (k.t < 1.2) {
+          d.sky = Math.min(1, k.t * 1.4);
+          o.x = U.damp(o.x, d.cx, 6, dt);
+          victim(k, dt, m, KNEEL, 10);
+          f.x = U.damp(f.x, d.cx - sd * 240, 4, dt); f.y = 0; f.facing = sd;
+          winner(k, dt, m, k.t < 0.6 ? K.idle : K.offer, 8);
+          if (at(k, 0.6)) { Au().play('chime', 0.8); }
+          // the sky comes down to meet her: stars fall in around them
+          if (k.t > 0.6 && d.ring.length < 12 && Math.random() < dt * 22) {
+            const i = d.ring.length, ang = i / 12 * TAU;
+            d.ring.push({ i, ang, x: d.cx + U.rand(-600, 600), y: -760, vx: 0, vy: 0, trail: true });
+            Au().play('twinkle', 0.4);
+          }
+          focus(m, d.cx - sd * 80, -170, 0.95, 3);
+        } else {
+          d.sky = 1;
+          while (d.ring.length < 12) { const i = d.ring.length; d.ring.push({ i, ang: i / 12 * TAU, x: d.cx, y: -700, vx: 0, vy: 0, trail: true }); }
+        }
+        // the ring: an orbit round the foe, tightening
+        const R = 160 * (1 - 0.82 * U.ease.in(span(k, 1.6, 3.2))), spin = k.t * (1.6 + 3 * span(k, 1.6, 3.2));
+        const lift = 70 * U.ease.inOut(span(k, 1.8, 3.2));
+        for (const s of d.ring) {
+          const tx = d.cx + Math.cos(s.ang + spin) * R, ty = cy - lift + Math.sin(s.ang + spin) * R * 0.32;
+          const px = s.x, py = s.y;
+          s.x = U.damp(s.x, tx, k.t < 1.6 ? 5 : 14, dt); s.y = U.damp(s.y, ty, k.t < 1.6 ? 5 : 14, dt);
+          s.vx = (s.x - px) / Math.max(dt, 1e-4); s.vy = (s.y - py) / Math.max(dt, 1e-4);
+          s.trail = k.t < 1.7;
+        }
+        if (k.t < 1.2) return false;
+        if (k.t < 3.2) {
+          d.lines = span(k, 1.6, 2.2);
+          if (at(k, 1.6)) Au().play('starline', 0.8);
+          o.y = -lift; o.onGround = false; o.vy = 0;
+          o.pup.set(K.spread, 6);
+          o.kv.sil = '#dfe6ff'; o.kv.silA = span(k, 2.2, 3.1);
+          winner(k, dt, m, K.offer, 8);
+          if (Math.random() < dt * 5) Au().play('twinkle', 0.3);
+          focus(m, d.cx - sd * 60, -140, 1.1, 3);
+          return false;
+        }
+        // ---- the orbit closes to a point, and they're a star ----
+        if (at(k, 3.2)) {
+          o.kv.hide = true; d.ringA = 0; d.lines = 0;
+          d.big = { x: d.cx, y: cy - lift, r: 16 };
+          m.flash('220,230,255', 0.8); m.cam.shake(8);
+          Au().play('chime', 1.2); Au().play('boom', 0.5);
+          AK.sparkle(d.cx, cy - lift, 30, 420);
+        }
+        // ---- and it goes up ----
+        if (k.t < 4.9) {
+          winner(k, dt, m, K.reach, 6);
+          if (at(k, 3.6)) { d.big.y0 = d.big.y; Au().play('whoosh', 0.8); Au().play('starline', 1); }
+          if (k.t > 3.6) { const u = U.ease.inOut(span(k, 3.6, 4.8)); d.big.y = U.lerp(d.big.y0, -820, u); d.big.r = U.lerp(16, 11, u); d.big.trailA = 1 - u; }
+          focus(m, d.cx - sd * 60, U.lerp(-150, -560, U.ease.inOut(span(k, 3.6, 4.8))), U.lerp(1.0, 0.8, span(k, 3.6, 4.8)), 3);
+          return false;
+        }
+        // ---- a new star. Look up ----
+        d.big.trailA = 0;
+        if (at(k, 4.95)) { d.pulse = 0.001; Au().play('chime', 0.8); }
+        if (d.pulse > 0) d.pulse = Math.min(1.5, d.pulse + dt * 1.2);
+        if (at(k, 5.2)) say(d.big.x, d.big.y + 70, 'Look up.', '#dfe6ff', 30);
+        if (k.t < 6.0) { winner(k, dt, m, K.reach, 6); focus(m, d.cx - sd * 60, -560, 0.8, 3); return false; }
+        // she sits down on the floor to watch it
+        winner(k, dt, m, K.sitLook, 4);
+        m.gradeT.dark = 0.8 - 0.3 * span(k, 6.0, 7.4);
+        if (at(k, 6.6)) say(f.x, -170, 'Look up sometime.', '#dfe6ff', 24);
+        focus(m, (f.x + d.cx) / 2, -300, 0.85, 2);
+        return k.t >= 7.8;
+      },
+    },
+  };
+
+  // =====================================================================
+  // QUEENIE — pick a card
+  // =====================================================================
+  KILLS.queenie = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, QK = SL.QueenieKit, K = f.def.K, d = k.d, sd = k.sd, fx = f.pup.fx;
+        if (at(k, 0.01)) {
+          faceVictim(k); d.c = null; d.fan = 0; d.riff = 0;
+          m.addEnt(new Prop((ctx, p, mm) => {
+            const J = f.pup.J;
+            if (d.c) QK.card(ctx, d.c.x, d.c.y, d.c.w, d.c.rot, o.def, mm.t, d.c.flip);
+            // the riffle: cards arcing from one hand to the other
+            if (d.riff > 0) for (let i = 0; i < 6; i++) {
+              const u = ((k.t * 3 + i / 6) % 1), x = U.lerp(J.hB.x, J.hF.x, u), y = U.lerp(J.hB.y, J.hF.y, u) - Math.sin(u * Math.PI) * 50;
+              QK.card(ctx, x, y - 10, 14, u * 3, 'back', mm.t);
+            }
+            // the fan: every card in it has their face on it
+            if (d.fan > 0) {
+              const n = 7, hx = J.hF.x, hy = J.hF.y - 6;
+              for (let i = 0; i < n; i++) {
+                const a = (i / (n - 1) - 0.5) * 1.5 * d.fan;
+                ctx.save(); ctx.translate(hx, hy); ctx.rotate(a);
+                QK.card(ctx, 0, -34, 34, 0, o.def, mm.t);
+                ctx.restore();
+              }
+            }
+          }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'front'));
+        }
+        // ---- they're on their knees; she comes over, fanning the deck ----
+        if (k.t < 0.7) {
+          victim(k, dt, m, KNEEL, 10);
+          const tx = o.x - sd * 130;
+          if (Math.abs(f.x - tx) > 8 && k.t < 0.5) { f.x += Math.sign(tx - f.x) * Math.min(Math.abs(tx - f.x), 380 * dt); SL.walkPose(TMP, k.t * 9); f.pup.set(TMP, 16); fall(f, dt, m); }
+          else { winner(k, dt, m, K.fan, 12); fx.bigFan = 1; }
+          if (at(k, 0.45)) say(f.x, -210, 'Pick a card.', '#ffe0e4', 26);
+          focus(m, (f.x + o.x) / 2, -100, 1.5, 4);
+          return false;
+        }
+        // ---- snap: they're pressed flat, and then they ARE a card ----
+        if (k.t < 1.6) {
+          fx.bigFan = 0;
+          winner(k, dt, m, K.flick, 14);
+          if (at(k, 0.72)) { Au().play('snap', 1); Au().play('flip', 1); }
+          if (k.t < 1.0) { o.pup.set(PO.stand, 10); o.kv.sx = 1 - 0.95 * U.ease.in(span(k, 0.72, 0.98)); o.kv.cx = o.x; o.kv.cy = o.y - 60; }
+          if (at(k, 1.0)) { o.kv.hide = true; d.c = { x: o.x, y: o.y - 60, w: 56, rot: 0, flip: 0.5 }; QK.hearts(o.x, o.y - 60, 8, 160); }
+          if (d.c) {
+            d.c.flip = Math.max(0, 0.5 - span(k, 1.0, 1.2) * 0.5);
+            if (k.t > 1.25) { const J = f.pup.J; d.c.x = U.damp(d.c.x, J.hF.x, 10, dt); d.c.y = U.damp(d.c.y, J.hF.y - 14, 10, dt); d.c.w = U.damp(d.c.w, 16, 8, dt); d.c.rot += dt * 6; }
+          }
+          focus(m, (f.x + o.x) / 2, -90, 1.6, 4);
+          return false;
+        }
+        // ---- into the deck, and a shuffle ----
+        if (k.t < 2.6) {
+          d.c = null; d.riff = 1;
+          winner(k, dt, m, Math.floor(k.t * 6) % 2 ? K.fan : K.offer, 18);
+          if (Math.random() < dt * 6) Au().play('riffle', 0.5);
+          focus(m, f.x + sd * 20, -110, 1.6, 4);
+          return false;
+        }
+        // ---- and she fans it out. Every single card has their face on it ----
+        d.riff = 0;
+        d.fan = U.ease.out(span(k, 2.6, 2.95)) * (1 - span(k, 3.9, 4.1));
+        winner(k, dt, m, k.t < 4.0 ? K.offer : K.curtsy, 10);
+        if (at(k, 2.62)) Au().play('riffle', 0.9);
+        if (at(k, 3.0)) say(f.x, -250, 'Any card.', '#ffffff', 28);
+        focus(m, f.x + sd * 30, -130, 1.9, 4);
+        return k.t >= 4.6;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, QK = SL.QueenieKit, K = f.def.K, d = k.d, sd = k.sd, W = m.arena.width, fx = f.pup.fx;
+        if (at(k, 0.01)) {
+          faceVictim(k); epicStart(k, m, 0.55, '120,20,40', 0.2);
+          d.cx = U.clamp(o.x, 380, W - 380);
+          d.slots = [d.cx - 220, d.cx, d.cx + 220];
+          d.cards = [0, 1, 2].map((i) => ({ slot: i, x: d.slots[i], y: 0, lift: 0, face: 'back', flip: undefined, from: i, to: i, mv: 0 }));
+          d.cards[1].y = -520; d.alpha = 1;
+          // eight swaps, none the same twice running
+          d.swaps = []; let last = -1;
+          for (let i = 0; i < 8; i++) { let a, b; do { a = (Math.random() * 3) | 0; b = (a + 1 + ((Math.random() * 2) | 0)) % 3; } while (a * 3 + b === last); last = a * 3 + b; d.swaps.push([a, b]); }
+          m.addEnt(new Prop((ctx, p, mm) => {
+            ctx.save(); ctx.globalAlpha = d.alpha;
+            const order = d.cards.slice().sort((a, b) => a.lift - b.lift);
+            for (const c of order) {
+              ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.ellipse(c.x, -3, 70, 10, 0, 0, TAU); ctx.fill();
+              QK.card(ctx, c.x, c.y - 84 - Math.max(0, c.lift), 120, 0, c.face, mm.t, c.flip);
+            }
+            ctx.restore();
+          }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'front'));
+        }
+        const cardAt = (s) => d.cards.find((c) => c.slot === s);
+        // ---- the three giant cards come up out of the floor; the foe kneels behind the middle one ----
+        if (k.t < 1.0) {
+          o.x = U.damp(o.x, d.cx, 6, dt);
+          victim(k, dt, m, KNEEL, 10);
+          f.x = U.damp(f.x, d.cx - sd * 400, 4, dt); f.y = 0; f.facing = sd;
+          winner(k, dt, m, K.fan, 8); fx.bigFan = 1;
+          const u = U.ease.out(span(k, 0.1, 0.6));
+          d.cards[0].y = (1 - u) * 170; d.cards[2].y = (1 - u) * 170;
+          if (at(k, 0.15)) { Au().play('riffle', 1); Au().play('rumble', 0.4); }
+          if (at(k, 0.6)) say(f.x, -240, 'Keep your eye on the Lady!', '#ffffff', 26);
+          focus(m, d.cx - sd * 140, -140, 0.9, 3);
+          return false;
+        }
+        // ---- the middle card comes down on them ----
+        if (k.t < 1.6) {
+          fx.bigFan = 0;
+          winner(k, dt, m, K.flick, 10);
+          const c = d.cards[1];
+          c.y = U.lerp(-520, 0, U.ease.in(span(k, 1.0, 1.3)));
+          if (at(k, 1.3)) { o.kv.hide = true; m.cam.shake(10); FX.dust(d.cx, 0, 14); Au().play('thunk', 1); Au().play('flip', 1); }
+          focus(m, d.cx - sd * 140, -140, 0.9, 3);
+          return false;
+        }
+        // ---- shuffle ----
+        if (k.t < 3.8) {
+          const per = 0.26, i = Math.floor((k.t - 1.6) / per), u = ((k.t - 1.6) % per) / per;
+          if (i !== d.si && i < d.swaps.length) {
+            for (const c of d.cards) { c.x = d.slots[c.slot]; c.lift = 0; }
+            d.si = i;
+            const [a, b] = d.swaps[i], ca = cardAt(a), cb = cardAt(b);
+            ca.from = a; ca.to = b; cb.from = b; cb.to = a; ca.slot = b; cb.slot = a; ca.mv = 1; cb.mv = -1;
+            for (const c of d.cards) if (c !== ca && c !== cb) c.mv = 0;
+            Au().play('riffle', 0.6);
+          }
+          const e = U.ease.inOut(u);
+          for (const c of d.cards) if (c.mv) { c.x = U.lerp(d.slots[c.from], d.slots[c.to], e); c.lift = Math.sin(u * Math.PI) * 60 * c.mv; }
+          winner(k, dt, m, Math.floor(k.t * 4) % 2 ? K.offer : K.fan, 10);
+          if (at(k, 2.2)) Au().play('applause', 0.3);
+          focus(m, d.cx, -130, 0.85, 3);
+          return false;
+        }
+        for (const c of d.cards) { c.x = d.slots[c.slot]; c.lift = 0; }
+        // ---- find the Lady ----
+        if (k.t < 4.6) {
+          winner(k, dt, m, K.offer, 8);
+          if (at(k, 3.85)) say(f.x, -240, 'Find the Lady.', '#ffe0e4', 28);
+          focus(m, d.cx - sd * 100, -130, 0.9, 3);
+          return false;
+        }
+        // ---- she turns them over, one by one. Nobody under any of them ----
+        if (k.t < 5.9) {
+          winner(k, dt, m, K.flick, 12);
+          for (let j = 0; j < 3; j++) {
+            const c = cardAt(sd > 0 ? j : 2 - j), t0 = 4.6 + j * 0.38;
+            if (k.t >= t0) { const u = span(k, t0, t0 + 0.2); c.flip = u; if (u >= 0.5) c.face = 'blank'; if (at(k, t0)) Au().play('flip', 1); }
+          }
+          if (at(k, 5.6)) { say(d.cx, -260, '...?', '#ffffff', 30); }
+          focus(m, d.cx, -130, 0.9, 3);
+          return false;
+        }
+        // ---- she taps her sleeve, and there they are ----
+        if (k.t < 6.9) {
+          winner(k, dt, m, k.t < 6.3 ? K.tap : K.victory, 10);
+          if (at(k, 6.0)) Au().play('pop', 0.7);
+          if (k.t > 6.3) { fx.hold = o.def; fx.holdW = 18; }
+          if (at(k, 6.35)) { Au().play('applause', 0.8); Au().play('cheer', 0.5); QK.hearts(f.pup.J.hF.x, f.pup.J.hF.y - 30, 12, 220); }
+          focus(m, f.x + sd * 40, -140, 1.5, 4);
+          return false;
+        }
+        // ---- and away it goes, into the deck ----
+        if (at(k, 6.9)) { fx.hold = null; Au().play('riffle', 0.8); }
+        fx.bigFan = k.t < 7.3 ? 1 : 0;
+        winner(k, dt, m, k.t < 7.3 ? K.fan : K.curtsy, 8);
+        if (at(k, 7.35)) say(f.x, -220, 'Better luck next time.', '#ffe0e4', 26);
+        d.alpha = 1 - span(k, 7.0, 7.6);
+        m.gradeT.dark = 0.55 * (1 - span(k, 7.0, 8.0)); m.gradeT.tintA = 0.2 * (1 - span(k, 7.0, 8.0));
+        focus(m, (f.x + d.cx) / 2, -120, 1.1, 2);
+        return k.t >= 8.4;
+      },
+    },
+  };
+
   function puff(x, y) {
     for (let i = 0; i < 18; i++) FX.add({ type: 'smoke', x: x + U.rand(-30, 30), y: y + U.rand(-60, 60), vx: U.rand(-120, 120), vy: U.rand(-160, 20), drag: 2, life: U.rand(0.7, 1.2), size: 14, size1: 40, color: '236,232,224', add: false, alpha: 0.8, layer: 1 });
     for (let i = 0; i < 12; i++) FX.add({ type: 'star', x: x + U.rand(-50, 50), y: y + U.rand(-70, 70), size: U.rand(12, 22), life: U.rand(0.3, 0.5), color: '255,226,120', rot: Math.random() * 6, add: false });

@@ -66,8 +66,12 @@
       this.fighters[1].facing = -1;
       /** the fighter you're playing (null: you're watching) */
       this.player = o.player === 0 || o.player === 1 ? this.fighters[o.player] : null;
+      /** training: the other fighter is a dummy that stands there and takes it */
+      this.training = !!o.training;
       this.fighters.forEach((f, i) => {
-        f.ctrl = f === this.player ? new SL.PlayerController(f) : new SL.AIController(f, (o.levels && o.levels[i]) || 'showcase');
+        f.ctrl = f === this.player ? new SL.PlayerController(f) : this.training ? null : new SL.AIController(f, (o.levels && o.levels[i]) || 'showcase');
+        if (this.training && f === this.player) f.canUlt = function () { return !this.ultUsed && this.hp > 0 && this.m.phase === 'fight'; };
+        if (this.training && f === this.player) f.ultUnlocked = function () { return !this.ultUsed; };
         f.pup.place(f.x, f.y, f.facing, true);
         f.pup.update(1 / 60);
       });
@@ -108,6 +112,7 @@
       this.ended = false;
       // the stickmen talk: a pre-fight exchange (the intro waits for it), then the odd line mid-fight
       this.talk = new SL.Talk(this);
+      if (this.training) this.talk.on = false;
       this.talkT = this.talk.prepIntro();
       Au().playMusic('battle');
     }
@@ -449,6 +454,8 @@
     // ---------------- KO / time up ----------------
     startKO(loser) {
       if (this.phase === 'ko' || this.phase === 'result') return;
+      // training: nobody goes down for good, they just get back up full
+      if (this.training) { loser.hp = loser.hpGhost = loser.maxHp; if (loser.state === 'ko') loser.setState('down', true); return; }
       if (this.timeStop) { this.timeStop = null; this.gradeT.sat = 0; }
       this.phase = 'ko';
       this.pt = 0;
@@ -630,7 +637,9 @@
       if ((this.pauseKey() || pauseTap) && this.phase !== 'intro') {
         I.mouse.clicked = false;
         this.paused = true;
-        const pm = this.player
+        const pm = this.training
+          ? [{ label: 'RESUME', id: 'resume' }, { label: 'RESET', id: 'restart', sub: 'back to the starting positions' }, { label: 'BACK TO FIGHTER SELECT', id: 'quit' }]
+          : this.player
           ? [{ label: 'RESUME', id: 'resume' }, { label: 'RESTART MATCH', id: 'restart', sub: 'start this fight again' }, { label: 'QUIT TO TITLE', id: 'quit' }]
           : [{ label: 'RESUME', id: 'resume' }, { label: 'SKIP MATCH', id: 'skip', sub: 'decide the result instantly' }, { label: 'QUIT TO TITLE', id: 'quit' }];
         this.pauseMenu = new UI.Menu(pm, { x: 640, y: this.player ? 220 : 330, w: 360 });
@@ -713,6 +722,15 @@
     updateFight(dt) {
       this.fightT = (this.fightT || 0) + dt;
       const TS = this.timeStop;
+      if (this.training) {
+        this.timer = 99;
+        // the dummy heals once you leave it alone for a moment; your ultimate comes back when it's over
+        const dm = this.fighters.find((f) => f !== this.player);
+        dm.tHurt = dm.hp < dm.maxHp && (dm.state === 'idle' || dm.state === 'run') ? (dm.tHurt || 0) + dt : 0;
+        if (dm.tHurt > 1.2 || dm.hp <= 0) { dm.hp = dm.hpGhost = dm.maxHp; dm.tHurt = 0; if (dm.state === 'ko') dm.setState('down', true); }
+        if (this.player.ultUsed && this.phase === 'fight' && !this.cine) this.player.ultUsed = false;
+        if (this.player.hp < this.player.maxHp * 0.3) this.player.hp = this.player.maxHp;
+      }
       if (!TS) this.timer -= dt * (this.timerRate || 1);
       if (this.timer <= 0) { this.timer = 0; this.timeUp(); }
       if (this.lock) { this.updateLock(dt); this.updateEnts(dt); return; }
@@ -967,6 +985,10 @@
       this.drawAnns(ctx);
       if (!this.paused) this.drawKeysHint(ctx);
       if ((this.phase === 'fight' || this.phase === 'ult') && !this.paused) this.drawPauseBtn(ctx);
+      if (this.training && !this.paused) {
+        ctx.font = '700 15px ' + UI.FONT2; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(28,27,31,0.6)';
+        ctx.fillText('TRAINING · the dummy heals when you back off · ultimate any time · ESC menu', 640, 178);
+      }
       if (this.phase === 'result') this.drawResult(ctx);
       if (this.paused) this.drawPause(ctx);
       this.drawUnlocks(ctx);

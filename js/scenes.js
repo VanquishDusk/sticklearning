@@ -1180,6 +1180,7 @@
       this.keys = SL.Play.hasKeyboard();
       this.cols = 9;
       this.fightRect = { x: 1000, y: 628, w: 240, h: 58 };
+      this.trainRect = { x: 760, y: 634, w: 210, h: 46 };
       this.show = null;
       this.pick();
       FX.reset();
@@ -1214,6 +1215,13 @@
       Au().play('clash');
       Flow.play(d, this.level);
     }
+    /** training: the fighter you're on against a dummy, no timer, no KO */
+    train() {
+      if (!this.keys) { Au().play('back'); return; }
+      const d = this.def() || U.pick(this.list);
+      Au().play('select');
+      Flow.training(d);
+    }
     update(dt) {
       this.t += dt;
       const I = In();
@@ -1230,6 +1238,7 @@
         const d = this.def();
         if (d && SL.Skins.has(d.id)) { SL.Skins.toggle(d.id); this.pick(); Au().play('select'); } else Au().play('back');
       }
+      if (I.keyPressed('KeyR')) { this.train(); return; }
       if (I.keyPressed('Tab')) { const L = SL.Play.LEVELS; this.level = L[(L.indexOf(this.level) + 1) % L.length]; Au().play('ui'); }
       if (I.mouse.moved) {
         for (let i = 0; i < this.n; i++) if (UI.inRect(I.mouse.x, I.mouse.y, this.rect(i)) && i !== this.sel) { this.sel = i; this.pick(); Au().play('ui', 0.5); }
@@ -1238,6 +1247,7 @@
         for (let i = 0; i < this.n; i++) if (UI.inRect(I.mouse.x, I.mouse.y, this.rect(i))) { I.mouse.clicked = false; if (i !== this.sel) { this.sel = i; this.pick(); Au().play('ui'); } else this.start(); return; }
         SL.Play.LEVELS.forEach((lv, k) => { if (UI.inRect(I.mouse.x, I.mouse.y, this.levelRect(k))) { I.mouse.clicked = false; this.level = lv; Au().play('ui'); } });
         if (UI.inRect(I.mouse.x, I.mouse.y, this.fightRect)) { I.mouse.clicked = false; this.start(); return; }
+        if (UI.inRect(I.mouse.x, I.mouse.y, this.trainRect)) { I.mouse.clicked = false; this.train(); return; }
       }
       if (this.t > 0.2 && I.hit('confirm')) this.start();
     }
@@ -1324,6 +1334,10 @@
       ctx.font = '700 15px ' + UI.FONT2;
       ctx.fillStyle = INK;
       lines.forEach((ln, i) => ctx.fillText(ln, 40, 620 + i * 24));
+      // training
+      const tr = this.trainRect;
+      UI.slant(ctx, tr.x, tr.y, tr.w, tr.h, 12, '#fff', this.keys ? INK : '#b9b4ab', 2.5);
+      UI.title(ctx, '[R] TRAINING', tr.x + tr.w / 2, tr.y + 32, 24, { outer: false });
       // go
       const fr = this.fightRect, pulse = 1 + 0.04 * Math.sin(t * 6);
       ctx.save();
@@ -1416,6 +1430,20 @@
       // Easy CPUs don't count: no unlocks, endings or skins
       if (T.play.level === 'easy') SL.Unlocks.taint(T);
       go(new Bracket(T));
+    },
+    /** TRAINING: you against a dummy that just stands there. No timer, nobody stays down, the ultimate comes back */
+    training(def) {
+      const b = SL.Roster.find((d) => d.id === 'shin') || SL.Roster[0];
+      const dummy = Object.assign({}, b, {
+        id: 'dummy', name: 'DUMMY', title: 'Training Dummy', kanji: '練', unlock: null, ending: null,
+        style: { color: '#c9c2b4', colorBack: '#aaa397', glowRGB: '200,194,180', width: 6 },
+        colors: { main: '#a39c8e', light: '#eee8dc', dark: '#5e584e' }, decor: {}, overlay: null, ambient: null,
+        stats: Object.assign({}, b.stats, { hp: 2000 }),
+      });
+      go(new Battle({
+        a: SL.Skins.forPlay(def), b: dummy, arena: 'plane', label: 'TRAINING', mode: 'tournament', training: true, player: 0, levels: ['normal', 'normal'],
+        onEnd(r) { if (r.action === 'retry') Flow.training(def); else go(new PlaySelect()); },
+      }));
     },
     /** a match was played to the end: tell the unlocks about it */
     matchDone(T, m, r) {

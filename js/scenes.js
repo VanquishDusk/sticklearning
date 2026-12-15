@@ -633,7 +633,7 @@
         ctx.font = '700 14px ' + UI.FONT2;
         ctx.textAlign = 'right';
         ctx.fillStyle = '#8e897f';
-        ctx.fillText('PLAY MODE · ' + T.play.level.toUpperCase() + ' CPUs · NO UNLOCKS OR ENDINGS YET', 1250, 77);
+        ctx.fillText('PLAY MODE · ' + T.play.level.toUpperCase() + ' CPUs', 1250, 77);
       } else if (!SL.Unlocks.clean(T)) {
         // a match was skipped: the run can't earn unlocks any more
         SL.drawCancel(ctx, 1240, 72, 13);
@@ -1238,7 +1238,7 @@
     draw(ctx) {
       const t = this.t, d = this.def();
       Scenes.bg(ctx, t, d ? { c0: d.colors.main, c1: d.colors.main } : {});
-      header(ctx, 'PICK YOUR FIGHTER', 'you fight your way through a tournament · no unlocks or endings in play mode yet');
+      header(ctx, 'PICK YOUR FIGHTER', 'you fight your way through a tournament · win it to see your ending, and unlocks count');
       // the grid
       for (let i = 0; i < this.n; i++) {
         const r = this.rect(i), on = i === this.sel, f = this.list[i];
@@ -1333,8 +1333,8 @@
 
   /** a play-mode tournament is over: who won it (no ending, nothing unlocked) */
   class PlayResult {
-    constructor(T) {
-      this.T = T; this.t = 0;
+    constructor(T, then) {
+      this.T = T; this.t = 0; this.then = then;
       this.you = T.play.you;
       this.won = T.champion === this.you;
       this.sc = new Showcase(T.champion, 3.2);
@@ -1349,7 +1349,7 @@
       this.sc.update(dt, 900, 620, -1, (d.K && d.K.victory) || SL.POSES.castUp);
       FX.update(dt);
       const I = In();
-      if (this.t > 1 && (I.hit('confirm') || I.click() || I.hit('back'))) { Au().play('select'); go(new Title()); }
+      if (this.t > 1 && !this.gone && (I.hit('confirm') || I.click() || I.hit('back'))) { this.gone = true; Au().play('select'); if (this.then) this.then(); else go(new Title()); }
     }
     draw(ctx) {
       const t = this.t, d = this.T.champion;
@@ -1370,7 +1370,7 @@
       ctx.fillText(this.won ? 'You won the whole tournament as ' + d.name + '.' : 'You played as ' + this.you.name + '.', 380, 320);
       ctx.font = '600 16px ' + UI.FONT2;
       ctx.fillStyle = '#77726a';
-      ctx.fillText('Play mode doesn\'t unlock fighters or endings yet. Rewards are coming soon.', 380, 352);
+      ctx.fillText(this.won ? 'Win it with someone who has an ending to see theirs.' : 'Fighters you unlocked along the way are yours to keep.', 380, 352);
       if (t > 1) {
         ctx.globalAlpha = 0.6 + 0.4 * Math.sin(t * 4);
         UI.title(ctx, SL.Input.touchMode ? 'TAP TO CONTINUE' : 'PRESS ENTER', 380, 470, 40);
@@ -1390,12 +1390,16 @@
       const T = new SL.Tournament();
       go(new Bet(T, () => go(new Bracket(T))));
     },
-    /** PLAY: you're one of the eight. Nothing in a play-mode tournament unlocks anything (yet), endings included */
+    /** PLAY: you're one of the eight. Unlocks and endings are earned just like in a watched tournament */
     play(def, level) {
       const T = new SL.Tournament({ you: def });
       T.play = { you: def, level: level || 'normal' };
-      SL.Unlocks.taint(T);
       go(new Bracket(T));
+    },
+    /** a match was played to the end: tell the unlocks about it */
+    matchDone(T, m, r) {
+      const wf = r.match && r.match.winner;
+      if (r.winner && r.loser) SL.Unlocks.match(T, { winner: r.winner, loser: r.loser, round: T.roundName(m.r), semi: m.r === T.R - 2, final: m.r === T.R - 1, hp: wf ? wf.hp / wf.maxHp : 0, time: r.match ? r.match.t : 0, clock: r.match ? Math.ceil(r.match.timer) : 0, timeout: !!(r.match && r.match.timeOut), muted: !!(SL.Audio && SL.Audio.muted), combo: r.match ? Math.max(...r.match.fighters.map((f) => f.maxCombo || 0)) : 0, paused: r.match ? r.match.pausedT : 0 });
     },
     /** your own match in a play-mode tournament: you're always on the left */
     playMatch(T, m) {
@@ -1408,7 +1412,11 @@
           if (r.action === 'menu') go(new Title());
           else if (r.action === 'retry') Flow.playMatch(T, m);
           else if (r.action === 'skip') { T.simulate(m); go(new Bracket(T, m)); }
-          else { T.record(m, r.winner, { hp: r.match ? Math.round(r.match.winner.hp) : 0 }); go(new Bracket(T, m)); }
+          else {
+            T.record(m, r.winner, { hp: r.match ? Math.round(r.match.winner.hp) : 0 });
+            Flow.matchDone(T, m, r);
+            Flow.reveal(SL.Unlocks.takeFresh(T), () => go(new Bracket(T, m)));
+          }
         },
       })));
       vs.you = you;
@@ -1427,8 +1435,7 @@
           else if (r.action === 'skip') { T.simulate(m); back(); }
           else {
             T.record(m, r.winner, { hp: r.match ? Math.round(r.match.winner.hp) : 0 });
-            const wf = r.match && r.match.winner;
-            if (r.winner && r.loser) SL.Unlocks.match(T, { winner: r.winner, loser: r.loser, round: T.roundName(m.r), semi: m.r === T.R - 2, final: m.r === T.R - 1, hp: wf ? wf.hp / wf.maxHp : 0, time: r.match ? r.match.t : 0, clock: r.match ? Math.ceil(r.match.timer) : 0, timeout: !!(r.match && r.match.timeOut), muted: !!(SL.Audio && SL.Audio.muted), combo: r.match ? Math.max(...r.match.fighters.map((f) => f.maxCombo || 0)) : 0, paused: r.match ? r.match.pausedT : 0 });
+            Flow.matchDone(T, m, r);
             back();
           }
         },
@@ -1437,7 +1444,14 @@
       go(vs);
     },
     champion(T) {
-      if (T.play) { go(new PlayResult(T)); return; }
+      if (T.play) {
+        // play mode: unlocks count, and if you won it's your ending
+        const got = SL.Unlocks.finish(T);
+        const next = () => Flow.reveal(got, () => go(new Title()));
+        if (T.champion === T.play.you && T.champion.ending) go(new Ending(T.champion.ending, next));
+        else go(new PlayResult(T, next));
+        return;
+      }
       const c = T.champion;
       SL.Tiers.record(T);
       // whatever this tournament unlocked is revealed after the champion's ending

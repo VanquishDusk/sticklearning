@@ -374,7 +374,7 @@ Nobody gets new moves: you press the same buttons the CPU brain presses, so ever
 
 Move chains that the CPU uses work by hand too: for example press Giz's or Nyx's next ability key while the current one lands.
 
-**No rewards yet.** Play mode doesn't unlock fighters or endings, doesn't play the champion's ending and doesn't count towards stats. Rewards for it are coming later.
+**Rewards.** A play-mode tournament counts just like a watched one: fighters unlock the same way (as long as you don't skip a match), and if you win the whole thing as a fighter with an ending, their ending plays and goes into the gallery. Play-mode tournaments aren't added to the tier list.
 
 ### Unlockable fighters
 

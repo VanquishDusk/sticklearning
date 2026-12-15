@@ -70,7 +70,9 @@
     }
     /** resolve a match instantly without watching it (forfeits this tournament's unlocks) */
     simulate(m) {
-      SL.Unlocks.taint(this);
+      // in play mode only skipping your own fight costs anything: the CPUs' matches can be skipped freely
+      const P = this.play;
+      if (!(P && m.a !== P.you && m.b !== P.you)) SL.Unlocks.taint(this);
       const w = Math.random() < 0.5 ? m.a : m.b;
       this.record(m, w, { sim: true, hp: U.randi(8, 70), ult: Math.random() < 0.6 });
       return w;

@@ -1427,6 +1427,8 @@
       def = SL.Skins.forPlay(def);
       const T = new SL.Tournament({ you: def });
       T.play = { you: def, level: level || 'normal' };
+      // you count as your own pledge, so the pledge unlocks (win it as Cryonyx for NYX...) can be earned by playing
+      T.bet = def;
       // Easy CPUs don't count: no unlocks, endings or skins
       if (T.play.level === 'easy') SL.Unlocks.taint(T);
       go(new Bracket(T));
@@ -1438,6 +1440,8 @@
         id: 'dummy', name: 'DUMMY', title: 'Training Dummy', kanji: '練', unlock: null, ending: null,
         style: { color: '#c9c2b4', colorBack: '#aaa397', glowRGB: '200,194,180', width: 6 },
         colors: { main: '#a39c8e', light: '#eee8dc', dark: '#5e584e' }, decor: {}, overlay: null, ambient: null,
+        // no passive parry, and none of the abilities' own defences either: it just takes the hit
+        parry: null, onHurt: null, abilities: b.abilities.map((a) => Object.assign({}, a, { onHitTaken: null })),
         stats: Object.assign({}, b.stats, { hp: 2000 }),
       });
       go(new Battle({

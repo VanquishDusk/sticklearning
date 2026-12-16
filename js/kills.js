@@ -6192,6 +6192,295 @@
     },
   };
 
+  // =====================================================================
+  // MIO — tag, you're out
+  // =====================================================================
+  /** LATER (or a few of them), drawn by a kill: a light copy of a pose */
+  function spiritPup(def, sc) { const p = new SL.Puppet(def, sc); p.snap(def.K.idle); return p; }
+  function drawSpirit(ctx, pup, a) {
+    const MK = SL.MioKit, J = pup.J;
+    SL.drawSil(ctx, J, MK.SPIRIT_HEX, 10, 0.2 * a);
+    SL.drawSil(ctx, J, MK.SPIRIT_HEX, 5, 0.75 * a);
+    SL.drawSil(ctx, J, '#ffffff', 2, 0.6 * a);
+  }
+  /** grey stone chips flying off a statue */
+  function chips(x, y, n, sp) {
+    for (let i = 0; i < n; i++) FX.add({ type: 'hot', x: x + U.rand(-30, 30), y: y + U.rand(-50, 20), vx: U.rand(-sp, sp), vy: -U.rand(sp * 0.3, sp), ay: 2000, floor: 0, life: U.rand(0.6, 1.0), size: U.rand(4, 8), size1: 3, color: Math.random() < 0.5 ? '150,150,158' : '110,110,118', add: false });
+  }
+  KILLS.mio = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, MK = SL.MioKit, K = f.def.K, d = k.d, sd = k.sd;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          const M = f.mio; if (M && M.ball) M.ball.hide = true;
+          f.pup.fx.echo = null; f.pup.fx.inMatch = 0;
+          d.L = spiritPup(f.def, MK.SIZE); d.la = 0; d.rot = 0;
+          m.addEnt(new Prop((ctx) => { if (d.la > 0.01) drawSpirit(ctx, d.L, d.la); }, (p, pdt) => { d.L.update(pdt); if (k.done && k.after > 3) p.dead = true; }, 'front'));
+        }
+        // ---- they go down; she skips over with her ball ----
+        if (k.t < 0.8) {
+          victim(k, dt, m, KNEEL, 10);
+          const tx = o.x - sd * 120;
+          if (Math.abs(f.x - tx) > 8 && k.t < 0.7) { f.x += Math.sign(tx - f.x) * Math.min(Math.abs(tx - f.x), 320 * dt); SL.walkPose(TMP, k.t * 10); f.pup.set(TMP, 16); fall(f, dt, m); }
+          else winner(k, dt, m, K.hold, 10);
+          focus(m, (f.x + o.x) / 2, -80, 1.5, 4);
+          return false;
+        }
+        // ---- STOP! ----
+        if (k.t < 1.4) {
+          if (at(k, 0.85)) { say(f.x, -170, 'STOP!', '#ffffff', 40); Au().play('timestop', 0.9); m.flash('255,255,255', 0.5); }
+          if (k.t > 0.85) { m.gradeT.sat = 1; o.kv.sil = '#9a9aa2'; o.kv.silA = Math.min(0.9, (k.t - 0.85) * 4); }
+          o.pup.set(KNEEL, 30);
+          winner(k, dt, m, K.stop, 16);
+          return false;
+        }
+        // ---- LATER comes round the other side; she walks up and taps them ----
+        if (k.t < 2.5) {
+          if (at(k, 1.4)) { d.L.place(o.x + sd * 90, 0, -sd, true); d.L.snap(K.idle); MK.glints(o.x + sd * 90, -50, 10, 160); Au().play('chime', 0.5); }
+          d.la = Math.min(1, d.la + dt * 4);
+          d.L.place(o.x + sd * 90, 0, -sd, true);
+          const tx = o.x - sd * 60;
+          if (k.t < 2.0) { f.x += Math.sign(tx - f.x) * Math.min(Math.abs(tx - f.x), 220 * dt); SL.walkPose(TMP, k.t * 9); f.pup.set(TMP, 16); }
+          else { f.pup.set(K.cutin, 24); d.L.set(K.cutin, 24); }
+          if (at(k, 2.15)) { say(o.x, -170, 'Tag.', '#fff2b0', 30); Au().play('tick', 1); MK.stars(o.x, o.y - 70, 4, 80); }
+          o.pup.set(KNEEL, 30);
+          focus(m, o.x, -80, 1.7, 3);
+          return false;
+        }
+        // ---- and over they go, like a statue ----
+        if (k.t < 3.0) {
+          d.rot = U.ease.in(span(k, 2.5, 2.95)) * 1.45 * sd;
+          o.kv.cx = o.x + sd * 20; o.kv.cy = o.y; o.kv.rot = d.rot;
+          if (at(k, 2.95)) { o.kv.hide = true; chips(o.x + sd * 60, -20, 40, 360); Au().play('shatter', 1); Au().play('crumble', 0.8); m.cam.shake(8); }
+          winner(k, dt, m, K.look, 14);
+          return false;
+        }
+        // ---- time again ----
+        if (at(k, 3.15)) { m.gradeT.sat = 0; Au().play('timeresume', 0.8); m.flash('255,255,255', 0.4); }
+        d.la = Math.max(0, d.la - dt * 1.5);
+        winner(k, dt, m, Math.floor(k.t * 3) % 2 ? K.victory : K.hold, 12);
+        d.L.set(K.victory, 12);
+        if (at(k, 3.4)) say(f.x, -170, 'You\'re out!', '#ffe3d8', 28);
+        focus(m, f.x + sd * 40, -90, 1.4, 3);
+        return k.t >= 4.6;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, MK = SL.MioKit, K = f.def.K, d = k.d, sd = k.sd, W = m.arena.width;
+        if (at(k, 0.01)) {
+          faceVictim(k); epicStart(k, m, 0.3);
+          const M = f.mio; if (M && M.ball) M.ball.hide = true;
+          f.pup.fx.echo = null; f.pup.fx.inMatch = 0;
+          d.cx = U.clamp(o.x, 420, W - 420);
+          d.Ls = []; d.la = 0; d.balls = []; d.marks = [];
+          for (let i = 0; i < 5; i++) d.Ls.push({ p: spiritPup(f.def, MK.SIZE), x: d.cx });
+          d.sov = SL.StandKit ? new SL.Puppet(SL.StandKit.STAND_DEF, 1.6) : null; d.sa = 0;
+          if (d.sov) { d.sov.snap(SL.StandKit.S.float); d.sp = SL.StandKit.S.float.slice(); }
+          m.addEnt(new Prop((ctx) => {
+            if (d.sov && d.sa > 0.01) { SL.drawSil(ctx, d.sov.J, 'rgb(150,190,255)', 16, 0.2 * d.sa); d.sov.draw(ctx, { alpha: 0.85 * d.sa }); }
+            if (d.la > 0.01) for (const L of d.Ls) drawSpirit(ctx, L.p, d.la);
+            for (const b of d.balls) MK.drawBall(ctx, b.x, b.y, 13, b.t * 12);
+            for (const q of d.marks) {
+              ctx.beginPath();
+              for (let j = 0; j < 12; j++) { const a = q.i * 1.7 + (j / 12) * TAU, r = j % 2 ? 6 : 13; ctx.lineTo(q.x + Math.cos(a) * r, q.y + Math.sin(a) * r); }
+              ctx.closePath(); ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.fill(); ctx.stroke();
+            }
+          }, (p, pdt) => {
+            for (const L of d.Ls) { L.p.place(L.x, 0, U.sign(d.cx - L.x) || 1, true); L.p.update(pdt); }
+            if (d.sov) { d.sov.place(f.x - sd * 70, -40 + Math.sin(k.t * 2) * 5, sd, false); d.sov.update(pdt); }
+            if (k.done && k.after > 3) p.dead = true;
+          }, 'front'));
+        }
+        // ---- STOP ----
+        if (k.t < 1.0) {
+          victim(k, dt, m, KNEEL, 10);
+          o.x = U.damp(o.x, d.cx, 6, dt);
+          f.x = U.damp(f.x, d.cx - sd * 330, 5, dt); f.facing = sd;
+          winner(k, dt, m, k.t > 0.5 ? K.stop : K.hold, 14);
+          if (at(k, 0.55)) { say(f.x, -190, 'STOP!', '#ffffff', 46); Au().play('timestop', 1); m.flash('255,255,255', 0.6); }
+          if (k.t > 0.55) { m.gradeT.sat = 1; o.kv.sil = '#9a9aa2'; o.kv.silA = Math.min(0.9, (k.t - 0.55) * 4); }
+          focus(m, d.cx - sd * 100, -120, 1.0, 4);
+          return false;
+        }
+        // ---- five of LATER, five balls, all at once ----
+        if (k.t < 3.2) {
+          o.pup.set(KNEEL, 30);
+          if (at(k, 1.0)) { d.Ls.forEach((L, i) => { L.x = d.cx + [-260, -150, 170, 280, 390][i] * sd; L.p.snap(K.idle); MK.glints(L.x, -50, 8, 160); }); Au().play('chime', 0.7); }
+          d.la = Math.min(1, d.la + dt * 3);
+          for (let i = 0; i < 5; i++) {
+            const t0 = 1.5 + i * 0.3;
+            const L = d.Ls[i];
+            if (at(k, t0 - 0.15)) L.p.set(K.kick0, 30);
+            if (at(k, t0)) { L.p.set(K.kick1, 30); d.balls.push({ x0: L.x + U.sign(d.cx - L.x) * 20, x: L.x, y: -16, t: 0, i }); Au().play('boing', 0.7); }
+          }
+          for (const b of d.balls) {
+            if (b.hit) continue;
+            b.t += dt; const u = Math.min(1, b.t / 0.3);
+            b.x = U.lerp(b.x0, o.x, u); b.y = U.lerp(-16, -60 - b.i * 10, u) - Math.sin(u * Math.PI) * 80;
+            if (u >= 1) { b.hit = true; d.marks.push({ x: o.x + U.rand(-18, 18), y: -60 - b.i * 10, i: b.i }); Au().play('thunk', 0.8); say(o.x, -200 - b.i * 12, String(b.i + 1) + '!', '#fff2b0', 32); }
+          }
+          d.balls = d.balls.filter((b) => !b.hit);
+          winner(k, dt, m, K.hold, 12);
+          focus(m, d.cx, -120, 0.85, 3);
+          return false;
+        }
+        // ---- someone very tall, behind her ----
+        if (k.t < 4.6) {
+          o.pup.set(KNEEL, 30);
+          d.sa = Math.min(1, (k.t - 3.2) / 0.5);
+          if (at(k, 3.25)) { MK.glints(f.x - sd * 70, -200, 18, 260); Au().play('shimmer', 0.6); }
+          if (d.sp) { d.sp[1] = k.t > 3.9 && k.t < 4.4 ? 0.75 : 0; d.sov.set(d.sp, 8); }
+          f.facing = k.t > 3.4 ? -sd : sd;
+          winner(k, dt, m, k.t > 3.6 ? K.wave : K.look, 12);
+          if (at(k, 3.8)) say(f.x, -230, 'This one\'s for you, mister.', '#ffffff', 24);
+          focus(m, f.x - sd * 20, -180, 1.05, 3);
+          return false;
+        }
+        // ---- time comes back: all of it at once ----
+        if (at(k, 4.6)) {
+          m.gradeT.sat = 0; o.kv.hide = true; d.marks.length = 0; d.sa = 0;
+          Au().play('timeresume', 1); Au().play('boom', 0.8); m.flash('255,255,255', 0.8); m.cam.shake(12);
+          MK.stars(o.x, -80, 40, 520); MK.glints(o.x, -80, 24, 420);
+          f.facing = sd;
+        }
+        d.la = Math.max(0, d.la - dt * 0.8);
+        for (const L of d.Ls) L.p.set(K.victory, 10);
+        winner(k, dt, m, Math.floor(k.t * 3) % 2 ? K.victory : K.hold, 12);
+        if (at(k, 5.0)) say(f.x, -180, 'Best. Day. Ever!', '#ffe3d8', 28);
+        focus(m, (f.x + d.cx) / 2, -110, 0.95, 2);
+        return k.t >= 6.4;
+      },
+    },
+  };
+
+  // =====================================================================
+  // DIGBY — rest easy
+  // =====================================================================
+  KILLS.digby = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, DK = SL.DigbyKit, K = f.def.K, d = k.d, sd = k.sd;
+        if (at(k, 0.01)) {
+          faceVictim(k); d.hole = 0; d.pile = 0; d.fill = 0; d.st = 0; d.n = -1;
+          m.addEnt(new Prop((ctx, p, mm) => {
+            if (d.hole > 0.01) { ctx.save(); ctx.fillStyle = DK.DIRT_D; ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(d.gx, 4, 56 * d.hole, 10 * d.hole, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore(); }
+            if (d.pile > 0.01) DK.mound(ctx, d.gx + sd * 100, 30, 26 * d.pile, mm.t);
+            if (d.fill > 0.01) DK.mound(ctx, d.gx, 58, 30 * d.fill, mm.t);
+            if (d.st > 0.01) DK.stone(ctx, d.gx - sd * 4, -24 * d.fill, 58, ['R.I.P.', o.def.name], d.st);
+          }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'back'));
+        }
+        // ---- they go down; he comes over, in no hurry ----
+        if (k.t < 0.9) {
+          victim(k, dt, m, KNEEL, 10);
+          d.gx = o.x; f.pup.fx.shovelA = 2.25;
+          const tx = o.x - sd * 130;
+          if (Math.abs(f.x - tx) > 8 && k.t < 0.8) { f.x += Math.sign(tx - f.x) * Math.min(Math.abs(tx - f.x), 220 * dt); SL.walkPose(TMP, k.t * 7); f.pup.set(TMP, 16); fall(f, dt, m); }
+          else winner(k, dt, m, K.lean, 10);
+          focus(m, (f.x + o.x) / 2, -80, 1.45, 4);
+          return false;
+        }
+        // ---- three spadefuls, right there ----
+        if (k.t < 1.9) {
+          o.pup.set(KNEEL, 10);
+          const n = Math.floor((k.t - 0.9) / 0.33);
+          if (n !== d.n) { d.n = n; Au().play('spade', 1); DK.dirt(d.gx + sd * 40, -10, 10, 160, 380); }
+          d.hole = Math.min(1, (k.t - 0.9) / 0.9); d.pile = d.hole;
+          winner(k, dt, m, Math.floor(k.t / 0.16) % 2 ? K.dig0 : K.fling, 34);
+          f.pup.fx.shovelA = 0;
+          focus(m, (f.x + o.x) / 2, -80, 1.5, 4);
+          return false;
+        }
+        // ---- a tap, and in they go ----
+        if (k.t < 2.4) {
+          winner(k, dt, m, k.t < 2.05 ? K.poke0 : K.poke1, 30);
+          f.pup.fx.shovelA = 0;
+          if (at(k, 2.05)) { Au().play('clang', 0.6); o.pup.set(PO.launched, 20); }
+          if (k.t > 2.05) { o.kv.rot = U.ease.in(span(k, 2.05, 2.3)) * 1.4 * sd; o.kv.cx = o.x; o.kv.cy = o.y; }
+          if (at(k, 2.3)) { o.kv.hide = true; DK.dirt(d.gx, -10, 16, 220, 460); Au().play('thunk', 1); m.cam.shake(5); }
+          return false;
+        }
+        // ---- fill it in ----
+        if (k.t < 3.4) {
+          const n = 10 + Math.floor((k.t - 2.4) / 0.33);
+          if (n !== d.n) { d.n = n; Au().play('spade', 0.9); DK.dirt(d.gx, -20, 8, 140, 260); }
+          d.fill = Math.min(1, (k.t - 2.4) / 0.9); d.pile = 1 - d.fill; d.hole = 1 - d.fill;
+          winner(k, dt, m, Math.floor(k.t / 0.16) % 2 ? K.dig0 : K.fling, 34);
+          return false;
+        }
+        // ---- a stone, and a word ----
+        if (at(k, 3.45)) { Au().play('thunk', 1); m.cam.shake(3); }
+        d.st = Math.min(1, span(k, 3.45, 3.7));
+        winner(k, dt, m, k.t < 3.9 ? K.lean : K.cap, 10);
+        f.pup.fx.shovelA = U.damp(f.pup.fx.shovelA || 0, 2.25, 8, dt);
+        if (at(k, 3.95)) say(f.x, -170, 'Rest easy.', '#e8d8bc', 26);
+        focus(m, (f.x + d.gx) / 2, -90, 1.4, 3);
+        return k.t >= 5.0;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, DK = SL.DigbyKit, K = f.def.K, d = k.d, sd = k.sd, W = m.arena.width;
+        if (at(k, 0.01)) {
+          faceVictim(k); epicStart(k, m, 0.62, '40,50,90', 0.3); f.pup.fx.shovelA = 2.25;
+          d.cx = U.clamp(o.x, 420, W - 420); d.rise = 0; d.st = 0; d.rows = 0;
+          const names = SL.Roster.filter((x) => x.id !== f.def.id && x.id !== o.def.id).map((x) => x.name);
+          d.names = U.shuffle(names).slice(0, 6);
+          m.addEnt(new Prop((ctx, p, mm) => {
+            // the row of the others, rising out of the dark behind
+            for (let i = 0; i < 6 && d.rows > 0.01; i++) {
+              const u = U.clamp(d.rows * 6 - i, 0, 1);
+              if (u <= 0) continue;
+              const x = d.cx + (i - 2.5) * 130 + (i >= 3 ? 60 : -60);
+              DK.stone(ctx, x, 0, 44, ['', d.names[i] || ''], u * 0.55);
+            }
+          }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'back'));
+          m.addEnt(new Prop((ctx, p, mm) => {
+            if (d.rise > 0.01) DK.mound(ctx, o.x, 64, 150 * d.rise, mm.t);
+            if (d.st > 0.01) DK.stone(ctx, o.x, -150 * d.rise + 10, 70, ['HERE LIES', o.def.name], d.st);
+          }, null, 'front'));
+        }
+        // ---- night comes down; he lifts the lantern ----
+        if (k.t < 1.2) {
+          victim(k, dt, m, KNEEL, 10);
+          o.x = U.damp(o.x, d.cx, 5, dt);
+          f.x = U.damp(f.x, d.cx - sd * 220, 4, dt); f.facing = sd;
+          winner(k, dt, m, K.victory, 10);
+          if (at(k, 0.4)) { Au().play('bell', 0.7); DK.embers(f.x, -150, 12, 140); }
+          focus(m, d.cx - sd * 80, -110, 1.1, 3);
+          return false;
+        }
+        // ---- the earth comes up round them, all by itself ----
+        if (k.t < 3.0) {
+          o.pup.set(KNEEL, 10);
+          d.rise = U.ease.inOut(span(k, 1.2, 2.8));
+          if (Math.random() < dt * 20) DK.dirt(o.x + U.rand(-60, 60), -10, 2, 80, 160);
+          if (at(k, 1.2)) Au().play('crumble', 0.8);
+          if (at(k, 2.4)) Au().play('crumble', 1);
+          if (k.t > 2.6) o.kv.hide = true;
+          winner(k, dt, m, K.victory, 8);
+          focus(m, d.cx - sd * 60, -120, 1.15, 3);
+          return false;
+        }
+        // ---- a stone for them; and one for every other one he's put back ----
+        if (k.t < 4.6) {
+          if (at(k, 3.0)) { Au().play('thunk', 1); m.cam.shake(5); }
+          d.st = Math.min(1, span(k, 3.0, 3.3));
+          d.rows = span(k, 3.4, 4.5);
+          winner(k, dt, m, K.lean, 8);
+          focus(m, d.cx, -150, 0.85, 2);
+          return false;
+        }
+        winner(k, dt, m, K.cap, 8);
+        if (at(k, 4.8)) say(f.x, -200, 'That\'s the last of them.', '#e8d8bc', 26);
+        if (Math.random() < dt * 4) DK.embers(f.x - sd * 20, -110, 1, 40);
+        focus(m, (f.x + d.cx) / 2, -140, 0.95, 2);
+        return k.t >= 6.6;
+      },
+    },
+  };
+
   function puff(x, y) {
     for (let i = 0; i < 18; i++) FX.add({ type: 'smoke', x: x + U.rand(-30, 30), y: y + U.rand(-60, 60), vx: U.rand(-120, 120), vy: U.rand(-160, 20), drag: 2, life: U.rand(0.7, 1.2), size: 14, size1: 40, color: '236,232,224', add: false, alpha: 0.8, layer: 1 });
     for (let i = 0; i < 12; i++) FX.add({ type: 'star', x: x + U.rand(-50, 50), y: y + U.rand(-70, 70), size: U.rand(12, 22), life: U.rand(0.3, 0.5), color: '255,226,120', rot: Math.random() * 6, add: false });

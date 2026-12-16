@@ -919,6 +919,49 @@
     },
   };
 
+  F.mio = {
+    temper: 'hot',
+    hello: ['Hi! Wanna play?', '*Mio bounces her ball three times. One second later, LATER bounces his three times too.*', 'I\'m Mio! That\'s LATER! Say hi, LATER!'],
+    taunt: ['Too slow, {o}! Again!', 'You\'re IT, {o}!', '*Mio sticks her tongue out. A second later, so does LATER.*', 'Bet you can\'t catch it, {o}!'],
+    reply: ['Nuh-UH!', 'That doesn\'t count!', '*Mio stamps her foot. One second later, LATER stamps his.*'],
+    hurt: ['Ow! That\'s a foul!', '*Mio rubs her knee plaster and gets right back up.*', 'I\'m fine! I\'m FINE!'],
+    resolve: {
+      QF: ['Okay! Let\'s play properly!', '*Mio spins the ball on one finger. It falls off. She laughs.*'],
+      SF: ['Mister\'s watching. I have to be really good.'],
+      GF: ['Mister stopped the whole world just to put me on the curb. Then he went back to being by himself.', '*Mio holds the ball very tight, for once.*'],
+    },
+    stakes: {
+      SF: ['If I win this, I\'m in the final! The FINAL!'],
+      GF: ['If I win, I can give Mister back all the seconds he spent alone.'],
+    },
+    win: {
+      QF: ['Good game! Again tomorrow?', 'You\'re out, {o}!'],
+      SF: ['One more! Just one more!'],
+      GF: ['*Mio kicks the ball so high it doesn\'t come down for a whole second. LATER catches it.*', 'BEST. DAY. EVER!'],
+    },
+  };
+  F.digby = {
+    temper: 'cool',
+    hello: ['Evening.', '*Digby plants his shovel in the floor and leans on it.*', 'Mind where you step. Ground\'s soft here.'],
+    taunt: ['Your plot\'s ready, {o}.', '*Digby measures {o} with his eye. Then with his shovel.*', 'Lie down, {o}. Nobody\'ll mind.', 'I\'ll keep the lantern lit for you.'],
+    reply: ['Hm.', '*Digby tips his cap, and says nothing.*', 'Heard worse at funerals.'],
+    hurt: ['Oof. Old back.', '*Digby straightens up, one vertebra at a time.*', 'Not yet. Not for a while yet.'],
+    resolve: {
+      QF: ['Right, then.', '*Digby spits on his hands and takes up the shovel.*'],
+      SF: ['Got a lot of people waiting on me. Shan\'t keep them.'],
+      GF: ['That Marrow digs them up. Every one I put to bed. I\'ve had enough of it.', '*Digby turns the lantern up, as bright as it goes.*'],
+    },
+    stakes: {
+      SF: ['One more, and I\'m in the final. Then I can ask for what I want.'],
+      GF: ['If I win, I\'m having every body Marrow raised. They\'re getting proper graves.'],
+    },
+    win: {
+      QF: ['Rest easy, {o}.', 'There. Tucked in.'],
+      SF: ['One more grave to dig.'],
+      GF: ['*Digby leans on his shovel and looks out over the crowd, the way he looks out over the yard.*', 'That\'s the last of them.'],
+    },
+  };
+
   // =====================================================================================
   // EVERY MATCHUP: how they open, and what comes up mid-fight
   // =====================================================================================
@@ -3439,5 +3482,256 @@
   P('birert', 'chroma',
     [['chroma', 'You\'re GREY! Do you want some colours? I\'ve got LOADS!'], ['birert', 'No, thank you. I like being grey.']], null,
     [['chroma', 'How are you behind me?! Nobody\'s faster than me!'], ['birert', 'Not faster. Deeper.']], { chroma: 'enraged' });
+  // ---- Mio ----
+  P('mio', 'flaris',
+    [['mio', 'Are you the fire guy? Can you make the ball go WHOOSH?'], ['flaris', 'Kid, I can make ANYTHING go whoosh!']], null,
+    [['flaris', 'Hey, who\'s the glowing one behind you?!'], ['mio', 'That\'s LATER! He copies me, a second late. He\'s not very good at it.']], { flaris: 'rattled' });
+  P('mio', 'cryonyx',
+    [['mio', 'Hi! Wanna play tag? You\'re it!'], ['cryonyx', '...']], null,
+    [['mio', 'You\'re a bad sport, mister ice.'], ['cryonyx', '*He kicks the ball back to her. Gently.*']], { cryonyx: 'focused' });
+  P('mio', 'volt',
+    [['volt', 'Race you! Race you right now!'], ['mio', 'Okay! Ready, set... ONE SECOND LATER!']], null,
+    [['volt', 'Your ghost thing keeps hitting me AFTER I dodge!'], ['mio', 'Yeah! That\'s the trick!']], { volt: 'rattled' });
+  P('mio', 'grudu',
+    [['mio', 'You\'re SO big. Can I climb you after?'], ['grudu', '...The mountain allows it.']], null,
+    [['grudu', 'You bounce off the mountain.'], ['mio', 'Everything bounces if you kick it hard enough!']], null);
+  P('mio', 'echo',
+    [['echo', 'Your heart beats twice. Once now, and once a second later.'], ['mio', 'The second one\'s LATER\'s! He borrowed it.']], null,
+    [['echo', 'You hum when you play.'], ['mio', '*Mio hums louder. One second later, so does something else.*']], { echo: 'focused' });
+  P('mio', 'sikle',
+    [['sikle', 'Don\'t blink.'], ['mio', 'I blinked! ...Do-over?']], null,
+    [['sikle', 'You were standing there a second ago.'], ['mio', 'No, that was LATER. I\'m over HERE!']], { sikle: 'rattled' });
+  P('mio', 'rucket',
+    [['rucket', 'Step back, kid. I\'ve got a rocket launcher.'], ['mio', 'I\'ve got a BALL.']], null,
+    [['rucket', 'How is a ball doing more damage than my ordnance?!'], ['mio', 'You have to kick it really, really hard.']], { rucket: 'enraged' });
+  P('mio', 'orbit',
+    [['orbit', 'Everything falls toward me, eventually.'], ['mio', 'Not my ball! It bounces back!']], null,
+    [['mio', 'Make the ball go round you! Like a moon!'], ['orbit', '*The ball circles Orbit twice, and drops back at Mio\'s feet.*']], null);
+  P('mio', 'dimmi',
+    [['dimmi', 'Ten chips says you don\'t last a minute, sprout.'], ['mio', 'I don\'t have chips. I have a sticker. It\'s a dinosaur.']], null,
+    [['dimmi', 'Alright, the sticker, then. Double or nothing.'], ['mio', 'NO. Not the dinosaur.']], { dimmi: 'rattled' });
+  P('mio', 'juko',
+    [['mio', 'MISTER! It\'s me! From the road!'], ['juko', '*Juko looks at her for a long moment. Then he nods.*']], null,
+    [['mio', 'You stopped everything to put me on the curb. Now I\'m gonna stop YOU.'], ['juko', '*Behind him, SOVEREIGN raises one enormous hand, and waves.*']], { juko: 'focused' });
+  P('mio', 'marrow',
+    [['marrow', 'Little ones make the best little bones.'], ['mio', 'That\'s gross and you\'re gross.']], null,
+    [['marrow', 'Stay down, child. Stay still.'], ['mio', 'I don\'t DO still!']], { marrow: 'enraged' });
+  P('mio', 'shin',
+    [['shin', 'Your stance is wrong.'], ['mio', 'I don\'t have a stance. I have a ball.']], null,
+    [['shin', '...Your stance is working.'], ['mio', 'Told you!']], { shin: 'rattled' });
+  P('mio', 'valkyan',
+    [['valkyan', 'A child, on my field?'], ['mio', 'I\'m not a child, I\'m NINE.']], null,
+    [['valkyan', 'You fight like a whole squad.'], ['mio', 'Me and LATER ARE a squad! A squad of two!']], { valkyan: 'focused' });
+  P('mio', 'keni',
+    [['keni', 'The ground moves when I say.'], ['mio', 'Ooh, do a bump! Do a bump for the ball!']], null,
+    [['keni', 'Stop using my rocks as a ramp!'], ['mio', 'It\'s a GOOD ramp!']], { keni: 'enraged' });
+  P('mio', 'solis',
+    [['solis', 'High noon, little one.'], ['mio', 'It\'s playtime, actually. That\'s later than noon.']], null,
+    [['solis', 'Your shadow\'s a second behind you.'], ['mio', 'Everyone\'s is! Mine just glows.']], null);
+  P('mio', 'kari',
+    [['kari', 'Careful. The chain swings wide.'], ['mio', 'Like a jump rope! Swing it! I\'ll jump!']], null,
+    [['kari', '...You actually jumped it.'], ['mio', 'Every time! Again!']], { kari: 'rattled' });
+  P('mio', 'reva',
+    [['reva', 'VROOOM! Outta the way, shorty!'], ['mio', 'You\'re LOUD! I like you!']], null,
+    [['reva', 'Quit kicking that ball at my engine!'], ['mio', 'Then quit revving at LATER!']], { reva: 'enraged' });
+  P('mio', 'robyn',
+    [['robyn', 'Bet I can hit that ball out of the air.'], ['mio', 'Bet you can\'t hit it TWICE.']], null,
+    [['robyn', 'How\'d it change direction?!'], ['mio', 'LATER kicked it. You have to watch both of us!']], { robyn: 'rattled' });
+  P('mio', 'ringo',
+    [['ringo', 'I keep three in the air at once. You?'], ['mio', 'One ball, one LATER. That\'s two!']], null,
+    [['mio', 'Can you juggle my ball?'], ['ringo', 'Kid, I can juggle ANYTHING. ...Ow. It\'s heavier than it looks.']], null);
+  P('mio', 'giz',
+    [['giz', 'HONK! Wanna see a trick?'], ['mio', 'Yes! Then I\'ll show you mine!']], null,
+    [['giz', 'Your ghost stole my bit!'], ['mio', 'He copies EVERYONE. It\'s rude. I love him.']], { giz: 'rattled' });
+  P('mio', 'chroma',
+    [['chroma', 'Hi! Are you fast? Please be fast!'], ['mio', 'I\'m fast AND I\'m twice!']], null,
+    [['chroma', 'Tag! You\'re it!'], ['mio', 'No, YOU\'RE it! LATER, get him!']], null);
+  P('mio', 'spindle',
+    [['spindle', 'Strings on everything. Even you.'], ['mio', 'Nuh-uh. I play on my own.']], null,
+    [['spindle', 'Your shadow doesn\'t have strings either.'], ['mio', 'He\'s not a shadow. He\'s my friend.']], { spindle: 'rattled' });
+  P('mio', 'maren',
+    [['maren', 'The tide always comes back, little one.'], ['mio', 'So does my ball!']], null,
+    [['mio', 'Can we play in the water after?'], ['maren', '*Maren smiles, and a small wave rolls the ball back to Mio.*']], null);
+  P('mio', 'null',
+    [['null', 'I am the ninth seed. I am not here.'], ['mio', 'You ARE here. I can see you. You\'re right there.']], { null: 'rattled' },
+    [['null', 'Your copy is one second old. Mine are older.'], ['mio', 'Then yours are SLOW.']], null);
+  P('mio', 'zephra',
+    [['zephra', 'The wind is going to carry that ball away.'], ['mio', 'Then the wind can be on my team!']], null,
+    [['zephra', 'You kick into the wind on purpose.'], ['mio', 'It makes it CURVE! Watch!']], null);
+  P('mio', 'sumi',
+    [['sumi', 'Stand still. I want to paint you.'], ['mio', 'I don\'t stand still. Paint LATER, he\'s slower.']], null,
+    [['sumi', 'Two of you. One brushstroke.'], ['mio', 'Nope! We\'re one second apart. You\'ll miss!']], { sumi: 'focused' });
+  P('mio', 'somni',
+    [['somni', '*yawn* ...is it bedtime?'], ['mio', 'NO. It is NEVER bedtime.']], null,
+    [['somni', 'You\'re in my dream now.'], ['mio', 'Then I\'m kicking the ball in your dream!']], { somni: 'rattled' });
+  P('mio', 'hush',
+    [['hush', '*Hush puts a finger to his lips.*'], ['mio', 'Okay! I\'ll be quiet! ...BALL!']], null,
+    [['mio', 'You\'re really good at being quiet.'], ['hush', '*Hush mimes kicking a ball. One second later, LATER mimes it back.*']], null);
+  P('mio', 'duko',
+    [['duko', 'Two halves. One fight.'], ['mio', 'Me too! Me, and LATER!']], null,
+    [['duko', 'Your other half is behind you.'], ['mio', 'He\'s always behind me. That\'s the whole point.']], null);
+  P('mio', 'bragg',
+    [['bragg', 'The GREAT BRAGG does not fight children!'], ['mio', 'Then you lose by forfeit!']], { bragg: 'rattled' },
+    [['bragg', 'I once kicked a ball to the MOON!'], ['mio', 'Liar. Kick this one, then.']], { bragg: 'enraged' });
+  P('mio', 'tempo',
+    [['tempo', 'You\'re a pawn, little one.'], ['mio', 'Pawns turn into queens if they get to the end! I read it!']], null,
+    [['tempo', 'Your move. And then your move again, a second later.'], ['mio', 'That\'s two moves! Is that allowed?']], { tempo: 'focused' });
+  P('mio', 'superior',
+    [['superior', 'Run home, little girl. Heroes are busy.'], ['mio', 'You\'re not a hero. Heroes don\'t say that.']], { superior: 'enraged' },
+    [['superior', 'You can\'t beat me with a TOY.'], ['mio', 'It\'s not a toy. It\'s a ball.']], null);
+  P('mio', 'nyx',
+    [['nyx', '...'], ['mio', 'You look like the ice guy, but sadder.']], null,
+    [['nyx', 'Your light is very bright.'], ['mio', 'Yours could be too! You just have to play more.']], null);
+  P('mio', 'rumble',
+    [['rumble', 'BOOOOM.'], ['mio', 'The thunder\'s LATE! Just like LATER!']], null,
+    [['mio', 'You hit after you hit! Same as me!'], ['rumble', '...Same. One second behind.']], null);
+  P('mio', 'fern',
+    [['fern', 'Please don\'t kick the ball at my flowers.'], ['mio', 'I won\'t! ...On purpose.']], null,
+    [['fern', 'You stepped on a daisy.'], ['mio', 'LATER did! He\'s sorry! Probably!']], { fern: 'rattled' });
+  P('mio', 'vesper',
+    [['vesper', 'I sing, and the world sings back.'], ['mio', 'I kick, and the world kicks back!']], null,
+    [['vesper', 'Your echo comes back as a whole person.'], ['mio', 'He\'s a whole person. Just a second late.']], null);
+  P('mio', 'techmaster',
+    [['techmaster', 'I can hack anything. Even a kid\'s game.'], ['mio', 'You can\'t hack tag. Tag doesn\'t have a password.']], null,
+    [['techmaster', 'Why isn\'t your ghost responding to my signal?!'], ['mio', 'He only listens to me.']], { techmaster: 'enraged' });
+  P('mio', 'shutter',
+    [['shutter', 'Hold still, I want the shot.'], ['mio', 'Take it a second LATE! Then you get LATER too!']], null,
+    [['shutter', 'Every photo of you has two of you in it.'], ['mio', 'Can I have a copy? Two copies!']], { shutter: 'focused' });
+  P('mio', 'aster',
+    [['aster', 'I can draw you in the stars, if you like.'], ['mio', 'Draw me with a BALL!']], null,
+    [['aster', 'There. You and your friend, side by side.'], ['mio', '*Mio stares up at the stars with her mouth open, and forgets to block.*']], { mio: 'rattled' });
+  P('mio', 'queenie',
+    [['queenie', 'Find the lady, sweet pea?'], ['mio', 'She\'s under the middle one! ...No, she\'s under LATER.']], null,
+    [['queenie', 'You cheated.'], ['mio', 'I did NOT. LATER did.']], { queenie: 'rattled' });
+  P('mio', 'birert',
+    [['birert', 'Hello. I have depth.'], ['mio', 'I have a SECOND! A second me!']], null,
+    [['birert', 'Your copy is not rendered.'], ['mio', 'He\'s made of light! That\'s better!']], null);
+  P('mio', 'digby',
+    [['digby', 'Bit late for you to be out, isn\'t it, little miss?'], ['mio', 'It\'s never too late! It\'s just LATER!']], null,
+    [['digby', 'Mind the hole.'], ['mio', 'I jumped it! LATER didn\'t!']], { digby: 'focused' });
+  // ---- Digby ----
+  P('digby', 'flaris',
+    [['flaris', 'Hey, old man! Ready to get burned?'], ['digby', 'Cremation\'s your trade, lad. Mine\'s the other sort.']], null,
+    [['flaris', 'Why are you so CALM?!'], ['digby', 'Forty years of listening to the quiet. You\'re not loud enough to bother it.']], { flaris: 'enraged' });
+  P('digby', 'cryonyx',
+    [['cryonyx', '...'], ['digby', 'Cold one. Ground\'s hard in winter. I dig it anyway.']], null,
+    [['digby', 'You\'ve buried somebody too, haven\'t you.'], ['cryonyx', '*Cryonyx looks away, for just a moment.*']], { cryonyx: 'rattled' });
+  P('digby', 'volt',
+    [['volt', 'Old man! Old man! You\'re SO slow!'], ['digby', 'Graves don\'t run, son. Neither do I.']], null,
+    [['volt', 'How do you keep catching me?!'], ['digby', 'Everybody comes to me in the end.']], { volt: 'rattled' });
+  P('digby', 'grudu',
+    [['grudu', 'You move the earth. Like me.'], ['digby', 'One spadeful at a time. You do it the quick way.']], null,
+    [['grudu', 'The mountain respects the digger.'], ['digby', '*Digby tips his cap to the mountain.*']], null);
+  P('digby', 'echo',
+    [['echo', 'Your heart is so slow and steady.'], ['digby', 'Comes from the work. Nobody in my yard rushes me.']], null,
+    [['echo', 'You whisper names when you swing.'], ['digby', 'Habit. Somebody ought to say them.']], { echo: 'focused' });
+  P('digby', 'sikle',
+    [['sikle', 'Don\'t blink.'], ['digby', 'At my age, lad, I blink when I like.']], null,
+    [['sikle', 'You\'re not afraid of me.'], ['digby', 'I\'ve met everybody you ever cut. They\'re nicer now.']], { sikle: 'rattled' });
+  P('digby', 'rucket',
+    [['rucket', 'Armory\'s loaded, grandpa.'], ['digby', 'So\'s my shovel. Lighter, mind.']], null,
+    [['rucket', 'Did you just BURY my missile?'], ['digby', 'Unexploded. Best place for it.']], { rucket: 'enraged' });
+  P('digby', 'orbit',
+    [['orbit', 'Everything falls toward me, eventually.'], ['digby', 'Everything falls toward me eventually, too. Downward, mostly.']], null,
+    [['orbit', 'Your earth won\'t float.'], ['digby', 'Packed it in proper. It stays where I put it.']], null);
+  P('digby', 'dimmi',
+    [['dimmi', 'Ten chips says I outlive you, gramps.'], ['digby', 'Nobody outlives the gravekeeper. Ask the ones who bet it.']], null,
+    [['dimmi', 'Alright, what\'s the house edge on a shovel?'], ['digby', 'Six feet.']], { dimmi: 'rattled' });
+  P('digby', 'juko',
+    [['juko', '*Juko and Digby nod to each other, slowly, the way quiet men do.*'], ['digby', 'Evening.']], null,
+    [['digby', 'That big one behind you. He\'s grieving something.'], ['juko', '*Behind Juko, SOVEREIGN bows very low.*']], { juko: 'focused' });
+  P('digby', 'marrow',
+    [['marrow', 'The gravedigger. You keep my soldiers warm for me.'], ['digby', 'They\'re not your soldiers. They\'re somebody\'s grandad.']], { marrow: 'enraged' },
+    [['marrow', 'RISE!'], ['digby', '*Digby taps the earth twice with his shovel. Nothing rises.* Stay down, now. Stay down.']], { marrow: 'rattled' });
+  P('digby', 'shin',
+    [['shin', 'Empty hands.'], ['digby', 'Full hands, mine. Shovel and lantern.']], null,
+    [['shin', '...You hit hard for an old man.'], ['digby', 'Forty years of digging. Builds the shoulders.']], null);
+  P('digby', 'valkyan',
+    [['valkyan', 'I\'ve sent many to your kind of field.'], ['digby', 'I know, miss. I dug half of them.']], { valkyan: 'rattled' },
+    [['valkyan', 'Do they rest well?'], ['digby', 'Every one. I see to it.']], null);
+  P('digby', 'keni',
+    [['keni', 'The ground answers to me.'], ['digby', 'Ground and I have an understanding. We\'ll see who it listens to.']], null,
+    [['keni', 'Why won\'t this patch MOVE?!'], ['digby', 'Somebody\'s sleeping under it.']], { keni: 'enraged' });
+  P('digby', 'solis',
+    [['solis', 'High noon, old timer.'], ['digby', 'I work nights. Never cared for noon.']], null,
+    [['solis', 'Your lantern\'s brighter than it should be.'], ['digby', 'Gets brighter the later it gets.']], null);
+  P('digby', 'kari',
+    [['kari', 'My chain reaps.'], ['digby', 'And I plant. Same trade, miss. Other end of it.']], null,
+    [['kari', 'Do they hate me? The ones I sent you?'], ['digby', 'No. They\'re resting. Nobody hates anybody down there.']], { kari: 'rattled' });
+  P('digby', 'reva',
+    [['reva', 'VROOOM! Outta my way, grandpa!'], ['digby', 'Mind your engine, young lady. You\'ll wake the yard.']], null,
+    [['reva', 'How is a SHOVEL blocking a CHAINSAW?!'], ['digby', 'Good steel. Older than you.']], { reva: 'enraged' });
+  P('digby', 'robyn',
+    [['robyn', 'I never miss.'], ['digby', 'Then I\'ll have plenty of work.']], null,
+    [['robyn', 'You dug UNDER my arrow!'], ['digby', 'Got to go down to come up, miss.']], { robyn: 'rattled' });
+  P('digby', 'ringo',
+    [['ringo', 'Watch the rings, grandpa!'], ['digby', 'I\'m watching. I\'m always watching.']], null,
+    [['ringo', 'Did you just bat my chakram with a SHOVEL?'], ['digby', 'Spade, son. Flat side.']], null);
+  P('digby', 'giz',
+    [['giz', 'HONK! Why the long face?'], ['digby', 'Comes with the job.']], null,
+    [['giz', 'Come on, one smile!'], ['digby', '*Digby\'s beard moves, very slightly. It might have been a smile.*']], { giz: 'focused' });
+  P('digby', 'chroma',
+    [['chroma', 'Hi! Are you fast? Please be fast!'], ['digby', 'No, lad. But I\'m always there when you stop.']], null,
+    [['chroma', 'You\'re all brown! Want a colour?'], ['digby', 'Brown\'s the colour of good earth. I\'ll keep it, thanks.']], null);
+  P('digby', 'spindle',
+    [['spindle', 'Everyone has strings.'], ['digby', 'Mine got cut a long time ago. Lantern\'s on a chain, though.']], null,
+    [['spindle', 'Your dead don\'t dance.'], ['digby', 'They\'re not puppets. That\'s rather the point.']], { spindle: 'rattled' });
+  P('digby', 'maren',
+    [['maren', 'The tide brings everything home.'], ['digby', 'So do I, miss. Slower.']], null,
+    [['maren', 'You\'ve buried sailors.'], ['digby', 'Every one the sea gave back. Proper stones, all of them.']], { maren: 'focused' });
+  P('digby', 'null',
+    [['null', 'I am the ninth seed. I am not here.'], ['digby', 'I\'ve a stone for people who aren\'t here. You\'d not like it.']], { null: 'rattled' },
+    [['null', 'Will anyone remember me?'], ['digby', 'I will. I remember all of them.']], null);
+  P('digby', 'zephra',
+    [['zephra', 'The wind scatters everything.'], ['digby', 'Not my earth. Packed it with care.']], null,
+    [['zephra', 'Your lantern won\'t blow out.'], ['digby', 'Been lit forty years. It\'s stubborn. Like me.']], null);
+  P('digby', 'sumi',
+    [['sumi', 'One last stroke.'], ['digby', 'I carve names. You paint them. We\'d get on.']], null,
+    [['sumi', 'Whose names do you carve?'], ['digby', 'Everybody\'s. Even the ones nobody came for.']], { sumi: 'focused' });
+  P('digby', 'somni',
+    [['somni', '*yawn* ...is it bedtime?'], ['digby', 'For you, maybe. I work nights.']], null,
+    [['somni', 'Your graveyard dreams very peacefully.'], ['digby', 'Good. That\'s all I want for it.']], null);
+  P('digby', 'hush',
+    [['hush', '*Hush bows, silently.*'], ['digby', '*Digby lifts his lantern in reply.*']], null,
+    [['hush', '*Hush mimes digging a hole, and climbing into it.*'], ['digby', 'Not yet, lad. Not for a long time yet.']], { hush: 'rattled' });
+  P('digby', 'duko',
+    [['duko', 'Two halves. One fight.'], ['digby', 'Two graves, then. I\'ll make them the same size.']], null,
+    [['duko', 'Which half goes in first?'], ['digby', 'Neither. You\'re not dead. You\'re just losing.']], { duko: 'enraged' });
+  P('digby', 'bragg',
+    [['bragg', 'The GREAT BRAGG will be remembered FOREVER!'], ['digby', 'That\'s what they all say. I\'ve got their stones.']], { bragg: 'rattled' },
+    [['bragg', 'Put on my stone that I was the BIGGEST!'], ['digby', 'Takes more chisel. I\'ll charge extra.']], null);
+  P('digby', 'tempo',
+    [['tempo', 'Every piece goes back in the box.'], ['digby', 'Aye. I\'m the box.']], null,
+    [['tempo', 'You play very slowly.'], ['digby', 'There\'s no clock in a graveyard, miss.']], { tempo: 'focused' });
+  P('digby', 'superior',
+    [['superior', 'Heroes don\'t need graves. We\'re LEGENDS.'], ['digby', 'Legends need the biggest ones.']], { superior: 'enraged' },
+    [['superior', 'Nobody will ever bury ME.'], ['digby', 'Somebody always does. Usually me.']], null);
+  P('digby', 'nyx',
+    [['nyx', '...'], ['digby', 'Cold and dark. You\'d like the yard at night.']], null,
+    [['nyx', 'Black ice. Black earth.'], ['digby', 'Both quiet. Both keep things.']], null);
+  P('digby', 'rumble',
+    [['rumble', 'BOOOOM.'], ['digby', 'Shh. People are sleeping.']], { rumble: 'rattled' },
+    [['rumble', 'The thunder always comes late.'], ['digby', 'So does everybody, to my gate.']], null);
+  P('digby', 'fern',
+    [['fern', 'You turn the earth over.'], ['digby', 'Best thing for it. Flowers grow on graves better than anywhere.']], null,
+    [['fern', 'Can I plant something on each of them?'], ['digby', '*Digby stops, and looks at her for a long moment.* I\'d like that.']], { fern: 'focused' });
+  P('digby', 'vesper',
+    [['vesper', 'I sing, and the dead sing back.'], ['digby', 'Leave mine out of it. They\'ve sung enough.']], null,
+    [['vesper', 'Your graveyard is so quiet.'], ['digby', 'That\'s how it\'s supposed to be.']], null);
+  P('digby', 'techmaster',
+    [['techmaster', 'I can hack anything, old man.'], ['digby', 'Hack a hole in the ground, then.']], null,
+    [['techmaster', 'Your lantern\'s not on ANY network!'], ['digby', 'It\'s on a candle.']], { techmaster: 'enraged' });
+  P('digby', 'shutter',
+    [['shutter', 'Hold still, I want the shot.'], ['digby', 'Take it now, miss. I\'m not getting any younger.']], null,
+    [['shutter', 'You\'re very easy to photograph.'], ['digby', 'I stand still for a living.']], null);
+  P('digby', 'aster',
+    [['aster', 'I can draw you in the stars.'], ['digby', 'Draw the yard, miss. I\'d like them to see it from up there.']], null,
+    [['aster', 'Your lantern looks like a star.'], ['digby', 'Only one some of them get, for a while.']], { aster: 'focused' });
+  P('digby', 'queenie',
+    [['queenie', 'Find the lady, old timer?'], ['digby', 'I find everyone, sooner or later.']], null,
+    [['queenie', 'You\'re no fun.'], ['digby', 'I\'m a gravekeeper, miss. It\'s in the contract.']], { queenie: 'rattled' });
+  P('digby', 'birert',
+    [['birert', 'Hello. I have depth.'], ['digby', 'Six feet of it, if you like.']], null,
+    [['birert', 'You cannot bury a model.'], ['digby', 'Watch me.']], { birert: 'rattled' });
   SL.TalkData = { fighters: F, pairs };
 })();

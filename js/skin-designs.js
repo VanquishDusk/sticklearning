@@ -1638,4 +1638,60 @@
       },
     }),
   });
+
+  // MIO — SNOW DAY: a puffy blue snow jacket, a bobble hat and a long red scarf; the ball and LATER's kicks go frosty
+  D.mio = (def) => skin({
+    skinName: 'SNOW DAY', fx: ['60,110,170', '150,200,240', '235,248,255'], fxFilter: 'hue-rotate(185deg) saturate(0.85) brightness(1.08)',
+    style: Object.assign({}, def.style, { color: '#4f86c6', colorBack: '#3a6aa3', glowRGB: '150,200,240' }),
+    colors: { main: '#5a93d1', light: '#e6f2ff', dark: '#1f3c63' },
+    decor: tinted(def.decor, null, {
+      hair(ctx, pup, J) {
+        inHead(ctx, J, (s) => {
+          ctx.lineJoin = 'round'; ctx.strokeStyle = SL.INK; ctx.lineWidth = 1.6 * s;
+          // the bobble hat, pulled down over her ears
+          ctx.fillStyle = '#f3efe6';
+          ctx.beginPath(); ctx.moveTo(-11.5 * s, 3 * s); ctx.quadraticCurveTo(-11 * s, 17 * s, 0, 17 * s); ctx.quadraticCurveTo(11 * s, 17 * s, 11.5 * s, 3 * s); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#3a6aa3'; ctx.fillRect(-11.6 * s, 3 * s, 23.2 * s, 4.2 * s); ctx.strokeRect(-11.6 * s, 3 * s, 23.2 * s, 4.2 * s);
+          ctx.fillStyle = '#e23b3b'; ctx.beginPath(); ctx.arc(-1 * s, 19.5 * s, 4 * s, 0, TAU); ctx.fill(); ctx.stroke();
+        });
+      },
+      front(ctx, pup, J) {
+        if (pup.flash > 0) return;
+        const s = J.s, fw = J.facing || 1;
+        // the scarf: wrapped once, one end flying out behind
+        ctx.save(); ctx.lineJoin = 'round'; ctx.strokeStyle = SL.INK; ctx.lineWidth = 1.5 * s; ctx.fillStyle = '#e23b3b';
+        ctx.beginPath(); ctx.ellipse(J.neck.x, J.neck.y + 1 * s, 6.5 * s, 3.2 * s, 0, 0, TAU); ctx.fill(); ctx.stroke();
+        const sway = Math.sin((pup.t || 0) * 6) * 2 * s;
+        ctx.beginPath(); ctx.moveTo(J.neck.x - fw * 3 * s, J.neck.y + 1 * s);
+        ctx.quadraticCurveTo(J.neck.x - fw * 12 * s, J.neck.y + 4 * s + sway, J.neck.x - fw * 18 * s, J.neck.y + 10 * s + sway);
+        ctx.lineTo(J.neck.x - fw * 14 * s, J.neck.y + 13 * s + sway);
+        ctx.quadraticCurveTo(J.neck.x - fw * 9 * s, J.neck.y + 7 * s, J.neck.x + fw * 1 * s, J.neck.y + 3 * s);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      },
+    }),
+  });
+
+  // DIGBY — UNDERTAKER: a black mourning coat and a tall top hat; the lantern burns ghost-green
+  D.digby = (def) => {
+    const base = tinted(def.decor, null, {
+      hair(ctx, pup, J) {
+        inHead(ctx, J, (s) => {
+          ctx.lineJoin = 'round'; ctx.strokeStyle = SL.INK; ctx.lineWidth = 1.6 * s; ctx.fillStyle = '#1b1b20';
+          // brim, then the tall crown, then a grey band
+          ctx.beginPath(); ctx.ellipse(1.5 * s, 9 * s, 16 * s, 3 * s, 0, 0, TAU); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-9 * s, 9.5 * s); ctx.lineTo(-10 * s, 31 * s); ctx.lineTo(12 * s, 31 * s); ctx.lineTo(11 * s, 9.5 * s); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#6c6c76'; ctx.fillRect(-9.3 * s, 11 * s, 20.6 * s, 4 * s);
+        });
+      },
+    });
+    const mid = def.decor.mid;
+    if (mid) base.mid = function (ctx, pup, J, alpha) { ctx.save(); ctx.filter = 'hue-rotate(95deg) saturate(1.3)'; mid(ctx, pup, J, alpha); ctx.restore(); };
+    return skin({
+      skinName: 'UNDERTAKER', fx: ['40,90,60', '120,220,150', '220,255,230'], fxFilter: 'hue-rotate(95deg) saturate(1.2)',
+      style: Object.assign({}, def.style, { color: '#2b2b32', colorBack: '#1e1e24', glowRGB: '120,220,150' }),
+      colors: { main: '#34343c', light: '#d6f2dc', dark: '#101014' },
+      decor: base,
+    });
+  };
 })();

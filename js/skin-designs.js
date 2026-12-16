@@ -668,6 +668,7 @@
   }
   D.marrow = (def) => ({
     skinName: 'X-RAY',
+      fx: ['30,70,120', '120,200,240', '230,250,255'],
     style: { color: '#232a3a', colorBack: '#1a2030', glowRGB: def.style.glowRGB, width: 6.6, rim: '#7fb2d8', rimW: 1.1 },
     colors: { main: '#7c7f5a', light: BONEC, dark: '#232a3a' },
     decor: {
@@ -718,6 +719,7 @@
     const o = def.decor || {};
     return {
       skinName: 'TIGER STYLE',
+      fx: ['150,50,0', '255,140,30', '255,222,150'],
       style: { color: '#f08a24', colorBack: '#c96a12', glowRGB: '255,170,60', width: 6.2 },
       colors: { main: '#d9700f', light: '#ffe2bf', dark: '#5a2a05' },
       decor: {
@@ -771,6 +773,7 @@
     const o = def.decor || {};
     return {
       skinName: 'SERAPH',
+      fx: ['150,100,20', '255,205,80', '255,248,215'],
       style: { color: '#f5f2ea', colorBack: '#d9d3c6', glowRGB: '255,220,120', width: 6.2, rim: GLD, rimW: 1.4 },
       colors: { main: '#c41a32', light: '#fff4cc', dark: '#6b4a10' },
       decor: {
@@ -813,6 +816,7 @@
     const o = def.decor || {};
     return {
       skinName: 'NOMAD',
+      fx: ['110,45,20', '205,105,50', '250,208,150'],
       style: { color: '#6a4a2c', colorBack: '#523820', glowRGB: def.style.glowRGB, width: 6.2 },
       colors: { main: '#c99a4e', light: '#f3e2b8', dark: '#3e2a16' },
       decor: {
@@ -854,6 +858,7 @@
     const o = def.decor || {};
     return {
       skinName: 'DAWN GONG',
+      fx: ['150,30,20', '240,100,40', '255,210,140'],
       style: { color: '#e8772a', colorBack: '#c45e17', glowRGB: def.style.glowRGB, width: 6.4 },
       colors: { main: '#f2b33a', light: '#fff4cc', dark: '#6b2a10' },
       decor: {
@@ -909,6 +914,7 @@
     const o = def.decor || {};
     return {
       skinName: 'SCARECROW',
+      fx: ['120,80,20', '220,180,80', '255,240,180'],
       style: { color: '#c2a56c', colorBack: '#a08550', glowRGB: def.style.glowRGB, width: 6.4 },
       colors: { main: '#4a6fa5', light: '#f0e2b6', dark: '#2a3646' },
       decor: {
@@ -965,6 +971,7 @@
     const o = def.decor || {};
     return {
       skinName: 'FLANNEL',
+      fx: ['110,15,25', '222,52,62', '255,192,192'],
       style: { color: '#c8283c', colorBack: '#9c1c2d', glowRGB: def.style.glowRGB, width: 6.4 },
       colors: { main: '#c8283c', light: '#ffd0d6', dark: '#3b0d14' },
       decor: {
@@ -998,6 +1005,8 @@
     const o = def.decor || {};
     return {
       skinName: 'GREENWOOD',
+      fx: ['30,80,25', '90,170,60', '215,245,190'],
+      fxFilter: null,   // her arrows stay wood
       style: { color: '#3f7d3a', colorBack: '#2f6229', glowRGB: def.style.glowRGB, width: 6.0 },
       colors: { main: '#3f7d3a', light: '#d9efc9', dark: '#1f3f1b' },
       decor: {
@@ -1036,6 +1045,8 @@
     const o = def.decor || {};
     return {
       skinName: 'MIME',
+      fx: ['40,40,46', '150,150,160', '250,250,255'],
+      fxFilter: 'grayscale(1) contrast(1.15)',
       style: { color: '#232228', colorBack: '#17161b', glowRGB: def.style.glowRGB, width: 6.0, parts: { armF: '#232228', armB: '#17161b', legF: '#232228', legB: '#17161b', torso: '#232228', head: '#fbf8f2' } },
       colors: { main: '#7d8b23', light: '#ffffff', dark: '#232228' },
       decor: {
@@ -1073,6 +1084,8 @@
     const RD = '#c8283c', YL = '#e3b341';
     return {
       skinName: 'JESTER',
+      fx: ['130,20,30', '225,60,60', '255,215,90'],
+      fxFilter: 'sepia(0.55) saturate(1.6) hue-rotate(-15deg)',
       style: Object.assign({}, def.style, { parts: { armF: RD, armB: YL, legF: YL, legB: RD, torso: '#2a1f3a', head: def.style.parts ? def.style.parts.head : '#fbf3e6' } }),
       decor: {
         hair(ctx, pup, J, alpha) {

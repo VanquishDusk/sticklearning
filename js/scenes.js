@@ -1140,24 +1140,29 @@
       // a long bio drops a size so its third line stays clear of the cards
       if (ctx.measureText(d.bio || '').width > 860 * 1.9) { ctx.font = '500 14px ' + UI.FONT2; wrap(ctx, d.bio || '', 60, 306, 860, 16); }
       else wrap(ctx, d.bio || '', 60, 312, 860, 19);
-      const rows = d.abilities.map((a, i) => ({ a, n: i + 1 })).concat([{ a: d.ultimate, ult: true }]);
-      rows.forEach(function (r, i) {
-        const col = i % 2, row = Math.floor(i / 2);
-        const x = 60 + col * 470, y = 370 + row * 106;
-        UI.slant(ctx, x - 14, y - 22, 456, 100, 12, '#fff', r.ult ? inkCol(d) : INK, r.ult ? 3.5 : 2);
-        abilityIcon(ctx, d, r.a, x + 24, y + 20, 42, r.ult);
-        ctx.textAlign = 'left';
-        ctx.font = 'italic 23px ' + UI.FONT;
-        ctx.fillStyle = r.ult ? inkCol(d) : INK;
-        ctx.fillText(r.a.name + (r.ult ? '  ' + r.a.kanji : ''), x + 56, y + 6);
-        ctx.font = '700 12px ' + UI.FONT2;
-        ctx.fillStyle = '#8e897f';
-        ctx.fillText(r.ult ? 'ULTIMATE · ONCE PER MATCH' : 'ABILITY ' + r.n + ' · COOLDOWN ' + r.a.cd + 's', x + 56, y + 22);
-        ctx.fillStyle = '#4d4943';
-        fitWrap(ctx, r.a.desc || '', x + 56, y + 40, 370, UI.FONT2);
-      });
+      abilityCards(ctx, d, 60, 370);
     }
   }
+  /** a fighter's five abilities and ultimate as the fighter page shows them: two columns of cards, the first at (x0, y0) */
+  function abilityCards(ctx, d, x0, y0) {
+    const rows = d.abilities.map((a, i) => ({ a, n: i + 1 })).concat([{ a: d.ultimate, ult: true }]);
+    rows.forEach(function (r, i) {
+      const col = i % 2, row = Math.floor(i / 2);
+      const x = x0 + col * 470, y = y0 + row * 106;
+      UI.slant(ctx, x - 14, y - 22, 456, 100, 12, '#fff', r.ult ? inkCol(d) : INK, r.ult ? 3.5 : 2);
+      abilityIcon(ctx, d, r.a, x + 24, y + 20, 42, r.ult);
+      ctx.textAlign = 'left';
+      ctx.font = 'italic 23px ' + UI.FONT;
+      ctx.fillStyle = r.ult ? inkCol(d) : INK;
+      ctx.fillText(r.a.name + (r.ult ? '  ' + r.a.kanji : ''), x + 56, y + 6);
+      ctx.font = '700 12px ' + UI.FONT2;
+      ctx.fillStyle = '#8e897f';
+      ctx.fillText(r.ult ? 'ULTIMATE · ONCE PER MATCH' : 'ABILITY ' + r.n + ' · COOLDOWN ' + r.a.cd + 's', x + 56, y + 22);
+      ctx.fillStyle = '#4d4943';
+      fitWrap(ctx, r.a.desc || '', x + 56, y + 40, 370, UI.FONT2);
+    });
+  }
+  UI.abilityCards = abilityCards;
   Scenes.Fighters = Fighters;
 
   // =====================================================================

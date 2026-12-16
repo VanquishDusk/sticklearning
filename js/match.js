@@ -638,11 +638,12 @@
         I.mouse.clicked = false;
         this.paused = true;
         const pm = this.training
-          ? [{ label: 'RESUME', id: 'resume' }, { label: 'RESET', id: 'restart', sub: 'back to the starting positions' }, { label: 'BACK TO FIGHTER SELECT', id: 'quit' }]
+          ? [{ label: 'RESUME', id: 'resume' }, { label: 'MOVE LIST', id: 'moves', sub: 'what each of your moves does' }, { label: 'RESET', id: 'restart', sub: 'back to the starting positions' }, { label: 'BACK TO FIGHTER SELECT', id: 'quit' }]
           : this.player
-          ? [{ label: 'RESUME', id: 'resume' }, { label: 'RESTART MATCH', id: 'restart', sub: 'start this fight again' }, { label: 'QUIT TO TITLE', id: 'quit' }]
+          ? [{ label: 'RESUME', id: 'resume' }, { label: 'MOVE LIST', id: 'moves', sub: 'what each of your moves does' }, { label: 'RESTART MATCH', id: 'restart', sub: 'start this fight again' }, { label: 'QUIT TO TITLE', id: 'quit' }]
           : [{ label: 'RESUME', id: 'resume' }, { label: 'SKIP MATCH', id: 'skip', sub: 'decide the result instantly' }, { label: 'QUIT TO TITLE', id: 'quit' }];
-        this.pauseMenu = new UI.Menu(pm, { x: 640, y: this.player ? 220 : 330, w: 360 });
+        this.pauseMenu = new UI.Menu(pm, { x: 640, y: this.player ? 168 : 330, w: 360 });
+        this.showMoves = false;
         Au().play('back');
         return;
       }
@@ -846,10 +847,16 @@
     }
     updatePause(dt) {
       const I = SL.Input;
+      // the move list: any key or a click goes back to the pause menu
+      if (this.showMoves) {
+        if (this.pauseKey() || I.hit('back') || I.hit('confirm') || I.mouse.clicked) { I.mouse.clicked = false; this.showMoves = false; Au().play('back'); }
+        return;
+      }
       if (this.pauseKey() || (!this.player && I.hit('back'))) { this.paused = false; return; }
       const it = this.pauseMenu.update(dt);
       if (!it) return;
       if (it.id === 'resume') this.paused = false;
+      else if (it.id === 'moves') this.showMoves = true;
       else if (it.id === 'skip') this.finish('skip');
       else if (it.id === 'restart') this.finish('retry');
       else if (it.id === 'quit') this.finish('menu');
@@ -1438,8 +1445,18 @@
     drawPause(ctx) {
       ctx.fillStyle = 'rgba(246,242,234,0.88)';
       ctx.fillRect(0, 0, 1280, 720);
+      if (this.player && this.showMoves) {
+        const d = this.player.def;
+        UI.title(ctx, d.name + '\'S MOVES', 640, 120, 64, { color: d.colors.main });
+        UI.abilityCards(ctx, d, 191, 236);
+        ctx.font = '700 15px ' + UI.FONT2;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#77726a';
+        ctx.fillText('ESC / CLICK  —  BACK', 640, 640);
+        return;
+      }
       if (this.player) {
-        UI.title(ctx, 'PAUSED', 640, 160, 90);
+        UI.title(ctx, 'PAUSED', 640, 120, 80);
         this.pauseMenu.draw(ctx);
         SL.Play.drawControls(ctx, 640, 440, this.player.def);
         return;

@@ -387,4 +387,258 @@
       },
     },
   });
+
+  /** a scarf/coat-tail ribbon trailing from (x, y) behind the fighter: n points, sways with t */
+  function ribbon(ctx, x, y, f, t, s, len, w, fill, ph, droop) {
+    const top = [], bot = [];
+    for (let i = 0; i <= 6; i++) {
+      const k = i / 6, wav = Math.sin(t * 6 + ph - k * 4) * 4 * s * k;
+      const px = x - f * len * k, py = y + droop * k * k + wav, ww = w * (1 - k * 0.5);
+      top.push(px, py - ww / 2); bot.unshift(px, py + ww / 2);
+    }
+    shape(ctx, top.concat(bot), fill, 1.8 * s);
+  }
+
+  // =====================================================================
+  // SIKLE — KITSUNE: a white fox mask with red markings, two long red scarf tails and bandaged forearms
+  // =====================================================================
+  function wraps(ctx, a, b, J) {
+    along(ctx, a, b, J, (len, s) => {
+      ctx.strokeStyle = '#efe9df'; ctx.lineWidth = 1.7 * s; ctx.lineCap = 'butt';
+      ctx.beginPath();
+      for (let x = len * 0.3; x < len * 0.95; x += 3.2 * s) { ctx.moveTo(x, -3 * s); ctx.lineTo(x + 1.6 * s, 3 * s); }
+      ctx.stroke();
+    });
+  }
+  D.sikle = (def) => {
+    const o = def.decor || {};
+    return {
+      skinName: 'KITSUNE',
+      style: { color: '#2a2130', colorBack: '#1d1722', glowRGB: def.style.glowRGB, width: 6.0, rim: '#b81f33', rimW: 1.2 },
+      decor: {
+        back(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha;
+          const t = T(pup), f = J.facing, s = J.s;
+          ribbon(ctx, J.neck.x - f * 2 * s, J.neck.y + 3 * s, f, t, s, 46 * s, 6 * s, '#d6283d', 0, 10 * s);
+          ribbon(ctx, J.neck.x - f * 2 * s, J.neck.y + 5 * s, f, t, s, 36 * s, 5 * s, '#a01528', 1.7, 18 * s);
+        },
+        mid(ctx, pup, J, alpha) { ctx.globalAlpha = alpha; wraps(ctx, J.eB, J.hB, J); if (o.mid) o.mid(ctx, pup, J, alpha); },
+        hair(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha;
+          inHead(ctx, J, (s) => {
+            // the mask covers the face side of the head, with two fox ears up top
+            shape(ctx, [-1 * s, 9 * s, 2 * s, 17 * s, 6 * s, 9.5 * s], '#f7f3ec', 1.6 * s);
+            shape(ctx, [-8 * s, 7 * s, -7 * s, 16 * s, -2 * s, 9.5 * s], '#f7f3ec', 1.6 * s);
+            ctx.fillStyle = '#d6283d'; poly(ctx, [0.5 * s, 10 * s, 2 * s, 14 * s, 4 * s, 10.2 * s]); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(-2 * s, 10 * s); ctx.quadraticCurveTo(8 * s, 10 * s, 11 * s, 3 * s);
+            ctx.lineTo(16 * s, -1.5 * s); ctx.lineTo(9 * s, -4 * s);
+            ctx.quadraticCurveTo(4 * s, -11 * s, -2 * s, -8 * s);
+            ctx.closePath();
+            ctx.fillStyle = '#f7f3ec'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.7 * s; ctx.stroke();
+            // red markings and a slit eye
+            ctx.strokeStyle = '#d6283d'; ctx.lineWidth = 1.5 * s; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(1 * s, 7 * s); ctx.quadraticCurveTo(5 * s, 8 * s, 8 * s, 6 * s);
+            ctx.moveTo(2 * s, -4 * s); ctx.lineTo(7 * s, -3 * s); ctx.moveTo(1 * s, -6.5 * s); ctx.lineTo(5 * s, -6.5 * s); ctx.stroke();
+            ctx.strokeStyle = INK; ctx.lineWidth = 1.8 * s;
+            ctx.beginPath(); ctx.moveTo(4 * s, 3.5 * s); ctx.lineTo(9 * s, 2.2 * s); ctx.stroke();
+            ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(15.5 * s, -1.4 * s, 1 * s, 0, TAU); ctx.fill();
+          });
+        },
+        front(ctx, pup, J, alpha) { ctx.globalAlpha = alpha; wraps(ctx, J.eF, J.hF, J); if (o.front) o.front(ctx, pup, J, alpha); },
+      },
+    };
+  };
+
+  // =====================================================================
+  // RUCKET — STARHOPPER: a white space suit, a glass bubble helmet with an antenna, and a jetpack that fires in the air
+  // =====================================================================
+  D.rucket = (def) => {
+    const o = def.decor || {};
+    return {
+      skinName: 'STARHOPPER',
+      style: { color: '#eef1f5', colorBack: '#c6cdd8', glowRGB: def.style.glowRGB, width: 6.4, rim: '#18a999', rimW: 1.3 },
+      decor: {
+        back(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha;
+          along(ctx, J.hip, J.neck, J, (len, s) => {
+            ctx.scale(1, -1);
+            // the pack, on his back, and its two nozzles
+            ctx.save(); ctx.translate(len * 0.62, 7 * s);
+            ctx.fillStyle = '#18a999'; ctx.strokeStyle = INK; ctx.lineWidth = 2 * s;
+            ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-12 * s, -5 * s, 24 * s, 11 * s, 3 * s) : ctx.rect(-12 * s, -5 * s, 24 * s, 11 * s); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffd21a'; ctx.fillRect(-8 * s, -1.5 * s, 3 * s, 3 * s);
+            ctx.fillStyle = '#6b7280'; ctx.fillRect(-16 * s, -3.5 * s, 5 * s, 3 * s); ctx.fillRect(-16 * s, 1.5 * s, 5 * s, 3 * s);
+            if (!pup.grounded) {
+              const fl = 0.8 + 0.3 * Math.sin(T(pup) * 40);
+              for (const yy of [-2, 3]) {
+                ctx.fillStyle = '#ff8a1a'; poly(ctx, [-16 * s, (yy - 2) * s, -16 * s - 14 * s * fl, yy * s, -16 * s, (yy + 2) * s]); ctx.fill();
+                ctx.fillStyle = '#fff1a8'; poly(ctx, [-16 * s, (yy - 1) * s, -16 * s - 7 * s * fl, yy * s, -16 * s, (yy + 1) * s]); ctx.fill();
+              }
+            }
+            ctx.restore();
+          });
+        },
+        mid: o.mid,
+        hair(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha;
+          // a belt with a buckle, then the helmet
+          along(ctx, J.neck, J.hip, J, (len, s) => { ctx.fillStyle = '#18a999'; ctx.fillRect(len * 0.86, -4 * s, 3 * s, 8 * s); });
+          inHead(ctx, J, (s) => {
+            ctx.strokeStyle = INK; ctx.lineWidth = 1.6 * s;
+            ctx.beginPath(); ctx.moveTo(-6 * s, 14 * s); ctx.lineTo(-10 * s, 24 * s); ctx.stroke();
+            ctx.fillStyle = '#ff5a5a'; ctx.beginPath(); ctx.arc(-10 * s, 24 * s, 2.2 * s, 0, TAU); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = 'rgba(200,240,255,0.35)';
+            ctx.beginPath(); ctx.arc(0, 0.5 * s, 16 * s, 0, TAU); ctx.fill();
+            ctx.lineWidth = 2.2 * s; ctx.stroke();
+            ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 2.2 * s; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.arc(0, 0.5 * s, 12.5 * s, 0.5, 1.2); ctx.stroke();
+            // the collar ring
+            ctx.fillStyle = '#18a999'; ctx.strokeStyle = INK; ctx.lineWidth = 1.8 * s;
+            ctx.beginPath(); ctx.ellipse(0, -15 * s, 9 * s, 3 * s, 0, 0, TAU); ctx.fill(); ctx.stroke();
+          });
+        },
+        front: o.front,
+      },
+    };
+  };
+
+  // =====================================================================
+  // ORBIT — SATURN: a dusk-dark body edged in gold, a ringed planet for a head, and a little moon orbiting them
+  // =====================================================================
+  const GOLDR = '#f0c24a';
+  function ring(ctx, J, pup, half) {
+    inHead(ctx, J, (s) => {
+      ctx.save();
+      ctx.rotate(-0.35);
+      ctx.lineCap = 'butt';
+      const a0 = half ? 0 : Math.PI, a1 = half ? Math.PI : TAU;
+      ctx.strokeStyle = INK; ctx.lineWidth = 6 * s;
+      ctx.beginPath(); ctx.ellipse(0, 0, 21 * s, 5.5 * s, 0, a0, a1); ctx.stroke();
+      ctx.strokeStyle = GOLDR; ctx.lineWidth = 3.4 * s;
+      ctx.beginPath(); ctx.ellipse(0, 0, 21 * s, 5.5 * s, 0, a0, a1); ctx.stroke();
+      ctx.strokeStyle = '#fff1c2'; ctx.lineWidth = 1 * s;
+      ctx.beginPath(); ctx.ellipse(0, 0, 21 * s, 5.5 * s, 0, a0, a1); ctx.stroke();
+      ctx.restore();
+    });
+  }
+  function moon(ctx, J, pup, front) {
+    const t = T(pup), a = t * 2.2, s = J.s;
+    const inFront = Math.sin(a) > 0;
+    if (inFront !== front) return;
+    const cx = (J.neck.x + J.hip.x) / 2 + Math.cos(a) * 30 * s, cy = (J.neck.y + J.hip.y) / 2 - 6 * s + Math.sin(a) * 6 * s;
+    const r = (front ? 4.6 : 3.8) * s;
+    ctx.fillStyle = '#e9e4ff'; ctx.strokeStyle = INK; ctx.lineWidth = 1.6 * s;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#b9aee6'; ctx.beginPath(); ctx.arc(cx + r * 0.3, cy - r * 0.2, r * 0.3, 0, TAU); ctx.fill();
+  }
+  D.orbit = (def) => {
+    const o = def.decor || {};
+    return {
+      skinName: 'SATURN',
+      style: { color: '#2a2150', colorBack: '#1e1840', glowRGB: '240,194,74', width: 6.0, rim: GOLDR, rimW: 1.3 },
+      colors: { main: '#7b52e0', light: '#fff1c2', dark: '#2a2150' },
+      decor: {
+        back(ctx, pup, J, alpha) { ctx.globalAlpha = alpha; ring(ctx, J, pup, false); moon(ctx, J, pup, false); if (o.back) o.back(ctx, pup, J, alpha); },
+        hair(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha;
+          // bands across the planet
+          inHead(ctx, J, (s) => {
+            ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 10.5 * s, 0, TAU); ctx.clip();
+            ctx.rotate(-0.35);
+            ctx.fillStyle = '#4a3c86'; ctx.fillRect(-12 * s, 2 * s, 24 * s, 3 * s);
+            ctx.fillStyle = '#6c58b8'; ctx.fillRect(-12 * s, -4 * s, 24 * s, 2 * s);
+            ctx.restore();
+          });
+          ring(ctx, J, pup, true);
+        },
+        weapon: o.weapon,
+        front(ctx, pup, J, alpha) { ctx.globalAlpha = alpha; moon(ctx, J, pup, true); if (o.front) o.front(ctx, pup, J, alpha); },
+      },
+    };
+  };
+
+  // =====================================================================
+  // DIMMI — HIGH ROLLER: a white suit with gold trim, black lapels and a red bow tie, shades and a top hat
+  // =====================================================================
+  D.dimmi = (def) => {
+    const o = def.decor || {};
+    return {
+      skinName: 'HIGH ROLLER',
+      style: { color: '#f3efe6', colorBack: '#d4cec2', glowRGB: def.style.glowRGB, width: 6.2, rim: '#d6a640', rimW: 1.3 },
+      colors: { main: '#d8323c', light: '#ffd254', dark: '#5a1218' },
+      decor: {
+        back: o.back,
+        hair(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha;
+          // lapels and the bow tie
+          along(ctx, J.neck, J.hip, J, (len, s) => {
+            ctx.fillStyle = INK;
+            poly(ctx, [0, -3.4 * s, len * 0.45, 0, 0, 3.4 * s]); ctx.fill();
+            ctx.fillStyle = '#d6a640'; ctx.beginPath(); ctx.arc(len * 0.6, 0, 1.3 * s, 0, TAU); ctx.arc(len * 0.75, 0, 1.3 * s, 0, TAU); ctx.fill();
+            shape(ctx, [1 * s, 0, 4 * s, -5 * s, 6 * s, 0, 4 * s, 5 * s], '#d8323c', 1.3 * s);
+            shape(ctx, [1 * s, 0, -2 * s, -5 * s, -4 * s, 0, -2 * s, 5 * s], '#d8323c', 1.3 * s);
+          });
+          inHead(ctx, J, (s) => {
+            // shades
+            ctx.fillStyle = INK;
+            ctx.beginPath(); ctx.moveTo(-3 * s, 4 * s); ctx.lineTo(12.5 * s, 3.8 * s); ctx.lineTo(11.5 * s, -0.5 * s); ctx.lineTo(4 * s, -1.2 * s); ctx.lineTo(1 * s, 1.5 * s); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = '#d6a640'; ctx.lineWidth = 0.9 * s; ctx.beginPath(); ctx.moveTo(5 * s, 2.8 * s); ctx.lineTo(10.5 * s, 2.7 * s); ctx.stroke();
+            // the top hat, tipped back a touch
+            ctx.save(); ctx.rotate(0.12);
+            shape(ctx, [-15 * s, 8 * s, 14 * s, 8 * s, 14 * s, 10.5 * s, -15 * s, 10.5 * s], INK, 1.2 * s);
+            shape(ctx, [-9 * s, 10 * s, -8.5 * s, 27 * s, 8.5 * s, 27 * s, 9 * s, 10 * s], '#26232b', 1.8 * s);
+            ctx.fillStyle = '#d6a640'; ctx.fillRect(-9 * s, 11 * s, 18 * s, 3.2 * s);
+            ctx.fillStyle = '#d8323c'; ctx.fillRect(4 * s, 11 * s, 2.2 * s, 3.2 * s);
+            ctx.restore();
+          });
+        },
+        front: o.front,
+      },
+    };
+  };
+
+  // =====================================================================
+  // JUKO — NIGHTWATCH: a long dark coat whose tails stream behind him, a high collar up to his eyes, one eye lit
+  // =====================================================================
+  const SPB = '#8fb4ff';
+  D.juko = (def) => {
+    const o = def.decor || {};
+    return {
+      skinName: 'NIGHTWATCH',
+      style: { color: '#2b2e3a', colorBack: '#1e202a', glowRGB: def.style.glowRGB, width: 6.4, rim: SPB, rimW: 1.1 },
+      colors: { main: '#3a4fa0', light: '#cfdcff', dark: '#1e202a' },
+      decor: {
+        back(ctx, pup, J, alpha) {
+          if (o.back) o.back(ctx, pup, J, alpha);
+          ctx.globalAlpha = alpha;
+          const t = T(pup), f = J.facing, s = J.s;
+          ribbon(ctx, J.hip.x - f * 1 * s, J.hip.y - 4 * s, f, t * 0.5, s, 34 * s, 11 * s, '#363a4a', 0, 36 * s);
+          ribbon(ctx, J.hip.x + f * 2 * s, J.hip.y - 2 * s, f, t * 0.5, s, 26 * s, 9 * s, '#2b2e3a', 2, 40 * s);
+        },
+        hair(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha;
+          // coat buttons down the front
+          along(ctx, J.neck, J.hip, J, (len, s) => {
+            ctx.fillStyle = SPB;
+            for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(len * (0.3 + i * 0.2), 0, 1.3 * s, 0, TAU); ctx.fill(); }
+          });
+          inHead(ctx, J, (s) => {
+            // the collar, standing up round the lower half of his head
+            ctx.beginPath();
+            ctx.moveTo(-10 * s, -13 * s); ctx.lineTo(-12 * s, -1 * s); ctx.lineTo(-6 * s, -4 * s);
+            ctx.lineTo(12.5 * s, -2.5 * s); ctx.lineTo(9 * s, -13 * s); ctx.closePath();
+            ctx.fillStyle = '#363a4a'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.8 * s; ctx.stroke();
+            ctx.strokeStyle = SPB; ctx.lineWidth = 1 * s;
+            ctx.beginPath(); ctx.moveTo(-11 * s, -2 * s); ctx.lineTo(-6 * s, -5 * s); ctx.lineTo(11.5 * s, -3.6 * s); ctx.stroke();
+            // swept hair and one lit eye
+            shape(ctx, [-11 * s, 5 * s, -14 * s, 9 * s, -6 * s, 12.5 * s, 6 * s, 11.5 * s, 11 * s, 7 * s, 3 * s, 8.5 * s, -3 * s, 9.5 * s], '#14161e', 1.5 * s);
+            ctx.fillStyle = SPB; ctx.beginPath(); ctx.ellipse(6.5 * s, 4 * s, 2.4 * s, 1.2 * s, 0, 0, TAU); ctx.fill();
+            ctx.fillStyle = 'rgba(143,180,255,0.35)'; ctx.beginPath(); ctx.arc(6.5 * s, 4 * s, 4 * s, 0, TAU); ctx.fill();
+          });
+        },
+        front: o.front,
+      },
+    };
+  };
 })();

@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const SL = window.SL;
-  const INK = SL.INK || '#1c1b1f', TAU = Math.PI * 2;
+  const INK = SL.INK || '#1c1b1f', TAU = Math.PI * 2, U2 = SL.U;
   const D = (SL.Skins.designs = SL.Skins.designs || {});
 
   // ---------------- helpers ----------------
@@ -635,6 +635,244 @@
             shape(ctx, [-11 * s, 5 * s, -14 * s, 9 * s, -6 * s, 12.5 * s, 6 * s, 11.5 * s, 11 * s, 7 * s, 3 * s, 8.5 * s, -3 * s, 9.5 * s], '#14161e', 1.5 * s);
             ctx.fillStyle = SPB; ctx.beginPath(); ctx.ellipse(6.5 * s, 4 * s, 2.4 * s, 1.2 * s, 0, 0, TAU); ctx.fill();
             ctx.fillStyle = 'rgba(143,180,255,0.35)'; ctx.beginPath(); ctx.arc(6.5 * s, 4 * s, 4 * s, 0, TAU); ctx.fill();
+          });
+        },
+        front: o.front,
+      },
+    };
+  };
+
+  // =====================================================================
+  // MARROW — X-RAY: a dark body with his own skeleton showing through, bone for bone, and a skull for a face
+  // =====================================================================
+  const BONEC = '#efe9d6';
+  function bone(ctx, a, b, J) {
+    along(ctx, a, b, J, (len, s) => {
+      const k = 1.7 * s, x0 = len * 0.16, x1 = len * 0.84;
+      ctx.fillStyle = BONEC;
+      ctx.fillRect(x0, -1.1 * s, x1 - x0, 2.2 * s);
+      for (const x of [x0, x1]) { ctx.beginPath(); ctx.arc(x, -k * 0.7, k, 0, TAU); ctx.arc(x, k * 0.7, k, 0, TAU); ctx.fill(); }
+    });
+  }
+  D.marrow = (def) => ({
+    skinName: 'X-RAY',
+    style: { color: '#232a3a', colorBack: '#1a2030', glowRGB: def.style.glowRGB, width: 6.6, rim: '#7fb2d8', rimW: 1.1 },
+    colors: { main: '#7c7f5a', light: BONEC, dark: '#232a3a' },
+    decor: {
+      mid(ctx, pup, J, alpha) { ctx.globalAlpha = alpha; bone(ctx, J.sh, J.eB, J); bone(ctx, J.eB, J.hB, J); bone(ctx, J.hip, J.kB, J); bone(ctx, J.kB, J.fB, J); },
+      hair(ctx, pup, J, alpha) {
+        ctx.globalAlpha = alpha;
+        bone(ctx, J.hip, J.kF, J); bone(ctx, J.kF, J.fF, J);
+        // spine and ribs
+        along(ctx, J.neck, J.hip, J, (len, s) => {
+          ctx.fillStyle = BONEC;
+          for (let i = 0; i < 6; i++) ctx.fillRect(len * (0.08 + i * 0.15), -1.3 * s, len * 0.1, 2.6 * s);
+          ctx.strokeStyle = BONEC; ctx.lineWidth = 1.3 * s; ctx.lineCap = 'round';
+          ctx.beginPath();
+          for (let i = 0; i < 3; i++) { const x = len * (0.18 + i * 0.13); ctx.moveTo(x, 0); ctx.quadraticCurveTo(x + 4 * s, 3.2 * s, x + 7 * s, 2.4 * s); ctx.moveTo(x, 0); ctx.quadraticCurveTo(x + 4 * s, -3.2 * s, x + 7 * s, -2.4 * s); }
+          ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(len * 0.94, 0, 2.6 * s, 4.4 * s, 0, 0, TAU); ctx.fillStyle = BONEC; ctx.fill();
+        });
+        inHead(ctx, J, (s) => {
+          // the skull
+          ctx.fillStyle = BONEC;
+          ctx.beginPath(); ctx.arc(0.5 * s, 1.5 * s, 7.6 * s, 0, TAU); ctx.fill();
+          ctx.fillRect(1 * s, -7.5 * s, 8 * s, 4 * s);
+          ctx.fillStyle = '#232a3a';
+          ctx.beginPath(); ctx.ellipse(4.5 * s, 1.6 * s, 2.2 * s, 2.6 * s, 0, 0, TAU); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(-1 * s, 1.4 * s, 1.6 * s, 2.3 * s, 0, 0, TAU); ctx.fill();
+          poly(ctx, [7 * s, -2 * s, 6 * s, -4.3 * s, 8.2 * s, -4.3 * s]); ctx.fill();
+          ctx.strokeStyle = '#232a3a'; ctx.lineWidth = 0.9 * s;
+          ctx.beginPath(); for (let x = 2.5; x < 9; x += 1.8) { ctx.moveTo(x * s, -4.5 * s); ctx.lineTo(x * s, -7.5 * s); } ctx.stroke();
+        });
+      },
+      front(ctx, pup, J, alpha) { ctx.globalAlpha = alpha; bone(ctx, J.sh, J.eF, J); bone(ctx, J.eF, J.hF, J); },
+    },
+  });
+
+  // =====================================================================
+  // SHIN — TIGER STYLE: an orange body painted with black tiger stripes, a red headband with long tails. Still the black belt
+  // =====================================================================
+  function stripes(ctx, a, b, J, n) {
+    along(ctx, a, b, J, (len, s) => {
+      ctx.fillStyle = INK;
+      for (let i = 0; i < n; i++) {
+        const x = len * (0.2 + i * (0.65 / n)), sd = i % 2 ? 1 : -1;
+        poly(ctx, [x, sd * 3.6 * s, x + 2.6 * s, sd * 3.6 * s, x + 4.2 * s, 0]); ctx.fill();
+      }
+    });
+  }
+  D.shin = (def) => {
+    const o = def.decor || {};
+    return {
+      skinName: 'TIGER STYLE',
+      style: { color: '#f08a24', colorBack: '#c96a12', glowRGB: '255,170,60', width: 6.2 },
+      colors: { main: '#d9700f', light: '#ffe2bf', dark: '#5a2a05' },
+      decor: {
+        back(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha;
+          const f = J.facing, s = J.s, bx = J.head.x - J.fw.x * 9 * s + J.up.x * 3 * s, by = J.head.y - J.fw.y * 9 * s + J.up.y * 3 * s;
+          ribbon(ctx, bx, by, f, T(pup), s, 30 * s, 4 * s, '#d6283d', 0, 8 * s);
+          ribbon(ctx, bx, by, f, T(pup), s, 24 * s, 3.4 * s, '#a01528', 1.4, 14 * s);
+        },
+        mid(ctx, pup, J, alpha) { ctx.globalAlpha = alpha; stripes(ctx, J.sh, J.eB, J, 2); stripes(ctx, J.eB, J.hB, J, 2); stripes(ctx, J.hip, J.kB, J, 3); stripes(ctx, J.kB, J.fB, J, 2); },
+        hair(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha;
+          stripes(ctx, J.neck, J.hip, J, 4); stripes(ctx, J.hip, J.kF, J, 3); stripes(ctx, J.kF, J.fF, J, 2);
+          inHead(ctx, J, (s) => {
+            ctx.fillStyle = INK;
+            poly(ctx, [-2 * s, 10.5 * s, 1 * s, 6 * s, 3 * s, 10.3 * s]); ctx.fill();
+            poly(ctx, [-9 * s, -4 * s, -4 * s, -2 * s, -9.5 * s, 0]); ctx.fill();
+            // the headband
+            ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 10.5 * s + 1.5 * s, 0, TAU); ctx.clip();
+            ctx.fillStyle = INK; ctx.fillRect(-14 * s, 3 * s, 28 * s, 5.4 * s);
+            ctx.fillStyle = '#d6283d'; ctx.fillRect(-14 * s, 3.8 * s, 28 * s, 3.8 * s);
+            ctx.restore();
+            ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(6 * s, 0.5 * s, 1.6 * s, 1 * s, 0, 0, TAU); ctx.fill();
+          });
+        },
+        front(ctx, pup, J, alpha) { ctx.globalAlpha = alpha; stripes(ctx, J.sh, J.eF, J, 2); stripes(ctx, J.eF, J.hF, J, 2); if (o.front) o.front(ctx, pup, J, alpha); },
+      },
+    };
+  };
+
+  // =====================================================================
+  // VALKYAN — SERAPH: white and gold armour, great white wings, and a winged helm. Same spear
+  // =====================================================================
+  const GLD = '#e3b341';
+  function wing(ctx, x, y, f, s, t, big, col) {
+    const flap = Math.sin(t * 3) * 0.08;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(-f, 1);
+    ctx.rotate(-0.35 + flap);
+    const L = big ? 80 : 60;
+    for (let i = 4; i >= 0; i--) {
+      const a = -0.55 + i * 0.3, l = (L - i * 8) * s;
+      ctx.save(); ctx.rotate(a);
+      shape(ctx, [0, -4 * s, l * 0.55, -6 * s, l, 0, l * 0.55, 5 * s, 0, 4 * s], i % 2 ? col : '#ffffff', 1.6 * s);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  D.valkyan = (def) => {
+    const o = def.decor || {};
+    return {
+      skinName: 'SERAPH',
+      style: { color: '#f5f2ea', colorBack: '#d9d3c6', glowRGB: '255,220,120', width: 6.2, rim: GLD, rimW: 1.4 },
+      colors: { main: '#c41a32', light: '#fff4cc', dark: '#6b4a10' },
+      decor: {
+        back(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha;
+          const s = J.s, f = J.facing, t = T(pup);
+          wing(ctx, J.sh.x - f * 2 * s, J.sh.y + 4 * s, f, s, t + 0.4, false, '#e9e2d0');
+          wing(ctx, J.sh.x - f * 4 * s, J.sh.y + 2 * s, f, s, t, true, '#f4ecd6');
+        },
+        mid(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha;
+          along(ctx, J.eB, J.hB, J, (len, s) => { shape(ctx, [len * 0.3, -3.6 * s, len * 0.9, -3 * s, len * 0.9, 3 * s, len * 0.3, 3.6 * s], GLD, 1.3 * s); });
+        },
+        hair(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha;
+          // a gold breastplate
+          along(ctx, J.neck, J.hip, J, (len, s) => { shape(ctx, [len * 0.08, -4.6 * s, len * 0.55, -4 * s, len * 0.62, 0, len * 0.55, 4 * s, len * 0.08, 4.6 * s], GLD, 1.4 * s); });
+          inHead(ctx, J, (s) => {
+            // the helm, open at the face, with a little wing at the side
+            ctx.beginPath(); ctx.arc(0, 0, 12 * s, 0.15, Math.PI + 0.45); ctx.lineTo(-6 * s, -9 * s); ctx.lineTo(-3 * s, -2 * s); ctx.lineTo(4 * s, 5 * s); ctx.closePath();
+            ctx.fillStyle = GLD; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.8 * s; ctx.stroke();
+            for (let i = 0; i < 3; i++) shape(ctx, [-4 * s, 6 * s - i * 2.5 * s, -18 * s + i * 2 * s, 13 * s - i * 4 * s, -15 * s + i * 2 * s, 7 * s - i * 4 * s], '#ffffff', 1.3 * s);
+            ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(7 * s, 1 * s, 1.5 * s, 1 * s, 0, 0, TAU); ctx.fill();
+          });
+        },
+        weapon: o.weapon,
+        front(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha;
+          along(ctx, J.eF, J.hF, J, (len, s) => { shape(ctx, [len * 0.3, -3.6 * s, len * 0.9, -3 * s, len * 0.9, 3 * s, len * 0.3, 3.6 * s], GLD, 1.3 * s); });
+          along(ctx, J.sh, J.eF, J, (len, s) => { shape(ctx, [-4 * s, -5 * s, 9 * s, -6 * s, 11 * s, 0, 6 * s, 5 * s, -4 * s, 4.5 * s], GLD, 1.6 * s); });
+        },
+      },
+    };
+  };
+
+  // =====================================================================
+  // KENI — NOMAD: a sand-coloured hood and face wrap, dust goggles, and a long cloak snapping in the wind. Still the shin wraps
+  // =====================================================================
+  D.keni = (def) => {
+    const o = def.decor || {};
+    return {
+      skinName: 'NOMAD',
+      style: { color: '#6a4a2c', colorBack: '#523820', glowRGB: def.style.glowRGB, width: 6.2 },
+      colors: { main: '#c99a4e', light: '#f3e2b8', dark: '#3e2a16' },
+      decor: {
+        back(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha;
+          const t = T(pup), f = J.facing, s = J.s;
+          ribbon(ctx, J.neck.x, J.neck.y + 2 * s, f, t * 0.8, s, 44 * s, 16 * s, '#d9b879', 0, 34 * s);
+          ribbon(ctx, J.neck.x - f * 2 * s, J.neck.y + 4 * s, f, t * 0.8, s, 34 * s, 10 * s, '#c29a55', 2.1, 40 * s);
+        },
+        hair(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha;
+          inHead(ctx, J, (s) => {
+            // the hood, the face wrap and the goggles
+            ctx.beginPath();
+            ctx.arc(0, 0, 13 * s, -0.2, Math.PI + 0.9);
+            ctx.lineTo(-10 * s, -14 * s); ctx.lineTo(4 * s, -12 * s);
+            ctx.closePath();
+            ctx.fillStyle = '#d9b879'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.8 * s; ctx.stroke();
+            shape(ctx, [-3 * s, -1 * s, 12.5 * s, -1.5 * s, 11 * s, -9 * s, -2 * s, -12 * s], '#c29a55', 1.6 * s);
+            ctx.strokeStyle = '#a07a3a'; ctx.lineWidth = 1 * s;
+            ctx.beginPath(); ctx.moveTo(0, -4.5 * s); ctx.lineTo(11.5 * s, -5 * s); ctx.moveTo(0, -8 * s); ctx.lineTo(10 * s, -8.5 * s); ctx.stroke();
+            ctx.strokeStyle = INK; ctx.lineWidth = 2.4 * s;
+            ctx.beginPath(); ctx.moveTo(-9 * s, 4 * s); ctx.lineTo(4 * s, 3.4 * s); ctx.stroke();
+            ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(8 * s, 3 * s, 4 * s, 0, TAU); ctx.fill();
+            ctx.fillStyle = '#5fc2c9'; ctx.beginPath(); ctx.arc(8 * s, 3 * s, 2.7 * s, 0, TAU); ctx.fill();
+            ctx.fillStyle = '#e6fbff'; ctx.beginPath(); ctx.arc(8.8 * s, 3.8 * s, 0.9 * s, 0, TAU); ctx.fill();
+          });
+        },
+        front: o.front,
+      },
+    };
+  };
+
+  // =====================================================================
+  // SOLIS — DAWN GONG: monk's robes in saffron with a maroon sash, the great bronze gong strapped to his back and its
+  // mallet. Still the halo
+  // =====================================================================
+  D.solis = (def) => {
+    const o = def.decor || {};
+    return {
+      skinName: 'DAWN GONG',
+      style: { color: '#e8772a', colorBack: '#c45e17', glowRGB: def.style.glowRGB, width: 6.4 },
+      colors: { main: '#f2b33a', light: '#fff4cc', dark: '#6b2a10' },
+      decor: {
+        back(ctx, pup, J, alpha) {
+          if (o.back) o.back(ctx, pup, J, alpha);
+          ctx.globalAlpha = alpha;
+          const s = J.s, f = J.facing;
+          const cx = U2.lerp(J.neck.x, J.hip.x, 0.45) - f * 12 * s, cy = U2.lerp(J.neck.y, J.hip.y, 0.45);
+          ctx.fillStyle = '#b8862e'; ctx.strokeStyle = INK; ctx.lineWidth = 2.2 * s;
+          ctx.beginPath(); ctx.arc(cx, cy, 19 * s, 0, TAU); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#e8c25a'; ctx.lineWidth = 1.6 * s;
+          ctx.beginPath(); ctx.arc(cx, cy, 13 * s, 0, TAU); ctx.stroke();
+          ctx.fillStyle = '#e8c25a'; ctx.beginPath(); ctx.arc(cx, cy, 5 * s, 0, TAU); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.4 * s; ctx.stroke();
+          // the mallet across it
+          ctx.strokeStyle = '#6b3a14'; ctx.lineWidth = 2.6 * s; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(cx - f * 18 * s, cy + 20 * s); ctx.lineTo(cx + f * 10 * s, cy - 14 * s); ctx.stroke();
+          ctx.fillStyle = '#d6283d'; ctx.beginPath(); ctx.arc(cx - f * 18 * s, cy + 20 * s, 4.5 * s, 0, TAU); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.6 * s; ctx.stroke();
+        },
+        hair(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha;
+          // the sash, over one shoulder and down to the hip
+          along(ctx, J.neck, J.hip, J, (len, s) => {
+            shape(ctx, [0, -5 * s, len * 0.15, -5 * s, len * 0.95, 5 * s, len * 0.8, 5 * s], '#8a1f2b', 1.4 * s);
+            ctx.fillStyle = '#e8c25a'; ctx.beginPath(); ctx.arc(len * 0.55, 0.8 * s, 1.8 * s, 0, TAU); ctx.fill();
+          });
+          inHead(ctx, J, (s) => {
+            // prayer beads round the neck and a calm, closed-eye smile
+            ctx.fillStyle = '#6b3a14';
+            for (let i = 0; i < 7; i++) { const a = -2.2 + i * 0.38; ctx.beginPath(); ctx.arc(Math.cos(a) * 9 * s, -12 * s + Math.sin(a) * 2.5 * s, 1.5 * s, 0, TAU); ctx.fill(); }
+            ctx.strokeStyle = INK; ctx.lineWidth = 1.2 * s; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.arc(6 * s, 2.5 * s, 1.8 * s, Math.PI * 0.15, Math.PI * 0.85, true); ctx.stroke();
           });
         },
         front: o.front,

@@ -1127,6 +1127,7 @@
     const RC = '#b8202e', WH = '#f2ede2';
     return {
       skinName: 'NUTCRACKER',
+      fx: ['120,20,30', '210,50,60', '255,215,120'],
       style: Object.assign({}, def.style, { parts: { armF: RC, armB: '#92182a', legF: WH, legB: '#d6cfbf', torso: RC, head: def.style.color } }),
       decor: {
         mid(ctx, pup, J, alpha) {
@@ -1175,6 +1176,7 @@
     const o = def.decor || {};
     return {
       skinName: 'DEEP DIVER',
+      fx: ['10,60,60', '40,160,140', '200,255,235'],
       style: { color: '#7a8470', colorBack: '#5e6756', glowRGB: def.style.glowRGB, width: 6.8 },
       colors: { main: def.colors.main, light: '#e9dfc6', dark: '#2e3428' },
       decor: {
@@ -1231,6 +1233,7 @@
     const o = def.decor || {};
     return {
       skinName: 'MISSING TEXTURE',
+      fx: ['90,0,80', '255,31,214', '255,190,245'],
       style: { color: MAG, colorBack: '#c4149f', glowRGB: '255,31,214', width: 7.2 },
       colors: { main: '#c4149f', light: '#ffd1f6', dark: '#1c1b1f' },
       decor: {
@@ -1268,6 +1271,7 @@
     const o = def.decor || {};
     return {
       skinName: 'SKYKITE',
+      fx: ['150,30,20', '240,80,50', '255,220,110'],
       style: { color: '#e8463a', colorBack: '#bf3227', glowRGB: def.style.glowRGB, width: 6.0, parts: { armF: '#f2c230', armB: '#d6a51c', legF: '#e8463a', legB: '#bf3227', torso: '#e8463a', head: '#e8463a' } },
       colors: { main: '#e8463a', light: '#fff1c2', dark: '#5a1a12' },
       decor: {
@@ -1324,6 +1328,8 @@
     const o = def.decor || {};
     return {
       skinName: 'SCHOLAR',
+      fx: ['30,28,36', '120,110,130', '245,240,230'],
+      fxFilter: 'grayscale(1) contrast(1.2)',
       style: { color: '#f4f0e6', colorBack: '#d9d3c4', glowRGB: def.style.glowRGB, width: 6.4 },
       colors: { main: def.colors.main, light: '#ffffff', dark: '#22202c' },
       decor: {
@@ -1348,4 +1354,247 @@
       },
     };
   };
+
+  // ---------------- the rest of the cast: a new body, their own gear redrawn in the skin's colours, and a new piece ----------------
+  /** every decor function of o, drawn through a canvas filter (their own gear, recoloured) */
+  function tinted(o, filter, extra) {
+    const out = {};
+    for (const k of ['back', 'mid', 'hair', 'weapon', 'front']) {
+      const fn = o && o[k], ex = extra && extra[k];
+      if (!fn && !ex) continue;
+      out[k] = function (ctx, pup, J, alpha) {
+        if (ex && ex.under) ex.under(ctx, pup, J, alpha);
+        if (fn) {
+          if (filter) { ctx.save(); ctx.filter = filter; fn(ctx, pup, J, alpha); ctx.restore(); } else fn(ctx, pup, J, alpha);
+        }
+        if (ex) { ctx.globalAlpha = alpha; (ex.over || ex)(ctx, pup, J, alpha); }
+      };
+    }
+    return out;
+  }
+  const skin = (o) => o;
+
+  // SOMNI — TEDDY: a bear onesie. Brown and fuzzy, round ears on the hood, a patch on the tummy
+  D.somni = (def) => skin({
+    skinName: 'TEDDY', fx: ['120,70,30', '230,160,80', '255,235,190'],
+    style: { color: '#9a6b45', colorBack: '#7d5434', glowRGB: '230,160,80', width: 6.8 },
+    colors: { main: '#b07a4a', light: '#f6e2c6', dark: '#4a2c14' },
+    decor: tinted(def.decor, 'sepia(0.5) hue-rotate(-10deg)', {
+      hair(ctx, pup, J) {
+        along(ctx, J.neck, J.hip, J, (l, s) => { ctx.fillStyle = '#e8cfa8'; ctx.beginPath(); ctx.ellipse(l * 0.6, 0, l * 0.22, 3.6 * s, 0, 0, TAU); ctx.fill(); });
+        inHead(ctx, J, (s) => {
+          for (const x of [-7, 5]) { ctx.fillStyle = '#9a6b45'; ctx.strokeStyle = INK; ctx.lineWidth = 1.6 * s; ctx.beginPath(); ctx.arc(x * s, 10 * s, 4.4 * s, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e8cfa8'; ctx.beginPath(); ctx.arc(x * s, 10 * s, 2.2 * s, 0, TAU); ctx.fill(); }
+        });
+      },
+    }),
+  });
+
+  // HUSH — NOIR: an old detective picture. Grey on grey, a trench coat and a fedora, a little film grain
+  D.hush = (def) => skin({
+    skinName: 'NOIR', fx: ['40,40,46', '140,140,150', '245,245,250'], fxFilter: 'grayscale(1) contrast(1.2)',
+    style: { color: '#4a4a52', colorBack: '#35353c', glowRGB: '200,200,210', width: 6.2 },
+    colors: { main: '#4a4a52', light: '#e6e6ea', dark: '#1c1b1f' },
+    decor: tinted(def.decor, 'grayscale(1)', {
+      back(ctx, pup, J) { const f = J.facing, s = J.s; ribbon(ctx, J.hip.x, J.hip.y - 6 * s, f, T(pup) * 0.4, s, 24 * s, 12 * s, '#8a7f6a', 0, 30 * s); },
+      hair(ctx, pup, J) {
+        along(ctx, J.neck, J.hip, J, (l, s) => { shape(ctx, [0, -5 * s, l * 1.02, -5.5 * s, l * 1.02, 5.5 * s, 0, 5 * s], '#8a7f6a', 1.4 * s); ctx.fillStyle = INK; ctx.fillRect(l * 0.78, -5 * s, l * 0.06, 10 * s); });
+        inHead(ctx, J, (s) => {
+          shape(ctx, [-16 * s, 6 * s, 16 * s, 7 * s, 15 * s, 9 * s, -15 * s, 8.5 * s], '#2a2a30', 1.3 * s);
+          shape(ctx, [-9 * s, 8 * s, -8 * s, 17 * s, 0, 15 * s, 8 * s, 17 * s, 9 * s, 8.5 * s], '#3a3a42', 1.6 * s);
+          ctx.fillStyle = INK; ctx.fillRect(-8.6 * s, 8.6 * s, 17.4 * s, 2.2 * s);
+        });
+      },
+    }),
+  });
+
+  // DUKO — SUN AND MOON: one half gold, the other half night blue; a sun on one side of the face and a moon on the other
+  D.duko = (def) => skin({
+    skinName: 'SUN AND MOON', fx: ['40,50,120', '240,180,60', '255,245,200'], fxFilter: 'hue-rotate(-80deg) saturate(1.2)',
+    style: Object.assign({}, def.style, { parts: { armF: '#f0b93a', armB: '#2b3570', legF: '#2b3570', legB: '#f0b93a', torso: '#f0b93a', head: '#f0b93a' } }),
+    colors: { main: '#d99a1c', light: '#fff1c2', dark: '#2b3570' },
+    decor: tinted(def.decor, 'hue-rotate(-80deg)', {
+      hair(ctx, pup, J) {
+        inHead(ctx, J, (s) => {
+          ctx.save(); ctx.beginPath(); ctx.rect(-12 * s, -12 * s, 12 * s, 24 * s); ctx.clip();
+          ctx.fillStyle = '#2b3570'; ctx.beginPath(); ctx.arc(0, 0, 10.5 * s, 0, TAU); ctx.fill(); ctx.restore();
+          ctx.fillStyle = '#e8ecff'; ctx.beginPath(); ctx.arc(-5 * s, 3 * s, 3 * s, 0, TAU); ctx.fill();
+          ctx.fillStyle = '#2b3570'; ctx.beginPath(); ctx.arc(-4 * s, 4 * s, 2.6 * s, 0, TAU); ctx.fill();
+          ctx.strokeStyle = '#b07a10'; ctx.lineWidth = 1.2 * s; ctx.beginPath(); ctx.arc(5 * s, 3 * s, 2.4 * s, 0, TAU); ctx.stroke();
+        });
+      },
+    }),
+  });
+
+  // BRAGG — SOLID GOLD: a statue of himself, in gold, with a red sash. Of course
+  D.bragg = (def) => skin({
+    skinName: 'SOLID GOLD', fx: ['130,85,10', '245,190,50', '255,245,200'],
+    style: Object.assign({}, def.style, { color: '#e8b43a', colorBack: '#c9921c', glowRGB: '245,190,50', parts: undefined, rim: '#fff1b0', rimW: 1.1 }),
+    colors: { main: '#d99a1c', light: '#fff1c2', dark: '#6b4a10' },
+    decor: tinted(def.decor, 'sepia(0.6) saturate(2) hue-rotate(-5deg)', {
+      hair(ctx, pup, J) {
+        along(ctx, J.neck, J.hip, J, (l, s) => shape(ctx, [0, -5 * s, l * 0.2, -5 * s, l * 1, 5 * s, l * 0.8, 5 * s], '#c8283c', 1.3 * s));
+        inHead(ctx, J, (s) => { ctx.strokeStyle = '#fff6d0'; ctx.lineWidth = 1.6 * s; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(1 * s, 1 * s, 7 * s, 0.5, 1.4); ctx.stroke(); });
+      },
+    }),
+  });
+
+  // TEMPO — MARBLE: carved from white marble like the best piece on the board, with a black-and-white checked cape
+  D.tempo = (def) => skin({
+    skinName: 'MARBLE', fx: ['60,60,70', '200,195,185', '255,252,245'], fxFilter: 'grayscale(1) brightness(1.15)',
+    style: Object.assign({}, def.style, { color: '#efece6', colorBack: '#d3cfc6', glowRGB: '230,228,220', parts: undefined, rim: '#9a968e', rimW: 1 }),
+    colors: { main: '#6b6660', light: '#ffffff', dark: '#1c1b1f' },
+    decor: tinted(def.decor, 'grayscale(1) brightness(1.2)', {
+      back: {
+        under(ctx, pup, J) {
+          const f = J.facing, s = J.s, t = T(pup);
+          const top = [J.neck.x - f * 2 * s, J.neck.y], w = 30 * s, h = 52 * s, sw = Math.sin(t * 2) * 3 * s;
+          ctx.save(); ctx.translate(top[0], top[1]);
+          shape(ctx, [0, 0, -f * (8 * s), 0, -f * (w + sw), h, -f * 4 * s, h - 4 * s], '#ffffff', 2 * s);
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-f * 8 * s, 0); ctx.lineTo(-f * (w + sw), h); ctx.lineTo(-f * 4 * s, h - 4 * s); ctx.closePath(); ctx.clip();
+          ctx.fillStyle = INK; const q = 7 * s;
+          for (let y = 0, r = 0; y < h; y += q, r++) for (let x = 0, c = 0; x < w + 10 * s; x += q, c++) if ((r + c) % 2) ctx.fillRect(-f * x - (f > 0 ? q : 0), y, q, q);
+          ctx.restore();
+        },
+        over() {},
+      },
+      hair(ctx, pup, J) { along(ctx, J.neck, J.hip, J, (l, s) => { ctx.strokeStyle = '#b9b4ab'; ctx.lineWidth = 0.9 * s; ctx.beginPath(); ctx.moveTo(l * 0.2, -2 * s); ctx.lineTo(l * 0.45, 1.5 * s); ctx.lineTo(l * 0.6, -1 * s); ctx.stroke(); }); },
+    }),
+  });
+
+  // SUPERIOR — PLATINUM: polished silver from head to toe, a royal purple cape, and the eyes still glow
+  D.superior = (def) => skin({
+    skinName: 'PLATINUM', fx: ['60,20,110', '170,90,240', '240,220,255'],
+    style: { color: '#d9dde6', colorBack: '#b3b9c6', glowRGB: '170,90,240', width: 6.2, rim: '#7f8696', rimW: 1.1 },
+    colors: { main: '#8a4fd0', light: '#f0e6ff', dark: '#2a1640' },
+    decor: tinted(def.decor, 'hue-rotate(-90deg) saturate(1.1)', {
+      hair(ctx, pup, J) { along(ctx, J.neck, J.hip, J, (l, s) => { shape(ctx, [l * 0.15, 0, l * 0.3, -4 * s, l * 0.45, 0, l * 0.3, 4 * s], '#8a4fd0', 1.2 * s); ctx.fillStyle = '#ffffff'; ctx.fillRect(l * 0.55, -0.6 * s, l * 0.3, 1.2 * s); }); },
+    }),
+  });
+
+  // NYX — AURORA: deep polar night with northern lights running down the edges, and the blade glowing green
+  D.nyx = (def) => skin({
+    skinName: 'AURORA', fx: ['20,90,70', '90,240,170', '220,255,240'],
+    style: Object.assign({}, def.style, { color: '#0f2a2e', colorBack: '#0a1e22', glowRGB: '90,240,170', rim: '#7dffb0' }),
+    colors: { main: '#2fae7a', light: '#d6fff0', dark: '#0f2a2e' },
+    decor: tinted(def.decor, 'hue-rotate(-60deg) saturate(1.3)', {
+      hair(ctx, pup, J) {
+        const t = T(pup);
+        along(ctx, J.neck, J.hip, J, (l, s) => {
+          ctx.lineCap = 'round';
+          for (let i = 0; i < 2; i++) {
+            ctx.strokeStyle = i ? 'rgba(255,120,220,0.75)' : 'rgba(125,255,176,0.85)'; ctx.lineWidth = 1.3 * s;
+            ctx.beginPath(); for (let k = 0; k <= 8; k++) { const x = l * (0.1 + k * 0.1), y = Math.sin(t * 3 + k * 0.9 + i * 2) * 2.2 * s; k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
+          }
+        });
+      },
+    }),
+  });
+
+  // RUMBLE — RAINCOAT: a bright yellow slicker and a rain hat with a wide back brim. The thunder still comes late
+  D.rumble = (def) => skin({
+    skinName: 'RAINCOAT', fx: ['20,60,120', '70,150,230', '210,235,255'],
+    style: Object.assign({}, def.style, { color: '#f2c230', colorBack: '#d6a51c', glowRGB: '70,150,230' }),
+    colors: { main: '#e0a90f', light: '#fff1b0', dark: '#2a3a5a' },
+    decor: tinted(def.decor, null, {
+      hair(ctx, pup, J) {
+        along(ctx, J.neck, J.hip, J, (l, s) => { ctx.fillStyle = INK; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(l * (0.25 + i * 0.22), 1.5 * s, 1.2 * s, 0, TAU); ctx.fill(); } ctx.strokeStyle = '#b8860b'; ctx.lineWidth = 1 * s; ctx.beginPath(); ctx.moveTo(0, -1 * s); ctx.lineTo(l * 0.95, -0.5 * s); ctx.stroke(); });
+        inHead(ctx, J, (s) => {
+          ctx.beginPath(); ctx.arc(0, 1 * s, 12 * s, -0.1, Math.PI + 0.1); ctx.closePath();
+          ctx.fillStyle = '#f2c230'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.8 * s; ctx.stroke();
+          shape(ctx, [-21 * s, -3 * s, -12 * s, 1 * s, 13 * s, 1 * s, 15 * s, 3 * s, -12 * s, 4 * s], '#f2c230', 1.6 * s);
+        });
+      },
+    }),
+  });
+
+  // FERN — AUTUMN: the same sprout a season later. Orange and red, leaves turning, a little acorn cap
+  D.fern = (def) => skin({
+    skinName: 'AUTUMN', fx: ['120,40,10', '230,120,40', '255,220,150'],
+    style: Object.assign({}, def.style, { color: '#d9662a', colorBack: '#b44d1a', glowRGB: '230,120,40' }),
+    colors: { main: '#d9662a', light: '#ffe2c6', dark: '#5a2408' },
+    decor: tinted(def.decor, 'hue-rotate(-75deg) saturate(1.3)', {
+      hair(ctx, pup, J) {
+        inHead(ctx, J, (s) => {
+          ctx.beginPath(); ctx.arc(0, 2 * s, 11.5 * s, 0.25, Math.PI - 0.25); ctx.closePath();
+          ctx.fillStyle = '#7a4f2a'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.6 * s; ctx.stroke();
+          ctx.strokeStyle = '#5a3a1a'; ctx.lineWidth = 0.9 * s; ctx.beginPath(); for (let x = -8; x < 9; x += 3) { ctx.moveTo(x * s, 5 * s); ctx.lineTo(x * s + 1.5 * s, 9 * s); } ctx.stroke();
+        });
+      },
+    }),
+  });
+
+  // VESPER — OPERA CAPE: black tails, a white shirt front and bow, and wings lined in crimson velvet
+  D.vesper = (def) => skin({
+    skinName: 'OPERA CAPE', fx: ['100,10,30', '210,40,70', '255,190,200'],
+    style: Object.assign({}, def.style, { color: '#1f1c26', colorBack: '#15131b', glowRGB: '210,40,70', rim: '#d22846', rimW: 1.1 }),
+    colors: { main: '#b81f3c', light: '#ffd6de', dark: '#1f1c26' },
+    decor: tinted(def.decor, 'hue-rotate(25deg) saturate(1.5)', {
+      hair(ctx, pup, J) {
+        along(ctx, J.neck, J.hip, J, (l, s) => {
+          shape(ctx, [0, -3.4 * s, l * 0.45, -2 * s, l * 0.5, 0, l * 0.45, 2 * s, 0, 3.4 * s], '#f4f0e6', 1.2 * s);
+          shape(ctx, [1 * s, 0, 4 * s, -4.5 * s, 6 * s, 0, 4 * s, 4.5 * s], '#d22846', 1.1 * s);
+          shape(ctx, [1 * s, 0, -2 * s, -4.5 * s, -4 * s, 0, -2 * s, 4.5 * s], '#d22846', 1.1 * s);
+        });
+      },
+    }),
+  });
+
+  // TECHMASTER — GREEN SCREEN: all chroma-key green, covered in tracking markers. Whatever he hijacks, you can't see him
+  D.techmaster = (def) => skin({
+    skinName: 'GREEN SCREEN', fx: ['10,90,30', '40,220,80', '210,255,220'],
+    style: Object.assign({}, def.style, { color: '#28c94a', colorBack: '#1ea83c', glowRGB: '40,220,80' }),
+    colors: { main: '#1ea83c', light: '#d8ffe0', dark: '#0a3a14' },
+    decor: tinted(def.decor, 'hue-rotate(-150deg) saturate(1.3)', {
+      mid(ctx, pup, J) { [[J.eB, J.hB], [J.kB, J.fB]].forEach(([a, b]) => marker(ctx, a, b, J)); },
+      hair(ctx, pup, J) { [[J.neck, J.hip], [J.kF, J.fF]].forEach(([a, b]) => marker(ctx, a, b, J)); },
+      front(ctx, pup, J) { marker(ctx, J.eF, J.hF, J); },
+    }),
+  });
+  function marker(ctx, a, b, J) {
+    along(ctx, a, b, J, (l, s) => {
+      const x = l * 0.5, r = 2.6 * s;
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, 0, r, 0, TAU); ctx.fill();
+      ctx.strokeStyle = INK; ctx.lineWidth = 1.2 * s; ctx.beginPath(); ctx.moveTo(x - r, -r); ctx.lineTo(x + r, r); ctx.moveTo(x + r, -r); ctx.lineTo(x - r, r); ctx.stroke();
+    });
+  }
+
+  // SHUTTER — DARKROOM: lit only by the red safelight. Dark body, red glow on the edges, a roll of film over the shoulder
+  D.shutter = (def) => skin({
+    skinName: 'DARKROOM', fx: ['90,0,10', '220,40,40', '255,170,160'],
+    style: Object.assign({}, def.style, { color: '#2a1416', colorBack: '#1d0e10', glowRGB: '220,40,40', rim: '#e23a3a', rimW: 1.2 }),
+    colors: { main: '#c8283c', light: '#ffd0d0', dark: '#2a1416' },
+    decor: tinted(def.decor, 'sepia(1) saturate(4) hue-rotate(-40deg) brightness(0.85)', {
+      hair(ctx, pup, J) {
+        along(ctx, J.neck, J.hip, J, (l, s) => {
+          ctx.fillStyle = INK; ctx.fillRect(0, -2.6 * s, l * 0.95, 5.2 * s);
+          ctx.fillStyle = '#e23a3a'; for (let x = 2 * s; x < l * 0.9; x += 3.2 * s) { ctx.fillRect(x, -2.1 * s, 1.4 * s, 1 * s); ctx.fillRect(x, 1.1 * s, 1.4 * s, 1 * s); }
+        });
+      },
+    }),
+  });
+
+  // ASTER — SUPERNOVA: a star at the end of its life, burning hot pink and orange, the chart lines glowing like embers
+  D.aster = (def) => skin({
+    skinName: 'SUPERNOVA', fx: ['140,30,90', '255,110,160', '255,222,200'],
+    style: Object.assign({}, def.style, { color: '#4a1240', colorBack: '#360c2e', glowRGB: '255,110,160', rim: '#ff8ac0' }),
+    colors: { main: '#e0508a', light: '#ffe0ec', dark: '#360c2e' },
+    decor: tinted(def.decor, 'hue-rotate(110deg) saturate(1.6)', null),
+  });
+
+  // QUEENIE — QUEEN OF SPADES: the other queen in the deck. Black and silver, spades for hearts, a grey deck
+  D.queenie = (def) => skin({
+    skinName: 'QUEEN OF SPADES', fx: ['30,30,40', '110,120,150', '230,235,250'], fxFilter: 'grayscale(1) brightness(0.9) contrast(1.2)',
+    style: Object.assign({}, def.style, { color: '#26252e', colorBack: '#1a1920', glowRGB: '150,160,190', rim: '#b9bfd0', rimW: 1.1 }),
+    colors: { main: '#4a4c5e', light: '#e6e8f0', dark: '#1a1920' },
+    decor: tinted(def.decor, 'grayscale(1) contrast(1.2)', {
+      hair(ctx, pup, J) {
+        along(ctx, J.neck, J.hip, J, (l, s) => {
+          ctx.save(); ctx.translate(l * 0.4, 0); ctx.rotate(Math.PI / 2);
+          ctx.fillStyle = '#e6e8f0'; ctx.beginPath(); ctx.moveTo(0, -4 * s); ctx.bezierCurveTo(5 * s, 0, 3 * s, 3 * s, 0, 1.5 * s); ctx.bezierCurveTo(-3 * s, 3 * s, -5 * s, 0, 0, -4 * s); ctx.fill();
+          ctx.fillRect(-0.6 * s, 1 * s, 1.2 * s, 3 * s);
+          ctx.restore();
+        });
+      },
+    }),
+  });
 })();

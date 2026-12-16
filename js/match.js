@@ -68,6 +68,7 @@
       this.player = o.player === 0 || o.player === 1 ? this.fighters[o.player] : null;
       /** training: the other fighter is a dummy that stands there and takes it */
       this.training = !!o.training;
+      this.canRetry = o.canRetry !== false;
       this.fighters.forEach((f, i) => {
         f.ctrl = f === this.player ? new SL.PlayerController(f) : this.training ? null : new SL.AIController(f, (o.levels && o.levels[i]) || 'showcase');
         if (this.training && f === this.player) f.canUlt = function () { return !this.ultUsed && this.hp > 0 && this.m.phase === 'fight'; };
@@ -787,7 +788,7 @@
       this.anns.length = 0; // the result panel replaces the "X WINS!" banner
       const lost = this.player && this.winner !== this.player;
       const items = lost
-        ? [{ label: 'TRY AGAIN', id: 'retry' }, { label: 'CONTINUE', id: 'continue', sub: 'you\'re out: watch the rest' }, { label: 'QUIT TO TITLE', id: 'menu' }]
+        ? [].concat(this.canRetry ? [{ label: 'TRY AGAIN', id: 'retry', sub: 'one retry per fight' }] : []).concat([{ label: 'CONTINUE', id: 'continue', sub: 'you\'re out: watch the rest' }, { label: 'QUIT TO TITLE', id: 'menu' }])
         : [{ label: 'CONTINUE', id: 'continue' }, { label: 'QUIT TO TITLE', id: 'menu' }];
       this.resultMenu = new UI.Menu(items, { x: 990, y: lost ? 470 : 490, w: 360, h: 52, accent: [this.winner.def.colors.main, this.winner.def.colors.dark] });
     }

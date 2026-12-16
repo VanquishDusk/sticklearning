@@ -428,7 +428,7 @@ The Grand Final finale is shown in letterbox and ends on a big **終 FINAL BLOW*
 1. Pick any fighter you've unlocked (or **RANDOM**) and how good the CPUs are: **EASY**, **NORMAL** or **HARD** (Tab cycles it). The pick is remembered.
 2. You're dropped into a normal 8-fighter tournament as one of the eight. The bracket tags you with a red **YOU** chip and the corner pill tracks how you're doing.
 3. In your own matches you're always on the left. Everyone else's matches can be watched, skipped, or skipped in one go with **TO MY FIGHT** (or **TO THE END** once you're out).
-4. Lose and you can **TRY AGAIN**, carry on as a spectator, or quit. Esc pauses, and the pause menu has the full list of keys for your fighter, and a **MOVE LIST** that shows what each of their abilities does (the same cards as their fighter page; training has it too).
+4. Lose and you can **TRY AGAIN** (once per fight), carry on as a spectator, or quit. Esc pauses, and the pause menu has the full list of keys for your fighter, and a **MOVE LIST** that shows what each of their abilities does (the same cards as their fighter page; training has it too).
 
 Nobody gets new moves: you press the same buttons the CPU brain presses, so every fighter has exactly the kit they have when you watch them.
 

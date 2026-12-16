@@ -593,7 +593,7 @@
       if (t < 3.8) {
         f.pose(K.tap, 14);
         const J = f.pup.J, k = U.clamp((t - 3.3) / 0.3, 0, 1);
-        d.flat.x = U.lerp(d.flat.x, J.eF.x, k * 0.5); d.flat.y = U.lerp(d.flat.y, J.eF.y, k * 0.5); d.flat.w = 34 * (1 - k); d.flat.rot += dt * 4;
+        if (d.flat) { d.flat.x = U.lerp(d.flat.x, J.eF.x, k * 0.5); d.flat.y = U.lerp(d.flat.y, J.eF.y, k * 0.5); d.flat.w = 34 * (1 - k); d.flat.rot += dt * 4; }
         if (cross(3.55)) { d.flat = null; Au().play('pop', 0.6); }
         m.focus = { x: f.x + dir * 30, y: -110, z: 1.5, k: 6 };
         return false;

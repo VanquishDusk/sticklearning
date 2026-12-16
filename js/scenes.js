@@ -1552,9 +1552,10 @@
       const vs = new Versus(you, foe, label, arena, () => go(new Battle({
         a: you, b: foe, arena, label, mode: 'tournament', tour: T, player: 0,
         levels: [lvl, lvl],
+        canRetry: !m.retried,
         onEnd(r) {
           if (r.action === 'menu') go(new Title());
-          else if (r.action === 'retry') Flow.playMatch(T, m);
+          else if (r.action === 'retry' && !m.retried) { m.retried = true; Flow.playMatch(T, m); }
           else if (r.action === 'skip') { T.simulate(m); go(new Bracket(T, m)); }
           else {
             T.record(m, r.winner, { hp: r.match ? Math.round(r.match.winner.hp) : 0 });

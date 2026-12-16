@@ -1092,4 +1092,235 @@
       },
     };
   };
+
+  // =====================================================================
+  // SPINDLE — NUTCRACKER: a toy soldier's red coat with gold buttons and epaulettes, white trousers, black boots and a
+  // tall shako with a plume. Same wooden head, jaw and control bar
+  // =====================================================================
+  D.spindle = (def) => {
+    const o = def.decor || {};
+    const RC = '#b8202e', WH = '#f2ede2';
+    return {
+      skinName: 'NUTCRACKER',
+      style: Object.assign({}, def.style, { parts: { armF: RC, armB: '#92182a', legF: WH, legB: '#d6cfbf', torso: RC, head: def.style.color } }),
+      decor: {
+        mid(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha;
+          along(ctx, J.kB, J.fB, J, (l, s) => { ctx.fillStyle = INK; ctx.fillRect(l * 0.45, -3.6 * s, l * 0.6, 7.2 * s); });
+          if (o.mid) o.mid(ctx, pup, J, alpha);
+        },
+        hair(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha;
+          along(ctx, J.kF, J.fF, J, (l, s) => { ctx.fillStyle = INK; ctx.fillRect(l * 0.45, -3.6 * s, l * 0.6, 7.2 * s); });
+          along(ctx, J.neck, J.hip, J, (l, s) => {
+            ctx.fillStyle = '#e3b341';
+            for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(l * (0.2 + i * 0.18), 0, 1.4 * s, 0, TAU); ctx.fill(); }
+            ctx.fillStyle = INK; ctx.fillRect(l * 0.86, -3.6 * s, l * 0.08, 7.2 * s);
+          });
+          if (o.hair) o.hair(ctx, pup, J, alpha);
+          inHead(ctx, J, (s) => {
+            // the shako: a tall black hat with a gold band, a badge and a plume
+            shape(ctx, [-10 * s, 6 * s, 10 * s, 6 * s, 9 * s, 24 * s, -9 * s, 24 * s], '#1f1d24', 1.8 * s);
+            ctx.fillStyle = '#e3b341'; ctx.fillRect(-9.8 * s, 6.5 * s, 19.6 * s, 3 * s); ctx.fillRect(-9 * s, 21 * s, 18 * s, 2.2 * s);
+            shape(ctx, [3 * s, 12 * s, 6 * s, 15 * s, 3 * s, 18 * s, 0, 15 * s], '#e3b341', 1 * s);
+            ctx.fillStyle = WH; ctx.strokeStyle = INK; ctx.lineWidth = 1.4 * s;
+            ctx.beginPath(); ctx.ellipse(-2 * s, 28 * s, 3 * s, 5 * s, -0.3, 0, TAU); ctx.fill(); ctx.stroke();
+            shape(ctx, [-11 * s, 5 * s, 12 * s, 5 * s, 15 * s, 3 * s, -11 * s, 3 * s], INK, 1 * s);
+          });
+        },
+        weapon: o.weapon,
+        front(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha;
+          along(ctx, J.sh, J.eF, J, (l, s) => {
+            shape(ctx, [-4 * s, -5 * s, 8 * s, -5 * s, 8 * s, 5 * s, -4 * s, 5 * s], '#e3b341', 1.4 * s);
+            ctx.strokeStyle = '#a8801c'; ctx.lineWidth = 1 * s; ctx.beginPath(); for (let x = -3; x < 8; x += 2.2) { ctx.moveTo(x * s, 5 * s); ctx.lineTo(x * s, 8 * s); } ctx.stroke();
+          });
+          if (o.front) o.front(ctx, pup, J, alpha);
+        },
+      },
+    };
+  };
+
+  // =====================================================================
+  // MAREN — DEEP DIVER: a canvas diving suit, heavy lead boots, a brass helmet with a round window and bolts, and the
+  // air hose running to a tank on her back. Same tide bands
+  // =====================================================================
+  const BRASS = '#c99a3c';
+  D.maren = (def) => {
+    const o = def.decor || {};
+    return {
+      skinName: 'DEEP DIVER',
+      style: { color: '#7a8470', colorBack: '#5e6756', glowRGB: def.style.glowRGB, width: 6.8 },
+      colors: { main: def.colors.main, light: '#e9dfc6', dark: '#2e3428' },
+      decor: {
+        back(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha;
+          along(ctx, J.hip, J.neck, J, (l, s) => {
+            ctx.scale(1, -1);
+            ctx.fillStyle = BRASS; ctx.strokeStyle = INK; ctx.lineWidth = 1.8 * s;
+            ctx.beginPath(); ctx.ellipse(l * 0.55, 8 * s, l * 0.38, 4.8 * s, 0, 0, TAU); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#8a6420'; ctx.lineWidth = 1 * s; ctx.beginPath(); ctx.moveTo(l * 0.3, 8 * s); ctx.lineTo(l * 0.8, 8 * s); ctx.stroke();
+          });
+          const s = J.s, f = J.facing;
+          ctx.strokeStyle = INK; ctx.lineWidth = 3.4 * s; ctx.lineCap = 'round';
+          const hx = J.head.x - J.fw.x * 10 * s, hy = J.head.y - J.fw.y * 10 * s, tx = J.neck.x - f * 9 * s, ty = U2.lerp(J.neck.y, J.hip.y, 0.25);
+          ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo(hx - f * 14 * s, hy + 4 * s, tx, ty); ctx.stroke();
+          ctx.strokeStyle = '#4b4f46'; ctx.lineWidth = 1.8 * s; ctx.stroke();
+        },
+        mid(ctx, pup, J, alpha) { ctx.globalAlpha = alpha; along(ctx, J.kB, J.fB, J, (l, s) => shape(ctx, [l * 0.6, -4.8 * s, l * 1.08, -4.8 * s, l * 1.08, 4.8 * s, l * 0.6, 4.8 * s], '#3d3f45', 1.4 * s)); },
+        hair(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha;
+          along(ctx, J.kF, J.fF, J, (l, s) => shape(ctx, [l * 0.6, -4.8 * s, l * 1.08, -4.8 * s, l * 1.08, 4.8 * s, l * 0.6, 4.8 * s], '#3d3f45', 1.4 * s));
+          inHead(ctx, J, (s) => {
+            // the brass helmet, its collar, the round window and its bolts
+            shape(ctx, [-13 * s, -12 * s, 13 * s, -12 * s, 14 * s, -8 * s, -14 * s, -8 * s], BRASS, 1.8 * s);
+            ctx.fillStyle = BRASS; ctx.strokeStyle = INK; ctx.lineWidth = 2 * s;
+            ctx.beginPath(); ctx.arc(0, 0.5 * s, 14 * s, 0, TAU); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#8a6420'; ctx.beginPath(); ctx.arc(-3 * s, 3 * s, 5 * s, 0, TAU); ctx.fill();
+            ctx.fillStyle = '#3d3f45'; ctx.beginPath(); ctx.arc(6 * s, 1 * s, 6.5 * s, 0, TAU); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#9fe3f0'; ctx.beginPath(); ctx.arc(6 * s, 1 * s, 4.6 * s, 0, TAU); ctx.fill();
+            ctx.strokeStyle = '#3d3f45'; ctx.lineWidth = 1 * s; ctx.beginPath(); ctx.moveTo(1.4 * s, 1 * s); ctx.lineTo(10.6 * s, 1 * s); ctx.moveTo(6 * s, -3.6 * s); ctx.lineTo(6 * s, 5.6 * s); ctx.stroke();
+            ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(7.6 * s, 3 * s, 1 * s, 0, TAU); ctx.fill();
+            ctx.fillStyle = '#6b4c16';
+            for (const [x, y] of [[-10, -6], [-4, -6.5], [2, -6.5], [8, -6]]) { ctx.beginPath(); ctx.arc(x * s, y * s, 1.1 * s, 0, TAU); ctx.fill(); }
+          });
+        },
+        front: o.front,
+      },
+    };
+  };
+
+  // =====================================================================
+  // NULL — MISSING TEXTURE: what the game draws when it can't find what's meant to be there: magenta and black squares
+  // all over, and an ERROR tag where his face should be
+  // =====================================================================
+  const MAG = '#ff1fd6';
+  function checker(ctx, a, b, J, ph) {
+    along(ctx, a, b, J, (len, s) => {
+      ctx.fillStyle = INK;
+      const q = 3.6 * s;
+      for (let x = q * 0.4, i = ph; x < len - q * 0.3; x += q, i++) ctx.fillRect(x, i % 2 ? -q : 0, q, q);
+    });
+  }
+  D.null = (def) => {
+    const o = def.decor || {};
+    return {
+      skinName: 'MISSING TEXTURE',
+      style: { color: MAG, colorBack: '#c4149f', glowRGB: '255,31,214', width: 7.2 },
+      colors: { main: '#c4149f', light: '#ffd1f6', dark: '#1c1b1f' },
+      decor: {
+        back: o.back,
+        mid(ctx, pup, J, alpha) { ctx.globalAlpha = alpha; checker(ctx, J.sh, J.eB, J, 0); checker(ctx, J.eB, J.hB, J, 1); checker(ctx, J.hip, J.kB, J, 1); checker(ctx, J.kB, J.fB, J, 0); },
+        hair(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha;
+          checker(ctx, J.neck, J.hip, J, 0); checker(ctx, J.hip, J.kF, J, 0); checker(ctx, J.kF, J.fF, J, 1);
+          inHead(ctx, J, (s) => {
+            ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 10.5 * s, 0, TAU); ctx.clip();
+            ctx.fillStyle = INK; const q = 5.25 * s;
+            ctx.fillRect(-2 * q, 0, q, q); ctx.fillRect(0, 0, q, q); ctx.fillRect(-q, -q, q, q); ctx.fillRect(q, -q, q, q);
+            ctx.fillRect(-q, q, q, q); ctx.fillRect(q, q, q, q); ctx.fillRect(-2 * q, -2 * q, q, q); ctx.fillRect(0, -2 * q, q, q);
+            ctx.restore();
+            // the tag
+            const fl = Math.floor(T(pup) * 3) % 4 === 0;
+            ctx.save(); ctx.scale(J.facing, -1);
+            ctx.fillStyle = fl ? MAG : '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 1.4 * s;
+            ctx.fillRect(-11 * s, -24 * s, 22 * s, 8 * s); ctx.strokeRect(-11 * s, -24 * s, 22 * s, 8 * s);
+            ctx.fillStyle = INK; ctx.font = '700 ' + (6.4 * s).toFixed(1) + 'px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('ERROR', 0, -19.8 * s);
+            ctx.restore();
+          });
+        },
+        front(ctx, pup, J, alpha) { ctx.globalAlpha = alpha; checker(ctx, J.sh, J.eF, J, 1); checker(ctx, J.eF, J.hF, J, 0); if (o.front) o.front(ctx, pup, J, alpha); },
+      },
+    };
+  };
+
+  // =====================================================================
+  // ZEPHRA — SKYKITE: dressed like one of her own kites, red and yellow, with a diamond kite strapped to her back, its
+  // tail of bows streaming behind, and a leather flying cap. Same goggles, scarf and fans
+  // =====================================================================
+  D.zephra = (def) => {
+    const o = def.decor || {};
+    return {
+      skinName: 'SKYKITE',
+      style: { color: '#e8463a', colorBack: '#bf3227', glowRGB: def.style.glowRGB, width: 6.0, parts: { armF: '#f2c230', armB: '#d6a51c', legF: '#e8463a', legB: '#bf3227', torso: '#e8463a', head: '#e8463a' } },
+      colors: { main: '#e8463a', light: '#fff1c2', dark: '#5a1a12' },
+      decor: {
+        back(ctx, pup, J, alpha) {
+          if (o.back) o.back(ctx, pup, J, alpha);
+          ctx.globalAlpha = alpha;
+          const s = J.s, f = J.facing, t = T(pup);
+          const cx = U2.lerp(J.neck.x, J.hip.x, 0.35) - f * 10 * s, cy = U2.lerp(J.neck.y, J.hip.y, 0.35) - 6 * s;
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(-f * 0.25);
+          shape(ctx, [0, -26 * s, 15 * s, -4 * s, 0, 24 * s, -15 * s, -4 * s], '#f2c230', 2 * s);
+          ctx.fillStyle = '#e8463a'; poly(ctx, [0, -26 * s, 15 * s, -4 * s, 0, -4 * s]); ctx.fill(); poly(ctx, [0, 24 * s, -15 * s, -4 * s, 0, -4 * s]); ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 1.4 * s; ctx.beginPath(); ctx.moveTo(0, -26 * s); ctx.lineTo(0, 24 * s); ctx.moveTo(-15 * s, -4 * s); ctx.lineTo(15 * s, -4 * s); ctx.stroke();
+          ctx.restore();
+          // the tail and its bows
+          let px = cx - f * 2 * s, py = cy + 24 * s;
+          ctx.strokeStyle = INK; ctx.lineWidth = 1.2 * s;
+          ctx.beginPath(); ctx.moveTo(px, py);
+          const pts = [];
+          for (let i = 1; i <= 5; i++) { const x = px - f * i * 9 * s, y = py + i * 3 * s + Math.sin(t * 5 - i) * 4 * s; ctx.lineTo(x, y); pts.push([x, y]); }
+          ctx.stroke();
+          pts.forEach(([x, y], i) => { ctx.fillStyle = i % 2 ? '#f2c230' : '#3a7fd6'; poly(ctx, [x - 3 * s, y - 2.4 * s, x + 3 * s, y + 2.4 * s, x + 3 * s, y - 2.4 * s, x - 3 * s, y + 2.4 * s]); ctx.fill(); ctx.stroke(); });
+        },
+        hair(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha;
+          inHead(ctx, J, (s) => {
+            // the flying cap and its ear flap
+            ctx.beginPath(); ctx.arc(0, 0.5 * s, 12 * s, -0.1, Math.PI + 0.5); ctx.lineTo(-6 * s, -6 * s); ctx.lineTo(-2 * s, -1 * s); ctx.closePath();
+            ctx.fillStyle = '#7a4f2a'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.8 * s; ctx.stroke();
+            shape(ctx, [-6 * s, 1 * s, -1 * s, 1 * s, -2 * s, -9 * s, -6 * s, -9 * s], '#8f6238', 1.4 * s);
+            ctx.strokeStyle = '#d9b879'; ctx.lineWidth = 1 * s; ctx.beginPath(); ctx.arc(0, 0.5 * s, 9.5 * s, 0.5, 2.4); ctx.stroke();
+          });
+          if (o.hair) o.hair(ctx, pup, J, alpha);
+        },
+        weapon: o.weapon,
+        front: o.front,
+      },
+    };
+  };
+
+  // =====================================================================
+  // SUMI — SCHOLAR: a white calligrapher's robe spattered with ink, a black sash, and a tall black scholar's hat with
+  // wings at the back. Same brush
+  // =====================================================================
+  function splats(ctx, a, b, J, seed) {
+    along(ctx, a, b, J, (len, s) => {
+      ctx.fillStyle = INK;
+      for (let i = 0; i < 3; i++) {
+        const k = ((seed * 37 + i * 53) % 100) / 100, x = len * (0.15 + k * 0.7), y = (((seed + i) * 29) % 7 - 3) * 0.8 * s, r = (1 + ((seed + i * 3) % 3) * 0.5) * s;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+      }
+    });
+  }
+  D.sumi = (def) => {
+    const o = def.decor || {};
+    return {
+      skinName: 'SCHOLAR',
+      style: { color: '#f4f0e6', colorBack: '#d9d3c4', glowRGB: def.style.glowRGB, width: 6.4 },
+      colors: { main: def.colors.main, light: '#ffffff', dark: '#22202c' },
+      decor: {
+        mid(ctx, pup, J, alpha) { ctx.globalAlpha = alpha; splats(ctx, J.sh, J.eB, J, 1); splats(ctx, J.eB, J.hB, J, 2); splats(ctx, J.kB, J.fB, J, 3); },
+        hair(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha;
+          splats(ctx, J.hip, J.kF, J, 4); splats(ctx, J.kF, J.fF, J, 5);
+          along(ctx, J.neck, J.hip, J, (l, s) => {
+            ctx.fillStyle = INK; ctx.fillRect(l * 0.7, -3.6 * s, l * 0.12, 7.2 * s);
+            ctx.strokeStyle = INK; ctx.lineWidth = 1.4 * s; ctx.beginPath(); ctx.moveTo(0, -3 * s); ctx.lineTo(l * 0.6, 3 * s); ctx.stroke();
+          });
+          splats(ctx, J.neck, J.hip, J, 6);
+          inHead(ctx, J, (s) => {
+            shape(ctx, [-9 * s, 6 * s, 9 * s, 6 * s, 8 * s, 19 * s, -8 * s, 19 * s], '#1f1d24', 1.6 * s);
+            shape(ctx, [-8 * s, 13 * s, -21 * s, 16 * s, -21 * s, 12 * s, -8 * s, 10 * s], '#1f1d24', 1.4 * s);
+            ctx.fillStyle = '#3a3742'; ctx.fillRect(-9 * s, 6 * s, 18 * s, 3 * s);
+            ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(6 * s, 1.5 * s, 1.5 * s, 0.9 * s, 0, 0, TAU); ctx.fill();
+          });
+        },
+        weapon: o.weapon,
+        front(ctx, pup, J, alpha) { ctx.globalAlpha = alpha; splats(ctx, J.sh, J.eF, J, 7); splats(ctx, J.eF, J.hF, J, 8); if (o.front) o.front(ctx, pup, J, alpha); },
+      },
+    };
+  };
 })();

@@ -572,7 +572,20 @@
       } else {
         this.vx = kbx;
         this.setState('hurt', true);
-        this.stun = (h.stun || 0.3) * (wasShocked ? 1.25 : 1);
+        // hitstun shrinks the longer a combo runs, so a jab string can't loop forever
+        this.stun = (h.stun || 0.3) * (wasShocked ? 1.25 : 1) * Math.max(0.5, 1 - Math.max(0, src.combo - 4) * 0.06);
+        // pinned on the wall: the knockback can't move them, so it pushes the attacker back instead
+        const A = m.arena, nearWall = this.x < 70 || this.x > A.width - 70;
+        if (nearWall && src.onGround && src.state !== 'ult' && Math.abs(kbx) > 0) src.vx = -U.sign(kbx) * Math.max(Math.abs(src.vx), Math.min(520, Math.abs(kbx) * 0.9 + 140));
+        // combo breaker: a long ground string (not an ultimate) and they burst free
+        if (src.combo >= 10 && src.state !== 'ult' && !h.daze) {
+          this.stun = 0.08; this.inv = Math.max(this.inv, 0.7);
+          this.vx = 0;
+          src.vx = U.sign(src.x - this.x || -this.facing) * 620;
+          src.combo = 0;
+          FX.text(this.x, this.y - 150, 'BREAK!', '#ffffff', 34);
+          FX.ring(this.x, this.y - 60, { r0: 10, r1: 90, life: 0.25, color: '255,255,255', w: 5 });
+        }
         this.hurtAlt = !this.hurtAlt;
         if (h.daze) {
           this.stun = Math.max(this.stun, h.daze);

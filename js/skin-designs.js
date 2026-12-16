@@ -1,0 +1,390 @@
+/* Stick Legends — hand-made CHAMPION skins. Each one is a new look for the stickman (a new body, new gear),
+   not a colour swap. A design returns the parts of the def it replaces; the moves stay the same.
+   Fighters without a design here still get the colour-swap skin from skins.js */
+(function () {
+  'use strict';
+  const SL = window.SL;
+  const INK = SL.INK || '#1c1b1f', TAU = Math.PI * 2;
+  const D = (SL.Skins.designs = SL.Skins.designs || {});
+
+  // ---------------- helpers ----------------
+  /** draw in the head's frame: +x is the way they face, +y is up out of the top of the head (world px) */
+  function inHead(ctx, J, fn) {
+    ctx.save();
+    ctx.transform(J.fw.x, J.fw.y, J.up.x, J.up.y, J.head.x, J.head.y);
+    fn(J.s);
+    ctx.restore();
+  }
+  /** draw along a limb: origin at a, +x toward b; fn(len, s) */
+  function along(ctx, a, b, J, fn) {
+    const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+    if (len < 0.01) return;
+    ctx.save();
+    ctx.translate(a.x, a.y);
+    ctx.rotate(Math.atan2(dy, dx));
+    // keep "sideways" the same side of the limb whichever way they face
+    if (J.facing < 0) ctx.scale(1, -1);
+    fn(len, J.s);
+    ctx.restore();
+  }
+  const T = (pup) => pup.t || 0;
+  function poly(ctx, pts) { ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.closePath(); }
+  /** an ink-outlined filled shape */
+  function shape(ctx, pts, fill, lw) { poly(ctx, pts); ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.stroke(); }
+
+  // =====================================================================
+  // FLARIS — MOLTEN: a body of cooled black basalt, lava showing through the cracks, and his head on fire
+  // =====================================================================
+  const LAVA = '#ffb02e', LAVA_HOT = '#fff1a8';
+  function vein(ctx, a, b, J, pup, seed) {
+    along(ctx, a, b, J, (len, s) => {
+      const fl = 0.75 + 0.25 * Math.sin(T(pup) * 7 + seed * 2.3);
+      const off = [0.7, -0.9, 0.8, -0.6, 0.9];
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      const path = () => {
+        ctx.beginPath(); ctx.moveTo(len * 0.12, 0);
+        for (let i = 0; i < 5; i++) ctx.lineTo(len * (0.24 + i * 0.15), off[(i + seed) % 5] * 1.5 * s);
+      };
+      ctx.globalAlpha *= fl;
+      ctx.strokeStyle = LAVA; ctx.lineWidth = 2.1 * s; path(); ctx.stroke();
+      ctx.strokeStyle = LAVA_HOT; ctx.lineWidth = 0.9 * s; path(); ctx.stroke();
+    });
+  }
+  function moltenFist(ctx, h, s, pup, k) {
+    const r = (3.6 + 0.5 * Math.sin(T(pup) * 9 + k)) * s;
+    ctx.fillStyle = 'rgba(255,140,30,0.35)';
+    ctx.beginPath(); ctx.arc(h.x, h.y, r * 2, 0, TAU); ctx.fill();
+    ctx.fillStyle = LAVA;
+    ctx.beginPath(); ctx.arc(h.x, h.y, r, 0, TAU); ctx.fill();
+    ctx.fillStyle = LAVA_HOT;
+    ctx.beginPath(); ctx.arc(h.x, h.y, r * 0.45, 0, TAU); ctx.fill();
+  }
+  D.flaris = (def) => ({
+    skinName: 'MOLTEN',
+    style: { color: '#3b2c26', colorBack: '#2a1f1b', glowRGB: '255,120,30', width: 6.2, rim: '#ff6a1a', rimW: 1.5 },
+    colors: { main: '#f26a1b', light: '#ffd9a8', dark: '#3b2c26' },
+    decor: {
+      mid(ctx, pup, J, alpha) {
+        ctx.globalAlpha = alpha;
+        vein(ctx, J.sh, J.eB, J, pup, 1); vein(ctx, J.eB, J.hB, J, pup, 2);
+        vein(ctx, J.hip, J.kB, J, pup, 3); vein(ctx, J.kB, J.fB, J, pup, 4);
+        moltenFist(ctx, J.hB, J.s, pup, 1);
+      },
+      hair(ctx, pup, J, alpha) {
+        ctx.globalAlpha = alpha;
+        vein(ctx, J.neck, J.hip, J, pup, 0);
+        vein(ctx, J.hip, J.kF, J, pup, 2); vein(ctx, J.kF, J.fF, J, pup, 3);
+        const t = T(pup);
+        inHead(ctx, J, (s) => {
+          // a crack across the face, glowing
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          ctx.strokeStyle = LAVA; ctx.lineWidth = 1.8 * s;
+          ctx.beginPath(); ctx.moveTo(-6 * s, 6 * s); ctx.lineTo(-1 * s, 2 * s); ctx.lineTo(2 * s, 4 * s); ctx.lineTo(8 * s, -1 * s); ctx.stroke();
+          ctx.fillStyle = LAVA_HOT;
+          ctx.beginPath(); ctx.ellipse(5 * s, 2.5 * s, 2.4 * s, 1.1 * s, 0, 0, TAU); ctx.fill();
+          // the hair is fire: three tongues that lick up and back
+          const tongue = (bx, h, lean, ph, col) => {
+            const w = Math.sin(t * 11 + ph) * 1.6 * s, hh = h * (0.9 + 0.12 * Math.sin(t * 8 + ph * 2));
+            ctx.beginPath();
+            ctx.moveTo(bx - 4.5 * s, 8 * s);
+            ctx.quadraticCurveTo(bx - 4 * s + lean * 0.4, 8 * s + hh * 0.6, bx + lean + w, 8 * s + hh);
+            ctx.quadraticCurveTo(bx + 3 * s + lean * 0.5, 8 * s + hh * 0.45, bx + 4.5 * s, 8 * s);
+            ctx.closePath();
+            ctx.fillStyle = col; ctx.fill();
+          };
+          ctx.strokeStyle = INK; ctx.lineWidth = 1.6 * s;
+          tongue(-6 * s, 15 * s, -9 * s, 0, '#e8430f'); ctx.stroke();
+          tongue(-1 * s, 18 * s, -6 * s, 1.7, '#ff7a1a'); ctx.stroke();
+          tongue(4 * s, 13 * s, -4 * s, 3.1, '#ffb02e'); ctx.stroke();
+          tongue(-1 * s, 10 * s, -4 * s, 1.7, LAVA_HOT);
+        });
+      },
+      front(ctx, pup, J, alpha) {
+        ctx.globalAlpha = alpha;
+        vein(ctx, J.sh, J.eF, J, pup, 4); vein(ctx, J.eF, J.hF, J, pup, 0);
+        moltenFist(ctx, J.hF, J.s, pup, 0);
+      },
+    },
+  });
+
+  // =====================================================================
+  // CRYONYX — GLACIER: an ice knight. Pale frosted body, a visored ice helm, a pauldron and a frozen cape
+  // =====================================================================
+  const ICE = '#a9dcf7', ICE_D = '#5aa6d8', ICE_GLOW = '#6ff3ff';
+  D.cryonyx = (def) => ({
+    skinName: 'GLACIER',
+    style: { color: '#eef8ff', colorBack: '#c3ddf0', glowRGB: '120,220,255', width: 6.4, rim: '#69c2f2', rimW: 1.6 },
+    colors: { main: '#2d8ee6', light: '#eef8ff', dark: '#174f87' },
+    decor: {
+      back(ctx, pup, J, alpha) {
+        // the cape hangs from the shoulders down behind him, and stirs
+        ctx.globalAlpha = alpha;
+        const s = J.s, f = J.facing, t = T(pup), sw = Math.sin(t * 2.2) * 3 * s;
+        const bx = J.sh.x - f * 3 * s, by = J.sh.y;
+        const hx = J.hip.x - f * 20 * s + sw * -f, hy = J.hip.y + 16 * s;
+        const pts = [bx + f * 3 * s, by - 2 * s, bx - f * 6 * s, by];
+        // a ragged hem of icicles
+        const n = 5;
+        for (let i = 0; i <= n; i++) {
+          const k = i / n, x = hx - f * (18 * s) * (1 - k) + f * 6 * s * k, y = hy + (i % 2 ? 9 * s : 0) + k * 4 * s;
+          pts.push(x, y);
+        }
+        pts.push(J.hip.x + f * 2 * s, J.hip.y + 4 * s);
+        shape(ctx, pts, ICE_D, 2.2 * s);
+        ctx.strokeStyle = ICE; ctx.lineWidth = 1.4 * s;
+        ctx.beginPath(); ctx.moveTo(bx - f * 2 * s, by + 6 * s); ctx.lineTo(hx - f * 6 * s, hy - 2 * s); ctx.stroke();
+      },
+      hair(ctx, pup, J, alpha) {
+        ctx.globalAlpha = alpha;
+        inHead(ctx, J, (s) => {
+          // the helm: a dome over the top and back of the head, a nose guard, and a glowing visor slit
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.arc(0, 0, 12.6 * s, -0.35, Math.PI + 0.55);
+          ctx.lineTo(-9 * s, -10 * s);
+          ctx.lineTo(-4 * s, -6 * s);
+          ctx.lineTo(7 * s, -4 * s);
+          ctx.lineTo(11.5 * s, -4.5 * s);
+          ctx.closePath();
+          ctx.fillStyle = ICE; ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 2 * s; ctx.stroke();
+          // visor slit
+          ctx.fillStyle = INK;
+          ctx.beginPath(); ctx.moveTo(1 * s, 1.5 * s); ctx.lineTo(12.5 * s, 2.6 * s); ctx.lineTo(12.5 * s, -0.8 * s); ctx.lineTo(1 * s, -0.6 * s); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = ICE_GLOW;
+          ctx.beginPath(); ctx.moveTo(3 * s, 0.9 * s); ctx.lineTo(11.5 * s, 1.7 * s); ctx.lineTo(11.5 * s, 0.1 * s); ctx.lineTo(3 * s, 0.1 * s); ctx.closePath(); ctx.fill();
+          // a swept-back ice fin along the top
+          shape(ctx, [3 * s, 11.5 * s, -16 * s, 19 * s, -9 * s, 10 * s], '#e6f6ff', 1.8 * s);
+          // frost on the helm
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.1 * s; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(-6 * s, 7 * s); ctx.lineTo(-2 * s, 9.5 * s); ctx.moveTo(-8 * s, 3 * s); ctx.lineTo(-4.5 * s, 4.5 * s); ctx.stroke();
+        });
+      },
+      weapon: def.decor && def.decor.weapon,
+      front(ctx, pup, J, alpha) {
+        // an ice pauldron over the front shoulder
+        ctx.globalAlpha = alpha;
+        along(ctx, J.sh, J.eF, J, (len, s) => {
+          shape(ctx, [-5 * s, -6 * s, 9 * s, -7.5 * s, 13 * s, -2 * s, 8 * s, 6.5 * s, -4 * s, 6 * s, -8 * s, 0], ICE, 2 * s);
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2 * s; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(-2 * s, -3 * s); ctx.lineTo(8 * s, -4 * s); ctx.stroke();
+          // two icicle spikes off the top
+          shape(ctx, [0, -6.5 * s, 3 * s, -14 * s, 5 * s, -6.8 * s], '#e6f6ff', 1.5 * s);
+          shape(ctx, [6 * s, -7.2 * s, 10 * s, -12 * s, 10.5 * s, -5 * s], '#e6f6ff', 1.5 * s);
+        });
+      },
+    },
+  });
+
+  // =====================================================================
+  // VOLT — LIVE WIRE: a black insulated body with a yellow edge, hazard tape on the forearms and shins,
+  // welding goggles, and hair standing straight up with static
+  // =====================================================================
+  const HAZ = '#ffd21a';
+  function hazard(ctx, a, b, J, k0, k1) {
+    along(ctx, a, b, J, (len, s) => {
+      const x0 = len * k0, x1 = len * k1, h = 3.2 * s;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x0, -h, x1 - x0, h * 2); ctx.clip();
+      ctx.fillStyle = HAZ; ctx.fillRect(x0, -h, x1 - x0, h * 2);
+      ctx.strokeStyle = INK; ctx.lineWidth = 2 * s;
+      ctx.beginPath();
+      for (let x = x0 - h * 2; x < x1 + h * 2; x += 5 * s) { ctx.moveTo(x, h); ctx.lineTo(x + h * 2, -h); }
+      ctx.stroke();
+      ctx.restore();
+      ctx.strokeStyle = INK; ctx.lineWidth = 1.2 * s;
+      ctx.strokeRect(x0, -h, x1 - x0, h * 2);
+    });
+  }
+  function spark(ctx, h, s, pup, k) {
+    const t = T(pup), ph = Math.floor(t * 14 + k * 5);
+    if (ph % 3) return;
+    const a = (ph * 2.39) % TAU, r = 9 * s;
+    ctx.strokeStyle = '#fff6b0'; ctx.lineWidth = 1.5 * s; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(h.x, h.y);
+    ctx.lineTo(h.x + Math.cos(a + 0.5) * r * 0.5, h.y + Math.sin(a + 0.5) * r * 0.5);
+    ctx.lineTo(h.x + Math.cos(a - 0.3) * r * 0.75, h.y + Math.sin(a - 0.3) * r * 0.75);
+    ctx.lineTo(h.x + Math.cos(a) * r, h.y + Math.sin(a) * r);
+    ctx.stroke();
+  }
+  D.volt = (def) => ({
+    skinName: 'LIVE WIRE',
+    style: { color: '#2b2b35', colorBack: '#1f1f27', glowRGB: '255,225,40', width: 6.0, rim: HAZ, rimW: 1.3 },
+    colors: { main: '#e8b40f', light: '#fff1b0', dark: '#2b2b35' },
+    decor: {
+      mid(ctx, pup, J, alpha) {
+        ctx.globalAlpha = alpha;
+        hazard(ctx, J.eB, J.hB, J, 0.2, 0.85);
+        hazard(ctx, J.kB, J.fB, J, 0.15, 0.6);
+        spark(ctx, J.hB, J.s, pup, 1);
+      },
+      hair(ctx, pup, J, alpha) {
+        ctx.globalAlpha = alpha;
+        hazard(ctx, J.kF, J.fF, J, 0.15, 0.6);
+        const t = T(pup), jit = Math.floor(t * 18);
+        inHead(ctx, J, (s) => {
+          // static hair: jagged yellow spikes standing straight up and back
+          const spikes = [[-9, 7, -16, 17], [-5, 9.5, -9, 22], [0, 10.5, -1, 23], [4.5, 9.6, 6, 19]];
+          ctx.lineJoin = 'miter';
+          spikes.forEach((p, i) => {
+            const wob = ((jit + i * 3) % 4 - 1.5) * 0.7 * s;
+            const bx = p[0] * s, by = p[1] * s, tx = p[2] * s + wob, ty = p[3] * s;
+            const mx = (bx + tx) / 2, my = (by + ty) / 2;
+            const px = -(ty - by) * 0.12, py = (tx - bx) * 0.12;
+            shape(ctx, [bx - 2.8 * s, by - 1 * s, mx + px, my + py, mx - 1.8 * s, my - 0.5 * s, tx, ty, mx + 1.6 * s - px, my - py, bx + 2.8 * s, by - 1 * s], i % 2 ? HAZ : '#fff1b0', 1.5 * s);
+          });
+          // goggles: a strap round the head and two round lenses at the front
+          ctx.strokeStyle = INK; ctx.lineWidth = 3 * s; ctx.lineCap = 'butt';
+          ctx.beginPath(); ctx.moveTo(-11 * s, 3.5 * s); ctx.lineTo(5 * s, 3 * s); ctx.stroke();
+          const lens = (x, y, r) => {
+            ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x, y, r + 1.5 * s, 0, TAU); ctx.fill();
+            ctx.fillStyle = HAZ; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+            ctx.fillStyle = '#fffbe0'; ctx.beginPath(); ctx.arc(x + r * 0.3, y + r * 0.3, r * 0.35, 0, TAU); ctx.fill();
+          };
+          lens(6.5 * s, 3 * s, 3.4 * s);
+          lens(11.2 * s, 2.6 * s, 2.4 * s);
+        });
+      },
+      front(ctx, pup, J, alpha) {
+        ctx.globalAlpha = alpha;
+        hazard(ctx, J.eF, J.hF, J, 0.2, 0.85);
+        spark(ctx, J.hF, J.s, pup, 0);
+      },
+    },
+  });
+
+  // =====================================================================
+  // GRUDU — GEODE: grey stone outside, amethyst inside. Crystals grow out of his back, his head and his gauntlets,
+  // and a purple seam glows down his chest
+  // =====================================================================
+  const AM = '#9b6ae0', AM_L = '#d8c2ff', AM_D = '#5b3a9e';
+  /** a crystal prism standing at (x, y), pointing at angle ang (0 = +x), length l, width w */
+  function prism(ctx, x, y, ang, l, w, s) {
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(ang);
+    shape(ctx, [0, -w, l * 0.72, -w, l, 0, l * 0.72, w, 0, w], AM, 1.7 * s);
+    ctx.fillStyle = AM_L;
+    poly(ctx, [0, -w, l * 0.72, -w, l, 0, l * 0.5, -w * 0.15, 0, -w * 0.15]); ctx.fill();
+    ctx.fillStyle = AM_D;
+    poly(ctx, [l * 0.72, w, l, 0, l * 0.8, w * 0.35, 0, w * 0.6, 0, w]); ctx.fill();
+    ctx.restore();
+  }
+  D.grudu = (def) => {
+    const mid0 = def.decor && def.decor.mid, front0 = def.decor && def.decor.front;
+    return {
+      skinName: 'GEODE',
+      style: { color: '#85807a', colorBack: '#6a655f', glowRGB: '170,120,255', width: 6.8 },
+      colors: { main: '#7d4fd0', light: '#e6dcf7', dark: '#3d2a66' },
+      decor: {
+        back(ctx, pup, J, alpha) {
+          // a cluster bursting out between the shoulder blades
+          ctx.globalAlpha = alpha;
+          along(ctx, J.hip, J.neck, J, (len, s) => {
+            ctx.scale(1, -1);   // +y: toward his back
+            const x = len * 0.72;
+            prism(ctx, x - 4 * s, 4 * s, 2.25, 17 * s, 3.4 * s, s);
+            prism(ctx, x + 3 * s, 4 * s, 1.75, 22 * s, 4 * s, s);
+            prism(ctx, x + 9 * s, 3 * s, 1.2, 14 * s, 3 * s, s);
+            prism(ctx, x - 12 * s, 3 * s, 2.6, 11 * s, 2.6 * s, s);
+          });
+        },
+        mid(ctx, pup, J, alpha) {
+          if (mid0) mid0(ctx, pup, J, alpha);
+          ctx.globalAlpha = alpha;
+          along(ctx, J.eB, J.hB, J, (len, s) => { prism(ctx, len * 0.55, -4 * s, -1.9, 9 * s, 2.3 * s, s); prism(ctx, len * 0.8, -4 * s, -1.3, 7 * s, 2 * s, s); });
+        },
+        hair(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha;
+          // the seam down his chest: stone split open, amethyst glowing inside
+          along(ctx, J.neck, J.hip, J, (len, s) => {
+            const g = 0.75 + 0.25 * Math.sin(T(pup) * 3);
+            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            const path = () => { ctx.beginPath(); ctx.moveTo(len * 0.12, 0); ctx.lineTo(len * 0.3, 1.6 * s); ctx.lineTo(len * 0.5, -1.2 * s); ctx.lineTo(len * 0.68, 1.3 * s); ctx.lineTo(len * 0.85, -0.4 * s); };
+            ctx.strokeStyle = AM_D; ctx.lineWidth = 3 * s; path(); ctx.stroke();
+            ctx.globalAlpha *= g; ctx.strokeStyle = AM_L; ctx.lineWidth = 1.3 * s; path(); ctx.stroke();
+          });
+          ctx.globalAlpha = alpha;
+          inHead(ctx, J, (s) => {
+            // crystals sprouting from the back of the head, and a glowing eye
+            prism(ctx, -8 * s, 5 * s, 2.55, 12 * s, 2.8 * s, s);
+            prism(ctx, -4.5 * s, 8.5 * s, 2.25, 8 * s, 2.2 * s, s);
+            prism(ctx, -9.8 * s, -1 * s, 2.95, 9 * s, 2.2 * s, s);
+            ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(5.5 * s, 2 * s, 2.6 * s, 1.8 * s, 0, 0, TAU); ctx.fill();
+            ctx.fillStyle = AM_L; ctx.beginPath(); ctx.ellipse(5.8 * s, 2 * s, 1.5 * s, 1 * s, 0, 0, TAU); ctx.fill();
+          });
+        },
+        front(ctx, pup, J, alpha) {
+          if (front0) front0(ctx, pup, J, alpha);
+          ctx.globalAlpha = alpha;
+          along(ctx, J.eF, J.hF, J, (len, s) => { prism(ctx, len * 0.5, -4.5 * s, -1.95, 11 * s, 2.6 * s, s); prism(ctx, len * 0.78, -4.5 * s, -1.35, 8 * s, 2.2 * s, s); });
+        },
+      },
+    };
+  };
+
+  // =====================================================================
+  // ECHO — AFTERHOURS: the late-night set. Midnight-purple body with a hot pink edge, glowing cat-ear
+  // headphones, a cyan visor, a cable down her back and an equaliser bouncing on her chest
+  // =====================================================================
+  const CY = '#5ff0ff', PK = '#ff5fb0';
+  D.echo = (def) => ({
+    skinName: 'AFTERHOURS',
+    style: { color: '#3a2868', colorBack: '#2b1d52', glowRGB: '95,240,255', width: 6.0, rim: PK, rimW: 1.4 },
+    colors: { main: '#e8559c', light: '#ffd1ea', dark: '#3a2868' },
+    decor: {
+      back(ctx, pup, J, alpha) {
+        // the headphone cable, looping down behind her to a little plug at the hip
+        ctx.globalAlpha = alpha;
+        const s = J.s, f = J.facing, t = T(pup);
+        const ax = J.head.x - J.fw.x * 5 * s - J.up.x * 6 * s, ay = J.head.y - J.fw.y * 5 * s - J.up.y * 6 * s;
+        const bx = J.hip.x - f * 6 * s, by = J.hip.y + 2 * s;
+        const cx = (ax + bx) / 2 - f * (16 + Math.sin(t * 2) * 3) * s, cy = (ay + by) / 2;
+        const path = () => { ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(cx, cy, bx, by); };
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = INK; ctx.lineWidth = 3.2 * s; path(); ctx.stroke();
+        ctx.strokeStyle = PK; ctx.lineWidth = 1.4 * s; path(); ctx.stroke();
+        ctx.fillStyle = INK; ctx.fillRect(bx - 2.5 * s, by - 2.5 * s, 5 * s, 5 * s);
+      },
+      hair(ctx, pup, J, alpha) {
+        ctx.globalAlpha = alpha;
+        const t = T(pup);
+        // the equaliser on her chest
+        along(ctx, J.neck, J.hip, J, (len, s) => {
+          for (let i = 0; i < 4; i++) {
+            const h = (2 + 3.2 * Math.abs(Math.sin(t * (5 + i * 1.7) + i * 1.3))) * s;
+            const x = len * (0.22 + i * 0.1);
+            ctx.fillStyle = i % 2 ? CY : PK;
+            ctx.fillRect(x - 1.3 * s, -h * 0.5, 2.6 * s, h);
+          }
+        });
+        inHead(ctx, J, (s) => {
+          ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+          // a glowing visor across the eyes
+          ctx.fillStyle = INK;
+          ctx.beginPath(); ctx.moveTo(-1 * s, 4.8 * s); ctx.lineTo(12.4 * s, 4.5 * s); ctx.lineTo(12 * s, -0.8 * s); ctx.lineTo(-1 * s, 0.2 * s); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = CY;
+          ctx.beginPath(); ctx.moveTo(1 * s, 3.8 * s); ctx.lineTo(11.3 * s, 3.5 * s); ctx.lineTo(11 * s, 0.4 * s); ctx.lineTo(1 * s, 1.1 * s); ctx.closePath(); ctx.fill();
+          // cat ears on the band (behind the band's arc)
+          const ear = (x, lean) => {
+            shape(ctx, [x - 4 * s, 10.5 * s, x + lean, 19.5 * s, x + 4.2 * s, 10.8 * s], '#2b1d52', 1.8 * s);
+            ctx.fillStyle = CY; poly(ctx, [x - 1.9 * s, 11.5 * s, x + lean * 0.7, 16.6 * s, x + 2.3 * s, 11.6 * s]); ctx.fill();
+          };
+          ear(-6.5 * s, -3 * s);
+          ear(4 * s, 1 * s);
+          // the band over the top
+          ctx.strokeStyle = INK; ctx.lineWidth = 3.6 * s;
+          ctx.beginPath(); ctx.arc(0, 0, 12.4 * s, 0.25, Math.PI - 0.25); ctx.stroke();
+          ctx.strokeStyle = PK; ctx.lineWidth = 1.3 * s;
+          ctx.beginPath(); ctx.arc(0, 0, 12.4 * s, 0.35, Math.PI - 0.35); ctx.stroke();
+          // the cup over her ear, glowing cyan
+          ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(-3.8 * s, 0.5 * s, 4.8 * s, 7 * s, 0, 0, TAU); ctx.fill();
+          ctx.strokeStyle = CY; ctx.lineWidth = 1.6 * s;
+          ctx.beginPath(); ctx.ellipse(-3.8 * s, 0.5 * s, 3 * s, 5 * s, 0, 0, TAU); ctx.stroke();
+          ctx.fillStyle = 'rgba(95,240,255,' + (0.35 + 0.25 * Math.sin(t * 6)).toFixed(3) + ')';
+          ctx.beginPath(); ctx.ellipse(-3.8 * s, 0.5 * s, 2 * s, 3.6 * s, 0, 0, TAU); ctx.fill();
+        });
+      },
+    },
+  });
+})();

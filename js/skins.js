@@ -1,5 +1,5 @@
 /* Stick Legends — play-mode rewards: win a tournament as a stickman (Normal or Hard) and you earn their
-   CHAMPION skin (a new colourway and a little gold crown) and a mark of completion. Saved in the browser */
+   CHAMPION skin (a new look: hand-made in skin-designs.js, or a new colourway) and a mark of completion. Saved in the browser */
 (function () {
   'use strict';
   const SL = window.SL, U = SL.U;
@@ -49,24 +49,6 @@
     return v.join(',');
   }
 
-  /** a little gold crown, sat on top of the head (and whatever hat is up there) */
-  function crown(ctx, pup, J, alpha) {
-    const s = J.s;
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.transform(J.fw.x, J.fw.y, J.up.x, J.up.y, J.head.x, J.head.y);
-    ctx.lineJoin = 'round';
-    ctx.fillStyle = GOLD; ctx.strokeStyle = INK; ctx.lineWidth = 1.8 * s;
-    const y0 = 12.5 * s, w = 8.5 * s, h = 8 * s;
-    ctx.beginPath();
-    ctx.moveTo(-w, y0); ctx.lineTo(-w - 1 * s, y0 + h); ctx.lineTo(-w / 2, y0 + h * 0.55); ctx.lineTo(0, y0 + h * 1.15);
-    ctx.lineTo(w / 2, y0 + h * 0.55); ctx.lineTo(w + 1 * s, y0 + h); ctx.lineTo(w, y0);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#e0453a';
-    ctx.beginPath(); ctx.arc(0, y0 + 3 * s, 1.6 * s, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-  }
-
   const cache = new Map();
   const Skins = (SL.Skins = {
     KEY, GOLD,
@@ -86,22 +68,33 @@
     },
     on(id) { const D = this.data(); return !!D.won[id] && !!D.on[id]; },
     toggle(id) { const D = this.data(); if (!D.won[id]) return false; D.on[id] = !D.on[id]; this.save(D); return D.on[id]; },
-    /** the champion version of a fighter: same moves, new colours, a crown */
+    /** the champion version of a fighter: same moves, a new look. A hand-made design (skin-designs.js) if
+        they have one, otherwise every colour swung round the wheel */
     skinned(def) {
       if (cache.has(def.id)) return cache.get(def.id);
-      const st = Object.assign({}, def.style, { color: shift(def.style.color), colorBack: shift(def.style.colorBack), glowRGB: shift(def.style.glowRGB) });
-      if (def.style.rim) st.rim = shift(def.style.rim);
-      const colors = {};
-      for (const k in def.colors) colors[k] = shift(def.colors[k]);
-      const hair = def.decor && def.decor.hair;
-      const decor = Object.assign({}, def.decor, { hair(ctx, pup, J, alpha) { if (hair) hair(ctx, pup, J, alpha); crown(ctx, pup, J, alpha); } });
-      const d = Object.assign({}, def, {
-        style: st, colors, decor, skin: 'champ', base: def,
-        elementRGB: shift(def.elementRGB), trailRGB: def.trailRGB ? shift(def.trailRGB) : def.trailRGB, ghostColor: shift(def.ghostColor),
-      });
+      const design = this.designs && this.designs[def.id];
+      let d;
+      if (design) {
+        const o = design(def);
+        d = Object.assign({}, def, o, {
+          style: Object.assign({}, def.style, o.style), colors: Object.assign({}, def.colors, o.colors),
+          decor: o.decor || def.decor, skin: 'champ', base: def,
+        });
+      } else {
+        const st = Object.assign({}, def.style, { color: shift(def.style.color), colorBack: shift(def.style.colorBack), glowRGB: shift(def.style.glowRGB) });
+        if (def.style.rim) st.rim = shift(def.style.rim);
+        const colors = {};
+        for (const k in def.colors) colors[k] = shift(def.colors[k]);
+        d = Object.assign({}, def, {
+          style: st, colors, skin: 'champ', base: def,
+          elementRGB: shift(def.elementRGB), trailRGB: def.trailRGB ? shift(def.trailRGB) : def.trailRGB, ghostColor: shift(def.ghostColor),
+        });
+      }
       cache.set(def.id, d);
       return d;
     },
+    /** the skin's name, for the select screen */
+    nameOf(def) { const ds = this.designs && this.designs[def.id]; return ds ? ds(def).skinName : 'CHAMPION'; },
     /** what the player actually fights as */
     forPlay(def) { return this.on(def.id) ? this.skinned(def) : def; },
     /** the mark of completion: a gold rosette with a tick */

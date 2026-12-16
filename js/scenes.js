@@ -1300,7 +1300,7 @@
         const sr = this.skinRect = { x: px - 120, y: 500, w: 240, h: 34 }, has = SL.Skins.has(d.id), on = SL.Skins.on(d.id);
         UI.slant(ctx, sr.x, sr.y, sr.w, sr.h, 8, on ? SL.Skins.GOLD : '#fff', has ? INK : '#b9b4ab', 2);
         ctx.font = '700 15px ' + UI.FONT2; ctx.fillStyle = has ? INK : '#9a958c';
-        ctx.fillText(has ? (on ? '[K] SKIN: CHAMPION' : '[K] SKIN: CLASSIC') : 'WIN ON NORMAL+ FOR A SKIN', px, sr.y + 23);
+        ctx.fillText(has ? (on ? '[K] SKIN: ' + SL.Skins.nameOf(d) : '[K] SKIN: CLASSIC') : 'WIN ON NORMAL+ FOR A SKIN', px, sr.y + 23);
         if (has) SL.Skins.mark(ctx, px + 150, 216, 16);
       } else {
         this.skinRect = null;

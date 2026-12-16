@@ -22,7 +22,7 @@
   const TAU = Math.PI * 2;
   const INK = SL.INK;
   /** balance: a flat damage multiplier on everything the kit does */
-  const KIT = 1.8;
+  const KIT = 2.9;
   const BROWN = '#6f5b45', BROWN_B = '#54432f', CAP = '#3b3328', BEARD = '#c9c4b8', BRASS = '#c9a24a', WOOD = '#8a6a44', STEEL = '#9aa1a8';
   const DIRT = '#5a4633', DIRT_L = '#7a6249', DIRT_D = '#2e2419';
   const DIRT_RGB = '120,94,66', LAMP_RGB = '255,186,84';
@@ -563,7 +563,7 @@
     },
     style: { color: BROWN, colorBack: BROWN_B, glowRGB: LAMP_RGB, width: 4.8 },
     colors: { main: '#6f5b45', light: '#efe3cf', dark: '#2e2419' },
-    stats: { hp: 1240, speed: 470, jump: 1020 },
+    stats: { hp: 1340, speed: 470, jump: 1020 },
     dash: { speed: 1350, dur: 0.18, cd: 0.6, air: 1 },
     ai: { range: [60, 250], abilityRate: 1.2, retreat: 0.2, dashRate: 0.8, aa: 1, think },
     poses: { idle: K.idle, cutin: K.cutin, charge: K.charge, portrait: K.portrait, victory: K.victory },

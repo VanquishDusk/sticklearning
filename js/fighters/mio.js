@@ -24,7 +24,7 @@
   const TAU = Math.PI * 2;
   const INK = SL.INK;
   /** balance: a flat damage multiplier on everything the kit does */
-  const KIT = 1.7;
+  const KIT = 2.9;
   /** how far behind her LATER runs, and how hard its blows land (and when the foe is IT) */
   const DELAY = 1.0, ECHO_K = 0.5, ECHO_IT = 1.0;
   /** kid-sized */
@@ -639,7 +639,7 @@
     },
     style: { color: CORAL, colorBack: CORAL_B, glowRGB: CORAL_RGB, width: 4.4 },
     colors: { main: '#e8735a', light: '#ffe3d8', dark: '#6e2a1c' },
-    stats: { hp: 1020, speed: 600, jump: 1150 },
+    stats: { hp: 1120, speed: 600, jump: 1150 },
     dash: { speed: 1550, dur: 0.16, cd: 0.45, air: 1 },
     ai: { range: [50, 220], abilityRate: 1.3, retreat: 0.2, dashRate: 1.1, aa: 1, think },
     poses: { idle: K.idle, cutin: K.cutin, charge: K.charge, portrait: K.portrait, victory: K.victory },

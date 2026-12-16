@@ -642,7 +642,7 @@
         const pm = this.training
           ? [{ label: 'RESUME', id: 'resume' }, { label: 'MOVE LIST', id: 'moves', sub: 'what each of your moves does' }, { label: 'RESET', id: 'restart', sub: 'back to the starting positions' }, { label: 'BACK TO FIGHTER SELECT', id: 'quit' }]
           : this.player
-          ? [{ label: 'RESUME', id: 'resume' }, { label: 'MOVE LIST', id: 'moves', sub: 'what each of your moves does' }, { label: 'RESTART MATCH', id: 'restart', sub: 'start this fight again' }, { label: 'QUIT TO TITLE', id: 'quit' }]
+          ? [{ label: 'RESUME', id: 'resume' }, { label: 'MOVE LIST', id: 'moves', sub: 'what each of your moves does' }, { label: 'QUIT TO TITLE', id: 'quit' }]
           : [{ label: 'RESUME', id: 'resume' }, { label: 'SKIP MATCH', id: 'skip', sub: 'decide the result instantly' }, { label: 'QUIT TO TITLE', id: 'quit' }];
         this.pauseMenu = new UI.Menu(pm, { x: 640, y: this.player ? 168 : 330, w: 360 });
         this.showMoves = false;

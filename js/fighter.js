@@ -876,12 +876,13 @@
         this.ghostT -= dt;
         if (this.ghostT <= 0) {
           this.ghostT = 0.028;
-          this.ghosts.push({ J: SL.snapJ(p.J), t: 0 });
+          // def.ghostCol(f) can give every afterimage its own colour (a rainbow, say); def.ghostLife how long they last
+          this.ghosts.push({ J: SL.snapJ(p.J), t: 0, col: d.ghostCol ? d.ghostCol(this) : null, life: d.ghostLife || 0.24 });
         }
       }
       for (let i = this.ghosts.length - 1; i >= 0; i--) {
         this.ghosts[i].t += dt;
-        if (this.ghosts[i].t > 0.24) this.ghosts.splice(i, 1);
+        if (this.ghosts[i].t > this.ghosts[i].life) this.ghosts.splice(i, 1);
       }
       if (this.hitShake > 0) this.hitShake -= dt;
       if (this.comboShow > 0) this.comboShow -= dt;
@@ -899,7 +900,7 @@
       if (this.hitShake > 0 || (kv && kv.shake)) ctx.translate(U.rand(-3, 3) * (kv && kv.shake || 1), U.rand(-2, 2) * (kv && kv.shake || 1));
       if (this.ghosts.length) {
         ctx.globalCompositeOperation = 'source-over';
-        for (const g of this.ghosts) SL.drawSil(ctx, g.J, this.def.ghostColor, 4, 0.5 * (1 - g.t / 0.24), !!this.def.blade);
+        for (const g of this.ghosts) SL.drawSil(ctx, g.J, g.col || this.def.ghostColor, this.def.ghostW || 4, (this.def.ghostA || 0.5) * (1 - g.t / g.life), !!this.def.blade);
         ctx.globalCompositeOperation = 'source-over';
       }
       if (kv) drawKilled(ctx, this, kv);

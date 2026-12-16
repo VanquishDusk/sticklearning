@@ -5885,6 +5885,313 @@
     },
   };
 
+  // =====================================================================
+  // CHROMA — your colour's really pretty
+  // =====================================================================
+  KILLS.chroma = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, CK = SL.ChromaKit, K = f.def.K, d = k.d, sd = k.sd, J = f.pup.J;
+        if (at(k, 0.01)) {
+          faceVictim(k); d.rib = []; d.orb = 0;
+          m.addEnt(new Prop((ctx) => {
+            ctx.save();
+            for (const r of d.rib) {
+              ctx.globalAlpha = Math.min(1, r.t * 4) * 0.9;
+              ctx.strokeStyle = 'rgb(' + r.col + ')'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+              ctx.beginPath(); ctx.moveTo(r.px, r.py); ctx.lineTo(r.x, r.y); ctx.stroke();
+            }
+            ctx.restore();
+            if (d.orb > 0.01) {
+              const hx = (J.hF.x + J.hB.x) / 2, hy = (J.hF.y + J.hB.y) / 2 - 8, R = 14 * d.orb;
+              ctx.save();
+              for (let i = 0; i < 7; i++) { ctx.fillStyle = CK.RAIN_HEX[i]; ctx.beginPath(); ctx.arc(hx, hy, R * (1 - i / 8), 0, TAU); ctx.fill(); }
+              ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(hx - R * 0.25, hy - R * 0.3, R * 0.2, 0, TAU); ctx.fill();
+              ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(hx, hy, R, 0, TAU); ctx.stroke();
+              ctx.restore();
+            }
+          }, (p, dt2) => {
+            const hx = (J.hF.x + J.hB.x) / 2, hy = (J.hF.y + J.hB.y) / 2 - 8;
+            for (const r of d.rib) {
+              r.t += dt2; r.px = r.x; r.py = r.y;
+              r.x = U.damp(r.x, hx, 3 + r.t * 6, dt2) + Math.sin(r.t * 9 + r.ph) * 2; r.y = U.damp(r.y, hy, 3 + r.t * 6, dt2) - Math.cos(r.t * 7 + r.ph) * 2;
+              if (Math.hypot(r.x - hx, r.y - hy) < 8) r.dead = true;
+            }
+            d.rib = d.rib.filter((r) => !r.dead);
+            if (k.done && k.after > 3) p.dead = true;
+          }, 'front'));
+        }
+        // ---- they sink down; he skips over and crouches in front of them, head on one side ----
+        if (k.t < 0.9) {
+          victim(k, dt, m, KNEEL, 10);
+          const tx = o.x - sd * 78;
+          if (Math.abs(f.x - tx) > 8 && k.t < 0.7) { f.x += Math.sign(tx - f.x) * Math.min(Math.abs(tx - f.x), 420 * dt); SL.walkPose(TMP, k.t * 11); f.pup.set(TMP, 16); fall(f, dt, m); f.ghost(0.05); }
+          else winner(k, dt, m, K.hug, 10);
+          focus(m, (f.x + o.x) / 2, -90, 1.5, 4);
+          return false;
+        }
+        // ---- their colour comes out of them, every colour, in ribbons, into his hands ----
+        if (k.t < 2.7) {
+          m.gradeT.dark = 0.35 * span(k, 0.9, 1.6);
+          winner(k, dt, m, K.hug, 8);
+          o.pup.set(KNEEL, 8);
+          o.kv.sil = '#f6f6fa'; o.kv.silA = span(k, 1.0, 2.5);
+          if (Math.random() < dt * 40) { const q = bodyPts(o, 1)[0]; d.rib.push({ x: q.x, y: q.y, px: q.x, py: q.y, t: 0, ph: Math.random() * 6, col: CK.RAIN[(Math.random() * 7) | 0] }); }
+          d.orb = span(k, 1.1, 2.6);
+          if (at(k, 1.0)) Au().play('prismsweep', 0.7);
+          if (Math.random() < dt * 6) Au().play('shimmer', 0.3);
+          focus(m, (f.x + o.x) / 2, -80, 1.7, 3);
+          return false;
+        }
+        // ---- white all over: they flicker, then come apart into light ----
+        if (k.t < 3.1) {
+          o.kv.silA = 1; o.kv.alpha = Math.floor(k.t * 20) % 2 ? 1 : 0.6;
+          winner(k, dt, m, K.hug, 8);
+          return false;
+        }
+        if (at(k, 3.1)) {
+          o.kv.hide = true;
+          CK.prism(o.x, o.y - 50, 40, 420); CK.glint(o.x, o.y - 60, 70);
+          m.flash('255,255,255', 0.6); Au().play('shimmer', 1); Au().play('chime', 0.7);
+        }
+        winner(k, dt, m, k.t < 3.6 ? K.hug : K.up, 8);
+        if (at(k, 3.8)) say(f.x, -170, 'It\'s so pretty. Can I keep it?', '#ffffff', 22);
+        m.gradeT.dark = 0.35 * (1 - span(k, 4.4, 5.0));
+        focus(m, f.x, -110, 1.4, 3);
+        return k.t >= 5.0;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, CK = SL.ChromaKit, K = f.def.K, d = k.d, sd = k.sd, W = m.arena.width;
+        if (at(k, 0.01)) {
+          faceVictim(k); epicStart(k, m, 0.75);
+          d.cx = U.clamp(o.x, 380, W - 380); d.n = 0; d.beams = 0; d.white = 0; d.bow = 0; d.lift = 0;
+          m.addEnt(new Prop((ctx, p, mm) => {
+            const cx = d.cx, cy = -70 - d.lift;
+            // the rainbow, after
+            if (d.bow > 0.01) {
+              ctx.save(); ctx.globalAlpha = d.bow * 0.85; ctx.lineCap = 'butt';
+              for (let i = 0; i < 7; i++) { ctx.strokeStyle = CK.RAIN_HEX[i]; ctx.lineWidth = 15; ctx.beginPath(); ctx.arc(cx, 120, 560 - i * 14, Math.PI, Math.PI + Math.PI * Math.min(1, d.bow * 1.3)); ctx.stroke(); }
+              ctx.restore();
+            }
+            // seven stars round the foe, and the beams they fire
+            for (let i = 0; i < d.n; i++) {
+              const a = mm.t * 0.8 + i / 7 * TAU, sx = cx + Math.cos(a) * 190, sy = cy + Math.sin(a) * 150;
+              if (i < d.beams) {
+                ctx.save(); ctx.lineCap = 'round';
+                ctx.strokeStyle = d.white > 0 ? '#ffffff' : 'rgba(' + CK.RAIN[i] + ',0.85)'; ctx.lineWidth = 10 + d.white * 12;
+                ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(cx, cy); ctx.stroke();
+                ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(cx, cy); ctx.stroke();
+                ctx.restore();
+              }
+              CK.star5(ctx, sx, sy, 16 * (0.9 + 0.1 * Math.sin(mm.t * 9 + i)), mm.t * 2 + i, CK.RAIN_HEX[i], INK);
+            }
+          }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'front'));
+        }
+        // ---- he goes up; seven stars come out, one of every colour ----
+        if (k.t < 1.2) {
+          o.x = U.damp(o.x, d.cx, 6, dt);
+          victim(k, dt, m, KNEEL, 10);
+          f.x = U.damp(f.x, d.cx - sd * 300, 4, dt); f.y = U.damp(f.y, -150, 3, dt); f.vy = 0; f.onGround = false; f.facing = sd;
+          f.pup.set(K.float, 8); f.ghost(0.05);
+          const n = Math.min(7, Math.max(0, Math.floor((k.t - 0.3) / 0.11) + 1));
+          if (n > d.n) { d.n = n; Au().play('shimmer', 0.5); }
+          focus(m, d.cx - sd * 120, -170, 0.95, 3);
+          return false;
+        }
+        d.n = 7;
+        // ---- each star fires on them, in order ----
+        if (k.t < 2.5) {
+          const b = Math.min(7, Math.floor((k.t - 1.2) / 0.16) + 1);
+          if (b > d.beams) { d.beams = b; Au().play('laser', 0.5); m.cam.shake(3); }
+          d.lift = 90 * U.ease.inOut(span(k, 1.2, 2.4));
+          o.y = -d.lift; o.onGround = false; o.vy = 0; o.x = d.cx;
+          o.pup.set(K.spread, 6);
+          o.kv.sil = '#ffffff'; o.kv.silA = span(k, 1.4, 2.6);
+          f.y = -150; f.pup.set(K.point, 10); f.ghost(0.05);
+          focus(m, d.cx - sd * 80, -170, 1.0, 3);
+          return false;
+        }
+        // ---- all of them at once, and white ----
+        if (k.t < 3.0) {
+          d.white = span(k, 2.5, 2.7); o.kv.silA = 1;
+          if (at(k, 2.5)) Au().play('prismsweep', 1);
+          m.cam.shake(4);
+          f.pup.set(K.up, 10);
+          return false;
+        }
+        if (at(k, 3.0)) {
+          o.kv.hide = true; d.n = 0; d.beams = 0;
+          m.flash('255,255,255', 1); m.cam.shake(12);
+          Au().play('boom', 1); Au().play('chime', 1);
+          CK.prism(d.cx, -70 - d.lift, 60, 700);
+        }
+        // ---- a rainbow over everything; he comes down and sits under it ----
+        d.bow = span(k, 3.2, 4.6);
+        m.gradeT.dark = 0.75 - 0.45 * span(k, 3.0, 4.4);
+        if (k.t < 4.2) { f.y = U.damp(f.y, 0, 3, dt); f.pup.set(K.float, 6); if (f.y > -4) f.y = 0; }
+        else { f.y = 0; f.onGround = true; f.pup.set(K.sit, 6); }
+        if (at(k, 4.9)) say(f.x, -160, 'Again! Again!', '#ffffff', 26);
+        focus(m, d.cx - sd * 100, -240, 0.85, 2);
+        return k.t >= 6.6;
+      },
+    },
+  };
+
+  // =====================================================================
+  // BIRERT — select, wireframe, decimate, delete
+  // =====================================================================
+  KILLS.birert = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, BK = SL.BirertKit, K = f.def.K, d = k.d, sd = k.sd;
+        if (at(k, 0.01)) {
+          faceVictim(k); d.sel = 0; d.wire = 0; d.col = 1; d.label = '';
+          m.addEnt(new Prop((ctx) => {
+            const J = o.pup.J;
+            if (d.sel > 0.01) {
+              // a selection box with handles, and a little gizmo
+              const x0 = o.x - 58, x1 = o.x + 58, y0 = o.y - 150, y1 = o.y + 6;
+              ctx.save(); ctx.globalAlpha = d.sel; ctx.strokeStyle = BK.WIRE; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+              ctx.strokeRect(x0, y0, x1 - x0, y1 - y0); ctx.setLineDash([]);
+              ctx.fillStyle = BK.WIRE; for (const [hx, hy] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) ctx.fillRect(hx - 4, hy - 4, 8, 8);
+              if (d.label) { ctx.font = '700 14px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.strokeText(d.label, o.x, y0 - 12); ctx.fillText(d.label, o.x, y0 - 12); }
+              ctx.restore();
+            }
+            if (d.wire > 0.01) {
+              // their wireframe, collapsing to a point
+              const W2 = SL.snapJ(J), c = d.col, hx = J.hip.x, hy = J.hip.y - 20;
+              for (const n of ['hip', 'neck', 'sh', 'head', 'eF', 'hF', 'eB', 'hB', 'kF', 'fF', 'kB', 'fB', 'tip']) { W2[n].x = hx + (W2[n].x - hx) * c; W2[n].y = hy + (W2[n].y - hy) * c; }
+              W2.s = J.s * Math.max(0.05, c);
+              BK.wireJ(ctx, W2, d.wire, BK.WIRE);
+            }
+          }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'front'));
+        }
+        // ---- they go down; he walks over ----
+        if (k.t < 0.8) {
+          victim(k, dt, m, KNEEL, 10);
+          const tx = o.x - sd * 110;
+          if (Math.abs(f.x - tx) > 8 && k.t < 0.65) { f.x += Math.sign(tx - f.x) * Math.min(Math.abs(tx - f.x), 300 * dt); SL.walkPose(TMP, k.t * 8); f.pup.set(TMP, 16); fall(f, dt, m); }
+          else winner(k, dt, m, K.idle, 10);
+          focus(m, (f.x + o.x) / 2, -90, 1.45, 4);
+          return false;
+        }
+        // ---- select ----
+        if (k.t < 1.6) {
+          if (at(k, 0.85)) { Au().play('click', 1); d.label = 'SELECTED'; }
+          d.sel = Math.min(1, d.sel + dt * 8);
+          winner(k, dt, m, K.extrude, 12);
+          o.pup.set(KNEEL, 8);
+          o.kv.sil = BK.WIRE; o.kv.silA = 0.25 + 0.1 * Math.sin(k.t * 12);
+          focus(m, (f.x + o.x) / 2, -90, 1.6, 3);
+          return false;
+        }
+        // ---- switch them to wireframe ----
+        if (k.t < 2.6) {
+          if (at(k, 1.6)) { o.kv.hide = true; d.wire = 1; d.label = 'WIREFRAME'; Au().play('tick', 0.9); Au().play('whirr', 0.5); }
+          o.pup.set(KNEEL, 8);
+          winner(k, dt, m, K.key, 10);
+          focus(m, (f.x + o.x) / 2, -80, 1.7, 3);
+          return false;
+        }
+        // ---- decimate: fewer and fewer polygons, until there's nothing left ----
+        if (k.t < 3.5) {
+          if (at(k, 2.6)) { d.label = 'DECIMATE'; Au().play('whirr', 1); }
+          d.col = 1 - U.ease.in(span(k, 2.7, 3.45));
+          if (Math.random() < dt * 20) BK.polys(o.x + U.rand(-30, 30), o.y - U.rand(20, 110) * d.col, 1, 90);
+          winner(k, dt, m, K.twist, 10);
+          return false;
+        }
+        if (at(k, 3.5)) { d.wire = 0; d.sel = 0; BK.polys(o.x, o.y - 60, 14, 220); Au().play('click', 1); Au().play('pop', 0.6); }
+        winner(k, dt, m, K.idle, 8);
+        if (at(k, 3.8)) say(f.x, -165, 'Deleted.', '#e8e9ee', 24);
+        focus(m, f.x + sd * 40, -100, 1.35, 3);
+        return k.t >= 4.9;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, BK = SL.BirertKit, K = f.def.K, d = k.d, sd = k.sd, W = m.arena.width;
+        const S = 260;
+        if (at(k, 0.01)) {
+          faceVictim(k); epicStart(k, m, 0.1);
+          d.cx = U.clamp(o.x, 380, W - 380); d.vp = 0; d.ang = 0; d.cy = null; d.bar = -1;
+          m.addEnt(new Prop((ctx, p, mm) => {
+            if (d.vp > 0.01) { mm.cam.screen(ctx); BK.grid(ctx, d.ang, d.vp); mm.cam.world(ctx); }
+          }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'back'));
+          m.addEnt(new Prop((ctx) => {
+            if (d.prev > 0.01) BK.box3(ctx, d.cx, -S / 2, S, S, S * 0.5, d.prev, true);
+            if (d.cy !== null) BK.box3(ctx, d.cx, d.cy - S / 2, S, S, S * 0.5, 1);
+            if (d.bar >= 0) {
+              const x = d.cx, y = -420, k2 = Math.min(1, d.bar);
+              ctx.save(); ctx.fillStyle = 'rgba(20,20,24,0.85)'; ctx.fillRect(x - 140, y, 280, 30);
+              ctx.fillStyle = BK.WIRE; ctx.fillRect(x - 135, y + 5, 270 * k2, 20);
+              ctx.font = '700 15px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff';
+              ctx.fillText(k2 >= 1 ? 'RENDER COMPLETE' : 'RENDERING... ' + Math.round(k2 * 100) + '%', x, y + 20);
+              ctx.restore();
+            }
+          }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'front'));
+        }
+        // ---- into the viewport; the camera starts to orbit ----
+        d.ang += dt * (k.t < 2.4 ? 0.25 : k.t < 3.6 ? 0.9 : 0.2);
+        if (k.t < 1.0) {
+          d.vp = Math.min(1, k.t * 1.6);
+          o.x = U.damp(o.x, d.cx, 6, dt);
+          victim(k, dt, m, KNEEL, 10);
+          o.kv.sil = '#a6a9b1'; o.kv.silA = span(k, 0.2, 0.9) * 0.9;
+          f.x = U.damp(f.x, d.cx - sd * 300, 4, dt); f.facing = sd;
+          winner(k, dt, m, K.tpose, 8);
+          focus(m, d.cx - sd * 100, -150, 0.95, 3);
+          return false;
+        }
+        // ---- a wireframe of a very big cube, right over them ----
+        if (k.t < 1.7) {
+          if (at(k, 1.0)) { Au().play('click', 1); d.prev = 0.01; }
+          d.prev = Math.min(0.9, d.prev + dt * 4);
+          o.pup.set(KNEEL, 8);
+          winner(k, dt, m, K.summon, 10);
+          focus(m, d.cx - sd * 100, -200, 0.85, 3);
+          return false;
+        }
+        // ---- it drops ----
+        if (k.t < 2.3) {
+          if (at(k, 1.7)) { d.cy = -1100; Au().play('whoosh', 1); }
+          d.cy = U.lerp(-1100, 0, U.ease.in(span(k, 1.7, 2.2)));
+          o.pup.set(KNEEL, 8);
+          winner(k, dt, m, K.summon, 10);
+          if (at(k, 2.2)) {
+            d.cy = 0; d.prev = 0; o.kv.hide = true;
+            m.flash('255,255,255', 0.7); m.cam.shake(14);
+            Au().play('boom', 1); Au().play('heavy', 1); Au().play('thunk', 1);
+            FX.dust(d.cx - S / 2, 0, 14); FX.dust(d.cx + S / 2, 0, 14);
+          }
+          focus(m, d.cx - sd * 80, -200, 0.85, 3);
+          return false;
+        }
+        // ---- the camera swings all the way round it; then it renders ----
+        if (k.t < 4.0) {
+          winner(k, dt, m, K.idle, 8);
+          if (k.t > 2.9) { d.bar = span(k, 2.9, 3.9); if (Math.random() < dt * 10) Au().play('tick', 0.4); }
+          focus(m, d.cx - sd * 80, -220, 0.85, 2);
+          return false;
+        }
+        if (at(k, 4.0)) {
+          d.cy = null;
+          BK.polys(d.cx, -S / 2, 50, 600);
+          Au().play('shatter', 1); Au().play('click', 1);
+          m.flash('255,255,255', 0.5);
+        }
+        d.vp = Math.max(0, 1 - span(k, 4.6, 5.6));
+        if (k.t > 5.0) d.bar = -1;
+        winner(k, dt, m, K.tpose, 6);
+        if (at(k, 4.5)) say(f.x, -170, 'Saved.', '#e8e9ee', 26);
+        focus(m, (f.x + d.cx) / 2, -150, 1.0, 2);
+        return k.t >= 6.4;
+      },
+    },
+  };
+
   function puff(x, y) {
     for (let i = 0; i < 18; i++) FX.add({ type: 'smoke', x: x + U.rand(-30, 30), y: y + U.rand(-60, 60), vx: U.rand(-120, 120), vy: U.rand(-160, 20), drag: 2, life: U.rand(0.7, 1.2), size: 14, size1: 40, color: '236,232,224', add: false, alpha: 0.8, layer: 1 });
     for (let i = 0; i < 12; i++) FX.add({ type: 'star', x: x + U.rand(-50, 50), y: y + U.rand(-70, 70), size: U.rand(12, 22), life: U.rand(0.3, 0.5), color: '255,226,120', rot: Math.random() * 6, add: false });

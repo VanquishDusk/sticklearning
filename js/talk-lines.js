@@ -876,6 +876,48 @@
     },
   };
 
+  F.chroma = {
+    temper: 'hot',
+    hello: ['Keep up, okay?', '*Chroma runs a lap of the arena before anyone can stop him. Seven of him, in seven colours.*', 'Hi! Are you fast? Please be fast.'],
+    taunt: ['Too slow, {o}! Again!', 'Tag! You\'re it! ...You\'re still it!', '*He skips a circle round {o}, leaving a rainbow where he went.*', 'Is that all your colours, {o}? I\'ve got way more.'],
+    reply: ['Hey! That\'s not fair!', 'Take it BACK!', '*Chroma stamps his foot. A ring of colours bursts out of the floor.*'],
+    hurt: ['Ow! Ow, ow, ow!', '*Two of his colours fall out and bounce away. He scrambles after them.*', 'That one hurt. I\'m not crying. It\'s just light.'],
+    resolve: {
+      QF: ['Let\'s play! Properly, this time!', '*He bounces on his toes. A different colour every bounce.*'],
+      SF: ['Nobody\'s kept up with me yet. Nobody, ever.'],
+      GF: ['I took every colour in my whole town. I didn\'t mean to. I just wanted to be bright.', '*Chroma goes very still, for once, and very white.*'],
+    },
+    stakes: {
+      SF: ['One more and I\'m in the final! The FINAL!'],
+      GF: ['If I win, I can give them all back. Every colour. Red to violet.'],
+    },
+    win: {
+      QF: ['Again! Again!', 'You were fun, {o}! Can we play tomorrow?'],
+      SF: ['One more! One more!'],
+      GF: ['*Chroma runs three laps of the arena, laughing, and every colour there is runs after him.*', 'I\'m going home. I\'m going HOME.'],
+    },
+  };
+  F.birert = {
+    temper: 'cool',
+    hello: ['Model loaded.', '*Birert holds a perfect T-pose for one full second. Then he raises his guard.*', 'Hello. I have depth.'],
+    taunt: ['You are flat, {o}.', '*Birert turns side-on, and stays exactly as wide as he was.*', 'Low poly.', 'I can see the back of you, {o}. Nobody else can.'],
+    reply: ['Noted.', '*Birert tilts his head, exactly fifteen degrees.*', 'That does not render.'],
+    hurt: ['Mesh damaged.', '*One of his ball joints creaks back into place.*', 'Undo.'],
+    resolve: {
+      QF: ['Loading.', '*Birert rolls each shoulder once, in perfect circles.*'],
+      SF: ['NULL is watching. He made me. I would like to do it properly.'],
+      GF: ['NULL was afraid of being forgotten. I am very hard to forget. I am solid.', '*Birert steps half a pace back into the screen, and out again.*'],
+    },
+    stakes: {
+      SF: ['Win this, and I reach the final. NULL says that is very good.'],
+      GF: ['If I win, I will render NULL. Full quality. So nobody can say he isn\'t there.'],
+    },
+    win: {
+      QF: ['Saved.', 'Deleted. Sorry, {o}.'],
+      SF: ['Rendering the final.'],
+      GF: ['*Birert accepts the cheering in a T-pose. Nobody tells him he doesn\'t have to.*', 'Render complete.'],
+    },
+  };
 
   // =====================================================================================
   // EVERY MATCHUP: how they open, and what comes up mid-fight
@@ -3157,5 +3199,245 @@
   P('queenie', 'shutter',
     [['shutter', 'Hold still! Which one are you?'], ['queenie', 'If you can photograph it, darling, it isn\'t magic.']], null,
     [['shutter', '*FLASH.* Got all three cards! ...They\'re all blank.'], ['queenie', '*Queenie smiles from somewhere else entirely.*']], { shutter: 'rattled' });
+  // ---- Chroma ----
+  P('chroma', 'flaris',
+    [['chroma', 'You\'re red! Red\'s my FIRST colour!'], ['flaris', 'Ha! You\'re all of them! Let\'s light it up!']], null,
+    [['flaris', 'Slow down, kid! I can\'t even see you!'], ['chroma', 'That\'s the GAME!']], { flaris: 'focused' });
+  P('chroma', 'cryonyx',
+    [['chroma', 'You\'re so still. Is it a game? I\'m bad at still.'], ['cryonyx', '...']], null,
+    [['chroma', 'Ice is clear. Clear has no colours in it. That\'s so sad.'], ['cryonyx', '*He looks at his blade, then at the rainbow behind Chroma, for a long moment.*']], null);
+  P('chroma', 'volt',
+    [['volt', 'Race you!'], ['chroma', 'YES! Finally! Somebody FAST!']], { volt: 'focused', chroma: 'focused' },
+    [['volt', 'How are you that fast?! I\'m LIGHTNING!'], ['chroma', 'I\'m LIGHT. Light\'s faster!']], { volt: 'enraged' });
+  P('chroma', 'grudu',
+    [['grudu', 'You took the colour from a whole valley, little one.'], ['chroma', 'I didn\'t MEAN to!']], { chroma: 'rattled' },
+    [['chroma', 'Your rocks have colours inside. Little ones. I can see them.'], ['grudu', 'Then leave them there.']], null);
+  P('chroma', 'echo',
+    [['echo', '...You\'re humming. All seven of you. In different keys.'], ['chroma', 'Sorry! I can\'t help it!']], null,
+    [['chroma', 'Can you hear colours?'], ['echo', 'I can now. Please stop.']], { echo: 'rattled' });
+  P('chroma', 'sikle',
+    [['sikle', 'Don\'t blink.'], ['chroma', 'I never blink! You\'ll miss stuff!']], null,
+    [['sikle', 'You\'re too fast to read.'], ['chroma', 'Then don\'t read! PLAY!']], { sikle: 'focused' });
+  P('chroma', 'rucket',
+    [['rucket', 'Gerald, look! A rainbow kid!'], ['chroma', 'Is Gerald the rocket? Hi, Gerald!']], null,
+    [['rucket', 'You make fireworks look boring, man.'], ['chroma', 'Fireworks are AMAZING! Don\'t say that!']], null);
+  P('chroma', 'orbit',
+    [['orbit', 'You glow the way the stars did.'], ['chroma', 'Stars are white too! White\'s every colour!']], null,
+    [['chroma', 'Did the sky lose its colours too?'], ['orbit', 'Just one star. You can keep yours.']], null);
+  P('chroma', 'dimmi',
+    [['dimmi', 'Place your bets, kid. Pick a colour.'], ['chroma', 'All of them! I pick ALL of them!']], null,
+    [['dimmi', 'You can\'t bet on every colour.'], ['chroma', 'I just DID!']], { dimmi: 'rattled' });
+  P('chroma', 'juko',
+    [['juko', '...'], ['chroma', 'Five seconds? That\'s SO long! I can do loads in five seconds!']], null,
+    [['juko', '*Juko stops time. Chroma\'s rainbow hangs frozen in the air behind him.*'], ['chroma', '...Whoa. Do it again!']], null);
+  P('chroma', 'marrow',
+    [['marrow', 'Bones are white too, you know.'], ['chroma', 'Yours are a bit yellow.']], { marrow: 'rattled' },
+    [['marrow', 'Do stand still, child, I\'m trying to be dignified.'], ['chroma', 'I can\'t! Standing still is BORING!']], null);
+  P('chroma', 'shin',
+    [['shin', '*He bows.*'], ['chroma', '*Chroma bows back seven times, once in every colour.*']], null,
+    [['shin', 'Your flow has no shape.'], ['chroma', 'Is that good? That sounds good!']], { shin: 'focused' });
+  P('chroma', 'valkyan',
+    [['valkyan', 'Let\'s see what you\'re made of.'], ['chroma', 'Light! I\'m made of light!']], null,
+    [['valkyan', 'You fight like a sunbeam.'], ['chroma', 'Sunbeams don\'t get tired. Neither do I!']], null);
+  P('chroma', 'keni',
+    [['keni', 'Let\'s kick some sand!'], ['chroma', 'Sand is SO beige. Here, have some blue!']], null,
+    [['keni', 'Quit painting my sand!'], ['chroma', 'It looks better!']], { keni: 'enraged' });
+  P('chroma', 'solis',
+    [['solis', 'GOOD MORNING!'], ['chroma', 'GOOD MORNING! You\'re SO bright!']], { solis: 'focused', chroma: 'focused' },
+    [['solis', 'Nobody outshines the dawn, little light!'], ['chroma', 'I\'m not out-shining! I\'m out-RUNNING!']], null);
+  P('chroma', 'kari',
+    [['kari', '*She tips her hat.*'], ['chroma', 'Nice hat! Can it be purple?']], null,
+    [['kari', 'Hold still, kid.'], ['chroma', 'Everybody says that. Nobody MEANS it.']], null);
+  P('chroma', 'reva',
+    [['reva', 'Hi-hi-hi! You\'re FAST!'], ['chroma', 'YOU\'RE fast! This is the BEST day!']], { reva: 'focused', chroma: 'focused' },
+    [['reva', 'Race you to the wall!'], ['chroma', 'Already there!']], { reva: 'enraged' });
+  P('chroma', 'robyn',
+    [['robyn', 'Ladies and gentlemen, a SPECTACLE!'], ['chroma', 'Is it me? Am I the spectacle?']], null,
+    [['robyn', 'Hold still for the finale, darling!'], ['chroma', 'I\'M the finale!']], null);
+  P('chroma', 'ringo',
+    [['ringo', 'Watch the rings, not the hands!'], ['chroma', 'I\'m watching EVERYTHING!']], null,
+    [['ringo', 'Seven of you? I\'ve only got two rings.'], ['chroma', 'Juggle faster!']], null);
+  P('chroma', 'giz',
+    [['giz', 'Ooh, a rainbow! Rainbows look great in the seats.'], ['chroma', 'I don\'t like you.']], { chroma: 'rattled' },
+    [['giz', 'Come sit down, kiddo. Front row.'], ['chroma', 'NO! I don\'t want to sit down!']], { chroma: 'enraged' });
+  P('chroma', 'spindle',
+    [['spindle', '*A string creaks overhead.* Such a pretty little puppet.'], ['chroma', 'I\'m NOT a puppet!']], { chroma: 'rattled' },
+    [['spindle', 'Hold still, so I can tie you.'], ['chroma', 'You\'ll have to catch me first!']], null);
+  P('chroma', 'maren',
+    [['maren', 'Tide\'s coming in!'], ['chroma', 'Water makes rainbows! Did you know? Did you KNOW?']], null,
+    [['maren', 'You\'re quicker than the tide!'], ['chroma', 'And brighter!']], null);
+  P('chroma', 'null',
+    [['null', 'H-hello? You can see me?'], ['chroma', 'Course I can! You\'re all flickery! It\'s cool!']], { null: 'focused' },
+    [['null', 'You\'re too bright. My frames can\'t keep up.'], ['chroma', 'Then skip some! Like a flip book!']], null);
+  P('chroma', 'zephra',
+    [['zephra', 'Nice breeze in here!'], ['chroma', 'That\'s me! I made it! By running!']], null,
+    [['zephra', 'You could fly a kite off you.'], ['chroma', 'A RAINBOW kite!']], null);
+  P('chroma', 'sumi',
+    [['sumi', '*He looks at Chroma, and then at his ink, which is only black.*'], ['chroma', 'You can borrow some colours. Just to paint with.']], null,
+    [['chroma', 'Why\'s everything you make black and white?'], ['sumi', 'Because it\'s enough.']], { chroma: 'rattled' });
+  P('chroma', 'somni',
+    [['somni', '*Snore.*'], ['chroma', 'Wake UP! Play with me!']], null,
+    [['somni', '*In his sleep:* ...so many colours... the dream is too bright...'], ['chroma', 'Sorry! I\'ll be dimmer! ...No I won\'t!']], null);
+  P('chroma', 'hush',
+    [['hush', '*Hush mimes a box round Chroma.*'], ['chroma', 'That\'s not a real box! I\'m going right through it!']], null,
+    [['hush', '*He mimes a rainbow. It\'s a very good rainbow.*'], ['chroma', '...Okay that\'s a really good rainbow.']], { chroma: 'focused' });
+  P('chroma', 'duko',
+    [['duko', 'Hello.'], ['chroma', 'There\'s two of you? There\'s SEVEN of me!']], null,
+    [['duko', '*The Other is chasing Chroma\'s rainbow, a second behind.*'], ['chroma', 'You\'re never gonna catch it!']], { duko: 'enraged' });
+  P('chroma', 'bragg',
+    [['bragg', 'Did I tell you about the time I raced a rainbow?'], ['chroma', 'Did you win?']], null,
+    [['bragg', 'Of course I did! By a mile!'], ['chroma', 'Then why are you so SLOW?']], { bragg: 'enraged' });
+  P('chroma', 'tempo',
+    [['tempo', 'Good luck. I\'ve seen how this ends.'], ['chroma', 'How?! Tell me! Tell me!']], null,
+    [['tempo', 'You move too fast to play properly.'], ['chroma', 'I don\'t do PROPERLY!']], { tempo: 'rattled' });
+  P('chroma', 'superior',
+    [['superior', 'FEAR NOT, LITTLE CITIZEN!'], ['chroma', 'I\'m not scared! You\'re just loud.']], null,
+    [['superior', 'Stop running! Heroes are supposed to CATCH you!'], ['chroma', 'You\'re not a hero. Heroes are NICE.']], { superior: 'enraged' });
+  P('chroma', 'nyx',
+    [['nyx', 'Evening, bright thing.'], ['chroma', 'You\'re a shadow! Shadows need light! You NEED me!']], null,
+    [['nyx', 'Stand somewhere dark for me?'], ['chroma', 'There\'s no dark anywhere near me!']], { nyx: 'rattled' });
+  P('chroma', 'rumble',
+    [['rumble', 'DID I MISS IT?'], ['chroma', 'Yeah, I already did four laps!']], null,
+    [['rumble', 'WAIT FOR ME!'], ['chroma', 'Nope!']], { rumble: 'enraged' });
+  P('chroma', 'fern',
+    [['fern', 'Hello! Are you a rainbow? I\'ve never seen one up close!'], ['chroma', 'I\'m a BOY! But kind of yes!']], null,
+    [['fern', 'Rainbows come after rain! Does that mean it rained?'], ['chroma', 'It means I ran past!']], null);
+  P('chroma', 'vesper',
+    [['vesper', '...you\'re very loud. even when you\'re not talking.'], ['chroma', 'Sorry! Colours are LOUD!']], null,
+    [['vesper', '...i can hear you coming from both sides.'], ['chroma', 'Because I AM coming from both sides!']], null);
+  P('chroma', 'techmaster',
+    [['techmaster', '*Every screen in the arena goes to colour bars.*'], ['chroma', 'Ooh, those are MY colours!']], null,
+    [['techmaster', 'You\'d look wonderful on a test card.'], ['chroma', 'I\'m not a TV show!']], { chroma: 'enraged' });
+  P('chroma', 'shutter',
+    [['shutter', '*FLASH.* ...It\'s just a rainbow smear.'], ['chroma', 'Again! Take another one!']], { shutter: 'rattled' },
+    [['shutter', 'Hold STILL! For ONE photo!'], ['chroma', 'Okay! ...Nope! Sorry!']], { shutter: 'enraged' });
+  P('chroma', 'aster',
+    [['aster', 'You\'re very bright, for something so small.'], ['chroma', 'You\'re very far away, for something so close!']], null,
+    [['chroma', 'Do stars come in colours?'], ['aster', 'All of them do. You just have to get close.']], null);
+  P('chroma', 'queenie',
+    [['queenie', 'Keep your eye on the Lady.'], ['chroma', 'Which one? They\'re all red! And black! Make them COLOURS!']], null,
+    [['queenie', 'Pick a card, sweetheart.'], ['chroma', 'All of them!']], { queenie: 'rattled' });
+
+  // ---- Birert ----
+  P('birert', 'flaris',
+    [['flaris', 'Whoa, you\'re SHINY!'], ['birert', 'Specular highlight.']], null,
+    [['flaris', 'Do you even feel the heat?'], ['birert', 'My material has no heat value.']], { flaris: 'enraged' });
+  P('birert', 'cryonyx',
+    [['cryonyx', '...'], ['birert', '...']], null,
+    [['birert', 'Your ice is very well rendered.'], ['cryonyx', '*He nods, once.*']], { cryonyx: 'focused' });
+  P('birert', 'volt',
+    [['volt', 'Hi! Bye! Whoa, you\'ve got a BACK!'], ['birert', 'Everyone has a back. I can show you mine.']], null,
+    [['volt', 'How\'d you get BEHIND me?!'], ['birert', 'The Z axis.']], { volt: 'rattled' });
+  P('birert', 'grudu',
+    [['grudu', 'You are made of stone too.'], ['birert', 'I am made of polygons. Eleven thousand.']], null,
+    [['grudu', 'The mountain has depth. Like you.'], ['birert', 'Thank you. Yours is very large.']], null);
+  P('birert', 'echo',
+    [['echo', '...You don\'t make a sound when you move.'], ['birert', 'No audio attached.']], null,
+    [['echo', 'Everything has a sound.'], ['birert', '*Birert\'s ball joints click, very quietly, one after another.*']], null);
+  P('birert', 'sikle',
+    [['sikle', 'Don\'t blink.'], ['birert', 'I do not have eyelids.']], { sikle: 'rattled' },
+    [['sikle', 'Where did you go?'], ['birert', 'Behind the screen. Then behind you.']], null);
+  P('birert', 'rucket',
+    [['rucket', 'Gerald, it\'s a mannequin! From a shop!'], ['birert', 'I am from a tutorial.']], null,
+    [['rucket', 'Can Gerald blow you up, or are you, like, too solid?'], ['birert', 'Test it.']], null);
+  P('birert', 'orbit',
+    [['orbit', 'You\'ve got a shadow on the wrong side.'], ['birert', 'My light is top left. Always.']], null,
+    [['birert', 'You fell from the sky.'], ['orbit', 'And you fell out of a computer. We should start a club.']], null);
+  P('birert', 'dimmi',
+    [['dimmi', 'Place your bets.'], ['birert', 'I am a six-sided object as well.']], null,
+    [['dimmi', 'Roll you and see what comes up?'], ['birert', 'The answer is always grey.']], null);
+  P('birert', 'juko',
+    [['juko', '...'], ['birert', 'I also stop. It is called a keyframe.']], null,
+    [['juko', '*Juko stops the clock.*'], ['birert', 'Paused. I will tween when you are finished.']], { juko: 'rattled' });
+  P('birert', 'marrow',
+    [['marrow', 'Ball joints! How civilised.'], ['birert', 'You have the real kind.']], null,
+    [['marrow', 'Do mind my femur, old chap.'], ['birert', 'Your rig is very clean.']], null);
+  P('birert', 'shin',
+    [['shin', '*He bows.*'], ['birert', '*Birert bows. Exactly ninety degrees.*']], null,
+    [['shin', 'Your form is perfect. And empty.'], ['birert', 'Untextured.']], { shin: 'focused' });
+  P('birert', 'valkyan',
+    [['valkyan', 'Let\'s see what you\'re made of.'], ['birert', 'Grey. All the way through.']], null,
+    [['valkyan', 'Would you have my back?'], ['birert', 'I can see your back. It is in good order.']], null);
+  P('birert', 'keni',
+    [['keni', 'Let\'s kick some sand!'], ['birert', 'Particle system detected.']], null,
+    [['keni', 'Sand gets in everything!'], ['birert', 'Not in me. I have no gaps.']], { keni: 'enraged' });
+  P('birert', 'solis',
+    [['solis', 'GOOD MORNING!'], ['birert', 'Light source detected. Shadows updated.']], null,
+    [['solis', 'Why is your shine on the WRONG side?!'], ['birert', 'Top left. It is in my settings.']], { solis: 'enraged' });
+  P('birert', 'kari',
+    [['kari', '*She tips her hat.*'], ['birert', '*Birert tips a hat he does not have. It does not render.*']], null,
+    [['kari', 'Your chain\'s all knuckles.'], ['birert', 'Joints. They are very good joints.']], null);
+  P('birert', 'reva',
+    [['reva', 'Hi-hi-hi! Ooh, can I saw a bit off? Just to see inside?'], ['birert', 'There is nothing inside. Only normals.']], null,
+    [['reva', 'You\'re SO hard to cut!'], ['birert', 'Thank you.']], { reva: 'enraged' });
+  P('birert', 'robyn',
+    [['robyn', 'And here, the MECHANICAL MAN!'], ['birert', 'Digital.']], null,
+    [['robyn', 'Strike a pose for the crowd, darling!'], ['birert', '*He T-poses. The crowd cheers. Robyn is furious.*']], { robyn: 'enraged' });
+  P('birert', 'ringo',
+    [['ringo', 'Watch the rings, not the hands!'], ['birert', 'Torus. Thirty-two segments.']], null,
+    [['ringo', 'Do you even watch, or do you just... render?'], ['birert', 'Same thing.']], null);
+  P('birert', 'giz',
+    [['giz', 'Ooh, a dummy! You\'ll sit very nicely in the seats.'], ['birert', 'Request denied.']], null,
+    [['giz', 'Smile for the crowd!'], ['birert', 'I have no face. It is restful.']], { giz: 'rattled' });
+  P('birert', 'spindle',
+    [['spindle', 'What a lovely puppet. Already jointed.'], ['birert', 'I am rigged already. You cannot have me.']], null,
+    [['spindle', 'Where do the strings go?'], ['birert', 'Into a menu NULL hid.']], { spindle: 'enraged' });
+  P('birert', 'maren',
+    [['maren', 'Tide\'s coming in!'], ['birert', 'Water is very hard to simulate. Please be careful.']], null,
+    [['maren', 'Can you swim?'], ['birert', 'I sink. I have mass.']], null);
+  P('birert', 'null',
+    [['null', 'Y-you\'re here! You actually loaded!'], ['birert', 'Hello, NULL. You did a good job.']], { null: 'focused' },
+    [['null', 'Sorry about your name. My hand slipped.'], ['birert', 'I like it. It is the first thing you typed.']], null);
+  P('birert', 'zephra',
+    [['zephra', 'Nice breeze in here!'], ['birert', 'Wind force applied. No effect. I am heavy.']], null,
+    [['zephra', 'Come on, at least WOBBLE!'], ['birert', 'I am not a cloth.']], { zephra: 'enraged' });
+  P('birert', 'sumi',
+    [['sumi', '*He studies Birert, brush raised, for a long time.*'], ['birert', 'I am hard to draw. Sorry.']], null,
+    [['sumi', 'You have so many sides.'], ['birert', 'Six hundred, on the head alone.']], null);
+  P('birert', 'somni',
+    [['somni', '*Snore.*'], ['birert', 'Idle animation detected.']], null,
+    [['somni', '*In his sleep:* ...a grey man... in a grey room... dreaming in grey...'], ['birert', 'That is my viewport.']], null);
+  P('birert', 'hush',
+    [['hush', '*Hush mimes a wall.*'], ['birert', '*Birert walks round it. In depth.*']], { hush: 'rattled' },
+    [['hush', '*Hush mimes a cube.*'], ['birert', 'That is my cube. I have the file.']], null);
+  P('birert', 'duko',
+    [['duko', 'Hello.'], ['birert', 'Instance and original. I understand.']], null,
+    [['duko', '*The Other stands perfectly mirrored behind Duko.*'], ['birert', 'Flip normals.']], null);
+  P('birert', 'bragg',
+    [['bragg', 'Did I tell you about the time I invented 3D?'], ['birert', 'No.']], null,
+    [['bragg', 'I\'m the biggest thing here!'], ['birert', 'Scale is a setting.']], { bragg: 'enraged' });
+  P('birert', 'tempo',
+    [['tempo', 'I\'ve seen how this ends.'], ['birert', 'From which angle?']], { tempo: 'rattled' },
+    [['tempo', 'You don\'t appear in any of my lines.'], ['birert', 'Your board is flat.']], null);
+  P('birert', 'superior',
+    [['superior', 'FEAR NOT, citizen! ...What ARE you?'], ['birert', 'Default.']], null,
+    [['superior', 'Even my X-ray vision can\'t see inside you!'], ['birert', 'There is no inside. That is the trick.']], { superior: 'enraged' });
+  P('birert', 'nyx',
+    [['nyx', 'Evening. Nice shadows.'], ['birert', 'Ambient occlusion.']], null,
+    [['nyx', 'I can\'t get into your shadow. It\'s... baked.'], ['birert', 'Yes.']], { nyx: 'rattled' });
+  P('birert', 'rumble',
+    [['rumble', 'DID I MISS IT?'], ['birert', 'You are still loading.']], null,
+    [['rumble', 'HOW DID YOU GET THERE FIRST?!'], ['birert', 'I set a keyframe.']], { rumble: 'enraged' });
+  P('birert', 'fern',
+    [['fern', 'Hello! Are you a statue? You\'re very still.'], ['birert', 'I am resting in my bind pose.']], null,
+    [['fern', 'Can things grow on you?'], ['birert', 'Not until I get a texture.']], null);
+  P('birert', 'vesper',
+    [['vesper', '...you echo funny. like you\'re much bigger inside.'], ['birert', 'Bounding box.']], null,
+    [['vesper', '...you\'re there and also further back.'], ['birert', 'Depth. You are the first to hear it.']], null);
+  P('birert', 'techmaster',
+    [['techmaster', 'A 3D model. On my channel. How very 1995.'], ['birert', 'I am new. NULL made me last week.']], null,
+    [['techmaster', '*The screens flicker purple, trying to hijack him. They show only a grey grid.*'], ['birert', 'Wrong file format.']], { techmaster: 'rattled' });
+  P('birert', 'shutter',
+    [['shutter', '*FLASH.* ...You came out perfectly. That\'s never happened.'], ['birert', 'I am always lit correctly.']], null,
+    [['shutter', 'Turn a bit? I want your good side.'], ['birert', 'All of my sides are the same.']], null);
+  P('birert', 'aster',
+    [['aster', 'You\'re the first thing I\'ve met with a back to it.'], ['birert', 'You are the first with a sky behind it.']], null,
+    [['aster', 'Your stars are all on the inside.'], ['birert', 'Vertices. Eleven thousand.']], null);
+  P('birert', 'queenie',
+    [['queenie', 'Keep your eye on the Lady.'], ['birert', 'I can see the back of every card.']], { queenie: 'rattled' },
+    [['queenie', 'That is DEEPLY unsporting, darling.'], ['birert', 'Depth. Yes.']], { queenie: 'enraged' });
+  P('birert', 'chroma',
+    [['chroma', 'You\'re GREY! Do you want some colours? I\'ve got LOADS!'], ['birert', 'No, thank you. I like being grey.']], null,
+    [['chroma', 'How are you behind me?! Nobody\'s faster than me!'], ['birert', 'Not faster. Deeper.']], { chroma: 'enraged' });
   SL.TalkData = { fighters: F, pairs };
 })();

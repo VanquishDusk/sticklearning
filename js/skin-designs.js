@@ -1597,4 +1597,45 @@
       },
     }),
   });
+  // CHROMA — BLACKLIGHT: a black body under a blacklight, so every colour he spills glows twice as bright. Eyes go white
+  D.chroma = (def) => skin({
+    skinName: 'BLACKLIGHT',
+    style: Object.assign({}, def.style, { color: '#1f1d27', colorBack: '#15141b', glowRGB: '200,140,255', rimW: 1.8 }),
+    colors: { main: '#2a2733', light: '#f0e6ff', dark: '#0d0c12' },
+    decor: tinted(def.decor, null, {
+      back: { under(ctx, pup, J, alpha) {
+        const cx = (J.neck.x + J.hip.x) / 2, cy = (J.neck.y + J.hip.y) / 2, s = J.s;
+        ctx.save(); ctx.globalAlpha = alpha * 0.5;
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 70 * s); g.addColorStop(0, 'rgba(170,90,255,0.35)'); g.addColorStop(1, 'rgba(170,90,255,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 70 * s, 0, TAU); ctx.fill(); ctx.restore();
+      }, over() {} },
+      front(ctx, pup, J) {
+        // his eyes glow white in the dark
+        for (const k of [0, 1]) {
+          const ex = J.head.x + J.fw.x * (2.2 + k * 4.6) * J.s + J.up.x * 1.2 * J.s, ey = J.head.y + J.fw.y * (2.2 + k * 4.6) * J.s + J.up.y * 1.2 * J.s;
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(ex, ey, 1.5 * J.s, 2.5 * J.s, Math.atan2(J.up.y, J.up.x) + Math.PI / 2, 0, TAU); ctx.fill();
+        }
+      },
+    }),
+  });
+
+  // BIRERT — ART MANNEQUIN: the wooden kind from an art shop, honey-coloured, with the grain running down every limb
+  D.birert = (def) => skin({
+    skinName: 'ART MANNEQUIN', fx: ['90,55,25', '196,138,74', '246,218,174'], fxFilter: 'sepia(0.85) saturate(1.5) hue-rotate(-8deg)',
+    style: Object.assign({}, def.style, { color: '#b9864f', colorBack: '#8e6437', glowRGB: '196,138,74' }),
+    colors: { main: '#c48a4a', light: '#f6dab0', dark: '#4a2f16' },
+    decor: tinted(def.decor, 'sepia(0.9) saturate(1.7) hue-rotate(-10deg) brightness(0.98)', {
+      front(ctx, pup, J) {
+        if (pup.flash > 0) return;
+        ctx.strokeStyle = 'rgba(110,64,26,0.45)'; ctx.lineCap = 'round';
+        for (const [a, b] of [[J.sh, J.eF], [J.eF, J.hF], [J.hip, J.kF], [J.kF, J.fF]]) {
+          along(ctx, a, b, J, (l, s) => {
+            ctx.lineWidth = 0.8 * s;
+            ctx.beginPath(); ctx.moveTo(l * 0.18, -1.6 * s); ctx.quadraticCurveTo(l * 0.5, -0.4 * s, l * 0.82, -1.8 * s); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(l * 0.25, 1.4 * s); ctx.quadraticCurveTo(l * 0.55, 2.2 * s, l * 0.78, 1.2 * s); ctx.stroke();
+          });
+        }
+      },
+    }),
+  });
 })();

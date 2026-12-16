@@ -1208,6 +1208,7 @@
       FX.draw(ctx, 1);
       UI.portrait(ctx, d, 100, 236, 48, t, false);
       if (SL.Skins.has(d.id)) SL.Skins.mark(ctx, 140, 200, 15);
+      if (SL.Skins.hard(d.id)) SL.Skins.hardMark(ctx, 140, 236, 13);
       UI.title(ctx, d.name, 168, 240, 56, { align: 'left', color: d.colors.main });
       ctx.font = '700 18px ' + UI.FONT2;
       ctx.textAlign = 'left';
@@ -1348,6 +1349,7 @@
           ctx.fillRect(r.x + 10, r.y + lift + 6, r.w - 20, 4);
           UI.portrait(ctx, SL.Skins.forPlay(f), r.x + r.w / 2, r.y + lift + 40, 25, t, false);
           if (SL.Skins.has(f.id)) SL.Skins.mark(ctx, r.x + r.w - 14, r.y + lift + 18, 10);
+          if (SL.Skins.hard(f.id)) SL.Skins.hardMark(ctx, r.x + 14, r.y + lift + 18, 9);
           ctx.font = 'italic ' + (f.name.length > 7 ? 14 : 17) + 'px ' + UI.FONT;
           ctx.textAlign = 'center';
           ctx.fillStyle = on ? '#fff' : INK;
@@ -1380,6 +1382,7 @@
         ctx.font = '700 15px ' + UI.FONT2; ctx.fillStyle = has ? INK : '#9a958c';
         ctx.fillText(has ? (on ? '[K] SKIN: ' + SL.Skins.nameOf(d) : '[K] SKIN: CLASSIC') : 'WIN ON NORMAL+ FOR A SKIN', px, sr.y + 23);
         if (has) SL.Skins.mark(ctx, px + 150, 216, 16);
+        if (SL.Skins.hard(d.id)) SL.Skins.hardMark(ctx, px + 186, 216, 15);
       } else {
         this.skinRect = null;
         UI.title(ctx, '? ? ?', px, 330, 90);
@@ -1485,7 +1488,12 @@
       ctx.fillText(P.level === 'easy' ? 'Easy CPUs don\'t count: no unlocks, endings or skins. Try Normal or Hard.'
         : this.won ? (P.firstWin ? 'CHAMPION SKIN unlocked for ' + base.name + ', and their mark of completion!' : base.name + ' already has the champion skin and the mark. Nice repeat.')
           : 'Fighters you unlocked along the way are yours to keep.', 380, 352);
-      if (this.won && P.level !== 'easy') SL.Skins.mark(ctx, 380, 410, 26 * U.ease.outBack(U.clamp((t - 0.5) / 0.4, 0, 1)) + 0.01);
+      const pop = U.ease.outBack(U.clamp((t - 0.5) / 0.4, 0, 1));
+      if (this.won && P.level === 'hard') {
+        ctx.fillStyle = '#d8342c'; ctx.font = '800 17px ' + UI.FONT2;
+        ctx.fillText(P.firstHard ? 'HARD CLEAR! ' + base.name + ' gets the red star and a gold frame.' : base.name + ' already has the hard-clear star.', 380, 376);
+        SL.Skins.mark(ctx, 350, 418, 26 * pop + 0.01); SL.Skins.hardMark(ctx, 412, 418, 24 * U.ease.outBack(U.clamp((t - 0.8) / 0.4, 0, 1)) + 0.01);
+      } else if (this.won && P.level !== 'easy') SL.Skins.mark(ctx, 380, 410, 26 * pop + 0.01);
       if (t > 1) {
         ctx.globalAlpha = 0.6 + 0.4 * Math.sin(t * 4);
         UI.title(ctx, SL.Input.touchMode ? 'TAP TO CONTINUE' : 'PRESS ENTER', 380, 470, 40);
@@ -1586,6 +1594,7 @@
         const got = SL.Unlocks.finish(T);
         const base = T.play.you.base || T.play.you;
         T.play.firstWin = won && counts ? SL.Skins.award(base.id) : false;
+        T.play.firstHard = won && T.play.level === 'hard' ? SL.Skins.awardHard(base.id) : false;
         const next = () => Flow.reveal(got, () => go(new Title()));
         const ending = won && counts && base.ending;
         go(new PlayResult(T, ending ? () => go(new Ending(base.ending, next)) : next));

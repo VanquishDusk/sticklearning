@@ -1165,6 +1165,13 @@
       UI.slant(ctx, bx, by, bw, bh, 10, null, INK, 3);
       // portrait
       UI.portrait(ctx, f.def, L ? 62 : 1218, 58, 44, t, !L);
+      // hard-clear reward: a gold frame round the portrait, and the red star
+      const hid = (f.def.base || f.def).id;
+      if (SL.Skins && SL.Skins.hard(hid)) {
+        const px = L ? 62 : 1218;
+        ctx.save(); ctx.strokeStyle = SL.Skins.GOLD; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(px, 58, 47, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        SL.Skins.hardMark(ctx, px + (L ? 34 : -34), 92, 11);
+      }
       // name
       Art.text(ctx, f.def.name, L ? bx + 4 : bx + bw - 4, by + bh + 32, { size: 30, align: L ? 'left' : 'right', italic: true, color: INK, stroke: '#fff', sw: 5 });
       ctx.font = 'italic 30px ' + UI.FONT;

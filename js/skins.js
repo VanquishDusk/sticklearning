@@ -66,6 +66,16 @@
       this.save(D);
       return first;
     },
+    /** won a play-mode tournament as this stickman on HARD: the hard-clear star */
+    hard(id) { return !!(this.data().hard || {})[id]; },
+    awardHard(id) {
+      const D = this.data(); D.hard = D.hard || {};
+      const first = !D.hard[id];
+      D.hard[id] = (D.hard[id] || 0) + 1;
+      this.save(D);
+      return first;
+    },
+    hardCount() { return Object.keys(this.data().hard || {}).length; },
     on(id) { const D = this.data(); return !!D.won[id] && !!D.on[id]; },
     toggle(id) { const D = this.data(); if (!D.won[id]) return false; D.on[id] = !D.on[id]; this.save(D); return D.on[id]; },
     /** the champion version of a fighter: same moves, a new look. A hand-made design (skin-designs.js) if
@@ -160,6 +170,19 @@
       ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.8, r * 0.22); ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(x - r * 0.38, y + r * 0.02); ctx.lineTo(x - r * 0.08, y + r * 0.32); ctx.lineTo(x + r * 0.42, y - r * 0.3); ctx.stroke();
+      ctx.restore();
+    },
+    /** the hard-clear star: a red five-pointed star with a gold rim */
+    hardMark(ctx, x, y, r) {
+      ctx.save();
+      ctx.lineJoin = 'round';
+      ctx.fillStyle = '#d8342c'; ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.5, r * 0.18);
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 - Math.PI / 2, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = GOLD; ctx.lineWidth = Math.max(1, r * 0.12); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = '900 ' + Math.round(r * 0.75) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('H', x, y + r * 0.08);
       ctx.restore();
     },
   });

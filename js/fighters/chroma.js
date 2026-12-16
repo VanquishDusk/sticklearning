@@ -351,6 +351,25 @@
     wheel: (ctx, s) => { for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; ctx.save(); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(0.42 * s, 0); ctx.lineTo(0.26 * s, 0.06 * s); ctx.lineTo(0.18 * s, 0); ctx.lineTo(0.26 * s, -0.06 * s); ctx.closePath(); ctx.fill(); ctx.restore(); } },
   };
 
+  // the HUD hands icons his own ink, which is white on a white card, so paint them in his spectrum instead (a cooling-down grey stays grey)
+  for (const k in ICON) {
+    const draw = ICON[k];
+    ICON[k] = (ctx, s) => {
+      const ink = String(ctx.fillStyle).toLowerCase();
+      if (ink !== '#a9a39a') {
+        const g = ctx.createLinearGradient(-0.45 * s, -0.45 * s, 0.45 * s, 0.45 * s);
+        RAIN_HEX.forEach((c, i) => g.addColorStop(i / 6, c));
+        ctx.fillStyle = ctx.strokeStyle = g;
+        ctx.save();
+        ctx.shadowColor = '#1c1b1f'; ctx.shadowOffsetX = ctx.shadowOffsetY = 0.045 * s;
+        draw(ctx, s);
+        ctx.restore();
+        return;
+      }
+      draw(ctx, s);
+    };
+  }
+
   const abilities = [
     {
       id: 'edge', name: 'Prism Edge', cd: 2.6,

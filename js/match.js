@@ -629,8 +629,8 @@
       if (this.phase === 'result') { this.updateResult(dt); return; }
       this.updateUnlocks(dt);
       if (this.paused) { this.pausedT += Math.min(dt, 0.25); this.updatePause(dt); return; }
-      // fight speed: 1x / 2x / 4x (T, or the button beside pause). The scene runs the extra steps
-      if ((this.phase === 'fight' || this.phase === 'ult') && (I.keyPressed('KeyT') || (I.mouse.clicked && Math.abs(I.mouse.x - 690) < 26 && Math.abs(I.mouse.y - 134) < 18))) {
+      // fight speed: 1x / 2x / 4x (the button beside pause; no hotkey). The scene runs the extra steps
+      if ((this.phase === 'fight' || this.phase === 'ult') && I.mouse.clicked && Math.abs(I.mouse.x - 690) < 26 && Math.abs(I.mouse.y - 134) < 18) {
         I.mouse.clicked = false;
         SL.Game.speed = (SL.Game.speed || 1) >= 4 ? 1 : (SL.Game.speed || 1) * 2;
         Au().play('ui');

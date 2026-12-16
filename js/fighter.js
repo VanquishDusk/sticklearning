@@ -133,6 +133,10 @@
 
     // ---------------- per-frame ----------------
     update(dt) {
+      const K = SL.Skins.fxOn(this);
+      try { this.update0(dt); } finally { SL.Skins.fxOff(K); }
+    }
+    update0(dt) {
       this.pst = this.st;
       this.st += dt;
       for (let i = 0; i < this.cds.length; i++) if (this.cds[i] > 0) this.cds[i] = Math.max(0, this.cds[i] - dt);
@@ -450,6 +454,10 @@
 
     // ---------------- getting hit ----------------
     takeHit(h, src, px, py) {
+      const K = SL.Skins.fxOn(src);
+      try { return this.takeHit0(h, src, px, py); } finally { SL.Skins.fxOff(K); }
+    }
+    takeHit0(h, src, px, py) {
       const m = this.m;
       if (this.state === 'ko' || this.hp <= 0) return null;
       if (m.phase !== 'fight' && !h.force) return null;
@@ -917,7 +925,10 @@
       if (this.state === 'ultVictim' && this.stoned) drawStoneBlock(ctx, this);
       if (this.state === 'block' || this.state === 'blockstun') drawBarrier(ctx, this);
       if (this.res > 0 || this.cuts > 0 || this.daze > 0 || this.sealed > 0 || this.blind > 0) drawStatus(ctx, this);
-      if (this.def.overlay) this.def.overlay(ctx, this);
+      if (this.def.overlay) {
+        const flt = SL.Skins.filterOf(this);
+        if (flt) { ctx.save(); ctx.filter = flt; this.def.overlay(ctx, this); ctx.restore(); } else this.def.overlay(ctx, this);
+      }
       ctx.restore();
     }
   }

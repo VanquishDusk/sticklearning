@@ -36,6 +36,7 @@
   }
   const FIRE = ramp([[255, 236, 120], [255, 196, 46], [255, 138, 29], [234, 74, 28], [150, 52, 40], [90, 80, 80]], 12);
   const FROST = ramp([[214, 240, 255], [160, 214, 250], [104, 182, 240], [70, 150, 225]], 10);
+  SL.FX_RAMPS = { FIRE, FROST };
   function smokeSpr() { return glow('120,120,120', false); }
   SL.smokeSprite = smokeSpr;
   function disc(ctx, x, y, r) {
@@ -77,19 +78,30 @@
         rot: o.rot || 0, vr: o.vr || 0, layer: o.layer === undefined ? 1 : o.layer,
         floor: o.floor, fill: o.fill, seed: Math.random() * 100, len: o.len || 1,
       };
+      // a champion skin's colours: whatever the skinned fighter spawns is recoloured to match
+      const T = this.tint;
+      if (T) {
+        p.color = T.c(p.color);
+        if (p.fill) p.fill = T.c(p.fill);
+        if (p.type === 'fire') p.ramp = T.fire;
+        else if (p.type === 'frost') p.ramp = T.frost;
+      }
       this.P.push(p);
       return p;
     },
 
     ring(x, y, o) {
-      this.rings.push({ x, y, r0: o.r0 || 10, r1: o.r1 || 120, t: 0, life: o.life || 0.4, color: o.color || '255,255,255', w: o.w || 6, flat: o.flat || 1, add: o.add !== false });
+      const T = this.tint;
+      this.rings.push({ x, y, r0: o.r0 || 10, r1: o.r1 || 120, t: 0, life: o.life || 0.4, color: T ? T.c(o.color || '255,255,255') : o.color || '255,255,255', w: o.w || 6, flat: o.flat || 1, add: o.add !== false });
     },
     light(x, y, r, color, life, i) {
+      if (this.tint) color = this.tint.c(color);
       this.lights.push({ x, y, r, color, t: 0, life: life || 0.3, i: i === undefined ? 0.8 : i });
     },
     slash(x, y, o) {
+      const T = this.tint;
       this.slashes.push({
-        x, y, r: o.r || 60, a0: o.a0, a1: o.a1, dir: o.dir || 1, color: o.color || '200,240,255',
+        x, y, r: o.r || 60, a0: o.a0, a1: o.a1, dir: o.dir || 1, color: T ? T.c(o.color || '200,240,255') : o.color || '200,240,255',
         w: o.w || 18, t: 0, life: o.life || 0.28, tilt: o.tilt || 0, flat: o.flat || 1, core: o.core || '255,255,255',
       });
     },
@@ -97,7 +109,7 @@
     arc(x0, y0, x1, y1, o) {
       o = o || {};
       if (this.arcs.length > 60) this.arcs.shift();
-      this.arcs.push({ x0, y0, x1, y1, t: 0, life: o.life || 0.14, w: o.w || 4, color: o.color || '255,214,40', jag: o.jag === undefined ? 0.22 : o.jag, branch: o.branch || 0, rt: 0, pts: null });
+      this.arcs.push({ x0, y0, x1, y1, t: 0, life: o.life || 0.14, w: o.w || 4, color: this.tint ? this.tint.c(o.color || '255,214,40') : o.color || '255,214,40', jag: o.jag === undefined ? 0.22 : o.jag, branch: o.branch || 0, rt: 0, pts: null });
     },
     decal(x, y, w, type, life) {
       if (this.decals.length > 40) this.decals.shift();
@@ -166,13 +178,13 @@
         switch (p.type) {
           case 'fire': {
             ctx.globalAlpha = p.alpha * (k > 0.8 ? (1 - k) / 0.2 : 1);
-            ctx.fillStyle = FIRE[Math.min(FIRE.length - 1, (k * FIRE.length) | 0)];
+            { const R = p.ramp || FIRE; ctx.fillStyle = R[Math.min(R.length - 1, (k * R.length) | 0)]; }
             disc(ctx, p.x, p.y, s * 0.62);
             break;
           }
           case 'frost': {
             ctx.globalAlpha = p.alpha * (1 - k) * 0.85;
-            ctx.fillStyle = FROST[Math.min(FROST.length - 1, (k * FROST.length) | 0)];
+            { const R = p.ramp || FROST; ctx.fillStyle = R[Math.min(R.length - 1, (k * R.length) | 0)]; }
             disc(ctx, p.x, p.y, s * 0.5);
             break;
           }

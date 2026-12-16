@@ -80,6 +80,11 @@
           style: Object.assign({}, def.style, o.style), colors: Object.assign({}, def.colors, o.colors),
           decor: o.decor || def.decor, skin: 'champ', base: def,
         });
+        if (o.fx) {
+          d.fxPal = o.fx;
+          d.elementRGB = o.fx[1]; d.trailRGB = o.fx[1]; d.ghostColor = 'rgb(' + o.fx[1] + ')';
+          d.style.glowRGB = o.fx[1];
+        }
       } else {
         const st = Object.assign({}, def.style, { color: shift(def.style.color), colorBack: shift(def.style.colorBack), glowRGB: shift(def.style.glowRGB) });
         if (def.style.rim) st.rim = shift(def.style.rim);
@@ -92,6 +97,54 @@
       }
       cache.set(def.id, d);
       return d;
+    },
+    /** a skin's effect colours: design.fx = [dark, mid, light] ('r,g,b'). c() recolours any colour string to match:
+        greys, black and white stay, everything else takes the skin's colour at the same lightness */
+    tintOf(def) {
+      if (!def || def.skin !== 'champ' || !def.fxPal) return null;
+      if (def._tint) return def._tint;
+      const pal = def.fxPal.map((c) => c.split(',').map(Number));
+      const memo = new Map();
+      const c = (col) => {
+        if (typeof col !== 'string') return col;
+        const hit = memo.get(col); if (hit !== undefined) return hit;
+        const p = parse(col);
+        let out = col;
+        if (p) {
+          const [, sat, l] = rgb2hsl(p.v[0], p.v[1], p.v[2]);
+          if (sat >= 0.18 && l > 0.06 && l < 0.97) {
+            const k = l < 0.5 ? l / 0.5 : (l - 0.5) / 0.5, a = l < 0.5 ? pal[0] : pal[1], b = l < 0.5 ? pal[1] : pal[2];
+            const v = [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * k));
+            out = p.kind === 'hex' ? '#' + v.map((x) => x.toString(16).padStart(2, '0')).join('') : p.kind === 'rgb' ? 'rgb(' + v.join(',') + ')' : v.join(',');
+          }
+        }
+        memo.set(col, out);
+        return out;
+      };
+      const R = SL.FX_RAMPS || { FIRE: [], FROST: [] };
+      // and a filter for whatever they draw by hand (projectiles, overlays): turn their own colour into the skin's
+      const b = parse(def.base.elementRGB), m = pal[1];
+      let filter = null;
+      if (b) {
+        const hb = rgb2hsl(b.v[0], b.v[1], b.v[2]), hm = rgb2hsl(m[0], m[1], m[2]);
+        if (hb[1] > 0.15) filter = 'hue-rotate(' + Math.round(hm[0] - hb[0]) + 'deg) saturate(' + Math.max(0.3, Math.min(2, hm[1] / hb[1])).toFixed(2) + ')';
+      }
+      if (def.fxFilter !== undefined) filter = def.fxFilter;   // a design can set its own (null: leave drawn things alone)
+      def._tint = { c, fire: R.FIRE.map(c), frost: R.FROST.map(c), filter };
+      return def._tint;
+    },
+    /** while a skinned fighter (or something they own) runs, the effects it spawns take the skin's colours */
+    fxOn(who) {
+      const FX = SL.FX, prev = FX.tint;
+      const f = who && (who.def ? who : who.owner || who.f);
+      FX.tint = f && f.def ? this.tintOf(f.def) : null;
+      return prev;
+    },
+    fxOff(prev) { SL.FX.tint = prev || null; },
+    filterOf(who) {
+      const f = who && (who.def ? who : who.owner || who.f);
+      const T = f && f.def && this.tintOf(f.def);
+      return T ? T.filter : null;
     },
     /** the skin's name, for the select screen */
     nameOf(def) { const ds = this.designs && this.designs[def.id]; return ds ? ds(def).skinName : 'CHAMPION'; },

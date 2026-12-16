@@ -393,7 +393,9 @@
         return;
       }
       c.t += dt;
+      const K = SL.Skins.fxOn(f);
       const done = c.def.update(c, dt, this);
+      SL.Skins.fxOff(K);
       if (f.state === 'ult') f.visual(dt);
       else f.update(dt);
       if (c.released) o.update(dt);
@@ -866,7 +868,7 @@
       for (let i = this.ents.length - 1; i >= 0; i--) {
         const e = this.ents[i];
         if (this.timeStop && !e.dead) { const own = e.owner || e.f; if (own && own !== this.timeStop.f) continue; }
-        if (!e.dead) e.update(dt, this);
+        if (!e.dead) { const K = SL.Skins.fxOn(e.owner || e.f); e.update(dt, this); SL.Skins.fxOff(K); }
         if (e.dead) this.ents.splice(i, 1);
       }
     }
@@ -1012,7 +1014,8 @@
     drawEnts(ctx, layer) {
       for (const e of this.ents) {
         if ((e.layer || 'front') !== layer || e.dead) continue;
-        e.draw(ctx, this);
+        const flt = SL.Skins.filterOf(e.owner || e.f);
+        if (flt) { ctx.save(); ctx.filter = flt; e.draw(ctx, this); ctx.restore(); } else e.draw(ctx, this);
       }
     }
     /** flat ink ellipse under each fighter on whatever surface is below them */

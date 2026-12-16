@@ -61,6 +61,7 @@
   }
   D.flaris = (def) => ({
     skinName: 'MOLTEN',
+      fx: ['70,18,12', '232,60,18', '255,184,70'],
     style: { color: '#3b2c26', colorBack: '#2a1f1b', glowRGB: '255,120,30', width: 6.2, rim: '#ff6a1a', rimW: 1.5 },
     colors: { main: '#f26a1b', light: '#ffd9a8', dark: '#3b2c26' },
     decor: {
@@ -113,6 +114,7 @@
   const ICE = '#a9dcf7', ICE_D = '#5aa6d8', ICE_GLOW = '#6ff3ff';
   D.cryonyx = (def) => ({
     skinName: 'GLACIER',
+      fx: ['30,130,180', '110,230,255', '235,255,255'],
     style: { color: '#eef8ff', colorBack: '#c3ddf0', glowRGB: '120,220,255', width: 6.4, rim: '#69c2f2', rimW: 1.6 },
     colors: { main: '#2d8ee6', light: '#eef8ff', dark: '#174f87' },
     decor: {
@@ -210,6 +212,7 @@
   }
   D.volt = (def) => ({
     skinName: 'LIVE WIRE',
+      fx: ['30,80,220', '90,190,255', '235,250,255'],
     style: { color: '#2b2b35', colorBack: '#1f1f27', glowRGB: '255,225,40', width: 6.0, rim: HAZ, rimW: 1.3 },
     colors: { main: '#e8b40f', light: '#fff1b0', dark: '#2b2b35' },
     decor: {
@@ -274,6 +277,7 @@
     const mid0 = def.decor && def.decor.mid, front0 = def.decor && def.decor.front;
     return {
       skinName: 'GEODE',
+      fx: ['70,30,130', '155,106,224', '228,208,255'],
       style: { color: '#85807a', colorBack: '#6a655f', glowRGB: '170,120,255', width: 6.8 },
       colors: { main: '#7d4fd0', light: '#e6dcf7', dark: '#3d2a66' },
       decor: {
@@ -330,6 +334,7 @@
   const CY = '#5ff0ff', PK = '#ff5fb0';
   D.echo = (def) => ({
     skinName: 'AFTERHOURS',
+      fx: ['15,110,150', '95,240,255', '220,255,255'],
     style: { color: '#3a2868', colorBack: '#2b1d52', glowRGB: '95,240,255', width: 6.0, rim: PK, rimW: 1.4 },
     colors: { main: '#e8559c', light: '#ffd1ea', dark: '#3a2868' },
     decor: {
@@ -414,6 +419,7 @@
     const o = def.decor || {};
     return {
       skinName: 'KITSUNE',
+      fx: ['30,50,190', '110,160,255', '225,235,255'],
       style: { color: '#2a2130', colorBack: '#1d1722', glowRGB: def.style.glowRGB, width: 6.0, rim: '#b81f33', rimW: 1.2 },
       decor: {
         back(ctx, pup, J, alpha) {
@@ -457,6 +463,8 @@
     const o = def.decor || {};
     return {
       skinName: 'STARHOPPER',
+      fx: ['170,60,0', '255,140,30', '255,232,150'],
+      fxFilter: 'hue-rotate(-15deg) saturate(1.2)',
       style: { color: '#eef1f5', colorBack: '#c6cdd8', glowRGB: def.style.glowRGB, width: 6.4, rim: '#18a999', rimW: 1.3 },
       decor: {
         back(ctx, pup, J, alpha) {
@@ -536,6 +544,7 @@
     const o = def.decor || {};
     return {
       skinName: 'SATURN',
+      fx: ['140,95,15', '240,194,74', '255,242,195'],
       style: { color: '#2a2150', colorBack: '#1e1840', glowRGB: '240,194,74', width: 6.0, rim: GOLDR, rimW: 1.3 },
       colors: { main: '#7b52e0', light: '#fff1c2', dark: '#2a2150' },
       decor: {
@@ -565,6 +574,8 @@
     const o = def.decor || {};
     return {
       skinName: 'HIGH ROLLER',
+      fx: ['10,90,50', '40,190,110', '205,255,215'],
+      fxFilter: 'hue-rotate(75deg) saturate(1.1)',
       style: { color: '#f3efe6', colorBack: '#d4cec2', glowRGB: def.style.glowRGB, width: 6.2, rim: '#d6a640', rimW: 1.3 },
       colors: { main: '#d8323c', light: '#ffd254', dark: '#5a1218' },
       decor: {
@@ -606,6 +617,7 @@
     const o = def.decor || {};
     return {
       skinName: 'NIGHTWATCH',
+      fx: ['70,55,150', '172,150,255', '242,236,255'],
       style: { color: '#2b2e3a', colorBack: '#1e202a', glowRGB: def.style.glowRGB, width: 6.4, rim: SPB, rimW: 1.1 },
       colors: { main: '#3a4fa0', light: '#cfdcff', dark: '#1e202a' },
       decor: {

@@ -162,6 +162,11 @@
   // =====================================================================
   // TITLE
   // =====================================================================
+  function hexA(hex, a) {
+    const h = String(hex).replace('#', '');
+    if (h.length !== 6) return 'rgba(28,27,31,' + a * 0.4 + ')';
+    return 'rgba(' + [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).join(',') + ',' + a + ')';
+  }
   class Title {
     constructor() {
       this.t = 0;
@@ -173,9 +178,12 @@
       this.cam.z = 0.72;
       this.cam.y = -300;
       const r = SL.Unlocks.available(), nLock = SL.Unlocks.locked().length;
-      const pair = r.length > 2 ? U.shuffle(r.slice()).slice(0, 2) : r.slice(0, 2);
-      this.left = new Showcase(pair[0], 2.5);
-      this.right = new Showcase(pair[1] || pair[0], 2.5);
+      // the two on display take turns: a new pair slides in every few seconds
+      this.pool = U.shuffle(r.slice());
+      this.pi = 0;
+      this.cyc = 0;
+      this.slide = 1; // 1 = off-screen, 0 = in place
+      this.nextPair();
       const n = SL.Endings.all().length, total = r.filter((d) => d.ending).length;
       const keys = SL.Play.hasKeyboard();
       this.menu = new UI.Menu([
@@ -185,9 +193,16 @@
         { label: 'ENDINGS', sub: n + ' / ' + total + ' unlocked', id: 'gallery' },
         { label: 'TIER LIST', sub: (SL.Tiers.data().tourneys || 0) + ' completed tournaments, ranked F to A', id: 'tiers' },
         { label: 'SETTINGS', sub: 'Show or hide HUD icons & battle text', id: 'settings' },
-      ], { x: 640, y: 296, w: 400, h: 50, gap: 8, size: 28 });
+      ], { x: 640, y: 300, w: 400, h: 48, gap: 8, size: 28 });
       FX.reset();
       if (this.ready) Au().playMusic('menu');
+    }
+    nextPair() {
+      const P = this.pool, a = P[this.pi % P.length], b = P[(this.pi + 1) % P.length] || a;
+      this.pi += 2;
+      this.left = new Showcase(a, 2.4);
+      this.right = new Showcase(b, 2.4);
+      this.cyc = 0;
     }
     update(dt) {
       this.t += dt;
@@ -196,8 +211,15 @@
       this.cam.x = 1400 + Math.sin(this.t * 0.08) * 500;
       this.cam.update(dt);
       if (this.arena.ambient) this.arena.ambient(dt, this.cam, this.as);
-      this.left.update(dt, 250, 650, 1);
-      this.right.update(dt, 1030, 650, -1);
+      // the rotation: slide in, hold, slide out, swap
+      this.cyc += dt;
+      if (this.cyc < 0.45) this.slide = 1 - U.ease.outBack(this.cyc / 0.45);
+      else if (this.cyc < 6.5) this.slide = 0;
+      else if (this.cyc < 6.85) this.slide = U.ease.inOut((this.cyc - 6.5) / 0.35);
+      else { this.nextPair(); this.slide = 1; FX.reset(); }
+      const off = this.slide * 520;
+      this.left.update(dt, 230 - off, 640, 1);
+      this.right.update(dt, 1050 + off, 640, -1);
       FX.update(dt);
       if (!this.ready) {
         if (I.anyKey || I.mouse.clicked) {
@@ -220,40 +242,96 @@
       else if (it.id === 'tiers') go(new TierList());
       else if (it.id === 'settings') go(new Settings());
     }
+    /** a fighter's corner: a huge faded kanji behind them and a slanted name plate */
+    side(ctx, sc, x, dir) {
+      const d = sc.def, t = this.t, off = this.slide * 520 * dir;
+      ctx.save();
+      ctx.translate(x + off, 0);
+      // the kanji
+      ctx.globalAlpha = 0.16;
+      ctx.font = '900 230px ' + UI.JP;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = d.colors.main;
+      const kj = String(d.kanji || '').slice(0, 1);
+      ctx.fillText(kj, dir * 10, 560 + Math.sin(t * 1.3 + dir) * 6);
+      ctx.globalAlpha = 0.22;
+      ctx.lineWidth = 2.5; ctx.strokeStyle = INK;
+      ctx.strokeText(kj, dir * 10, 560 + Math.sin(t * 1.3 + dir) * 6);
+      ctx.globalAlpha = 1;
+      // the plate
+      const w = 236;
+      ctx.translate(-dir * 10, 676);
+      ctx.rotate(-0.04 * dir);
+      UI.slant(ctx, -w / 2 + 5, -20 + 5, w, 40, 10, d.colors.main);
+      UI.slant(ctx, -w / 2, -20, w, 40, 10, '#fff', INK, 2.5);
+      UI.title(ctx, d.name, 0, 10, 28, { color: INK, outer: false });
+      ctx.restore();
+    }
     draw(ctx) {
       const t = this.t;
       this.arena.drawBg(ctx, this.cam, t, this.as);
       this.arena.drawStage(ctx, this.cam, t, this.as);
       SL.Game.vt(ctx);
-      ctx.fillStyle = 'rgba(246,242,234,0.55)';
+      ctx.fillStyle = 'rgba(246,242,234,0.6)';
       ctx.fillRect(0, 0, 1280, 720);
-      floorShadow(ctx, 250, 652, 90);
-      floorShadow(ctx, 1030, 652, 90);
+      // a slow sunburst behind the logo
+      ctx.save();
+      ctx.translate(640, 150);
+      ctx.rotate(t * 0.05);
+      ctx.fillStyle = 'rgba(28,27,31,0.045)';
+      for (let i = 0; i < 18; i++) {
+        ctx.beginPath(); ctx.moveTo(0, 0);
+        ctx.arc(0, 0, 1100, (i / 18) * Math.PI * 2, (i / 18 + 1 / 36) * Math.PI * 2);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+      // the pair on display, each in their own colour wash
+      for (const [sc, x, dir] of [[this.left, 230, -1], [this.right, 1050, 1]]) {
+        ctx.save();
+        const g = ctx.createLinearGradient(dir < 0 ? 0 : 1280, 0, 640, 0);
+        g.addColorStop(0, hexA(sc.def.colors.main, 0.24));
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        if (dir < 0) { ctx.moveTo(0, 0); ctx.lineTo(520, 0); ctx.lineTo(380, 720); ctx.lineTo(0, 720); }
+        else { ctx.moveTo(1280, 0); ctx.lineTo(760, 0); ctx.lineTo(900, 720); ctx.lineTo(1280, 720); }
+        ctx.fill();
+        ctx.restore();
+        this.side(ctx, sc, x, dir);
+        floorShadow(ctx, sc.x, 642, 86);
+      }
       FX.draw(ctx, 0);
       this.left.draw(ctx);
       this.right.draw(ctx);
       FX.draw(ctx, 1);
-      // logo
+      // logo: an ink slash with the name punched over it
       const k = U.ease.outBack(Math.min(1, t / 0.8));
       ctx.save();
-      ctx.translate(640, 160);
+      ctx.translate(640, 150);
       ctx.scale(k, k);
-      ctx.rotate(-0.03);
-      ctx.globalAlpha = 0.1;
-      ctx.font = '900 150px ' + UI.JP;
-      ctx.textAlign = 'center';
+      ctx.rotate(-0.04);
+      const sw = Math.min(1, t / 0.5);
       ctx.fillStyle = INK;
-      ctx.fillText('伝説', 0, 50);
+      ctx.beginPath();
+      ctx.moveTo(-430 * sw, -46); ctx.lineTo(450 * sw, -62); ctx.lineTo(430 * sw, 34); ctx.lineTo(-450 * sw, 48);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#d9362b';
+      ctx.fillRect(-420 * sw, 40, 840 * sw, 8);
+      ctx.globalAlpha = 0.14;
+      ctx.font = '900 170px ' + UI.JP;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fff';
+      ctx.fillText('伝説', 0, 58);
       ctx.globalAlpha = 1;
-      UI.title(ctx, 'STICK LEGENDS', 0, 20, 112);
+      UI.title(ctx, 'STICK LEGENDS', 0, 32, 116);
       ctx.restore();
-      // one colour stripe per fighter in the roster
-      const R = SL.Unlocks.available(), sw = 340 / R.length;
-      R.forEach(function (d, i) { ctx.fillStyle = d.colors.main; ctx.fillRect(470 + i * sw, 196, Math.ceil(sw), 6); });
       ctx.font = '700 20px ' + UI.FONT2;
       ctx.textAlign = 'center';
       ctx.fillStyle = INK;
-      ctx.fillText('TOURNAMENT  OF  ELEMENTS', 640, 232);
+      ctx.fillText('TOURNAMENT  OF  ELEMENTS', 640, 236);
+      // one colour stripe per fighter in the roster
+      const R = SL.Unlocks.available(), sw2 = 360 / R.length;
+      R.forEach(function (d, i) { ctx.fillStyle = d.colors.main; ctx.fillRect(460 + i * sw2, 248, Math.ceil(sw2), 6); });
       if (!this.ready) {
         ctx.globalAlpha = 0.6 + 0.4 * Math.sin(t * 4);
         UI.title(ctx, SL.Input.touchMode ? 'TAP TO BEGIN' : 'PRESS ANY KEY', 640, 470, 52);
@@ -263,10 +341,10 @@
         ctx.fillText('best with sound on  ♪', 640, 510);
       } else this.menu.draw(ctx);
       ctx.font = '600 14px ' + UI.FONT2;
-      ctx.textAlign = 'right';
+      ctx.textAlign = 'center';
       ctx.fillStyle = '#77726a';
       const nl = SL.Unlocks.locked().length;
-      ctx.fillText(R.length + ' fighters · ' + (nl ? nl + ' still to unlock' : 'more coming soon'), 1262, 706);
+      ctx.fillText(R.length + ' fighters · ' + (nl ? nl + ' still to unlock' : 'more coming soon'), 640, 708);
       UI.drawMute(ctx);
     }
   }

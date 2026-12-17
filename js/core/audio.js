@@ -1,4 +1,4 @@
-/* Stick Legends — fully synthesized sound effects + music (no audio files needed) */
+/* Stick Legends — fully synthesized sound effects (no audio files needed) */
 (function () {
   'use strict';
   const SL = window.SL;
@@ -7,7 +7,6 @@
     ctx: null,
     ready: false,
     muted: false,
-    musicOn: true,
     lastPlay: {},
     track: null,
     wanted: null,
@@ -40,9 +39,6 @@
       this.sfx.gain.value = 0.9;
       this.sfx.connect(this.master);
 
-      this.music = ctx.createGain();
-      this.music.gain.value = 0.3;
-      this.music.connect(this.master);
 
       // white noise buffer reused by every noisy sound
       const len = ctx.sampleRate * 2;
@@ -60,7 +56,6 @@
       vg.connect(this.master);
 
       this.ready = true;
-      if (this.wanted) this.playMusic(this.wanted, true);
     },
 
     toggleMute() {
@@ -144,48 +139,9 @@
       osc.stop(t + dur + 0.05);
     },
 
-    // ---------- music ----------
-    playMusic(name, force) {
-      this.wanted = name;
-      if (!this.ready) return;
-      if (this.track && this.track.name === name && !force) return;
-      this.stopMusic();
-      const tr = TRACKS[name];
-      if (!tr) return;
-      const mg = this.ctx.createGain();
-      mg.gain.value = 0.0001;
-      mg.gain.exponentialRampToValueAtTime(1, this.ctx.currentTime + 0.8);
-      mg.connect(this.music);
-      this.track = { name, def: tr, step: 0, next: this.ctx.currentTime + 0.08, out: mg };
-      const self = this;
-      this.track.timer = setInterval(function () { self.schedule(); }, 25);
-    },
-
-    stopMusic(fade) {
-      if (!this.track) return;
-      const tr = this.track;
-      clearInterval(tr.timer);
-      const t = this.ctx.currentTime;
-      tr.out.gain.cancelScheduledValues(t);
-      tr.out.gain.setValueAtTime(tr.out.gain.value || 1, t);
-      tr.out.gain.exponentialRampToValueAtTime(0.0001, t + (fade || 0.6));
-      setTimeout(function () { try { tr.out.disconnect(); } catch (e) { /* ignore */ } }, 1500);
-      this.track = null;
-    },
-
-    schedule() {
-      const tr = this.track;
-      if (!tr || !this.ctx) return;
-      const ahead = this.ctx.currentTime + 0.15;
-      const sd = 60 / tr.def.bpm / 4;
-      while (tr.next < ahead) {
-        if (!this.muted && this.musicOn) {
-          try { tr.def.step(tr.step, tr.next, tr.out, sd); } catch (e) { /* ignore */ }
-        }
-        tr.next += sd;
-        tr.step++;
-      }
-    },
+    // ---------- music (removed: the game has sound effects only) ----------
+    playMusic() {},
+    stopMusic() {},
   });
 
   function impulse(ctx, secs, decay) {
@@ -640,105 +596,4 @@
   };
   A.SFX = SFX;
 
-  // ---------------- music ----------------
-  const mf = (m) => 440 * Math.pow(2, (m - 69) / 12);
-
-  function kick(t, out, g) {
-    A.tone(t, 0.3, { f0: 150, f1: 42, slide: 0.12, gain: 0.9 * (g || 1), dest: out });
-  }
-  function snare(t, out, g) {
-    A.noise(t, 0.16, { type: 'bandpass', f0: 1900, q: 0.8, gain: 0.35 * (g || 1), dest: out });
-    A.tone(t, 0.08, { type: 'triangle', f0: 200, f1: 150, gain: 0.25 * (g || 1), dest: out });
-  }
-  function hat(t, out, open) {
-    A.noise(t, open ? 0.12 : 0.035, { type: 'highpass', f0: 7500, gain: open ? 0.08 : 0.06, dest: out });
-  }
-  function bass(t, m, d, out) {
-    A.tone(t, d, { type: 'sawtooth', f0: mf(m), gain: 0.22, lp: 900, lp1: 160, q: 4, dest: out });
-  }
-  function pluck(t, m, d, out, g, type) {
-    A.tone(t, d, { type: type || 'square', f0: mf(m), gain: g || 0.05, lp: 2600, lp1: 500, dest: out, verb: 0.2 });
-  }
-  function pad(t, notes, d, out, g) {
-    notes.forEach(function (m) {
-      A.tone(t, d, { type: 'sawtooth', f0: mf(m), gain: g || 0.03, attack: d * 0.3, lp: 1100, dest: out, detune: -8, verb: 0.3 });
-      A.tone(t, d, { type: 'sawtooth', f0: mf(m), gain: g || 0.03, attack: d * 0.3, lp: 1100, dest: out, detune: 8 });
-    });
-  }
-
-  const TRACKS = {
-    battle: {
-      bpm: 152,
-      // Am - F - C - G (with an E power push on every 4th bar)
-      chords: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62], [57, 60, 64], [53, 57, 60], [50, 53, 57], [52, 56, 59]],
-      step(s, t, out, sd) {
-        const bar = Math.floor(s / 16) % 8, i = s % 16;
-        const ch = this.chords[bar];
-        const root = ch[0] - 24;
-        // drums
-        if (i === 0 || i === 6 || i === 8 || i === 11) kick(t, out);
-        if (i === 4 || i === 12) snare(t, out);
-        if (bar % 4 === 3 && i >= 12) snare(t, out, 0.6);
-        if (i % 2 === 0) hat(t, out, i % 8 === 6);
-        // driving bass
-        const bpat = [0, 0, 12, 0, 0, 12, 0, 7, 0, 0, 12, 0, 10, 12, 7, 12];
-        if (i % 1 === 0 && (i % 2 === 0 || i === 7 || i === 15)) bass(t, root + bpat[i], sd * 1.8, out);
-        // arpeggio lead
-        const arp = [0, 1, 2, 1, 2, 0, 1, 2];
-        if (i % 2 === 0) pluck(t, ch[arp[(i / 2) % 8]] + 12, sd * 1.6, out, 0.035);
-        // pad
-        if (i === 0) pad(t, ch, sd * 16, out, 0.022);
-        // hook melody every other phrase
-        if (Math.floor(s / 128) % 2 === 1) {
-          const mel = [76, -1, 74, 76, -1, 79, -1, 76, 74, -1, 72, -1, 71, -1, 72, 74];
-          const n = mel[i];
-          if (n > 0 && (bar === 0 || bar === 4)) pluck(t, n, sd * 2.2, out, 0.04, 'sawtooth');
-        }
-      },
-    },
-    menu: {
-      bpm: 96,
-      chords: [[57, 60, 64, 67], [53, 57, 60, 64], [48, 52, 55, 59], [55, 59, 62, 66]],
-      step(s, t, out, sd) {
-        const bar = Math.floor(s / 16) % 4, i = s % 16;
-        const ch = this.chords[bar];
-        if (i === 0) {
-          pad(t, ch, sd * 16, out, 0.025);
-          bass(t, ch[0] - 24, sd * 14, out);
-        }
-        if (i % 2 === 0) {
-          const arp = [0, 2, 1, 3, 2, 1, 3, 2];
-          pluck(t, ch[arp[i / 2]] + 12, sd * 3, out, 0.03, 'triangle');
-        }
-        if (i === 0 || i === 10) kick(t, out, 0.4);
-        if (i === 8) hat(t, out, true);
-      },
-    },
-    victory: {
-      bpm: 120,
-      chords: [[60, 64, 67], [67, 71, 74], [69, 72, 76], [65, 69, 72]],
-      step(s, t, out, sd) {
-        const bar = Math.floor(s / 16) % 4, i = s % 16;
-        const ch = this.chords[bar];
-        if (i === 0) { pad(t, ch, sd * 16, out, 0.025); bass(t, ch[0] - 24, sd * 8, out); }
-        if (i === 8) bass(t, ch[0] - 24, sd * 8, out);
-        if (i % 2 === 0) pluck(t, ch[(i / 2) % 3] + 12, sd * 3, out, 0.035, 'triangle');
-        if (i === 0 || i === 8) kick(t, out, 0.5);
-        if (i === 4 || i === 12) snare(t, out, 0.4);
-      },
-    },
-    ending: {
-      bpm: 76,
-      chords: [[60, 64, 67, 71], [55, 59, 62, 66], [57, 60, 64, 67], [53, 57, 60, 64]],
-      step(s, t, out, sd) {
-        const bar = Math.floor(s / 16) % 4, i = s % 16;
-        const ch = this.chords[bar];
-        if (i === 0) { pad(t, ch, sd * 16, out, 0.022); bass(t, ch[0] - 24, sd * 15, out); }
-        const arp = [0, 1, 2, 3, 2, 1, 2, 3];
-        if (i % 2 === 0) pluck(t, ch[arp[i / 2]] + 12, sd * 5, out, 0.035, 'triangle');
-        const mel = [79, -1, -1, -1, 76, -1, 74, -1, 76, -1, -1, -1, 72, -1, -1, -1];
-        if (Math.floor(s / 64) % 2 === 1 && mel[i] > 0) pluck(t, mel[i] - (bar % 2) * 2, sd * 6, out, 0.03, 'sine');
-      },
-    },
-  };
 })();

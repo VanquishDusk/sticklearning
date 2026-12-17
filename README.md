@@ -697,4 +697,4 @@ js/bosses-owner.js    CARTOON (The Owner), the final boss, a cartoon with toon f
 js/main.js            boot, scaling, fixed-step loop
 ```
 
-All visuals are drawn in code and all sound effects and music are synthesized live with the Web Audio API, so there are no asset files to load.
+All visuals are drawn in code and all sound effects are synthesized live with the Web Audio API (there is no music), so there are no asset files to load.

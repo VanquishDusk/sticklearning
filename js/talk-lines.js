@@ -1024,6 +1024,51 @@
       GF: ['*DOODLE takes her bow, and somewhere out of sight, someone takes it with her.*', 'That\'s the show! Thanks for coming, everybody!'],
     },
   };
+  F.tetra = {
+    temper: 'cool',
+    hello: ['Hello, {o}. I\'ve studied you. Well, a bit.', '*TETRA\'s four limbs light up one after another: fire, ice, lightning, stone.*', 'A little of everything, {o}. Let\'s see if it\'s enough.'],
+    taunt: ['Fire and ice, {o}. Do you know what that makes?', '*TETRA switches stance. The colour runs down her arm like a dial turning.*', 'You\'ve got one element. I\'ve got the space between all four.', 'Steam first. Then we\'ll see.'],
+    reply: ['Noted.', '*TETRA nods, and her stance changes colour.*', 'Fair. I\'ll answer in stone.'],
+    hurt: ['Okay. Okay, that one went in.', '*The diamond in TETRA\'s face flickers through all four colours, fast.*', 'Breathe. Fire, ice, volt, earth. Breathe.'],
+    resolve: {
+      QF: ['Four teachers. None of them knew about the others. Let\'s make it worth it.', '*TETRA touches each limb in turn, like checking her pockets.*'],
+      SF: ['People keep telling me a little of everything is nothing. One more fight says otherwise.'],
+      GF: ['All four corners. All at once. That\'s the plan.', '*TETRA\'s diamond burns white.*'],
+    },
+    stakes: {
+      SF: ['If I win, nobody gets to call me \'nothing\' again.'],
+      GF: ['If I win, I open a school. One door, no colour on it. Anyone can knock.'],
+    },
+    win: {
+      QF: ['Thank you for the lesson. I mean it.', '*TETRA bows four times, once to each corner of the arena.*'],
+      SF: ['A little of everything. It adds up.'],
+      GF: ['*TETRA holds up the Heart, and four colours light it from the inside.*', 'Fire, ice, lightning, stone. And me, in the middle.'],
+    },
+  };
+  F.entropy = {
+    temper: 'luck',
+    hello: ['Hi, {o}. Or bye. One of those.', '*ENTROPY\'s eyes jump to a different place on his face. Then back.*', 'Let\'s roll for it, {o}.'],
+    taunt: ['Did you plan for that? Neither did I.', '*ENTROPY rolls a die. He doesn\'t look at it.*', 'Every move you make, {o}, changes the weather somewhere.', 'Order is a rumour.'],
+    reply: {
+      enraged: ['Oh, NOW the dice are hot.', '*A crack of red and cyan runs down ENTROPY\'s body.*', 'Wrong number. WRONG NUMBER.'],
+      focused: ['Mm. Interesting outcome.', '*ENTROPY shrugs, and the shrug goes on a little too long.*', 'Sure. Why not.'],
+    },
+    hurt: ['That was going to happen anyway.', '*ENTROPY comes apart into red and blue for a second, and comes back slightly wrong.*', 'Rewinding. Rewinding.'],
+    resolve: {
+      QF: ['Let\'s see what happens. I genuinely don\'t know.', '*ENTROPY flips a coin. It doesn\'t come down.*'],
+      SF: ['Two more fights. Or seven. Numbers are soft today.'],
+      GF: ['Grand Final. Every butterfly in the world is flapping at once.', '*The ribbons round ENTROPY speed up until they hum.*'],
+    },
+    stakes: {
+      SF: ['If I win, the bracket board is going to have a very bad day.'],
+      GF: ['If I win, nobody will ever agree on how it happened. That\'s the prize, really.'],
+    },
+    win: {
+      QF: ['Huh. Didn\'t see that coming.', '*ENTROPY\'s die lands on six. He looks slightly disappointed.*'],
+      SF: ['Statistically, this was very unlikely. That\'s my favourite kind.'],
+      GF: ['*ENTROPY holds the Heart. For a second it is a heart. Then it isn\'t.*', 'Chaos wins. It always does, eventually. I just got here early.'],
+    },
+  };
 
   // =====================================================================================
   // EVERY MATCHUP: how they open, and what comes up mid-fight
@@ -4192,5 +4237,284 @@
   P('doodle', 'piper',
     [['piper', 'You came out of the program margin.'], ['doodle', 'And you came off the street steps. We\'re both new here.']], null,
     [['piper', 'Pip doesn\'t like your anvil.'], ['doodle', 'Nobody likes my anvil. That\'s what makes it an anvil.']], null);
+  P('tetra', 'flaris',
+    [['flaris', 'Hey! That fire in your arm. Where\'d you learn that?'], ['tetra', 'From a very loud teacher. You\'d like him.']], null,
+    [['flaris', 'That\'s MY flare! You do it exactly like me!'], ['tetra', 'You taught me. Tuesday nights, remember? You said not to tell anyone.']], { flaris: 'rattled' });
+  P('tetra', 'cryonyx',
+    [['cryonyx', '...'], ['tetra', 'I remember. Wait. Breathe. Strike once.']], null,
+    [['cryonyx', '*Cryonyx notices the ice in her arm, and the fire in the other one. His eyes narrow.*'], ['tetra', 'You weren\'t my only teacher. Sorry.']], { cryonyx: 'focused' });
+  P('tetra', 'volt',
+    [['volt', 'Ha! You move first! Who taught you that?'], ['tetra', 'You did. Behind the stadium. At four in the morning.']], null,
+    [['volt', 'Wait, you ALSO do FIRE?!'], ['tetra', 'And ice. And rock. You were one quarter, Volt. The fast quarter.']], { volt: 'rattled' });
+  P('tetra', 'grudu',
+    [['grudu', 'You stand still well.'], ['tetra', 'You told me to be the mountain.']], null,
+    [['grudu', 'You are the mountain. And the fire. And the storm.'], ['tetra', '*TETRA bows.* Only a quarter mountain. But a good quarter.']], null);
+  P('tetra', 'echo',
+    [['echo', 'Your echo comes back in four voices.'], ['tetra', 'It\'s a bit crowded in here.']], null,
+    [['echo', 'Burning, freezing, cracking, rumbling. How do you hear yourself?'], ['tetra', 'I\'m the quiet one in the middle.']], null);
+  P('tetra', 'sikle',
+    [['sikle', 'Four elements. Four ways to miss.'], ['tetra', 'Or four ways to hit. Depends who\'s counting.']], null,
+    [['sikle', 'You froze me, then you SHOCKED the ice.'], ['tetra', 'Superconduct. It\'s my favourite.']], { sikle: 'rattled' });
+  P('tetra', 'rucket',
+    [['rucket', 'Pick an element and STICK with it!'], ['tetra', 'No.']], { rucket: 'enraged' },
+    [['rucket', 'You set me on fire and then hit me with LIGHTNING!'], ['tetra', 'Overload. It\'s louder than you.']], null);
+  P('tetra', 'orbit',
+    [['orbit', 'Everything falls toward something.'], ['tetra', 'I fall toward whichever element I need.']], null,
+    [['orbit', 'Your rock came up from below. I didn\'t plan for below.'], ['tetra', 'Earth is always below. That\'s its whole job.']], { orbit: 'focused' });
+  P('tetra', 'dimmi',
+    [['dimmi', 'Four colours on the wheel, kid. Which one hits?'], ['tetra', 'All of them. In order.']], null,
+    [['dimmi', 'You don\'t gamble at all, do you.'], ['tetra', 'I just keep pressing the right two together.']], { dimmi: 'rattled' });
+  P('tetra', 'juko',
+    [['tetra', 'Hello, Juko. Hello to the big one, too.'], ['juko', '*Juko waves. Behind him, SOVEREIGN tilts its head at her four colours.*']], null,
+    [['juko', '*Juko points at her diamond, then at SOVEREIGN\'s eyes. They are almost the same shape.*'], ['tetra', 'Huh. Maybe we\'re related.']], null);
+  P('tetra', 'marrow',
+    [['marrow', 'Your bones would be four colours. I\'d love to see them.'], ['tetra', 'You\'ll have to settle for the lightning version.']], null,
+    [['marrow', 'I\'ve never been frozen and burned at once.'], ['tetra', 'Steam. It happens to everybody eventually.']], { marrow: 'enraged' });
+  P('tetra', 'shin',
+    [['shin', 'A student of four masters masters none.'], ['tetra', 'That\'s what they all said. Then they each said I was their best student.']], null,
+    [['shin', 'Your form changes mid-strike.'], ['tetra', 'That\'s the form. The change.']], { shin: 'focused' });
+  P('tetra', 'valkyan',
+    [['valkyan', 'A knight chooses one banner.'], ['tetra', 'I sewed four together. It makes a very good flag.']], null,
+    [['valkyan', 'You stopped my charge with a wall of stone and then set it on fire.'], ['tetra', 'Magma. Sorry about your boots.']], null);
+  P('tetra', 'keni',
+    [['keni', 'My sand has seen every element.'], ['tetra', 'Then it knows what happens when I add fire.']], null,
+    [['keni', 'You turned my dune into glass.'], ['tetra', 'Earth and fire. I didn\'t mean to. It\'s quite pretty, though.']], { keni: 'rattled' });
+  P('tetra', 'robyn',
+    [['robyn', 'Four colours is a big target.'], ['tetra', 'And every one of them shoots back.']], null,
+    [['robyn', 'My arrow froze in mid-air!'], ['tetra', 'Ice stance. Arrows hate it.']], { robyn: 'rattled' });
+  P('tetra', 'reva',
+    [['reva', 'Can you set a chainsaw on fire?!'], ['tetra', 'Yes, but I\'d rather not.']], null,
+    [['reva', 'You magnetised me to YOU!'], ['tetra', 'Earth and lightning. Come here, please.']], { reva: 'enraged' });
+  P('tetra', 'maren',
+    [['maren', 'No water in your four?'], ['tetra', 'Ice is just water that\'s made up its mind.']], null,
+    [['maren', 'You froze my wave solid.'], ['tetra', 'And then lightning broke it. I\'m sorry. It was a nice wave.']], null);
+  P('tetra', 'null',
+    [['null', 'Four channels. All of them loud.'], ['tetra', 'You only have the one. And it\'s static.']], { null: 'focused' },
+    [['null', 'You fight like four programs running at once.'], ['tetra', 'And none of them crash. That\'s the trick.']], null);
+  P('tetra', 'ringo',
+    [['ringo', 'Ladies and gentlemen, the four-colour wonder!'], ['tetra', 'Please don\'t introduce me.']], null,
+    [['ringo', 'You juggled fire, ice, lightning AND a rock!'], ['tetra', 'I didn\'t juggle them. I threw them at you.']], null);
+  P('tetra', 'spindle',
+    [['spindle', 'Four strings. Who pulls them?'], ['tetra', 'Me. All four.']], null,
+    [['spindle', 'You burned one of my threads and froze the other.'], ['tetra', 'Two elements, two threads. It\'s only fair.']], null);
+  P('tetra', 'hush',
+    [['hush', '*Hush mimes four little flames, one on each fingertip.*'], ['tetra', '*TETRA lights all four. Then she freezes one, just to be different.*']], null,
+    [['hush', '*Hush mimes being struck by lightning, very dramatically.*'], ['tetra', 'Sorry! Volt stance gets away from me sometimes.']], null);
+  P('tetra', 'kari',
+    [['kari', 'My chain carries a spark too.'], ['tetra', 'Then you know what happens when I add ice to it.']], null,
+    [['kari', 'My chain froze to the ground!'], ['tetra', 'Permafrost. It takes a minute to thaw.']], { kari: 'rattled' });
+  P('tetra', 'solis',
+    [['solis', 'I am the whole sun.'], ['tetra', 'I\'m a small piece of four things. It goes further than you\'d think.']], null,
+    [['solis', 'Your fire doesn\'t burn as hot as mine.'], ['tetra', 'No. But mine has friends.']], null);
+  P('tetra', 'zephra',
+    [['zephra', 'The wind was never one of your four.'], ['tetra', 'I asked. You weren\'t taking students.']], null,
+    [['zephra', 'You put out my gust with a wall of stone.'], ['tetra', 'Earth doesn\'t care how hard you blow.']], null);
+  P('tetra', 'sumi',
+    [['sumi', 'Let me paint you. I\'ll need four inks.'], ['tetra', 'And white for the middle. Don\'t forget the middle.']], null,
+    [['sumi', 'Your colours don\'t mix. They stack.'], ['tetra', 'That\'s the whole idea. They meet, but they don\'t blend.']], { sumi: 'focused' });
+  P('tetra', 'somni',
+    [['somni', 'Dream of something...'], ['tetra', 'I dream in four colours. It\'s very busy in there.']], null,
+    [['somni', 'You woke up when you changed stance.'], ['tetra', 'Volt stance. It wakes everybody up.']], null);
+  P('tetra', 'duko',
+    [['duko', 'We split in two. You split in four.'], ['tetra', 'Twice as many arguments. Only one of them wins.']], null,
+    [['duko', 'Your four halves never fight each other?'], ['tetra', 'Oh, they do. I just referee.']], null);
+  P('tetra', 'bragg',
+    [['bragg', 'I\'m bigger than all four of your elements put together!'], ['tetra', 'Let\'s check.']], { bragg: 'enraged' },
+    [['bragg', 'You dropped a PILLAR on me!'], ['tetra', 'Bedrock. It was already there. I just reminded it.']], null);
+  P('tetra', 'tempo',
+    [['tempo', 'Four stances. Twelve transitions. I\'ve mapped them.'], ['tetra', 'Did you map the reactions? There are six.']], { tempo: 'rattled' },
+    [['tempo', 'I knew what you would do. I didn\'t know what would happen.'], ['tetra', 'That\'s the difference between a move and a reaction.']], null);
+  P('tetra', 'giz',
+    [['giz', 'Can you make a balloon animal out of lightning?!'], ['tetra', '...I could try.']], null,
+    [['giz', 'IT POPPED IN MY FACE!'], ['tetra', 'I did say I could try.']], { giz: 'rattled' });
+  P('tetra', 'superior',
+    [['superior', 'I have every power worth having.'], ['tetra', 'Then you know how this goes.']], { superior: 'enraged' },
+    [['superior', 'How did a half-trained girl freeze ME solid?'], ['tetra', 'Quarter-trained. Four times over.']], null);
+  P('tetra', 'nyx',
+    [['nyx', 'I learned from Cryonyx too, once.'], ['tetra', 'He mentioned you. Not by name. He just went quiet.']], { nyx: 'focused' },
+    [['nyx', 'Your ice is warmer than his.'], ['tetra', 'It\'s standing next to my fire. Some of it rubs off.']], null);
+  P('tetra', 'rumble',
+    [['rumble', 'You stole Volt\'s THUNDER!'], ['tetra', 'He gave me a little. You got the rest.']], null,
+    [['rumble', 'Your lightning lands in someone else\'s colour!'], ['tetra', 'Overload. Fire and lightning. Very loud.']], { rumble: 'enraged' });
+  P('tetra', 'fern',
+    [['fern', 'You know Grudu too! He taught me to grow.'], ['tetra', 'He taught me to stand still. I think we got the same lesson.']], null,
+    [['fern', 'Your stone grows straight up, like a seed.'], ['tetra', 'He said that! He said exactly that!']], null);
+  P('tetra', 'vesper',
+    [['vesper', 'Four colours sing four notes.'], ['tetra', 'And one chord, when it all goes off.']], null,
+    [['vesper', 'My bats hate your lightning.'], ['tetra', 'Everybody\'s bats hate lightning. It\'s not personal.']], null);
+  P('tetra', 'techmaster',
+    [['techmaster', 'Four channels, huh? Let me remix you.'], ['tetra', 'Go ahead. Just don\'t mix fire and volt.']], null,
+    [['techmaster', 'You OVERLOADED my rig!'], ['tetra', 'I did warn you.']], { techmaster: 'rattled' });
+  P('tetra', 'shutter',
+    [['shutter', 'Hold that stance! No, the other one! No, the—'], ['tetra', 'I\'ll do all four. Quickly.']], null,
+    [['shutter', 'Every shot of you comes out a different colour.'], ['tetra', 'Make a collage. That\'s more like me anyway.']], null);
+  P('tetra', 'aster',
+    [['aster', 'The old stars had four elements too.'], ['tetra', 'And a fifth, in the middle. Nobody agreed what it was.']], null,
+    [['aster', 'Your diamond shines like a star.'], ['tetra', 'It\'s the middle bit. The bit with no colour.']], null);
+  P('tetra', 'queenie',
+    [['queenie', 'Four suits, sweetheart. Which one\'s you?'], ['tetra', 'All of them. And I\'m never the joker.']], null,
+    [['queenie', 'You played fire on ice. Then lightning on rock.'], ['tetra', 'Pairs. Always play pairs.']], { queenie: 'rattled' });
+  P('tetra', 'chroma',
+    [['chroma', 'Four colours? I\'ve got ALL the colours!'], ['tetra', 'Mine hit harder, though.']], { chroma: 'enraged' },
+    [['chroma', 'Your colours DO things! Mine just look nice!'], ['tetra', 'Yours look really nice, though. I mean that.']], null);
+  P('tetra', 'birert',
+    [['birert', 'Hello. You have four sides.'], ['tetra', 'And a middle. Do you have a middle?']], null,
+    [['birert', 'You froze one side of me and burned the other.'], ['tetra', 'Steam. It got into your joints, didn\'t it.']], null);
+  P('tetra', 'mio',
+    [['mio', 'You\'re like a rainbow but only four!'], ['tetra', 'The four that count.']], null,
+    [['mio', 'LATER wants to learn lightning!'], ['tetra', 'Volt stance. Move first, think after. Don\'t tell anyone I said that.']], null);
+  P('tetra', 'digby',
+    [['digby', 'I can bury you in your own earth.'], ['tetra', 'I can bury you in mine.']], null,
+    [['digby', 'Your stone pillar came up through MY grave!'], ['tetra', 'Sorry. Bedrock goes where it wants.']], { digby: 'rattled' });
+  P('tetra', 'mano',
+    [['mano', 'Four hands! Four colours! We match!'], ['tetra', '*TETRA high-fives all four of Mano\'s hands, one element each.*']], null,
+    [['mano', 'Your ice hand is cold!'], ['tetra', 'And the fire one\'s hot. Sorry. I should have said.']], null);
+  P('tetra', 'piper',
+    [['piper', 'Pip likes your fire arm. It\'s warm.'], ['tetra', 'Pip can sit on that side, then.']], null,
+    [['piper', 'You stopped the Pip swarm with a wall of ice.'], ['tetra', 'I let them out the other side. Promise.']], null);
+  P('tetra', 'doodle',
+    [['doodle', 'Ooh, four colours! I\'m only allowed two.'], ['tetra', 'Black and white is still a pair.']], null,
+    [['doodle', 'I got burned, frozen, zapped AND flattened. In that order!'], ['tetra', 'That\'s the full set. Nobody gets the full set.']], null);
+  P('entropy', 'flaris',
+    [['flaris', 'You\'re all over the place, man!'], ['entropy', 'I\'m in exactly one place. It just keeps moving.']], null,
+    [['flaris', 'Your BUTTERFLY hit me harder than my FIREBALL!'], ['entropy', 'It flew a long way to get there.']], { flaris: 'enraged' });
+  P('entropy', 'cryonyx',
+    [['cryonyx', '...'], ['entropy', 'Still. Calm. Ordered. I can fix that.']], { cryonyx: 'focused' },
+    [['cryonyx', '*Cryonyx\'s ice cracks in a pattern that never repeats.*'], ['entropy', 'Look at that. You\'re learning.']], null);
+  P('entropy', 'volt',
+    [['volt', 'Ha! You\'re almost as random as lightning!'], ['entropy', 'Lightning is very predictable. It just goes down.']], null,
+    [['volt', 'Your lightning went SIDEWAYS!'], ['entropy', 'I rolled a five.']], { volt: 'rattled' });
+  P('entropy', 'grudu',
+    [['grudu', 'A mountain does not care about chaos.'], ['entropy', 'Mountains are chaos. Slowly.']], null,
+    [['grudu', 'You made my stone crack in a fractal.'], ['entropy', 'It was always going to. I just made it hurry.']], null);
+  P('entropy', 'echo',
+    [['echo', 'Your echo comes back different every time.'], ['entropy', 'So does everyone\'s. You just never listened that closely.']], null,
+    [['echo', 'I can\'t find your rhythm.'], ['entropy', 'There isn\'t one. That\'s the rhythm.']], { echo: 'rattled' });
+  P('entropy', 'sikle',
+    [['sikle', 'Don\'t blink.'], ['entropy', 'I blink in the wrong order. You\'ll lose track.']], null,
+    [['sikle', 'I cut you and you came back FORWARDS in time.'], ['entropy', 'Rewind. I left a bookmark.']], { sikle: 'rattled' });
+  P('entropy', 'rucket',
+    [['rucket', 'Outta my way, glitch!'], ['entropy', 'I\'m not a glitch. A glitch is a mistake.']], { rucket: 'enraged' },
+    [['rucket', 'My own rocket came BACK at me!'], ['entropy', 'Through the tear. It went somewhere and changed its mind.']], null);
+  P('entropy', 'orbit',
+    [['orbit', 'Everything orbits something.'], ['entropy', 'Not three bodies. Three bodies never settle.']], { orbit: 'focused' },
+    [['orbit', 'I can\'t predict where you\'ll land.'], ['entropy', 'Neither can I! Isn\'t it great?']], null);
+  P('entropy', 'dimmi',
+    [['dimmi', 'A fellow gambler!'], ['entropy', 'I don\'t gamble. I just roll.'], ['dimmi', 'That\'s what gambling IS, kid.']], null,
+    [['dimmi', 'Your die rolled six SIX TIMES.'], ['entropy', 'I know. It made me suspicious too.']], { dimmi: 'enraged' });
+  P('entropy', 'juko',
+    [['entropy', 'What\'s the big one behind you thinking?'], ['juko', '*Juko shrugs. SOVEREIGN\'s eyes flicker, as if they can\'t settle on ENTROPY.*']], null,
+    [['juko', '*SOVEREIGN reaches for ENTROPY and grabs the place he was a second ago.*'], ['entropy', 'I moved. Or I didn\'t. Ask it later.']], null);
+  P('entropy', 'marrow',
+    [['marrow', 'What do your bones look like?'], ['entropy', 'Depends when you look.']], null,
+    [['marrow', 'I saw your skeleton. It was a different shape every time.'], ['entropy', 'I\'m still deciding.']], { marrow: 'rattled' });
+  P('entropy', 'shin',
+    [['shin', 'The perfect strike has no wasted motion.'], ['entropy', 'The perfect strike has no PLAN. Try it.']], { shin: 'focused' },
+    [['shin', 'I read your movement. It read differently each time.'], ['entropy', 'You were reading a butterfly.']], null);
+  P('entropy', 'valkyan',
+    [['valkyan', 'There is honour in order.'], ['entropy', 'There\'s rust in it, too.']], null,
+    [['valkyan', 'My charge went into a hole in the air!'], ['entropy', 'Tear. Mind the edges.']], { valkyan: 'enraged' });
+  P('entropy', 'keni',
+    [['keni', 'Every grain of sand has its place.'], ['entropy', 'Every grain of sand is a tiny riot.']], null,
+    [['keni', 'You knocked over one grain and the whole dune went.'], ['entropy', 'Butterfly effect. Or grain effect. Same thing.']], null);
+  P('entropy', 'robyn',
+    [['robyn', 'Hold still. I\'ve got the shot.'], ['entropy', 'You had it. Then the wind changed.']], null,
+    [['robyn', 'My arrow went in a CIRCLE and came back!'], ['entropy', 'I sent it back. Through a tear.']], { robyn: 'rattled' });
+  P('entropy', 'reva',
+    [['reva', 'I\'m chaos with a CHAINSAW!'], ['entropy', 'You\'re noise. Noise isn\'t chaos.'], ['reva', 'WHAT\'S THE DIFFERENCE?!'], ['entropy', 'Chaos has a shape.']], { reva: 'enraged' },
+    [['reva', 'Your dice made the floor go UPSIDE DOWN!'], ['entropy', 'Gravity well. Rolled a two.']], null);
+  P('entropy', 'maren',
+    [['maren', 'The sea is chaos too.'], ['entropy', 'The sea is chaos with good manners.']], null,
+    [['maren', 'You made my wave break backwards.'], ['entropy', 'I rewound the shoreline.']], null);
+  P('entropy', 'null',
+    [['null', 'I am an error.'], ['entropy', 'I\'m what errors grow into.']], { null: 'rattled' },
+    [['null', 'Even my glitches are glitching.'], ['entropy', 'Welcome to the noise. It\'s roomy.']], null);
+  P('entropy', 'ringo',
+    [['ringo', 'Step right up! Nobody knows what happens next!'], ['entropy', 'Finally. Someone who gets it.']], null,
+    [['ringo', 'Your dice rolled off the stage and into the crowd!'], ['entropy', 'Somebody out there just won something.']], null);
+  P('entropy', 'spindle',
+    [['spindle', 'Strings make sense of a dance.'], ['entropy', 'Tangles make a better one.']], null,
+    [['spindle', 'My threads went into knots I\'ve never seen.'], ['entropy', 'There\'s a branch of maths about those. They hate it.']], { spindle: 'rattled' });
+  P('entropy', 'hush',
+    [['hush', '*Hush mimes rolling a die and holding up six fingers.*'], ['entropy', '*ENTROPY rolls. It\'s six. They both stare at it.*']], null,
+    [['hush', '*Hush mimes his own reflection coming apart into red and blue.*'], ['entropy', 'Very good. You\'ve seen the replays.']], null);
+  P('entropy', 'kari',
+    [['kari', 'My chain swings where I want it.'], ['entropy', 'A double pendulum doesn\'t. Watch.']], null,
+    [['kari', 'My chain wrapped round ITSELF!'], ['entropy', 'Chaos loves a chain. Lots of links to choose from.']], { kari: 'rattled' });
+  P('entropy', 'solis',
+    [['solis', 'The sun rises every day.'], ['entropy', 'For now. Let\'s roll for tomorrow.']], null,
+    [['solis', 'My dawn came out in two colours.'], ['entropy', 'Red and cyan. My favourite sunrise.']], null);
+  P('entropy', 'zephra',
+    [['zephra', 'The wind is free.'], ['entropy', 'The wind is me. Just slower.']], null,
+    [['zephra', 'Your butterfly made a storm out of MY breeze.'], ['entropy', 'You\'re welcome.']], { zephra: 'enraged' });
+  P('entropy', 'sumi',
+    [['sumi', 'Every brushstroke has meaning.'], ['entropy', 'Every splatter has more.']], null,
+    [['sumi', 'My ink split into red and blue.'], ['entropy', 'It wanted to see both sides.']], { sumi: 'rattled' });
+  P('entropy', 'somni',
+    [['somni', 'Dream...'], ['entropy', 'I don\'t dream. I just get rearranged at night.']], null,
+    [['somni', 'Your dreams have no story at all.'], ['entropy', 'Neither does anyone\'s. You just add one in the morning.']], null);
+  P('entropy', 'duko',
+    [['duko', 'We are two halves of a whole.'], ['entropy', 'I\'m about forty halves. None of them whole.']], null,
+    [['duko', 'Even our halves can\'t agree what you are.'], ['entropy', 'Good. That\'s the right answer.']], null);
+  P('entropy', 'bragg',
+    [['bragg', 'I\'m the BIGGEST!'], ['entropy', 'For now. Size is a phase.']], { bragg: 'enraged' },
+    [['bragg', 'I shrank! WHY DID I SHRINK?!'], ['entropy', 'Rolled a one. Hard luck.']], null);
+  P('entropy', 'tempo',
+    [['tempo', 'I have calculated every possible move you can make.'], ['entropy', 'Lovely. Now calculate what they\'ll cause.']], { tempo: 'rattled' },
+    [['tempo', 'My calculation diverged after four moves.'], ['entropy', 'Sensitive dependence on initial conditions. Nothing personal.'], ['tempo', 'It is EXTREMELY personal.']], { tempo: 'enraged' });
+  P('entropy', 'giz',
+    [['giz', 'A FELLOW AGENT OF CHAOS!'], ['entropy', 'You\'re an agent of HONK. Different department.']], null,
+    [['giz', 'My pie hit ME!'], ['entropy', 'I bent the timeline a little. The pie didn\'t mind.']], { giz: 'rattled' });
+  P('entropy', 'superior',
+    [['superior', 'I am the order this world needs.'], ['entropy', 'You\'re the order this world keeps knocking over.']], { superior: 'enraged' },
+    [['superior', 'None of my powers land where I aim them!'], ['entropy', 'Aiming is just a strong suggestion.']], null);
+  P('entropy', 'nyx',
+    [['nyx', 'I hide in the dark.'], ['entropy', 'I hide in the noise. Much bigger place.']], null,
+    [['nyx', 'My shadow went the wrong way.'], ['entropy', 'I rewound you a bit. Your shadow got confused.']], { nyx: 'rattled' });
+  P('entropy', 'rumble',
+    [['rumble', 'GIVE ME A BEAT!'], ['entropy', '*ENTROPY claps. Every clap lands at a different time.*']], { rumble: 'enraged' },
+    [['rumble', 'I CAN\'T FIND THE ONE!'], ['entropy', 'There is no one. There\'s only now.']], null);
+  P('entropy', 'fern',
+    [['fern', 'Nature has order.'], ['entropy', 'Nature has fractals. Look at your own leaves.']], null,
+    [['fern', 'My vines grew into the same shape as your lightning.'], ['entropy', 'Same rule underneath. Branch, then branch again.']], null);
+  P('entropy', 'vesper',
+    [['vesper', 'Sing with me.'], ['entropy', 'I only know white noise. It\'s all the notes at once.']], null,
+    [['vesper', 'My bats flew in a strange loop.'], ['entropy', 'A Lorenz loop. They\'ll be fine. Probably.']], null);
+  P('entropy', 'techmaster',
+    [['techmaster', 'Let me just debug you real quick.'], ['entropy', 'There\'s nothing to fix. This is the intended behaviour.']], { techmaster: 'rattled' },
+    [['techmaster', 'My code ran a different output every time!'], ['entropy', 'Now you know how the rest of us live.']], null);
+  P('entropy', 'shutter',
+    [['shutter', 'Hold still! I need the shot!'], ['entropy', 'You\'ll get a shot. Just not of me.']], null,
+    [['shutter', 'Every photo of you is a different person.'], ['entropy', 'Keep them all. One of them might be right.']], { shutter: 'rattled' });
+  P('entropy', 'aster',
+    [['aster', 'The stars move in perfect order.'], ['entropy', 'Give them a few billion years.']], null,
+    [['aster', 'My constellation broke into a new shape.'], ['entropy', 'It\'s a butterfly now. Name it after me.']], null);
+  P('entropy', 'queenie',
+    [['queenie', 'Find the lady, sweetheart.'], ['entropy', 'She\'s in all three cups. And none.']], { queenie: 'rattled' },
+    [['queenie', 'Every card I turned over was a different card!'], ['entropy', 'I shuffled the deck while you were holding it.']], null);
+  P('entropy', 'chroma',
+    [['chroma', 'I\'m every colour!'], ['entropy', 'I\'m two colours, pulling in opposite directions.']], null,
+    [['chroma', 'You split my rainbow in half!'], ['entropy', 'Red on one side, blue on the other. You\'re welcome.']], { chroma: 'enraged' });
+  P('entropy', 'birert',
+    [['birert', 'Hello. I am well-defined.'], ['entropy', 'Not for long.']], { birert: 'rattled' },
+    [['birert', 'My polygons went everywhere.'], ['entropy', 'You looked better like that. More interesting angles.']], null);
+  P('entropy', 'mio',
+    [['mio', 'You\'re SO weird! I love it!'], ['entropy', 'Thank you. You\'re the first.']], null,
+    [['mio', 'LATER wants a die too!'], ['entropy', '*ENTROPY hands one over. It has seven sides.*']], null);
+  P('entropy', 'digby',
+    [['digby', 'Everything ends up in the ground.'], ['entropy', 'Everything ends up as noise. The ground\'s just a stop on the way.']], null,
+    [['digby', 'I buried you and you came up behind me.'], ['entropy', 'I rewound to before you started digging.']], { digby: 'rattled' });
+  P('entropy', 'mano',
+    [['mano', 'Four hands are better than two!'], ['entropy', 'Four hands are more chaotic than two. Same thing.']], null,
+    [['mano', 'My hands don\'t know which way to go!'], ['entropy', 'None of us do. Yours are just honest about it.']], null);
+  P('entropy', 'piper',
+    [['piper', 'The Pips follow me.'], ['entropy', 'Swarms are chaos you can see.']], null,
+    [['piper', 'You made the Pips fly in a figure eight.'], ['entropy', 'A strange attractor. They\'re very good at it.']], null);
+  P('entropy', 'doodle',
+    [['doodle', 'Ooh! You break the rules too!'], ['entropy', 'Your rules have a laugh track. Mine have dice.']], null,
+    [['doodle', 'I dropped an anvil and it fell UP!'], ['entropy', 'I rolled a two. Gravity went funny.'], ['doodle', 'Can I borrow that?']], null);
+  P('entropy', 'tetra',
+    [['tetra', 'Four elements, in order. You\'re the opposite of me.'], ['entropy', 'Order is just chaos that hasn\'t noticed yet.']], null,
+    [['tetra', 'My reactions keep going off in the wrong order!'], ['entropy', 'Fire, then ice, then I roll the dice. That\'s my order.']], { tetra: 'rattled' });
   SL.TalkData = { fighters: F, pairs };
 })();

@@ -7054,6 +7054,420 @@
       },
     },
   };
+  // =====================================================================
+  // TETRA — all four, one after another
+  // =====================================================================
+  const TET_SEQ = [['fire', 0.3, 'palm1'], ['ice', 0.62, 'cross1'], ['volt', 0.94, 'jab1'], ['earth', 1.26, 'stomp1']];
+  KILLS.tetra = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, TK = SL.TetraKit, EL = TK.EL;
+        faceVictim(k);
+        if (at(k, 0.01)) { d.tint = 0; d.col = null; }
+        const c0 = o.center ? o.center() : { x: o.x, y: o.y - 60 };
+        let pose = k.t < 0.3 ? K.charge : K.victory;
+        for (const [el, t, p] of TET_SEQ) {
+          if (k.t >= t - 0.12 && k.t < t + 0.2) pose = K[p];
+          if (!at(k, t)) continue;
+          TK.burst(el, c0.x, c0.y, 1.6); TK.motes(el, c0.x, c0.y, 10, 240);
+          const si = TET_SEQ.findIndex((s) => s[0] === el);
+          say(c0.x + (si % 2 ? 80 : -80), c0.y - 110 - si * 22, EL[el].name, EL[el].hex, 30);
+          m.cam.shake(6);
+          if (el === 'fire') { d.col = EL.fire.hex; d.tint = 0.8; Au().play('fire', 0.9); }
+          if (el === 'ice') { o.iced = true; Au().play('freeze', 1); }
+          if (el === 'volt') {
+            o.iced = false; FX.iceBurst(c0.x, c0.y, 14, 340, 1);
+            FX.arc(o.x + U.rand(-30, 30), -800, c0.x, c0.y, { life: 0.25, w: 7, color: EL.volt.rgb, branch: 3 });
+            d.col = EL.volt.hex; d.tint = 0.8; Au().play('thunder', 0.9); m.flash('255,240,150', 0.3);
+          }
+          if (el === 'earth') { d.col = '#8d8478'; d.stone = true; Au().play('quake', 0.9); FX.decal(o.x, 0, 90, 'crack', 8); }
+        }
+        if (k.t < 1.26) victim(k, dt, m, k.t < 0.94 || k.t > 1.2 ? PO.hurt : WRITHE, 20);
+        else fall(o, dt, m);
+        if (!d.stone) d.tint = Math.max(0, d.tint - dt * 2.5);
+        o.kv.sil = d.col; o.kv.silA = d.stone ? 1 : d.tint;
+        winner(k, dt, m, pose, 30);
+        // the statue they've become cracks into four colours of dust
+        if (at(k, 1.75)) {
+          o.kv.hide = true;
+          for (const p of bodyPts(o, 6)) FX.rockBurst(p.x, p.y, 5, 420, 0.8);
+          for (const el of TK.ORDER) TK.motes(el, o.x, o.y - 70, 8, 300);
+          m.flash('255,255,255', 0.3); m.cam.shake(12); Au().play('shatter', 1);
+        }
+        focus(m, (f.x + o.x) / 2, -100, 1.45, 4);
+        return k.t >= 2.6;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, sd = k.sd, W = m.arena.width, TK = SL.TetraKit, EL = TK.EL, ORD = TK.ORDER;
+        const CORN = { fire: [-1, 0], ice: [1, 0], volt: [-1, -1], earth: [1, -1] };
+        if (at(k, 0.01)) {
+          faceVictim(k); epicStart(k, m, 0.6);
+          d.cx = U.clamp(o.x, 460, W - 460);
+          d.gh = TK.ghostPups(); d.sq = 0; d.beams = {}; d.white = null; d.tint = 0;
+          for (const g of d.gh) { const C = CORN[g.k]; g.x = d.cx + C[0] * 250; g.y = C[1] ? -320 : 0; g.f = -C[0]; }
+          m.addEnt(new Prop((ctx, p) => {
+            ctx.save();
+            if (d.sq > 0) {
+              // the square of four
+              ctx.globalAlpha = d.sq;
+              ctx.strokeStyle = 'rgba(' + TK.W_RGB + ',0.6)'; ctx.lineWidth = 3; ctx.setLineDash([14, 10]);
+              ctx.strokeRect(d.cx - 250, -330, 500, 330); ctx.setLineDash([]);
+              ctx.globalAlpha = 1;
+            }
+            for (const g of d.gh) TK.drawGhost(ctx, g);
+            // each corner's beam into them
+            const c0 = o.center ? o.center() : { x: o.x, y: o.y - 60 };
+            for (const g of d.gh) {
+              const b = d.beams[g.k];
+              if (!b || b <= 0.01) continue;
+              const J = g.p.J, hx = J.hF.x, hy = J.hF.y;
+              ctx.globalAlpha = Math.min(1, b);
+              ctx.lineCap = 'round';
+              ctx.strokeStyle = INK; ctx.lineWidth = 18 * b + 6; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(c0.x, c0.y); ctx.stroke();
+              ctx.strokeStyle = EL[g.k].hex; ctx.lineWidth = 18 * b; ctx.stroke();
+              ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5 * b; ctx.stroke();
+            }
+            if (d.white) {
+              const B = d.white;
+              ctx.globalAlpha = B.k;
+              ctx.fillStyle = INK; ctx.fillRect(B.x - 6, B.y - 50 * B.k - 6, B.dir * B.len, 100 * B.k + 12);
+              ctx.fillStyle = '#ffffff'; ctx.fillRect(B.x, B.y - 50 * B.k, B.dir * B.len, 100 * B.k);
+              for (let i = 0; i < 4; i++) {
+                ctx.strokeStyle = EL[ORD[i]].hex; ctx.lineWidth = 8;
+                ctx.beginPath();
+                for (let x = 0; x <= B.len; x += 24) { const y = B.y + Math.sin(x * 0.02 + p.t * 30 + i * 1.57) * 60 * B.k; if (x === 0) ctx.moveTo(B.x, y); else ctx.lineTo(B.x + B.dir * x, y); }
+                ctx.stroke();
+              }
+            }
+            ctx.restore();
+          }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'front'));
+        }
+        const ghost = (g, pose, x, y, kk) => { g.p.set(pose, kk || 20); g.p.place(x, y, g.f, y >= -2); g.p.update(dt); g.x = x; g.y = y; };
+        const idleOf = (g) => (g.p.def.poses && g.p.def.poses.idle) || K.idle;
+        const c0 = o.center ? o.center() : { x: o.x, y: o.y - 60 };
+        // ---- she steps back; four lights fly to the four corners ----
+        if (k.t < 1.2) {
+          victim(k, dt, m, KNEEL, 10);
+          o.x = U.damp(o.x, d.cx, 5, dt);
+          f.x = U.damp(f.x, d.cx - sd * 430, 5, dt); f.facing = sd;
+          winner(k, dt, m, k.t < 0.4 ? K.charge : K.spread, 14);
+          if (at(k, 0.4)) { Au().play('chime', 1); say(f.x, -240, 'Come on out, all of you.', '#ffffff', 26); }
+          d.sq = span(k, 0.5, 0.9);
+          for (const g of d.gh) {
+            g.a = span(k, 0.6, 1.0) * 0.9;
+            ghost(g, idleOf(g), g.x, g.y);
+            if (at(k, 0.6)) { const J = f.pup.J; FX.add({ type: 'glow', x: J.head.x, y: J.head.y, vx: (g.x - J.head.x) * 3, vy: (g.y - 100 - J.head.y) * 3, drag: 3, life: 0.4, size: 30, size1: 8, color: EL[g.k].rgb }); }
+          }
+          focus(m, d.cx - sd * 100, -170, 0.75, 3);
+          return false;
+        }
+        // ---- one by one, each corner fires into them ----
+        if (k.t < 3.2) {
+          o.vy = 0; o.vx = 0; o.onGround = false;
+          o.y = U.damp(o.y, -110, 3, dt);
+          o.pup.set(Math.floor(k.t * 7) % 2 ? WRITHE : PO.hurt, 24);
+          winner(k, dt, m, K.spread, 12);
+          ORD.forEach((el, i) => {
+            const g = d.gh.find((q) => q.k === el);
+            const t0 = 1.3 + i * 0.4;
+            if (at(k, t0)) {
+              d.beams[el] = 1.4;
+              TK.burst(el, c0.x, c0.y, 1.4);
+              say(c0.x, c0.y - 140 - i * 6, EL[el].name + '!', EL[el].hex, 34);
+              m.cam.shake(8);
+              Au().play(el === 'fire' ? 'fire' : el === 'ice' ? 'freeze' : el === 'volt' ? 'thunder' : 'quake', 1);
+              if (el === 'ice') o.iced = true;
+              if (el === 'volt') { o.iced = false; FX.iceBurst(c0.x, c0.y, 12, 320, 1); }
+              if (el === 'earth') o.stoned = true;
+            }
+            if (g) ghost(g, k.t >= t0 ? (g.y < -2 ? K.airB : K.palm1) : idleOf(g), g.x, g.y, 30);
+            // the beams settle and hold, all four at once
+            if (d.beams[el]) d.beams[el] = U.damp(d.beams[el], 0.7, 4, dt);
+          });
+          if (k.t > 2.6) { d.tint = Math.sin(k.t * 30) * 0.5 + 0.5; o.kv.sil = EL[ORD[Math.floor(k.t * 16) % 4]].hex; o.kv.silA = 0.6 * d.tint; }
+          if (Math.random() < dt * 30) { const el = U.pick(ORD); TK.motes(el, c0.x, c0.y, 2, 300); }
+          focus(m, d.cx - sd * 60, -180, 0.8, 3);
+          return false;
+        }
+        // ---- the corners come home; she raises both hands ----
+        if (k.t < 4.0) {
+          const u = span(k, 3.2, 3.7);
+          const J = f.pup.J;
+          for (const g of d.gh) {
+            d.beams[g.k] = Math.max(0, (d.beams[g.k] || 0) - dt * 3);
+            const C = CORN[g.k];
+            ghost(g, K.float, U.lerp(d.cx + C[0] * 250, J.head.x, U.ease.in(u)), U.lerp(C[1] ? -320 : 0, f.y, U.ease.in(u)), 20);
+            g.a = (1 - u) * 0.9;
+          }
+          d.sq = 1 - u;
+          o.y = U.damp(o.y, -20, 4, dt); o.pup.set(PO.hurt2 || PO.hurt, 20);
+          o.kv.silA = 0;
+          if (at(k, 3.7)) { Au().play('charge', 1.2); m.flash(TK.W_RGB, 0.3); f.pup.flash = 0.1; }
+          winner(k, dt, m, k.t < 3.7 ? K.spread : K.prism0, 18);
+          focus(m, (f.x + o.x) / 2, -150, 0.85, 3);
+          return false;
+        }
+        // ---- all four as one: white ----
+        if (k.t < 4.6) {
+          winner(k, dt, m, K.prism1, 60);
+          const J = f.pup.J, x = (J.hF.x + J.hB.x) / 2, y = (J.hF.y + J.hB.y) / 2;
+          d.white = { x, y, dir: sd, len: 2400, k: Math.min(1, span(k, 4.0, 4.06) * 1.2) };
+          if (at(k, 4.0)) {
+            Au().play('laser', 1.3); Au().play('boom', 1); m.flash('255,255,255', 0.8); m.cam.shake(26); m.cam.zoomPunch(0.1);
+            say(f.x, -280, 'FOUR CORNERS!', '#ffffff', 44);
+          }
+          if (at(k, 4.15)) {
+            o.iced = o.stoned = false; o.kv.hide = true;
+            for (const el of ORD) { TK.burst(el, c0.x, c0.y, 2); FX.ring(c0.x, c0.y, { r0: 20, r1: 260 + ORD.indexOf(el) * 60, life: 0.6, color: EL[el].rgb, w: 10 }); }
+          }
+          focus(m, (f.x + o.x) / 2, -150, 0.85, 4);
+          return false;
+        }
+        // ---- the beam fades; four lights drift up where they stood ----
+        if (d.white) { d.white.k = Math.max(0, d.white.k - dt * 2); if (d.white.k <= 0) d.white = null; }
+        if (k.t < 5.6 && Math.random() < dt * 14) { const el = U.pick(ORD); FX.add({ type: 'glow', x: c0.x + U.rand(-30, 30), y: U.rand(-140, -20), vx: U.rand(-20, 20), vy: -90, life: 1.0, size: 16, size1: 3, color: EL[el].rgb }); }
+        winner(k, dt, m, k.t < 5.0 ? K.prism1 : k.t < 5.7 ? K.idle : K.bow, 10);
+        if (at(k, 5.3)) say(f.x, -230, 'Thank you. All of you.', '#ffffff', 26);
+        focus(m, f.x, -130, 1.1, 3);
+        return k.t >= 6.6;
+      },
+    },
+  };
+
+  // =====================================================================
+  // ENTROPY — split, swallowed, rolled
+  // =====================================================================
+  const ENT_RED = '#ff2a6d', ENT_CYAN = '#22e5ff';
+  /** the victim drawn as a red and a cyan copy, sep pixels apart, shrunk toward (tx, ty) by s */
+  function rgbCopies(ctx, o, sep, a, s, tx, ty, rot) {
+    for (const [col, dx] of [[ENT_RED, sep], [ENT_CYAN, -sep]]) {
+      ctx.save();
+      if (s !== 1) { ctx.translate(tx, ty); ctx.rotate(rot || 0); ctx.scale(s, s); ctx.translate(-tx, -ty); }
+      ctx.translate(dx, 0);
+      o.pup.draw(ctx, { sil: col, alpha: a });
+      ctx.restore();
+    }
+  }
+  KILLS.entropy = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, sd = k.sd, EK = SL.EntropyKit;
+        faceVictim(k);
+        if (at(k, 0.01)) {
+          d.sep = 0; d.copyA = 0; d.tear = 0; d.suck = 0; d.die = null;
+          m.addEnt(new Prop((ctx, p) => {
+            const tx = d.tx || o.x, ty = o.y - 80;
+            if (d.tear > 0.01) {
+              const pts = EK.ripPts(tx, ty, 300, 46 * d.tear, 3, p.t);
+              EK.invertClip(ctx, pts, 'invert(1) hue-rotate(' + Math.round(p.t * 240) + 'deg)');
+              ctx.save(); ctx.lineJoin = 'round';
+              for (const [col, dx] of [[EK.RED, -4], [EK.CYAN, 4], ['255,255,255', 0]]) {
+                ctx.strokeStyle = 'rgba(' + col + ',0.9)'; ctx.lineWidth = dx ? 3 : 2;
+                ctx.beginPath(); pts.forEach((q, i) => (i ? ctx.lineTo(q[0] + dx, q[1]) : ctx.moveTo(q[0] + dx, q[1]))); ctx.closePath(); ctx.stroke();
+              }
+              ctx.restore();
+            }
+            if (d.copyA > 0.01) rgbCopies(ctx, o, d.sep, d.copyA, 1 - d.suck, tx, ty, d.suck * 2.4 * sd);
+            if (d.die) EK.drawDie(ctx, d.die.x, d.die.y, 18, d.die.rot, d.die.face, d.die.glow);
+          }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'front'));
+        }
+        // ---- a flick of the wrist: they come apart into red and cyan ----
+        if (k.t < 0.9) {
+          victim(k, dt, m, k.t < 0.3 ? PO.hurt : WRITHE, 20);
+          winner(k, dt, m, k.t < 0.25 ? K.flick : K.flick2, 30);
+          if (at(k, 0.3)) { Au().play('crackle', 1); Au().play('teleport', 0.7); EK.chroma(o.x, o.y - 70, 18, 340); m.cam.shake(8); }
+          d.sep = 70 * U.ease.out(span(k, 0.3, 0.9));
+          d.copyA = span(k, 0.3, 0.45) * 0.9;
+          o.kv.alpha = 1 - span(k, 0.3, 0.55);
+          o.kv.shake = k.t > 0.3 ? 1.2 : 0;
+          d.tx = o.x;
+          focus(m, (f.x + o.x) / 2, -110, 1.45, 4);
+          return false;
+        }
+        // ---- the noise tears open behind them and drinks them in ----
+        if (k.t < 1.9) {
+          winner(k, dt, m, k.t < 1.5 ? K.rip1 : K.rip0, 20);
+          if (at(k, 0.9)) { Au().play('slice', 1); Au().play('hiss', 0.8); m.flash('255,42,109', 0.2); }
+          d.tear = k.t < 1.6 ? U.ease.outBack(span(k, 0.9, 1.05)) : 1 - span(k, 1.6, 1.8);
+          d.suck = U.ease.in(span(k, 1.05, 1.6));
+          d.sep = 70 * (1 - d.suck);
+          d.copyA = 0.9 * (1 - span(k, 1.45, 1.6));
+          if (at(k, 1.8)) { o.kv.hide = true; m.flash('255,255,255', 0.5); m.cam.shake(14); EK.chroma(d.tx, o.y - 80, 26, 420); Au().play('shatter', 0.9); }
+          focus(m, (f.x + d.tx) / 2, -120, 1.4, 4);
+          return false;
+        }
+        // ---- something falls out of the sky where they were; he reads it ----
+        if (at(k, 1.95)) { d.die = { x: d.tx, y: -760, vy: 0, rot: 0, face: 1, glow: 0, b: 0 }; Au().play('dice', 0.8); }
+        const D = d.die;
+        if (D) {
+          if (D.b < 2) {
+            D.vy += 3200 * dt; D.y += D.vy * dt; D.rot += dt * 14 * sd; D.face = 1 + (Math.floor(k.t * 18) % 6);
+            if (D.y >= -18) { D.y = -18; D.vy = -D.vy * 0.35; D.b++; Au().play('clack', 0.7); FX.dust(D.x, 0, 4); if (D.b >= 2) { D.rot = 0; D.face = 6; D.glow = 1; EK.chroma(D.x, -20, 12, 260); Au().play('jackpot', 0.6); } }
+          }
+        }
+        winner(k, dt, m, k.t < 2.5 ? K.idle : K.shrug, 12);
+        if (at(k, 2.6)) say(f.x, -220, 'Six. Of course.', '#ffffff', 24);
+        focus(m, (f.x + d.tx) / 2, -100, 1.4, 3);
+        return k.t >= 3.3;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, sd = k.sd, W = m.arena.width, EK = SL.EntropyKit;
+        if (at(k, 0.01)) {
+          faceVictim(k); epicStart(k, m, 0.5);
+          d.cx = U.clamp(o.x, 480, W - 480);
+          d.crack = 0; d.spread = 0; d.void = 0; d.rs = 0; d.trees = null; d.treeT = 0; d.spin = 0;
+          d.rib = EK.newRibbons(4);
+          // the screen's pieces: two rings of jagged wedges around the victim (in fractions of the screen's diagonal)
+          d.sh = [];
+          let r = 7;
+          const rnd = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; };
+          const N = 9;
+          const cuts = []; for (let i = 0; i < N; i++) cuts.push((i + rnd() * 0.6) / N * TAU);
+          for (let ring = 0; ring < 2; ring++) {
+            for (let i = 0; i < N; i++) {
+              const a0 = cuts[i] + ring * 0.3, a1 = cuts[(i + 1) % N] + (i === N - 1 ? TAU : 0) + ring * 0.3;
+              const r0 = ring ? 0.17 + rnd() * 0.04 : 0, r1 = ring ? 1.2 : 0.17 + rnd() * 0.04;
+              const am = (a0 + a1) / 2;
+              const pts = [];
+              if (r0 > 0) { pts.push([Math.cos(a0) * r0, Math.sin(a0) * r0]); pts.push([Math.cos(am) * r0 * 1.06, Math.sin(am) * r0 * 1.06]); } else pts.push([0, 0]);
+              pts.push([Math.cos(a1) * r0, Math.sin(a1) * r0]);
+              pts.push([Math.cos(a1) * r1, Math.sin(a1) * r1]);
+              pts.push([Math.cos(am) * r1 * 0.97, Math.sin(am) * r1 * 0.97]);
+              pts.push([Math.cos(a0) * r1, Math.sin(a0) * r1]);
+              if (r0 > 0) { /* closed by the first point */ } else pts.push([0, 0]);
+              const dist = (ring ? 0.05 : 0.12) + rnd() * 0.05;
+              d.sh.push({ pts, dx: Math.cos(am) * dist, dy: Math.sin(am) * dist, rot: (rnd() - 0.5) * (ring ? 0.25 : 0.9), inv: (i + ring) % 2 === 0, hue: rnd() * 360 });
+            }
+          }
+          m.addEnt(new Prop((ctx, p) => {
+            if (!ctx.getTransform || (d.crack <= 0.01 && d.void <= 0.01)) return;
+            const M = ctx.getTransform(), c = M.transformPoint({ x: d.cx, y: -150 });
+            const cv = ctx.canvas, R = Math.hypot(cv.width, cv.height);
+            const buf = d.spread > 0.001 ? EK.snapshot(ctx) : null;
+            // behind the world: nothing at all, and the attractor
+            if (d.void > 0.01) {
+              ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+              ctx.globalAlpha = d.void; ctx.fillStyle = '#05030a'; ctx.fillRect(0, 0, cv.width, cv.height);
+              ctx.restore();
+              EK.drawRibbons(ctx, d.rib, d.cx, -150, d.rs, d.spin, d.void, 7, true);
+            }
+            ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+            for (const s of d.sh) {
+              const sp = d.spread;
+              ctx.save();
+              ctx.translate(c.x + s.dx * R * sp, c.y + s.dy * R * sp);
+              ctx.rotate(s.rot * sp + (sp > 0.5 ? Math.sin(p.t * 1.3 + s.hue) * 0.05 * sp : 0));
+              ctx.beginPath();
+              s.pts.forEach((q, i) => (i ? ctx.lineTo(q[0] * R, q[1] * R) : ctx.moveTo(q[0] * R, q[1] * R)));
+              ctx.closePath();
+              if (buf) {
+                ctx.save(); ctx.clip();
+                if (s.inv && sp > 0.05) ctx.filter = 'invert(1) hue-rotate(' + Math.round(s.hue + p.t * 90) + 'deg)';
+                ctx.drawImage(buf, -c.x, -c.y);
+                ctx.restore();
+              }
+              ctx.globalAlpha = Math.max(d.crack, sp > 0 ? 1 : 0);
+              ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.stroke();
+              ctx.globalAlpha *= 0.6;
+              ctx.strokeStyle = ENT_RED; ctx.lineWidth = 2; ctx.translate(-2, 0); ctx.stroke();
+              ctx.strokeStyle = ENT_CYAN; ctx.translate(4, 0); ctx.stroke();
+              ctx.restore();
+            }
+            ctx.restore();
+            // the two of them, floating over all of it
+            if (d.void > 0.01) {
+              if (!o.kv.hide) o.draw(ctx);
+              if (d.copyA > 0.01) rgbCopies(ctx, o, d.sep, d.copyA, 1, o.x, o.y - 60, 0);
+              f.draw(ctx);
+            }
+            if (d.trees) for (let i = 0; i < d.trees.length; i++) EK.drawTree(ctx, d.trees[i], U.clamp(d.treeT / 0.4, 0, 1), d.treeT < 0.6 ? 1 : Math.max(0, 1 - (d.treeT - 0.6) / 0.7), i * 60 + d.treeT * 200);
+          }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'front'));
+        }
+        const C = { x: d.cx, y: -150 };
+        EK.stepRibbons(d.rib, dt * (k.t > 2 && k.t < 4.3 ? 1.6 : 0.8), 90);
+        d.spin += dt * (k.t < 4.3 ? 0.6 : 0.2);
+        // ---- he reaches up and the picture cracks ----
+        if (k.t < 1.0) {
+          victim(k, dt, m, KNEEL, 10);
+          o.x = U.damp(o.x, d.cx, 5, dt);
+          f.x = U.damp(f.x, d.cx - sd * 320, 5, dt); f.facing = sd;
+          winner(k, dt, m, k.t < 0.35 ? K.idle : K.reach, 14);
+          if (at(k, 0.35)) { Au().play('crackle', 1); say(f.x, -240, 'Let\'s see what\'s underneath.', '#ffffff', 26); }
+          d.crack = U.ease.out(span(k, 0.45, 0.9));
+          if (at(k, 0.6)) { Au().play('shard', 0.9); m.cam.shake(6); }
+          focus(m, d.cx - sd * 120, -150, 0.95, 3);
+          return false;
+        }
+        // ---- the world falls apart into inside-out pieces; under it is nothing ----
+        if (k.t < 2.0) {
+          if (at(k, 1.0)) { Au().play('shatter', 1.4); Au().play('boom', 0.6); m.flash('255,255,255', 0.6); m.cam.shake(20); }
+          d.spread = U.ease.out(span(k, 1.0, 1.6));
+          d.void = span(k, 1.0, 1.3);
+          d.rs = U.lerp(0, 13, U.ease.out(span(k, 1.0, 1.8)));
+          o.vy = 0; o.vx = 0; o.onGround = false;
+          o.x = U.damp(o.x, C.x, 4, dt); o.y = U.damp(o.y, -100, 3, dt);
+          o.pup.set(PO.hurt2 || PO.hurt, 20);
+          winner(k, dt, m, K.reach, 14);
+          focus(m, d.cx - sd * 60, -160, 0.9, 3);
+          return false;
+        }
+        // ---- the attractor whips through them; they lose their colours ----
+        if (k.t < 3.7) {
+          o.x = U.damp(o.x, C.x, 4, dt); o.y = U.damp(o.y, -100 + Math.sin(k.t * 3) * 12, 3, dt);
+          o.pup.set(Math.floor(k.t * 8) % 2 ? WRITHE : PO.hurt, 26);
+          winner(k, dt, m, Math.floor(k.t * 2) % 2 ? K.spin1 : K.float, 12);
+          for (const t of [2.1, 2.5, 2.9, 3.2, 3.45]) {
+            if (!at(k, t)) continue;
+            EK.chroma(o.x, o.y - 70, 14, 360); Au().play('crackle', 0.9); m.cam.shake(9);
+            d.sep = 40; o.kv.shake = 1.5;
+          }
+          d.sep = Math.max(0, (d.sep || 0) - dt * 120); d.copyA = d.sep > 1 ? 0.8 : 0;
+          o.kv.sil = Math.floor(k.t * 14) % 2 ? ENT_RED : ENT_CYAN; o.kv.silA = 0.25 + 0.5 * span(k, 2.0, 3.6);
+          if (at(k, 2.3)) say(C.x, -380, 'Order is a rumour.', '#ffffff', 30);
+          focus(m, d.cx - sd * 40, -170, 0.85, 3);
+          return false;
+        }
+        // ---- they collapse to a single point ----
+        if (k.t < 4.4) {
+          const u = U.ease.in(span(k, 3.7, 4.3));
+          o.kv.shake = 0; o.kv.sil = '#ffffff'; o.kv.silA = u;
+          o.kv.sx = o.kv.sy = 1 - 0.96 * u; o.kv.rot = u * 6 * sd; o.kv.cx = o.x; o.kv.cy = o.y - 60;
+          d.rs = 13 * (1 - 0.7 * u);
+          if (at(k, 3.7)) Au().play('charge', 1.2);
+          winner(k, dt, m, K.anchor || K.reach, 18);
+          focus(m, o.x, -160, 0.9 + 0.5 * u, 4);
+          return false;
+        }
+        // ---- and the point blooms into a fractal ----
+        if (at(k, 4.4)) {
+          o.kv.hide = true; d.treeT = 0;
+          const x = o.x, y = o.y - 60;
+          d.trees = []; for (let i = 0; i < 6; i++) d.trees.push(EK.fractalTree(x, y, i * TAU / 6 + 0.2, 420, 6, 0.62, 11 + i * 7));
+          m.flash('255,255,255', 1); m.impact(x, y, 0.14); m.cam.shake(30); m.cam.zoomPunch(0.12);
+          EK.chroma(x, y, 40, 700);
+          FX.ring(x, y, { r0: 10, r1: 520, life: 0.6, color: EK.RED, w: 10 }); FX.ring(x, y, { r0: 10, r1: 470, life: 0.6, color: EK.CYAN, w: 8 });
+          Au().play('boom', 1.3); Au().play('jackpot', 0.8);
+          say(x, -290, 'CHAOS.', '#ffffff', 64);
+        }
+        d.treeT += dt;
+        // ---- the world snaps back together, minus one ----
+        d.spread = 1 - U.ease.inOut(span(k, 5.0, 5.7));
+        d.void = 1 - span(k, 5.2, 5.7);
+        d.rs = 13 * 0.3 * (1 - span(k, 4.4, 5.2));
+        d.crack = 1 - span(k, 5.8, 6.4);
+        if (at(k, 5.7)) { Au().play('clack', 1); m.cam.shake(6); }
+        winner(k, dt, m, k.t < 5.0 ? K.float : k.t < 6.0 ? K.idle : K.shrug, 10);
+        if (at(k, 6.1)) say(f.x, -230, 'Huh. Didn\'t see that coming.', '#ffffff', 24);
+        focus(m, (f.x + C.x) / 2, -140, 1.0, 3);
+        return k.t >= 7.2;
+      },
+    },
+  };
+
   function puff(x, y) {
     for (let i = 0; i < 18; i++) FX.add({ type: 'smoke', x: x + U.rand(-30, 30), y: y + U.rand(-60, 60), vx: U.rand(-120, 120), vy: U.rand(-160, 20), drag: 2, life: U.rand(0.7, 1.2), size: 14, size1: 40, color: '236,232,224', add: false, alpha: 0.8, layer: 1 });
     for (let i = 0; i < 12; i++) FX.add({ type: 'star', x: x + U.rand(-50, 50), y: y + U.rand(-70, 70), size: U.rand(12, 22), life: U.rand(0.3, 0.5), color: '255,226,120', rot: Math.random() * 6, add: false });

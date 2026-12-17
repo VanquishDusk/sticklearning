@@ -1856,25 +1856,111 @@
     });
   };
 
-  // BIRERT — ART MANNEQUIN: the wooden kind from an art shop, honey-coloured, with the grain running down every limb
-  D.birert = (def) => skin({
-    skinName: 'ART MANNEQUIN', fx: ['90,55,25', '196,138,74', '246,218,174'], fxFilter: 'sepia(0.85) saturate(1.5) hue-rotate(-8deg)',
-    style: Object.assign({}, def.style, { color: '#b9864f', colorBack: '#8e6437', glowRGB: '196,138,74' }),
-    colors: { main: '#c48a4a', light: '#f6dab0', dark: '#4a2f16' },
-    decor: tinted(def.decor, 'sepia(0.9) saturate(1.7) hue-rotate(-10deg) brightness(0.98)', {
-      front(ctx, pup, J) {
-        if (pup.flash > 0) return;
-        ctx.strokeStyle = 'rgba(110,64,26,0.45)'; ctx.lineCap = 'round';
-        for (const [a, b] of [[J.sh, J.eF], [J.eF, J.hF], [J.hip, J.kF], [J.kF, J.fF]]) {
-          along(ctx, a, b, J, (l, s) => {
-            ctx.lineWidth = 0.8 * s;
-            ctx.beginPath(); ctx.moveTo(l * 0.18, -1.6 * s); ctx.quadraticCurveTo(l * 0.5, -0.4 * s, l * 0.82, -1.8 * s); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(l * 0.25, 1.4 * s); ctx.quadraticCurveTo(l * 0.55, 2.2 * s, l * 0.78, 1.2 * s); ctx.stroke();
-          });
+  // BIRERT — ART MANNEQUIN: the wooden kind from an art shop, and this one is a real 3D model: every limb,
+  // joint and the egg of a head is built from polygons, turned three-quarters to the camera, lit, depth-sorted
+  // and drawn face by face (style.bodyless: no stick lines under it at all)
+  const M3 = (() => {
+    const V = (x, y, z) => ({ x, y, z });
+    const add = (a, b) => V(a.x + b.x, a.y + b.y, a.z + b.z), sub = (a, b) => V(a.x - b.x, a.y - b.y, a.z - b.z), mul = (a, k) => V(a.x * k, a.y * k, a.z * k);
+    const cross = (a, b) => V(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
+    const norm = (a) => { const l = Math.hypot(a.x, a.y, a.z) || 1; return V(a.x / l, a.y / l, a.z / l); };
+    function perp(u) { const v = norm(Math.abs(u.z) < 0.9 ? cross(u, V(0, 0, 1)) : cross(u, V(1, 0, 0))); return [v, cross(u, v)]; }
+    /** a (tapered) cylinder of n faces from A to B */
+    function cyl(F, A, B, rA, rB, n, mat) {
+      const u = norm(sub(B, A)), [v, w] = perp(u), ra = [], rb = [];
+      for (let i = 0; i < n; i++) { const t = i / n * TAU, d = add(mul(v, Math.cos(t)), mul(w, Math.sin(t))); ra.push({ p: add(A, mul(d, rA)), d }); rb.push(add(B, mul(d, rB))); }
+      for (let i = 0; i < n; i++) { const j = (i + 1) % n; F.push({ pts: [ra[i].p, ra[j].p, rb[j], rb[i]], n: norm(add(ra[i].d, ra[j].d)), mat }); }
+    }
+    /** an ellipsoid: e1 is the pole axis */
+    function ell(F, C, e1, e2, e3, r1, r2, r3, la, lo, mat) {
+      const pt = (i, j) => { const th = i / la * Math.PI, ph = j / lo * TAU, a = Math.cos(th), b = Math.sin(th) * Math.cos(ph), c = Math.sin(th) * Math.sin(ph); return { p: add(C, add(mul(e1, a * r1), add(mul(e2, b * r2), mul(e3, c * r3)))), n: add(mul(e1, a / r1), add(mul(e2, b / r2), mul(e3, c / r3))) }; };
+      for (let i = 0; i < la; i++) for (let j = 0; j < lo; j++) {
+        const q = [pt(i, j), pt(i, j + 1), pt(i + 1, j + 1), pt(i + 1, j)];
+        F.push({ pts: q.map((o) => o.p), n: norm(add(add(q[0].n, q[1].n), add(q[2].n, q[3].n))), mat });
+      }
+    }
+    const sph = (F, C, r, mat, la, lo) => ell(F, C, V(0, -1, 0), V(1, 0, 0), V(0, 0, 1), r, r, r, la || 4, lo || 8, mat);
+    const L = norm(V(-0.5, -0.7, 0.6)), H = norm(add(L, V(0, 0, 1)));
+    function render(ctx, F, s, white) {
+      const vis = [];
+      for (const f of F) { if (f.n.z < -0.02) continue; let z = 0; for (const p of f.pts) z += p.z; f.z = z / f.pts.length; vis.push(f); }
+      vis.sort((a, b) => a.z - b.z);
+      ctx.lineJoin = 'round';
+      const path = (f) => { ctx.beginPath(); f.pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.closePath(); };
+      // an ink silhouette first, then the lit faces on top of it
+      ctx.fillStyle = '#1c1b1f'; ctx.strokeStyle = '#1c1b1f'; ctx.lineWidth = 2.8 * s;
+      for (const f of vis) { path(f); ctx.fill(); ctx.stroke(); }
+      ctx.lineWidth = 0.7 * s;
+      for (const f of vis) {
+        const d = Math.max(0, f.n.x * L.x + f.n.y * L.y + f.n.z * L.z);
+        const sp = Math.pow(Math.max(0, f.n.x * H.x + f.n.y * H.y + f.n.z * H.z), 24) * f.mat.spec, k = 0.34 + 0.78 * d;
+        const c = white ? [255, 255, 255] : f.mat.rgb.map((v) => Math.min(255, Math.round(v * k + 255 * sp)));
+        ctx.fillStyle = 'rgb(' + c + ')'; ctx.strokeStyle = 'rgb(' + c.map((v) => Math.round(v * 0.88)) + ')';
+        path(f); ctx.fill(); ctx.stroke();
+      }
+    }
+    const WOOD = { rgb: [200, 142, 78], spec: 0.28 }, JOINT = { rgb: [172, 116, 60], spec: 0.35 }, HEAD = { rgb: [210, 154, 92], spec: 0.32 };
+    /** the whole mannequin from the puppet's joints */
+    function body(ctx, pup, J, alpha) {
+      const s = J.s, f = J.facing || 1, th = -0.45 * f, co = Math.cos(th), sn = Math.sin(th), cx = J.hip.x;
+      const Q = (x, y, z) => { const X = x - cx; return V(cx + X * co + z * sn, y, -X * sn + z * co); };
+      const P2 = (k, z) => Q(J[k].x, J[k].y, z * s);
+      const lerpJ = (a, b, u, z) => Q(U2.lerp(J[a].x, J[b].x, u), U2.lerp(J[a].y, J[b].y, u), z * s);
+      const F = [];
+      // torso: chest, waist ball, pelvis, a bar across the shoulders and one across the hips
+      const chest0 = lerpJ('neck', 'hip', 0.06, 0), waist = lerpJ('neck', 'hip', 0.62, 0), pel0 = lerpJ('neck', 'hip', 0.78, 0), hip = P2('hip', 0);
+      cyl(F, chest0, waist, 8 * s, 6.2 * s, 10, WOOD);
+      sph(F, chest0, 8 * s, WOOD, 3, 10);
+      sph(F, waist, 5.6 * s, JOINT);
+      cyl(F, pel0, hip, 6.4 * s, 6.8 * s, 10, WOOD);
+      sph(F, hip, 6.6 * s, WOOD, 4, 10);
+      const shF = P2('sh', 7.5), shB = P2('sh', -7.5), hpF = P2('hip', 4.6), hpB = P2('hip', -4.6);
+      // neck and head (an egg, long axis along the neck)
+      const nk = P2('neck', 0), hd = P2('head', 0);
+      cyl(F, nk, lerpJ('neck', 'head', 0.6, 0), 2.9 * s, 2.7 * s, 8, JOINT);
+      const e1 = norm(V(-J.up.x * co, -J.up.y, J.up.x * sn)), e3 = norm(V(sn, 0, co)), e2 = norm(cross(e1, e3));
+      ell(F, hd, e1, e2, norm(cross(e2, e1)), SL.SK.head * 1.12 * s, SL.SK.head * 0.94 * s, SL.SK.head * 0.94 * s, 7, 12, HEAD);
+      // limbs: upper, joint ball, lower, hand or foot
+      const limb = (a0, j1, j2, z, r1, r2, end) => {
+        const A = a0, B = P2(j1, z), C = P2(j2, z);
+        sph(F, A, r1 * 1.12 * s, JOINT);
+        cyl(F, A, B, r1 * s, r1 * 0.88 * s, 8, WOOD);
+        sph(F, B, r1 * s, JOINT);
+        cyl(F, B, C, r2 * s, r2 * 0.86 * s, 8, WOOD);
+        if (end === 'hand') ell(F, C, norm(sub(C, B)), V(0, 0, 1), norm(cross(norm(sub(C, B)), V(0, 0, 1))), 4.8 * s, 3.6 * s, 3.2 * s, 4, 8, JOINT);
+        else {
+          const toe = Q(J[j2].x + f * 10 * s, J[j2].y - 1 * s, z * s);
+          cyl(F, C, toe, 3.8 * s, 3.1 * s, 8, WOOD); sph(F, toe, 3.1 * s, WOOD); sph(F, C, 3.9 * s, JOINT);
         }
+      };
+      limb(shB, 'eB', 'hB', -7.5, 3.9, 3.5, 'hand');
+      limb(hpB, 'kB', 'fB', -4.6, 4.8, 4.2, 'foot');
+      limb(hpF, 'kF', 'fF', 4.6, 4.8, 4.2, 'foot');
+      limb(shF, 'eF', 'hF', 7.5, 3.9, 3.5, 'hand');
+      ctx.save(); ctx.globalAlpha = alpha;
+      render(ctx, F, s, pup.flash > 0);
+      ctx.restore();
+    }
+    return { body };
+  })();
+  D.birert = (def) => {
+    const BK = SL.BirertKit;
+    return skin({
+      skinName: 'ART MANNEQUIN', fx: ['90,55,25', '196,138,74', '246,218,174'], fxFilter: 'sepia(0.85) saturate(1.5) hue-rotate(-8deg)',
+      style: Object.assign({}, def.style, { color: '#b9864f', colorBack: '#8e6437', glowRGB: '196,138,74', bodyless: true }),
+      colors: { main: '#c48a4a', light: '#f6dab0', dark: '#4a2f16' },
+      decor: {
+        front(ctx, pup, J, alpha) {
+          M3.body(ctx, pup, J, alpha);
+          // his moves still show: the wireframe while he's in the background, and the extruded arm
+          const wf = pup.fx.wire || 0;
+          if (wf > 0.01 && BK) BK.wireJ(ctx, J, wf, BK.WIRE);
+          const ex = pup.fx.ext || 0;
+          if (ex > 0.5 && BK) { const ff = J.facing; ctx.save(); ctx.filter = 'sepia(0.9) saturate(1.7) hue-rotate(-10deg)'; BK.box3(ctx, J.hF.x + ff * ex / 2, J.hF.y, ex, 22 * J.s, 12 * J.s, 1); ctx.restore(); }
+        },
       },
-    }),
-  });
+    });
+  };
 
   // MIO — SNOW DAY: a puffy blue snow jacket, a bobble hat and a long red scarf; the ball and LATER's kicks go frosty
   D.mio = (def) => skin({

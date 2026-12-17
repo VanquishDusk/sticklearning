@@ -434,7 +434,7 @@
       ctx.fillStyle = INK;
       ctx.fillText(a.title.toUpperCase(), 44, 636);
       if (this.bet === a) betTag(ctx, 400, 548, t);
-      if (this.you === a) betTag(ctx, 400, 548, t, 'YOU');
+      if (this.you === a) betTag(ctx, 400, 548, t, this.chaos ? 'YOU?!' : 'YOU');
       ctx.restore();
       ctx.save();
       ctx.translate(300 * (1 - kn), 0);
@@ -711,7 +711,7 @@
         ctx.font = '700 14px ' + UI.FONT2;
         ctx.textAlign = 'right';
         ctx.fillStyle = '#8e897f';
-        ctx.fillText('PLAY MODE · ' + T.play.level.toUpperCase() + ' CPUs', 1250, 77);
+        ctx.fillText('PLAY MODE · ' + T.play.level.toUpperCase() + ' CPUs' + (T.play.chaos ? ' · CHAOS RUN' : ''), 1250, 77);
       } else if (!SL.Unlocks.clean(T)) {
         // a match was skipped: the run can't earn unlocks any more
         SL.drawCancel(ctx, 1240, 72, 13);
@@ -1195,10 +1195,11 @@
       this.list = this.boss ? SL.Bosses.fighters() : SL.Unlocks.available();
       const P = playPrefs();
       const last = this.list.findIndex((d) => d.id === P.id);
-      this.sel = last >= 0 ? last : 0;   // index into list; list.length = the RANDOM tile
+      // index into list; list.length = the RANDOM tile, list.length + 1 = CHAOS RUN
+      this.sel = last >= 0 ? last : P.chaos && !this.boss ? this.list.length + 1 : 0;
       this.level = SL.Play.LEVELS.indexOf(P.level) >= 0 ? P.level : 'normal';
       this.keys = SL.Play.hasKeyboard();
-      this.cols = 9;
+      this.cols = this.n > 45 ? 10 : 9;
       this.fightRect = { x: 1000, y: 628, w: 240, h: 58 };
       this.trainRect = { x: 760, y: 634, w: 210, h: 46 };
       this.show = null;
@@ -1206,10 +1207,15 @@
       FX.reset();
       Au().playMusic('menu');
     }
-    get n() { return this.list.length + 1; }
+    get n() { return this.list.length + (this.boss ? 1 : 2); }
+    /** the CHAOS RUN tile: a different random fighter every match */
+    isChaos() { return !this.boss && this.sel === this.list.length + 1; }
     rect(i) {
-      const w = 88, h = 92, g = 6, c = i % this.cols, r = Math.floor(i / this.cols);
-      return { x: 40 + c * (w + g), y: 124 + r * (h + g), w, h };
+      // the tiles shrink to fit once the roster outgrows five rows
+      const cols = this.cols, rows = Math.ceil(this.n / cols), g = 6;
+      const w = Math.min(88, Math.floor(880 / cols) - g), h = Math.min(92, Math.floor(412 / rows) - g);
+      const c = i % cols, r = Math.floor(i / cols);
+      return { x: 40 + c * (w + g), y: 116 + r * (h + g), w, h };
     }
     levelRect(k) { return { x: 160 + k * 128, y: 536, w: 120, h: 44 }; }
     def() { return this.sel < this.list.length ? this.list[this.sel] : null; }
@@ -1231,6 +1237,12 @@
       let d = this.def();
       if (!d) d = U.pick(this.list);
       if (this.boss) { Au().play('select'); Au().play('clash'); SL.Bosses.fight(this.boss, d); return; }
+      if (this.isChaos()) {
+        savePlayPrefs({ id: null, chaos: true, level: this.level });
+        Au().play('select'); Au().play('clash');
+        Flow.play(null, this.level, { chaos: true });
+        return;
+      }
       savePlayPrefs({ id: this.sel < this.list.length ? d.id : null, level: this.level });
       Au().play('select');
       Au().play('clash');
@@ -1280,24 +1292,36 @@
       // the grid
       for (let i = 0; i < this.n; i++) {
         const r = this.rect(i), on = i === this.sel, f = this.list[i];
-        const lift = on ? -4 : 0;
+        const lift = on ? -4 : 0, k = r.h / 92, ny = r.y + lift + r.h - 8;
         UI.slant(ctx, r.x, r.y + lift, r.w, r.h, 8, on ? INK : '#fff', on ? INK : '#a9a39a', on ? 3 : 2);
+        ctx.textAlign = 'center';
         if (f) {
           ctx.fillStyle = f.colors.main;
           ctx.fillRect(r.x + 10, r.y + lift + 6, r.w - 20, 4);
-          UI.portrait(ctx, SL.Skins.forPlay(f), r.x + r.w / 2, r.y + lift + 40, 25, t, false);
-          if (SL.Skins.has(f.id)) SL.Skins.mark(ctx, r.x + r.w - 14, r.y + lift + 18, 10);
-          if (SL.Skins.hard(f.id)) SL.Skins.hardMark(ctx, r.x + 14, r.y + lift + 18, 9);
-          ctx.font = 'italic ' + (f.name.length > 7 ? 14 : 17) + 'px ' + UI.FONT;
+          UI.portrait(ctx, SL.Skins.forPlay(f), r.x + r.w / 2, r.y + lift + 40 * k, 25 * k, t, false);
+          if (SL.Skins.has(f.id)) SL.Skins.mark(ctx, r.x + r.w - 14, r.y + lift + 18, 10 * k);
+          if (SL.Skins.hard(f.id)) SL.Skins.hardMark(ctx, r.x + 14, r.y + lift + 18, 9 * k);
+          ctx.font = 'italic ' + Math.round((f.name.length > 7 ? 14 : 17) * Math.min(1, k + 0.08)) + 'px ' + UI.FONT;
           ctx.textAlign = 'center';
           ctx.fillStyle = on ? '#fff' : INK;
-          ctx.fillText(f.name, r.x + r.w / 2, r.y + lift + 84);
+          ctx.fillText(f.name, r.x + r.w / 2, ny);
+        } else if (i === this.list.length + 1) {
+          // CHAOS RUN: the glyph won't hold still
+          const cx = r.x + r.w / 2, cy = r.y + lift + 54 * k, j = Math.sin(t * 23) > 0.6 ? 3 : 0;
+          ctx.font = '900 ' + Math.round(44 * k) + 'px ' + UI.JP;
+          ctx.globalAlpha = 0.8;
+          ctx.fillStyle = '#e8384f'; ctx.fillText('乱', cx - 2 - j, cy);
+          ctx.fillStyle = '#2bc7d9'; ctx.fillText('乱', cx + 2 + j, cy + 1);
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = on ? '#fff' : INK; ctx.fillText('乱', cx, cy);
+          ctx.font = 'italic ' + Math.round(15 * Math.min(1, k + 0.08)) + 'px ' + UI.FONT;
+          ctx.fillText('CHAOS', cx, ny);
         } else {
-          UI.title(ctx, '?', r.x + r.w / 2, r.y + lift + 58, 48, { color: on ? '#fff' : INK, outer: false });
-          ctx.font = 'italic 15px ' + UI.FONT;
+          UI.title(ctx, '?', r.x + r.w / 2, r.y + lift + 58 * k, 48 * k, { color: on ? '#fff' : INK, outer: false });
+          ctx.font = 'italic ' + Math.round(15 * Math.min(1, k + 0.08)) + 'px ' + UI.FONT;
           ctx.textAlign = 'center';
           ctx.fillStyle = on ? '#fff' : INK;
-          ctx.fillText('RANDOM', r.x + r.w / 2, r.y + lift + 84);
+          ctx.fillText('RANDOM', r.x + r.w / 2, ny);
         }
       }
       // the one you're on
@@ -1321,6 +1345,24 @@
         ctx.fillText(has ? (on ? '[K] SKIN: ' + SL.Skins.nameOf(d) : '[K] SKIN: CLASSIC') : 'WIN ON NORMAL+ FOR A SKIN', px, sr.y + 23);
         if (has) SL.Skins.mark(ctx, px + 150, 216, 16);
         if (SL.Skins.hard(d.id)) SL.Skins.hardMark(ctx, px + 186, 216, 15);
+      } else if (this.isChaos()) {
+        this.skinRect = null;
+        ctx.font = '900 220px ' + UI.JP;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(28,27,31,0.07)';
+        ctx.fillText('乱', px, 380);
+        const j = Math.sin(t * 17) > 0.7 ? U.rand(-4, 4) : 0;
+        UI.title(ctx, 'CHAOS RUN', px + j, 290, 64, { color: '#e8384f' });
+        ctx.font = '700 16px ' + UI.FONT2;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = INK;
+        ctx.fillText('a different random fighter every match', px, 330);
+        ctx.fillText('you find out who you are at the VS screen', px, 354);
+        ctx.font = '600 14px ' + UI.FONT2;
+        ctx.fillStyle = '#77726a';
+        ctx.fillText('no endings or skins: you are nobody in particular', px, 392);
+        const E = SL.Roster.find((x) => x.id === 'entropy');
+        if (E && SL.Unlocks.isLocked(E)) { ctx.fillStyle = '#d9362b'; ctx.fillText('something is listening to the noise on HARD...', px, 416); }
       } else {
         this.skinRect = null;
         UI.title(ctx, '? ? ?', px, 330, 90);
@@ -1598,10 +1640,23 @@
       ctx.font = '700 20px ' + UI.FONT2;
       ctx.textAlign = 'center';
       ctx.fillStyle = INK;
+      const P = this.T.play, base = this.you.base || this.you;
+      if (P.chaos) {
+        ctx.fillText(this.won ? 'You won a CHAOS RUN: ' + (P.rolls || []).length + ' fighters, one trophy.' : 'Your CHAOS RUN is over.', 380, 320);
+        ctx.font = '600 16px ' + UI.FONT2;
+        ctx.fillStyle = '#77726a';
+        ctx.fillText(P.level === 'easy' ? 'Easy CPUs don\'t count. Try Normal or Hard.' : 'You were ' + (P.rolls || []).map((x) => x.name).join(', ') + '.', 380, 352);
+        if (t > 1) {
+          ctx.globalAlpha = 0.6 + 0.4 * Math.sin(t * 4);
+          UI.title(ctx, SL.Input.touchMode ? 'TAP TO CONTINUE' : 'PRESS ENTER', 380, 470, 40);
+          ctx.globalAlpha = 1;
+        }
+        UI.drawMute(ctx);
+        return;
+      }
       ctx.fillText(this.won ? 'You won the whole tournament as ' + d.name + '.' : 'You played as ' + this.you.name + '.', 380, 320);
       ctx.font = '600 16px ' + UI.FONT2;
       ctx.fillStyle = '#77726a';
-      const P = this.T.play, base = this.you.base || this.you;
       ctx.fillText(P.level === 'easy' ? 'Easy CPUs don\'t count: no unlocks, endings or skins. Try Normal or Hard.'
         : this.won ? (P.firstWin ? 'CHAMPION SKIN unlocked for ' + base.name + ', and their mark of completion!' : base.name + ' already has the champion skin and the mark. Nice repeat.')
           : 'Fighters you unlocked along the way are yours to keep.', 380, 352);
@@ -1621,6 +1676,27 @@
   }
   Scenes.PlayResult = PlayResult;
 
+  /** CHAOS RUN: who stands in your spot on the bracket (an ink stickman with a question mark for a face) */
+  let CHAOS_YOU = null;
+  function chaosYou() {
+    if (CHAOS_YOU) return CHAOS_YOU;
+    const b = SL.Roster.find((d) => d.id === 'shin') || SL.Roster[0];
+    const qmark = (ctx, pup, J, alpha) => {
+      ctx.save(); ctx.globalAlpha = alpha;
+      ctx.font = '900 ' + Math.round(15 * J.s) + 'px ' + UI.FONT2;
+      ctx.textAlign = 'center'; ctx.fillStyle = '#f4efe6';
+      ctx.fillText('?', J.head.x, J.head.y + 5.5 * J.s);
+      ctx.restore();
+    };
+    CHAOS_YOU = Object.assign({}, b, {
+      id: 'chaosrun', name: '???', title: 'Chaos Run', kanji: '乱', element: 'chaos', unlock: null, ending: null,
+      style: { color: '#2a2830', colorBack: '#46424e', glowRGB: '232,56,79', width: 6 },
+      colors: { main: '#3a3740', light: '#ece7de', dark: '#141317' },
+      decor: { hair: qmark }, overlay: null,
+    });
+    return CHAOS_YOU;
+  }
+
   // =====================================================================
   // FLOW: how the scenes chain together
   // =====================================================================
@@ -1631,12 +1707,14 @@
       go(new Bet(T, () => go(new Bracket(T))));
     },
     /** PLAY: you're one of the eight. Unlocks and endings are earned just like in a watched tournament */
-    play(def, level) {
-      def = SL.Skins.forPlay(def);
+    play(def, level, o) {
+      const chaos = !!(o && o.chaos);
+      // CHAOS RUN: you're a stand-in in the bracket, and a different random fighter in every match
+      def = chaos ? chaosYou() : SL.Skins.forPlay(def);
       const T = new SL.Tournament({ you: def });
-      T.play = { you: def, level: level || 'normal' };
+      T.play = { you: def, level: level || 'normal', chaos, rolls: [] };
       // you count as your own pledge, so the pledge unlocks (win it as Cryonyx for NYX...) can be earned by playing
-      T.bet = def;
+      T.bet = chaos ? null : def;
       // Easy CPUs don't count: no unlocks, endings or skins
       if (T.play.level === 'easy') SL.Unlocks.taint(T);
       go(new Bracket(T));
@@ -1666,11 +1744,26 @@
     playMatch(T, m) {
       const you = T.play.you, foe = m.a === you ? m.b : m.a;
       const label = T.roundName(m.r), arena = T.arenaFor(m), lvl = T.play.level;
-      const vs = new Versus(you, foe, label, arena, () => go(new Battle({
-        a: you, b: foe, arena, label, mode: 'tournament', tour: T, player: 0,
+      // CHAOS RUN: roll who you are for this match (a retry keeps the roll; nobody twice in a row, never a mirror)
+      let me = you;
+      if (T.play.chaos) {
+        if (!m.chaosDef) {
+          const last = T.play.rolls[T.play.rolls.length - 1];
+          const pool = SL.Unlocks.available().filter((d) => d !== foe && d !== last && d.id !== (foe.base || foe).id);
+          const pick = U.pick(pool.length ? pool : SL.Unlocks.available().filter((d) => d !== foe));
+          T.play.rolls.push(pick);
+          m.chaosDef = SL.Skins.forPlay(pick);
+        }
+        me = m.chaosDef;
+      }
+      // the match is played by `me`, but the bracket (and the unlocks) only know `you`
+      const back = (r) => (!T.play.chaos ? r : Object.assign({}, r, { winner: r.winner === me ? you : r.winner, loser: r.loser === me ? you : r.loser }));
+      const vs = new Versus(me, foe, label, arena, () => go(new Battle({
+        a: me, b: foe, arena, label, mode: 'tournament', tour: T, player: 0,
         levels: [lvl, lvl],
         canRetry: !m.retried,
-        onEnd(r) {
+        onEnd(r0) {
+          const r = back(r0);
           if (r.action === 'menu') go(new Title());
           else if (r.action === 'retry' && !m.retried) { m.retried = true; Flow.playMatch(T, m); }
           else if (r.action === 'skip') { T.simulate(m); go(new Bracket(T, m)); }
@@ -1681,7 +1774,8 @@
           }
         },
       })));
-      vs.you = you;
+      vs.you = me;
+      vs.chaos = !!T.play.chaos;
       go(vs);
     },
     tourMatch(T, m) {
@@ -1708,13 +1802,14 @@
     champion(T) {
       if (T.play) {
         // play mode: unlocks count, and if you won it's your ending
-        const counts = T.play.level !== 'easy', won = T.champion === T.play.you;
+        const counts = T.play.level !== 'easy', won = T.champion === T.play.you, chaos = !!T.play.chaos;
         const got = SL.Unlocks.finish(T);
         const base = T.play.you.base || T.play.you;
-        T.play.firstWin = won && counts ? SL.Skins.award(base.id) : false;
-        T.play.firstHard = won && T.play.level === 'hard' ? SL.Skins.awardHard(base.id) : false;
+        // a CHAOS RUN's stand-in has no skin, star or ending of its own
+        T.play.firstWin = won && counts && !chaos ? SL.Skins.award(base.id) : false;
+        T.play.firstHard = won && !chaos && T.play.level === 'hard' ? SL.Skins.awardHard(base.id) : false;
         const next = () => Flow.reveal(got, () => go(new Title()));
-        const ending = won && counts && base.ending;
+        const ending = won && counts && !chaos && base.ending;
         go(new PlayResult(T, ending ? () => go(new Ending(base.ending, next)) : next));
         return;
       }

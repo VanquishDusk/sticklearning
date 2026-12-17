@@ -1742,6 +1742,25 @@
     decor: tinted(def.decor, 'sepia(1) saturate(1.3) brightness(1.02)'),
   });
 
+  // TETRA — GEMSTONE: cut-gem limbs (ruby, sapphire, topaz, emerald) on a silver body; her head follows the gems
+  D.tetra = (def) => skin({
+    skinName: 'GEMSTONE',
+    style: Object.assign({}, def.style, {
+      color: '#c9ccd6', colorBack: '#a9adba', glowRGB: '201,204,214',
+      parts: { armF: '#d81b3c', armB: '#1f4fd8', legF: '#f0a81b', legB: '#13a35a', torso: '#c9ccd6', head: '#c9ccd6' },
+    }),
+    colors: { main: '#5b4bb0', light: '#eef0f6', dark: '#24202e' },
+    decor: def.decor,
+  });
+
+  // ENTROPY — NEGATIVE: the photo negative of him, white where he was black, and the noise gone grey
+  D.entropy = (def) => skin({
+    skinName: 'NEGATIVE', fx: ['20,18,24', '200,200,210', '255,255,255'], fxFilter: 'grayscale(1) contrast(1.3)',
+    style: Object.assign({}, def.style, { color: '#efecf5', colorBack: '#cdc9d6', glowRGB: '230,230,240' }),
+    colors: { main: '#3a3842', light: '#ffffff', dark: '#0d0c10' },
+    decor: tinted(def.decor, 'invert(1) hue-rotate(180deg)'),
+  });
+
   // DIGBY — UNDERTAKER: a black mourning coat and a tall top hat; the lantern burns ghost-green
   D.digby = (def) => {
     const base = tinted(def.decor, null, {

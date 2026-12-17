@@ -9,13 +9,15 @@
 
    It stays out of tournaments, the title screen and the endings gallery until it is unlocked.
    Conditions are checked against events from the current tournament:
-     { type: 'match',   winner, loser, round, semi, final, perfect, hp, time, clock, timeout, muted, bet }
+     { type: 'match',   winner, loser, round, semi, final, perfect, hp, time, clock, timeout, muted, bet, level, you, chaos }
        (ids; hp = winner's health left, 0..1; clock = what the match clock showed at the KO;
         timeout = the clock ran out and the match went to TIME!; muted = the sound was off when it ended;
         combo = the biggest combo either fighter landed; paused = real seconds the match sat on the pause menu;
         bet = the fighter the player backed before the bracket (null if they didn't bet);
-        had = the ids already unlocked when the match ended)
-     { type: 'tourney', champion, runnerUp, entrants, matches, bet }
+        had = the ids already unlocked when the match ended;
+        level = the PLAY-mode difficulty, you = the player's fighter (both null when watching),
+        chaos = a PLAY-mode CHAOS RUN, where the player is a different random fighter every match)
+     { type: 'tourney', champion, runnerUp, entrants, matches, bet, level, you, chaos }
    and the saved lifetime stats ({ tourneys, titles: {id: n}, wins: {id: n}, beats: {'a>b': n}, bets, betWins }).
 
    Before the bracket the player can bet on one of the entrants (T.bet, see the Bet screen in scenes.js):
@@ -52,7 +54,10 @@
     available() { return SL.Roster.filter((d) => !this.isLocked(d)); },
     locked() { return SL.Roster.filter((d) => this.isLocked(d)); },
     /** how to earn a locked fighter: secret ones too, so every locked page says what to do */
-    hint(d) { return d.unlock.hint || '? ? ?'; },
+    hint(d) {
+      const h = d.unlock.hint, p = typeof d.unlock.progress === 'function' ? safe(() => d.unlock.progress()) : '';
+      return (h || '? ? ?') + (p ? '  (' + p + ')' : '');
+    },
 
     // ---------------- one tournament run ----------------
     /** start tracking a tournament */
@@ -70,7 +75,7 @@
       if (!T.run.clean) return;
       // had: what was already unlocked when the match ended, so a condition can follow on from another unlock
       // without being met by the very match that handed that one out (it's checked again when the tournament ends)
-      const e = Object.assign({ type: 'match' }, ev, { winner: id(ev.winner), loser: id(ev.loser), bet: id(T.bet) || null, had: this.all() });
+      const e = Object.assign({ type: 'match' }, ev, { winner: id(ev.winner), loser: id(ev.loser), bet: id(T.bet) || null, had: this.all() }, playInfo(T));
       e.perfect = e.hp >= 0.999;
       T.run.matches.push(e);
       this.check(e, this.stats(), T.run.pending);
@@ -137,6 +142,7 @@
         entrants: T.rounds[0].reduce((a, m) => a.concat([m.a, m.b].filter(Boolean).map(id)), []), matches: run.matches,
         bet: id(T.bet) || null,
       };
+      Object.assign(ev, playInfo(T));
       this.check(ev, S, run.pending);
       // stat milestones (win 3 titles...) can be reached by any event, so look once more with the new totals
       for (const e of run.matches) this.check(e, S, run.pending);
@@ -187,4 +193,11 @@
   };
 
   function id(d) { return d && typeof d === 'object' ? d.id : d; }
+  function safe(f) { try { return f(); } catch (e) { return ''; } }
+  /** in PLAY mode: who the player is (you), at what level, and whether it's a CHAOS RUN */
+  function playInfo(T) {
+    const P = T.play;
+    if (!P) return { level: null, you: null, chaos: false };
+    return { level: P.level || null, you: id(P.you && (P.you.base || P.you)), chaos: !!P.chaos };
+  }
 })();

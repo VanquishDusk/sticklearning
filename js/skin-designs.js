@@ -1787,11 +1787,26 @@
   // snapped to a fixed palette, outlined in black with an olive drop-shadow, and blown back up with hard edges
   const PIX = (() => {
     const PAL = [[0, 0, 0], [255, 255, 255], [254, 229, 2], [255, 240, 111], [115, 106, 60], [111, 166, 38], [223, 115, 50], [113, 88, 68], [86, 66, 50]];
-    // the head, pixel for pixel: # ink, o olive, Y hair, s skin, w white
-    const HEAD = ['...#...............', '...###.............', '....#Y####.........', '....#YYYYYo###.....', '.#..#oYYYYYYoo#....', '.##.ooYYYYYYYYY#...', '.#Y##ooYYYYYYYYo#..', '.#oYYYYYYYYYoYYY#..', '.#oYYYYYYYoooYYY#..', '..#oYYoooooosoYY##.', '..##oYossssssoYYY#.', '...#o#soosoosooYY#.', '....##ssssssoso#Y#.', '.....os##s##ssoo#..', '.....oosssss#soos#.', '.....ossoossssoss#.', '.....osoosssssos#..', '.....osssssssso#...', '.....osssss#soo#...', '......#s###ssoo#...', '......#osssso###...'];
-    const HK = { '#': 0, w: 1, Y: 2, s: 3, o: 4 };
     const HEX = PAL.map((c) => 'rgb(' + c + ')');
     const [BLK, WHT, HAIR, SKIN, OLIVE, GREEN, ORANGE, BROWN, BROWN2] = HEX;
+    // the head, drawn by hand in sprite pixels (c across, r down; the face is centred on c 11, r 15):
+    // a tall quiff sweeping up and back into a flicked tip, a spike off the back, a side lock at the front,
+    // a round face with closed eyes, olive brows, a dot of a nose and a small smile
+    const HAIR_P = [[3, -0.3], [5.6, 1.5], [5.5, 2], [9.8, 2], [13.6, 2.8], [14.6, 3.8], [15.6, 4.8], [16.6, 5.8], [16.6, 8.6], [17.6, 9.4], [17.6, 12.6], [16.6, 13.2], [15.2, 12.8], [14, 10.6], [12.6, 9.8], [7, 9.8], [6, 10.6], [5, 11.4], [4.6, 12.6], [3.4, 11.6], [2.6, 10.2], [1.4, 9.2], [1.1, 6.5], [0.7, 4], [2.4, 5.4], [3.7, 5.8], [4.1, 3.4], [4.3, 2.2]];
+    const FACE_P = [[5, 10], [7, 9], [15, 9], [17, 11], [17, 15], [16, 18], [14, 20.2], [8, 20.6], [6, 19], [5, 16]];
+    // [c0, r0, c1, r1, palette index, inside the hair?]
+    const MARKS = [[6, 9.6, 12, 9.6, 4, 1], [12.6, 7, 13.4, 8.6, 4, 1], [2.2, 7, 2.2, 8.6, 4, 1], [10.5, 3.4, 13.5, 4.2, 4, 1], [5.4, 4.5, 6, 6.5, 4, 1],
+      [5.6, 11, 5.6, 19, 4, 0], [14.6, 14, 15, 17.5, 4, 0], [7.5, 20, 11, 20, 4, 0], [6.6, 11.6, 8.4, 11.6, 4, 0], [10.6, 11.6, 12.4, 11.6, 4, 0],
+      [7, 13.5, 8.6, 13.5, 0, 0], [10, 13.5, 11.6, 13.5, 0, 0], [12.5, 14.6, 12.5, 14.6, 0, 0], [11.6, 18.4, 11.6, 18.4, 0, 0], [8.4, 19.4, 10.8, 19.4, 0, 0]];
+    function inPoly(P, x, y) { let o = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) o = !o; } return o; }
+    function segD(x, y, m) { const dx = m[2] - m[0], dy = m[3] - m[1], L2 = dx * dx + dy * dy, t = L2 ? Math.max(0, Math.min(1, ((x - m[0]) * dx + (y - m[1]) * dy) / L2)) : 0; return Math.hypot(x - m[0] - dx * t, y - m[1] - dy * t); }
+    /** which palette colour the head has at sprite point (c, r), or -1 */
+    function headAt(c, r) {
+      const hair = inPoly(HAIR_P, c, r), face = inPoly(FACE_P, c, r);
+      if (!hair && !face) return -1;
+      for (const m of MARKS) if ((m[5] ? hair : face && !hair) && segD(c, r, m) < 0.55) return m[4];
+      return hair ? 2 : 3;
+    }
     let cv = null, cx2 = null;
     function paint(g, J, P) {
       const s = J.s;
@@ -1842,7 +1857,7 @@
         A[i] = 1;
         let best = 0, bd = 1e9;
         const r = d[i * 4], gg = d[i * 4 + 1], b = d[i * 4 + 2];
-        for (let k = 0; k < PAL.length; k++) { const c = PAL[k], dd = (c[0] - r) ** 2 + (c[1] - gg) ** 2 + (c[2] - b) ** 2; if (dd < bd) { bd = dd; best = k; } }
+        for (let k = 0; k < PAL.length; k++) { const c = PAL[k], dd = (c[0] - r) ** 2 + (c[1] - gg) ** 2 + (c[2] - b) ** 2 + (k === 5 || k === 6 ? 5000 : 0); if (dd < bd) { bd = dd; best = k; } }
         C[i] = best;
       }
       for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
@@ -1854,14 +1869,22 @@
         else if (nb(x - 1 * f, y - 1) || nb(x - 2 * f, y - 1)) c = PAL[4];
         if (c) { d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255; } else d[o + 3] = 0;
       }
-      // the head goes on last, exactly as drawn in the reference (mirrored when he faces left)
-      const hx = Math.round((J.head.x - x0) / P), hy = Math.round((J.head.y + 10.5 * s - y0) / P);
-      for (let r = 0; r < HEAD.length; r++) for (let q = 0; q < HEAD[r].length; q++) {
-        const ch = HEAD[r][f > 0 ? q : HEAD[r].length - 1 - q];
-        if (ch === '.') continue;
-        const x = hx + q - 11 * (f > 0 ? 1 : 0) - (f > 0 ? 0 : HEAD[r].length - 12), y = hy - (HEAD.length - 1) + r;
+      // the head: every pixel is worked out from the shapes above, turned with his head, then outlined in ink
+      const hb = 15, hcx = Math.round((J.head.x - x0) / P), hcy = Math.round((J.head.y - y0) / P), HW = hb * 2 + 1, HM = new Int8Array(HW * HW).fill(-1);
+      for (let yy = 0; yy < HW; yy++) for (let xx = 0; xx < HW; xx++) {
+        const wx = x0 + (hcx - hb + xx + 0.5) * P - J.head.x, wy = y0 + (hcy - hb + yy + 0.5) * P - J.head.y;
+        const hx = (wx * J.fw.x + wy * J.fw.y) / P, hy = (wx * J.up.x + wy * J.up.y) / P;
+        HM[yy * HW + xx] = headAt(hx + 11, 15 - hy);
+      }
+      for (let yy = 0; yy < HW; yy++) for (let xx = 0; xx < HW; xx++) {
+        const x = hcx - hb + xx, y = hcy - hb + yy;
         if (x < 0 || y < 0 || x >= W || y >= Hh) continue;
-        const o = (y * W + x) * 4, c = white && HK[ch] !== 0 ? PAL[1] : PAL[HK[ch]];
+        let k = HM[yy * HW + xx];
+        if (k < 0) {
+          const at = (a, b) => a >= 0 && b >= 0 && a < HW && b < HW && HM[b * HW + a] >= 0;
+          if (at(xx - 1, yy) || at(xx + 1, yy) || at(xx, yy - 1) || at(xx, yy + 1)) k = 0; else continue;
+        }
+        const o = (y * W + x) * 4, c = white && k !== 0 ? PAL[1] : PAL[k];
         d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
       }
       g.setTransform(1, 0, 0, 1, 0, 0);

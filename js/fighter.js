@@ -1246,6 +1246,7 @@
         // a spirit standing out in front of its user can be struck too: the blow lands on the user
         let alt = null, hit = touch(o.hurtbox());
         if (!hit) { alt = o.altHurt(); hit = touch(alt); if (!hit) alt = null; }
+        if (o.hurtList) { hit = false; alt = null; for (const r of o.hurtList()) if (touch(r)) { hit = true; alt = r; break; } }
         if (hit) {
           o.hitAlt = alt;
           const res = o.takeHit(this, this.owner, this.x, this.y);

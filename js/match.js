@@ -59,6 +59,9 @@
       this.hpMult = this.final ? 4 : 2;
       for (const f of this.fighters) f.maxHp = f.hp = f.hpGhost = f.def.stats.hp * this.hpMult;
       this.timerRate = 1 / (this.hpMult * 1.25);
+      /** boss battles (bosses.js): one side is a boss, with its own health, no clock, no kill animation */
+      this.boss = this.fighters.find((f) => f.def.boss) || null;
+      if (this.boss) { this.boss.maxHp = this.boss.hp = this.boss.hpGhost = this.boss.def.stats.hp; this.timerRate = 0; }
       const W = this.arena.width;
       this.fighters[0].x = W / 2 - 340;
       this.fighters[1].x = W / 2 + 340;
@@ -113,8 +116,9 @@
       this.ended = false;
       // the stickmen talk: a pre-fight exchange (the intro waits for it), then the odd line mid-fight
       this.talk = new SL.Talk(this);
-      if (this.training) this.talk.on = false;
+      if (this.training || this.boss) this.talk.on = false;
       this.talkT = this.talk.prepIntro();
+      if (this.boss) this.boss.def.boss.install(this.boss, this);
       Au().playMusic('battle');
     }
 
@@ -408,7 +412,9 @@
     ultHit(c, dmg, o) {
       o = o || {};
       const v = c.o, f = c.f;
-      const real = Math.round(dmg * SL.moodK(f, 'dmg') * SL.moodK(v, 'take'));
+      // a boss soaks up ultimates (they'd barely dent its health otherwise): ultK scales them up
+      const bk = v.def.boss ? v.def.boss.ultK || 1 : 1;
+      const real = Math.round(dmg * bk * SL.moodK(f, 'dmg') * SL.moodK(v, 'take'));
       v.hp = Math.max(o.final ? 0 : 1, v.hp - real);
       f.dmgDealt += real;
       f.combo = (f.comboShow > 0 ? f.combo : 0) + 1;
@@ -468,7 +474,7 @@
       this.winTalk = this.talk.prepWin(this.winner);
       // the winner finishes them off with their own kill animation (a fatal one in the Grand Final)
       const KD = SL.Kills && SL.Kills[this.winner.def.id];
-      const kd = KD && (this.final ? KD.finale : KD.kill);
+      const kd = KD && !this.boss && (this.final ? KD.finale : KD.kill);
       if (kd && this.winner.hp > 0 && this.winner.state !== 'ko') { this.startKill(kd); return; }
       this.koHit();
       this.koAnnounce();
@@ -482,8 +488,10 @@
       this.focus = { x: loser.x, y: loser.y - 80, z: 1.35, k: 5 };
     }
     koAnnounce() {
-      this.announce('K.O.', { size: 190, life: 2.2, grad: [[0, '#ffffff'], [0.45, '#ff6a6a'], [1, '#a30000']] });
-      if (this.winner.hp >= this.winner.maxHp) this.announce('PERFECT', { size: 70, life: 2.2, y: 450, grad: [[0, '#fff'], [1, '#7fe0ff']] });
+      // a boss going down gets its own banner, up out of the way so you can watch it fall apart
+      if (this.boss && this.loser === this.boss) this.announce('BOSS DOWN!', { size: 120, life: 2.4, y: 120, grad: [[0, '#ffffff'], [0.5, '#c9b8ff'], [1, '#5a3fd6']] });
+      else this.announce('K.O.', { size: 190, life: 2.2, grad: [[0, '#ffffff'], [0.45, '#ff6a6a'], [1, '#a30000']] });
+      if (this.winner.hp >= this.winner.maxHp && !this.boss) this.announce('PERFECT', { size: 70, life: 2.2, y: 450, grad: [[0, '#fff'], [1, '#7fe0ff']] });
       Au().play('ko');
       Au().play('cheer');
       Au().stopMusic(1.5);
@@ -706,7 +714,7 @@
       if (cross(1.45)) { b.setState('intro', true); Au().play('whoosh'); a.setState('idle', true); }
       if (cross(2.85)) b.setState('idle', true);
       if (pt < 1.45) this.focus = { x: a.x + 40, y: a.y - 85, z: 1.55, k: 5 };
-      else if (pt < 2.85) this.focus = { x: b.x - 40, y: b.y - 85, z: 1.55, k: 5 };
+      else if (pt < 2.85) this.focus = b.def.boss ? { x: b.x, y: b.y - 60, z: 1.0, k: 4 } : { x: b.x - 40, y: b.y - 85, z: 1.55, k: 5 };
       else this.focus = null;
       if (cross(2.95 + TT)) { this.announce(this.o.label || 'READY', { size: 76, life: 0.95, grad: [[0, '#ffffff'], [1, '#9ad8ff']] }); Au().play('taiko', 0.6); }
       if (cross(3.75 + TT)) {
@@ -735,7 +743,7 @@
         if (this.player.ultUsed && this.phase === 'fight' && !this.cine) this.player.ultUsed = false;
         if (this.player.hp < this.player.maxHp * 0.3) this.player.hp = this.player.maxHp;
       }
-      if (!TS) this.timer -= dt * (this.timerRate || 1);
+      if (!TS && !this.boss) this.timer -= dt * (this.timerRate || 1);
       if (this.timer <= 0) { this.timer = 0; this.timeUp(); }
       if (this.lock) { this.updateLock(dt); this.updateEnts(dt); return; }
       if (TS) { TS.t += dt; if (TS.t >= TS.dur) this.endTimeStop(); }
@@ -762,24 +770,27 @@
       this.updateEnts(sdt);
       this.hitboxes.length = 0;
       const w = this.winner;
-      if (this.pt > 1.5 && !this.koFocusW) {
+      // a boss takes its time going down: wait for it before the winner takes the stage
+      const late = this.boss && this.loser === this.boss ? 1.4 : 0;
+      if (late && this.pt < 1.5 + late) this.focus = { x: this.boss.x, y: this.boss.y - 30, z: 0.9, k: 4 };
+      if (this.pt > 1.5 + late && !this.koFocusW) {
         this.koFocusW = true;
         this.focus = { x: w.x, y: w.y - 80, z: 1.3, k: 3 };
       }
       if (this.koFocusW) this.focus.x = U.damp(this.focus.x, w.x, 4, dt);
-      if (this.pt > 1.7 && w.state !== 'victory' && w.isFree() && w.onGround) {
+      if (this.pt > 1.7 + late && w.state !== 'victory' && w.isFree() && w.onGround) {
         w.face();
         w.setState('victory', true);
         if (!this.victoryMusic) { this.victoryMusic = true; Au().playMusic('victory'); }
       }
       // the winner gets the last word (the banner moves under their feet to make room)
-      const wlAt = this.kill && this.kill.epic ? 1.2 : 2.3;
+      const wlAt = (this.kill && this.kill.epic ? 1.2 : 2.3) + late;
       if (this.winTalk && this.pt > wlAt && !this.winSaid) { this.winSaid = true; this.talk.sayWin(); }
-      if (this.pt > 2.0 && !this.winAnn) {
+      if (this.pt > 2.0 + late && !this.winAnn) {
         this.winAnn = true;
         this.announce(w.def.name + ' WINS!', { size: 96, life: this.winTalk ? 2.6 + this.winTalk : 2.6, y: this.winTalk ? 620 : 250, grad: [[0, '#ffffff'], [0.5, w.def.colors.light], [1, w.def.colors.main]] });
       }
-      if (this.pt > Math.max(4.2, this.winTalk ? wlAt + this.winTalk + 0.35 : 0)) this.enterResult();
+      if (this.pt > Math.max(4.2 + late, this.winTalk ? wlAt + this.winTalk + 0.35 : 0)) this.enterResult();
     }
 
     enterResult() {
@@ -788,7 +799,7 @@
       this.anns.length = 0; // the result panel replaces the "X WINS!" banner
       const lost = this.player && this.winner !== this.player;
       const items = lost
-        ? [].concat(this.canRetry ? [{ label: 'TRY AGAIN', id: 'retry', sub: 'one retry per fight' }] : []).concat([{ label: 'CONTINUE', id: 'continue', sub: 'you\'re out: watch the rest' }, { label: 'QUIT TO TITLE', id: 'menu' }])
+        ? [].concat(this.canRetry ? [{ label: 'TRY AGAIN', id: 'retry', sub: this.boss ? 'as many times as you like' : 'one retry per fight' }] : []).concat([{ label: 'CONTINUE', id: 'continue', sub: this.boss ? 'back to the bosses' : 'you\'re out: watch the rest' }, { label: 'QUIT TO TITLE', id: 'menu' }])
         : [{ label: 'CONTINUE', id: 'continue' }, { label: 'QUIT TO TITLE', id: 'menu' }];
       this.resultMenu = new UI.Menu(items, { x: 990, y: lost ? 470 : 490, w: 360, h: 52, accent: [this.winner.def.colors.main, this.winner.def.colors.dark] });
     }
@@ -922,6 +933,8 @@
         let hb = tg.hurtbox(), alt = null;
         // a spirit standing out in front of its user can be struck too: the blow lands on the user
         if (!over(hb)) { alt = tg.altHurt(); hb = over(alt) ? alt : null; }
+        // a boss is several bodies at once (eyes, gloves): any of them can be struck
+        if (tg.hurtList) { hb = null; alt = null; for (const r of tg.hurtList()) if (over(r)) { hb = alt = r; break; } }
         if (hb) {
           const px = (Math.max(h.x - h.hw, hb.x - hb.hw) + Math.min(h.x + h.hw, hb.x + hb.hw)) / 2;
           const py = (Math.max(h.y - h.hh, hb.y - hb.hh) + Math.min(h.y + h.hh, hb.y + hb.hh)) / 2;
@@ -945,6 +958,7 @@
         this.cam.follow(f.x, f.y, f.z, f.k || 6, dt);
         return;
       }
+      if (this.boss && this.boss.def.boss.camera) { this.boss.def.boss.camera(this.boss, this, dt); return; }
       const [a, b] = this.fighters;
       let minx = Math.min(a.x, b.x), maxx = Math.max(a.x, b.x);
       // a fighter can ask for one more point to be kept in frame (Duko's Other)
@@ -1117,9 +1131,10 @@
       ctx.stroke();
       ctx.restore();
       const secs = Math.ceil(this.timer);
-      Art.text(ctx, String(secs), tx, ty + 15, { size: 42, color: secs <= 10 ? '#d9362b' : INK });
+      if (this.boss) Art.text(ctx, 'VS', tx, ty + 13, { size: 36, color: INK });
+      else Art.text(ctx, String(secs), tx, ty + 15, { size: 42, color: secs <= 10 ? '#d9362b' : INK });
       if (this.o.label) Art.text(ctx, this.o.label, tx, ty + 56, { size: 18, font: UI.FONT2, weight: '700', color: INK, stroke: '#fff', sw: 4 });
-      if (!SL.Settings.get('hideIcons')) for (let i = 0; i < 2; i++) this.drawAbilities(ctx, this.fighters[i], i);
+      if (!SL.Settings.get('hideIcons')) for (let i = 0; i < 2; i++) if (!this.fighters[i].def.boss) this.drawAbilities(ctx, this.fighters[i], i);
       // combo counters
       for (let i = 0; i < 2; i++) {
         const f = this.fighters[i];
@@ -1139,6 +1154,7 @@
     }
 
     drawBar(ctx, f, side) {
+      if (f.def.boss) { f.def.boss.drawBar(ctx, f, this); return; }
       const L = side === 0;
       const bw = 460, bh = 22, by = 32;
       const bx = L ? 116 : 1164 - bw;

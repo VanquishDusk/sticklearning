@@ -189,10 +189,11 @@
       this.menu = new UI.Menu([
         { label: 'START TOURNAMENT', sub: Math.min(r.length, SL.TOURNEY_SIZE || 8) + ' of ' + r.length + ' fighters · drawn at random', id: 'tour' },
         { label: 'PLAY', sub: keys ? 'Pick a stickman and fight on the keyboard' : 'Needs a keyboard · computer only', id: 'play', disabled: !keys },
+        { label: 'BOSSES', sub: keys ? bossSub() : 'Needs a keyboard · computer only', id: 'bosses', disabled: !keys },
         { label: 'FIGHTERS', sub: 'Bios, abilities & ultimates' + (nLock ? ' · ' + nLock + ' locked' : ''), id: 'fighters' },
         { label: 'ENDINGS', sub: n + ' / ' + total + ' unlocked', id: 'gallery' },
         { label: 'SETTINGS', sub: 'Show or hide HUD icons & battle text', id: 'settings' },
-      ], { x: 640, y: 300, w: 400, h: 48, gap: 8, size: 28 });
+      ], { x: 640, y: 286, w: 400, h: 46, gap: 7, size: 28 });
       FX.reset();
       if (this.ready) Au().playMusic('menu');
     }
@@ -236,6 +237,7 @@
       if (!it) return;
       if (it.id === 'tour') Flow.tournament();
       else if (it.id === 'play') go(new PlaySelect());
+      else if (it.id === 'bosses') go(new BossSelect());
       else if (it.id === 'fighters') go(new Fighters());
       else if (it.id === 'gallery') go(new Gallery());
       else if (it.id === 'settings') go(new Settings());
@@ -1186,9 +1188,11 @@
   const LEVEL_SUB = { easy: 'slow to react, rarely guards', normal: 'a fair fight', hard: 'reads you and punishes' };
 
   class PlaySelect {
-    constructor() {
+    /** o.boss: picking who takes on a boss (only fighters you've won a champion skin with) */
+    constructor(o) {
       this.t = 0;
-      this.list = SL.Unlocks.available();
+      this.boss = (o && o.boss) || null;
+      this.list = this.boss ? SL.Bosses.fighters() : SL.Unlocks.available();
       const P = playPrefs();
       const last = this.list.findIndex((d) => d.id === P.id);
       this.sel = last >= 0 ? last : 0;   // index into list; list.length = the RANDOM tile
@@ -1223,9 +1227,10 @@
       if (i !== this.sel) { this.sel = i; this.pick(); Au().play('ui', 0.5); }
     }
     start() {
-      if (!this.keys) { Au().play('back'); return; }
+      if (!this.keys || !this.list.length) { Au().play('back'); return; }
       let d = this.def();
       if (!d) d = U.pick(this.list);
+      if (this.boss) { Au().play('select'); Au().play('clash'); SL.Bosses.fight(this.boss, d); return; }
       savePlayPrefs({ id: this.sel < this.list.length ? d.id : null, level: this.level });
       Au().play('select');
       Au().play('clash');
@@ -1233,7 +1238,7 @@
     }
     /** training: the fighter you're on against a dummy, no timer, no KO */
     train() {
-      if (!this.keys) { Au().play('back'); return; }
+      if (!this.keys || this.boss) { Au().play('back'); return; }
       const d = this.def() || U.pick(this.list);
       Au().play('select');
       Flow.training(d);
@@ -1244,7 +1249,7 @@
       UI.muteClick();
       if (this.show) this.show.update(dt, 1080, 470, -1, null);
       FX.update(dt);
-      if (backPressed(this.backRect)) { Au().play('back'); go(new Title()); return; }
+      if (backPressed(this.backRect)) { Au().play('back'); go(this.boss ? new BossSelect() : new Title()); return; }
       if (I.hit('mLeft')) this.move('l');
       if (I.hit('mRight')) this.move('r');
       if (I.hit('mUp')) this.move('u');
@@ -1254,23 +1259,24 @@
         const d = this.def();
         if (d && SL.Skins.has(d.id)) { SL.Skins.toggle(d.id); this.pick(); Au().play('select'); } else Au().play('back');
       }
-      if (I.keyPressed('KeyR')) { this.train(); return; }
-      if (I.keyPressed('Tab')) { const L = SL.Play.LEVELS; this.level = L[(L.indexOf(this.level) + 1) % L.length]; Au().play('ui'); }
+      if (I.keyPressed('KeyR') && !this.boss) { this.train(); return; }
+      if (I.keyPressed('Tab') && !this.boss) { const L = SL.Play.LEVELS; this.level = L[(L.indexOf(this.level) + 1) % L.length]; Au().play('ui'); }
       if (I.mouse.moved) {
         for (let i = 0; i < this.n; i++) if (UI.inRect(I.mouse.x, I.mouse.y, this.rect(i)) && i !== this.sel) { this.sel = i; this.pick(); Au().play('ui', 0.5); }
       }
       if (I.mouse.clicked) {
         for (let i = 0; i < this.n; i++) if (UI.inRect(I.mouse.x, I.mouse.y, this.rect(i))) { I.mouse.clicked = false; if (i !== this.sel) { this.sel = i; this.pick(); Au().play('ui'); } else this.start(); return; }
-        SL.Play.LEVELS.forEach((lv, k) => { if (UI.inRect(I.mouse.x, I.mouse.y, this.levelRect(k))) { I.mouse.clicked = false; this.level = lv; Au().play('ui'); } });
+        if (!this.boss) SL.Play.LEVELS.forEach((lv, k) => { if (UI.inRect(I.mouse.x, I.mouse.y, this.levelRect(k))) { I.mouse.clicked = false; this.level = lv; Au().play('ui'); } });
         if (UI.inRect(I.mouse.x, I.mouse.y, this.fightRect)) { I.mouse.clicked = false; this.start(); return; }
-        if (UI.inRect(I.mouse.x, I.mouse.y, this.trainRect)) { I.mouse.clicked = false; this.train(); return; }
+        if (!this.boss && UI.inRect(I.mouse.x, I.mouse.y, this.trainRect)) { I.mouse.clicked = false; this.train(); return; }
       }
       if (this.t > 0.2 && I.hit('confirm')) this.start();
     }
     draw(ctx) {
       const t = this.t, d = this.def();
       Scenes.bg(ctx, t, d ? { c0: d.colors.main, c1: d.colors.main } : {});
-      header(ctx, 'PICK YOUR FIGHTER', 'win a tournament on Normal or Hard: unlocks, their ending, a champion skin and a mark of completion');
+      if (this.boss) header(ctx, 'PICK YOUR CHALLENGER', 'only fighters you\'ve won a champion skin with can face ' + this.boss.name);
+      else header(ctx, 'PICK YOUR FIGHTER', 'win a tournament on Normal or Hard: unlocks, their ending, a champion skin and a mark of completion');
       // the grid
       for (let i = 0; i < this.n; i++) {
         const r = this.rect(i), on = i === this.sel, f = this.list[i];
@@ -1325,24 +1331,8 @@
       }
       FX.draw(ctx, 0);
       FX.draw(ctx, 1);
-      // how hard the CPUs fight
-      ctx.font = '700 15px ' + UI.FONT2;
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#77726a';
-      ctx.fillText('CPU', 40, 552);
-      ctx.fillText('[TAB]', 40, 572);
-      SL.Play.LEVELS.forEach((lv, k) => {
-        const r = this.levelRect(k), on = lv === this.level;
-        UI.slant(ctx, r.x, r.y, r.w, r.h, 9, on ? INK : '#fff', INK, on ? 3 : 2);
-        ctx.font = 'italic 24px ' + UI.FONT;
-        ctx.textAlign = 'center';
-        ctx.fillStyle = on ? '#fff' : INK;
-        ctx.fillText(LEVEL_NAMES[lv], r.x + r.w / 2, r.y + 31);
-      });
-      ctx.font = '600 14px ' + UI.FONT2;
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#77726a';
-      ctx.fillText(LEVEL_SUB[this.level], 556, 563);
+      if (this.boss) this.drawBossBits(ctx, t);
+      else this.drawPlayBits(ctx, t);
       // the keys, in short (the full card is on the pause screen)
       const L = SL.Play.LABEL;
       const lines = [
@@ -1351,11 +1341,8 @@
       ];
       ctx.font = '700 15px ' + UI.FONT2;
       ctx.fillStyle = INK;
+      ctx.textAlign = 'left';
       lines.forEach((ln, i) => ctx.fillText(ln, 40, 620 + i * 24));
-      // training
-      const tr = this.trainRect;
-      UI.slant(ctx, tr.x, tr.y, tr.w, tr.h, 12, '#fff', this.keys ? INK : '#b9b4ab', 2.5);
-      UI.title(ctx, '[R] TRAINING', tr.x + tr.w / 2, tr.y + 32, 24, { outer: false });
       // go
       const fr = this.fightRect, pulse = 1 + 0.04 * Math.sin(t * 6);
       ctx.save();
@@ -1374,8 +1361,180 @@
       this.backRect = backHint(ctx);
       UI.drawMute(ctx);
     }
+    /** boss mode: who you're about to face, where the CPU levels usually go */
+    drawBossBits(ctx, t) {
+      const b = this.boss;
+      ctx.save();
+      UI.slant(ctx, 40, 528, 680, 62, 10, '#fff', INK, 2);
+      b.preview(ctx, 100, 552, 0.17, t, false);
+      ctx.font = 'italic 28px ' + UI.FONT;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = INK;
+      ctx.fillText('VS ' + b.name, 170, 558);
+      ctx.font = '600 14px ' + UI.FONT2;
+      ctx.fillStyle = '#77726a';
+      ctx.fillText('one life · no clock · your ultimate wakes once either of you is at half health', 170, 580);
+      ctx.restore();
+    }
+    drawPlayBits(ctx, t) {
+      // how hard the CPUs fight
+      ctx.font = '700 15px ' + UI.FONT2;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#77726a';
+      ctx.fillText('CPU', 40, 552);
+      ctx.fillText('[TAB]', 40, 572);
+      SL.Play.LEVELS.forEach((lv, k) => {
+        const r = this.levelRect(k), on = lv === this.level;
+        UI.slant(ctx, r.x, r.y, r.w, r.h, 9, on ? INK : '#fff', INK, on ? 3 : 2);
+        ctx.font = 'italic 24px ' + UI.FONT;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = on ? '#fff' : INK;
+        ctx.fillText(LEVEL_NAMES[lv], r.x + r.w / 2, r.y + 31);
+      });
+      ctx.font = '600 14px ' + UI.FONT2;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#77726a';
+      ctx.fillText(LEVEL_SUB[this.level], 556, 563);
+      // training
+      const tr = this.trainRect;
+      UI.slant(ctx, tr.x, tr.y, tr.w, tr.h, 12, '#fff', this.keys ? INK : '#b9b4ab', 2.5);
+      UI.title(ctx, '[R] TRAINING', tr.x + tr.w / 2, tr.y + 32, 24, { outer: false });
+    }
   }
   Scenes.PlaySelect = PlaySelect;
+
+  /** the title menu's line under BOSSES */
+  function bossSub() {
+    const B = SL.Bosses;
+    if (!B) return '';
+    const n = B.skins(), open = B.list.filter((b) => B.open(b)), beat = B.list.filter((b) => B.beaten(b.id)).length;
+    if (!open.length) return 'Win ' + B.STEP + ' champion skins to wake the first one (' + n + ' / ' + B.STEP + ')';
+    return open.length + ' awake · ' + beat + ' beaten · a new one every ' + B.STEP + ' skins';
+  }
+
+  /** BOSSES: one for every 5 champion skins. Pick one, then pick who you take in */
+  class BossSelect {
+    constructor(beat) {
+      this.t = 0;
+      this.beat = beat || null;
+      const B = SL.Bosses;
+      // the real ones, then locked slots for the ones still to come
+      this.cards = B.list.map((b) => ({ b, need: b.need })).concat((B.FUTURE || []).map((need) => ({ b: null, need })));
+      this.cards.sort((x, y) => x.need - y.need);
+      const first = this.cards.findIndex((c) => c.b && B.open(c.b) && !B.beaten(c.b.id));
+      this.sel = beat ? Math.max(0, this.cards.findIndex((c) => c.b && c.b.id === beat)) : Math.max(0, first);
+      this.keys = SL.Play.hasKeyboard();
+      FX.reset();
+      Au().playMusic('menu');
+      if (beat) { Au().play('cheer'); Au().play('applause', 0.8); }
+    }
+    rect(i) { const w = 360, g = 30, n = this.cards.length, x0 = 640 - (n * w + (n - 1) * g) / 2; return { x: x0 + i * (w + g), y: 128, w, h: 380 }; }
+    state(c) {
+      const B = SL.Bosses;
+      if (!c.b) return B.skins() >= c.need ? 'soon' : 'locked';
+      if (!B.open(c.b)) return 'locked';
+      if (!B.fighters().length) return 'nofighters';
+      return B.beaten(c.b.id) ? 'beaten' : 'open';
+    }
+    go() {
+      const c = this.cards[this.sel], st = this.state(c);
+      if (!this.keys || (st !== 'open' && st !== 'beaten')) { Au().play('back'); return; }
+      Au().play('select');
+      go(new PlaySelect({ boss: c.b }));
+    }
+    update(dt) {
+      this.t += dt;
+      const I = In();
+      UI.muteClick();
+      FX.update(dt);
+      if (backPressed(this.backRect)) { Au().play('back'); go(new Title()); return; }
+      const n = this.cards.length;
+      if (I.hit('mLeft')) { this.sel = (this.sel + n - 1) % n; Au().play('ui', 0.5); }
+      if (I.hit('mRight')) { this.sel = (this.sel + 1) % n; Au().play('ui', 0.5); }
+      if (I.mouse.moved) for (let i = 0; i < n; i++) if (UI.inRect(I.mouse.x, I.mouse.y, this.rect(i)) && i !== this.sel) { this.sel = i; Au().play('ui', 0.5); }
+      if (I.mouse.clicked) for (let i = 0; i < n; i++) if (UI.inRect(I.mouse.x, I.mouse.y, this.rect(i))) { I.mouse.clicked = false; if (i === this.sel) this.go(); else { this.sel = i; Au().play('ui'); } return; }
+      if (this.t > 0.2 && I.hit('confirm')) this.go();
+    }
+    draw(ctx) {
+      const t = this.t, B = SL.Bosses, n = B.skins();
+      Scenes.bg(ctx, t, { c0: '#7a5cff', c1: '#7a5cff' });
+      header(ctx, 'BOSSES', 'a new one wakes for every ' + B.STEP + ' champion skins · you hold ' + n);
+      this.cards.forEach((c, i) => {
+        const r = this.rect(i), on = i === this.sel, st = this.state(c), lift = on ? -6 : 0, y = r.y + lift;
+        const lit = st === 'open' || st === 'beaten' || st === 'nofighters';
+        UI.slant(ctx, r.x + 6, y + 6, r.w, r.h, 14, on ? (c.b ? '#7a5cff' : '#9a958c') : 'rgba(28,27,31,0.15)');
+        UI.slant(ctx, r.x, y, r.w, r.h, 14, lit ? '#fff' : '#e9e5de', INK, on ? 4 : 2.5);
+        // the boss itself (a silhouette until it's awake)
+        ctx.save();
+        ctx.beginPath(); ctx.rect(r.x + 14, y + 12, r.w - 28, 230); ctx.clip();
+        if (c.b) c.b.preview(ctx, r.x + r.w / 2, y + 96, 0.52, t + i, !lit);
+        else {
+          ctx.font = '900 150px ' + UI.JP; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(28,27,31,0.12)';
+          ctx.fillText('?', r.x + r.w / 2, y + 190);
+        }
+        ctx.restore();
+        UI.title(ctx, c.b && lit ? c.b.name : '? ? ?', r.x + r.w / 2, y + 286, 38, { color: lit ? INK : '#8d887f', outer: false });
+        ctx.font = '700 15px ' + UI.FONT2;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#77726a';
+        ctx.fillText(c.b && lit ? c.b.title.toUpperCase() : 'STILL ASLEEP', r.x + r.w / 2, y + 310);
+        // the need, and where you are
+        const tag = st === 'beaten' ? 'DEFEATED' : st === 'open' ? 'AWAKE · ENTER TO FIGHT' : st === 'nofighters' ? 'NO SKINNED FIGHTER UNLOCKED' : st === 'soon' ? 'COMING SOON' : c.need + ' SKINS · ' + Math.max(0, c.need - n) + ' TO GO';
+        UI.slant(ctx, r.x + 40, y + 326, r.w - 80, 36, 8, st === 'beaten' ? SL.Skins.GOLD : st === 'open' ? INK : '#fff', INK, 2);
+        ctx.font = '700 15px ' + UI.FONT2;
+        ctx.fillStyle = st === 'open' ? '#fff' : INK;
+        ctx.fillText(tag, r.x + r.w / 2, y + 350);
+        if (st === 'locked') {
+          // a padlock
+          ctx.save(); ctx.translate(r.x + r.w / 2, y + 150);
+          ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.fillStyle = '#fff';
+          ctx.beginPath(); ctx.arc(0, -18, 24, Math.PI, 0); ctx.stroke();
+          ctx.lineWidth = 4; ctx.fillRect(-36, -18, 72, 56); ctx.strokeRect(-36, -18, 72, 56);
+          ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(0, 6, 7, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(-3, 6, 6, 16);
+          ctx.restore();
+        }
+        if (st === 'beaten') {
+          // a stamp, and who has beaten it
+          ctx.save(); ctx.translate(r.x + r.w - 70, y + 60); ctx.rotate(-0.2);
+          ctx.strokeStyle = '#d9362b'; ctx.lineWidth = 4; ctx.globalAlpha = 0.85;
+          ctx.strokeRect(-62, -20, 124, 40);
+          ctx.font = 'italic 26px ' + UI.FONT; ctx.fillStyle = '#d9362b'; ctx.textAlign = 'center';
+          ctx.fillText('BEATEN', 0, 9);
+          ctx.restore();
+          const by = B.beatenBy(c.b.id).map((id) => SL.Roster.find((d) => d.id === id)).filter(Boolean);
+          by.slice(0, 8).forEach((d, k) => UI.portrait(ctx, SL.Skins.skinned ? SL.Skins.skinned(d) : d, r.x + r.w / 2 + (k - (Math.min(8, by.length) - 1) / 2) * 34, y + r.h + 30, 15, t, false));
+        }
+      });
+      // what the one you're on does
+      const c = this.cards[this.sel];
+      ctx.font = '600 16px ' + UI.FONT2;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = INK;
+      const blurb = c.b && this.state(c) !== 'locked' ? c.b.blurb : c.b ? 'Hold ' + c.need + ' champion skins to wake it. Win a play-mode tournament on Normal or Hard to earn a fighter\'s skin.' : 'Another boss wakes at ' + c.need + ' skins. It isn\'t here yet.';
+      wrapText(ctx, blurb, 640, 586, 1000, 22);
+      if (this.beat) {
+        const k = Math.min(1, t / 0.5);
+        ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, 3.5 - t));
+        ctx.translate(980, 72); ctx.rotate(-0.04); ctx.scale(U.ease.outBack(k), U.ease.outBack(k));
+        UI.title(ctx, 'BOSS DEFEATED!', 0, 0, 48, { color: '#7a5cff' });
+        ctx.restore();
+      }
+      FX.draw(ctx, 0);
+      FX.draw(ctx, 1);
+      this.backRect = backHint(ctx);
+      UI.drawMute(ctx);
+    }
+  }
+  function wrapText(ctx, str, x, y, w, lh) {
+    const words = String(str).split(' ');
+    let line = '', yy = y;
+    for (const wd of words) {
+      const tst = line ? line + ' ' + wd : wd;
+      if (ctx.measureText(tst).width > w && line) { ctx.fillText(line, x, yy); line = wd; yy += lh; } else line = tst;
+    }
+    if (line) ctx.fillText(line, x, yy);
+  }
+  Scenes.BossSelect = BossSelect;
 
   /** a play-mode tournament is over: who won it (no ending, nothing unlocked) */
   class PlayResult {

@@ -1,4 +1,4 @@
-/* Stick Legends — BOSS 3, THE LAST ONE: THE OWNER (15 skins).
+/* Stick Legends — BOSS 3, THE LAST ONE: CARTOON, The Owner (15 skins).
    The cartoon who owns the tournament. A giant yellow stickman with a hollow ring for a head,
    two googly eyes rattling around inside it, an antenna with a red bobble, a bow tie, two buttons
    and a pair of white gloves. He fights the way cartoons do: TOON FORCE.
@@ -875,7 +875,7 @@
   };
 
   // =====================================================================
-  // THE OWNER ITSELF
+  // CARTOON HIMSELF
   // =====================================================================
   class Owner {
     constructor(f, m) {
@@ -1269,7 +1269,7 @@
         FX.add({ type: 'smoke', x: this.x, y: -60, size: 160, life: 0.9, color: '255,240,200' });
         for (let i = 0; i < 14; i++) FX.add({ type: 'star', x: this.x + U.rand(-120, 120), y: -U.rand(20, 200), vx: U.rand(-300, 300), vy: U.rand(-500, -100), drag: 2, life: 0.8, size: 16, color: Y_RGB, rot: Math.random() * 6, add: false });
         this.m.flash('255,255,255', 0.8); this.m.cam.shake(20);
-        FX.text(this.x, -240, 'THE OWNER FALLS', '#ffffff', 50);
+        FX.text(this.x, -240, 'CARTOON FALLS', '#ffffff', 50);
         Au().play('pop', 1); Au().play('boom', 1);
       }
     }
@@ -1393,10 +1393,10 @@
   }
 
   // =====================================================================
-  // THE OWNER as a "fighter" the match can hold
+  // CARTOON as a "fighter" the match can hold
   // =====================================================================
   const OWNER_DEF = Object.assign({}, KIT.tmpl, {
-    id: 'owner', name: 'THE OWNER', title: 'The Cartoon', kanji: '主', element: 'owner', elementRGB: Y_RGB,
+    id: 'owner', name: 'CARTOON', title: 'The Owner', kanji: '主', element: 'owner', elementRGB: Y_RGB,
     colors: { main: '#f2c94a', light: '#fff4cf', dark: '#6a4a10' },
     style: { color: YEL, colorBack: YEL_B, glowRGB: Y_RGB, width: 5, hollow: 3.4, outline: 2.8 },
     stats: { hp: HP, speed: 0, jump: 0 },
@@ -1434,8 +1434,8 @@
 
   let PUP = null;
   Bosses.add({
-    id: 'owner', name: 'THE OWNER', title: 'The Cartoon', need: 15, arena: 'owner', def: OWNER_DEF, final: true,
-    blurb: 'The final boss. The cartoon who owns the tournament, and he fights with TOON FORCE: a mallet out of nowhere, anvils from the sky, a glove on a spring, cream pies, portable holes, dynamite, an eraser that rubs out the floor. In the final act he grabs your health bar and closes the picture down round himself. He blocks with a frying pan. And cartoons don\'t stay down.',
+    id: 'owner', name: 'CARTOON', title: 'The Owner', need: 15, arena: 'owner', def: OWNER_DEF, final: true, reward: 'doodle',
+    blurb: 'The final boss. CARTOON owns the tournament, and he fights with TOON FORCE: a mallet out of nowhere, anvils from the sky, a glove on a spring, cream pies, portable holes, dynamite, an eraser that rubs out the floor. In the final act he grabs your health bar and closes the picture down round himself. He blocks with a frying pan. And cartoons don\'t stay down.',
     preview(ctx, x, y, s, t, locked) {
       if (!PUP) { PUP = new SL.Puppet(OWNER_DEF, 1); PUP.snap(Q.tada); }
       const p = PUP;
@@ -1449,6 +1449,6 @@
     },
   });
   Bosses.FUTURE = [];
-  Bosses.art.owner = { Q, mallet, anvil, pie, tnt, pan, sign, flag, hole, eyes, YEL, Y_RGB, BOW, BOBBLE };
+  Bosses.art.owner = { Q, def: OWNER_DEF, mallet, anvil, pie, tnt, pan, sign, flag, hole, spring, boxGlove, eyes, YEL, Y_RGB, BOW, BOBBLE };
   Bosses.OWNER_ACT = ACT;
 })();

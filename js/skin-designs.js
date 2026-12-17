@@ -1734,6 +1734,14 @@
     });
   };
 
+  // DOODLE — SEPIA: an old print of her, gone brown at the edges
+  D.doodle = (def) => skin({
+    skinName: 'SEPIA', fx: ['90,64,48', '214,184,140', '246,230,200'], fxFilter: 'sepia(1) saturate(1.2)',
+    style: Object.assign({}, def.style, { color: '#5a4030', colorBack: '#7a5a42', glowRGB: '214,184,140' }),
+    colors: { main: '#5a4030', light: '#f3e4c8', dark: '#2a1c12' },
+    decor: tinted(def.decor, 'sepia(1) saturate(1.3) brightness(1.02)'),
+  });
+
   // DIGBY — UNDERTAKER: a black mourning coat and a tall top hat; the lantern burns ghost-green
   D.digby = (def) => {
     const base = tinted(def.decor, null, {

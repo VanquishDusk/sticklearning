@@ -1492,8 +1492,9 @@
           ctx.font = '800 14px ' + UI.FONT2; ctx.textAlign = 'left'; ctx.fillStyle = INK;
           ctx.fillText(got && rd ? '★ ' + rd.name + ' JOINED YOU' : '★ REWARD: A FIGHTER', 12, 20);
           ctx.restore();
-        } else if (c.b && c.b.final && lit) {
-          ctx.save(); ctx.translate(r.x + 22, y + 22); ctx.rotate(-0.06);
+        }
+        if (c.b && c.b.final && lit) {
+          ctx.save(); ctx.translate(r.x + r.w / 2 - 66, y + 214); ctx.rotate(-0.03);
           UI.slant(ctx, 0, 0, 132, 30, 7, '#e23b3b', INK, 2);
           ctx.font = '800 14px ' + UI.FONT2; ctx.textAlign = 'left'; ctx.fillStyle = '#fff';
           ctx.fillText('★ FINAL BOSS', 12, 20);

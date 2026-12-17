@@ -1003,6 +1003,27 @@
       GF: ['*Piper plays the crowd out, and the floor plays along.*', 'Thanks for listening. All of you. Both of you.'],
     },
   };
+  F.doodle = {
+    temper: 'hot',
+    hello: ['Places, {o}! Places!', '*DOODLE tips an invisible hat at {o}, then pulls a real one out from behind her back.*', 'Hi! I\'m the understudy. You\'ve probably never heard of me. That\'s the idea.'],
+    taunt: ['Look up, {o}.', '*DOODLE checks her pockets for something heavy. She finds something heavy.*', 'You\'re standing right on your mark, {o}. Don\'t move.', 'I know all his gags. ALL of them.'],
+    reply: ['Rude!', '*DOODLE honks a horn she definitely wasn\'t holding a second ago.*', 'Ooh. Write that one down.'],
+    hurt: ['Ow! Okay. Okay okay okay.', '*DOODLE\'s head spins round twice and settles back the right way.*', 'That stung less than it looked. Cartoon physics.'],
+    resolve: {
+      QF: ['I watched every one of his shows from the margin. I know how this goes.', '*DOODLE straightens the bow tie. It was his.*'],
+      SF: ['One more show and I\'m top of the bill.'],
+      GF: ['Curtain up. Big finish. He\'d want a big finish.', '*DOODLE takes a deep breath, and her pockets rattle.*'],
+    },
+    stakes: {
+      SF: ['If I win this, nobody can say I\'m just the understudy.'],
+      GF: ['If I win, the Heart goes on the Main Stage. Right where he left his bow tie.'],
+    },
+    win: {
+      QF: ['Thank you, thank you! I\'m here all week!', '*DOODLE bows so low her nose touches the floor.*'],
+      SF: ['Top of the bill! Somebody fix the poster!'],
+      GF: ['*DOODLE takes her bow, and somewhere out of sight, someone takes it with her.*', 'That\'s the show! Thanks for coming, everybody!'],
+    },
+  };
 
   // =====================================================================================
   // EVERY MATCHUP: how they open, and what comes up mid-fight
@@ -4036,5 +4057,140 @@
   P('piper', 'mano',
     [['mano', 'Piper! I clap for you on the steps every night!'], ['piper', 'You\'re the only one who does.']], null,
     [['mano', 'Is your big friend down there? Mine\'s up there!'], ['piper', '*Under the floor, something hums back at the gloves.*']], null);
+  P('doodle', 'flaris',
+    [['flaris', 'A cartoon? Do you even BURN?'], ['doodle', 'Only for a second. Then my face goes black and my hair stands up.']], null,
+    [['flaris', 'I set you on FIRE and you just... blinked!'], ['doodle', '*DOODLE blinks again. A little puff of smoke comes out.*']], { flaris: 'rattled' });
+  P('doodle', 'cryonyx',
+    [['doodle', 'Brr! Somebody turn the heating on!'], ['cryonyx', '...']], null,
+    [['cryonyx', '*Ice spreads over the floor.*'], ['doodle', '*DOODLE skates across it on one foot, bowing.*']], { cryonyx: 'focused' });
+  P('doodle', 'volt',
+    [['volt', 'Ha! You\'re like a cartoon!'], ['doodle', 'I\'m EXACTLY like a cartoon. That\'s the whole act.']], null,
+    [['volt', 'I zapped you and your skeleton lit up!'], ['doodle', 'Everybody\'s does. Most people just don\'t show it.']], null);
+  P('doodle', 'grudu',
+    [['grudu', 'I am made of stone.'], ['doodle', 'I\'m made of ink. Let\'s see which drops further.']], null,
+    [['grudu', 'Where do you keep pulling anvils from?'], ['doodle', 'Behind my back. Same as everyone.']], { grudu: 'rattled' });
+  P('doodle', 'echo',
+    [['echo', 'Your footsteps don\'t sound like anyone else\'s.'], ['doodle', 'They go \'boing\'. I can\'t help it.']], null,
+    [['echo', 'Something laughs in your echo.'], ['doodle', 'That\'ll be him. He always got the last laugh.']], null);
+  P('doodle', 'sikle',
+    [['sikle', 'Don\'t blink.'], ['doodle', 'I blink with my whole face. You\'ll see it coming.']], null,
+    [['sikle', 'I cut you in half. You just... stuck back together.'], ['doodle', 'Only on the outside. On the inside I\'m very upset.']], { sikle: 'rattled' });
+  P('doodle', 'rucket',
+    [['rucket', 'Outta my way, ink blot.'], ['doodle', 'Watch your step, rocket boy. There\'s a hole there.'], ['rucket', 'There\'s NO hole there.'], ['doodle', 'There is now.']], { rucket: 'enraged' },
+    [['rucket', 'I went down a HOLE and came out the CEILING!'], ['doodle', 'Portable. You can borrow it.']], null);
+  P('doodle', 'orbit',
+    [['orbit', 'What goes up must come down.'], ['doodle', 'Not until you look down. Everybody knows that.']], null,
+    [['orbit', 'You stood on thin air for four whole seconds.'], ['doodle', 'I didn\'t look. That\'s the trick.']], { orbit: 'focused' });
+  P('doodle', 'dimmi',
+    [['dimmi', 'Twenty chips says the anvil misses.'], ['doodle', 'Twenty says it doesn\'t. Look up.']], null,
+    [['dimmi', 'House always wins, kid.'], ['doodle', 'I AM the house. I mean the stage. Same thing.']], { dimmi: 'rattled' });
+  P('doodle', 'juko',
+    [['doodle', 'Is that big shadow behind you part of the act?'], ['juko', '*Juko shakes his head, very slowly.*']], null,
+    [['juko', '*Behind Juko, SOVEREIGN watches DOODLE pull a ladder out of nowhere.*'], ['doodle', 'Want one? I\'ve got two.']], null);
+  P('doodle', 'marrow',
+    [['marrow', 'I collect bones. Do you have any?'], ['doodle', 'Only when I get hit by lightning.']], null,
+    [['marrow', 'You are the most unsatisfying thing I have ever fought.'], ['doodle', 'Thank you! I work at it.']], { marrow: 'enraged' });
+  P('doodle', 'shin',
+    [['shin', 'There is no technique in what you do.'], ['doodle', 'There\'s timing. Timing\'s a technique.']], null,
+    [['shin', 'A mallet is not a martial art.'], ['doodle', 'It is if you hold it right.']], { shin: 'rattled' });
+  P('doodle', 'valkyan',
+    [['valkyan', 'You fight like a jester.'], ['doodle', 'Thank you! Jesters had the best lines.']], null,
+    [['valkyan', 'Nothing I do lands where I aim it.'], ['doodle', 'Things don\'t land where you aim. They land where it\'s funny.']], null);
+  P('doodle', 'keni',
+    [['keni', 'Mind the sand.'], ['doodle', 'I\'ll mind the sand. Will you mind the anvil?']], null,
+    [['keni', 'You dug a hole in MY dunes.'], ['doodle', 'I didn\'t dig it. I brought it with me.']], null);
+  P('doodle', 'robyn',
+    [['robyn', 'Hold still, I\'ve got the shot.'], ['doodle', '*DOODLE holds very still. A bullseye appears on her chest. She paints it on someone else.*']], { robyn: 'rattled' },
+    [['robyn', 'My arrow went round you!'], ['doodle', 'I asked it nicely.']], null);
+  P('doodle', 'reva',
+    [['reva', 'I\'ve got a CHAINSAW!'], ['doodle', 'I\'ve got a mallet. Mine never runs out of fuel.']], null,
+    [['reva', 'You cut a hole in the floor and I FELL IN IT!'], ['doodle', 'That\'s on you. You were the one with the saw.']], { reva: 'enraged' });
+  P('doodle', 'maren',
+    [['maren', 'You keep score?'], ['doodle', 'I keep a scrapbook. It\'s mostly anvils.']], null,
+    [['maren', 'You got flattened four times and you\'re still standing.'], ['doodle', 'I pop back. It\'s in my contract.']], null);
+  P('doodle', 'null',
+    [['null', 'You don\'t follow the rules either.'], ['doodle', 'Different rules. Mine come with a laugh track.']], { null: 'focused' },
+    [['null', 'You were drawn in. Like me. By someone.'], ['doodle', 'By him. He drew me in the margin. And now I draw myself.']], null);
+  P('doodle', 'ringo',
+    [['ringo', 'A fellow showman! Respect.'], ['doodle', 'Fellow juggler too. Watch: anvil, pie, piano.']], null,
+    [['ringo', 'Where did the PIANO come from?!'], ['doodle', 'I didn\'t say I could catch the piano.']], null);
+  P('doodle', 'spindle',
+    [['spindle', 'I danced on strings for nine years.'], ['doodle', 'I danced in a margin for nine years. Bet my shoes were bigger.']], null,
+    [['spindle', 'You can\'t cut a cartoon\'s strings.'], ['doodle', 'Nope. Nobody holds mine.']], null);
+  P('doodle', 'hush',
+    [['hush', '*Hush mimes pulling a rope.*'], ['doodle', '*DOODLE mimes pulling it back. Then she pulls out a real rope.*']], null,
+    [['hush', '*Hush mimes being squashed flat.*'], ['doodle', 'Very good! Now do the noise. Oh. Right.']], null);
+  P('doodle', 'kari',
+    [['kari', 'My chain\'s longer than your arm.'], ['doodle', 'My arm can be as long as it likes.']], null,
+    [['kari', 'You stretched your ARM across the stage!'], ['doodle', 'Rubber hose. Bends anywhere.']], { kari: 'rattled' });
+  P('doodle', 'solis',
+    [['solis', 'I bring the dawn.'], ['doodle', 'I bring the dynamite. Let\'s see whose sunrise is bigger.']], null,
+    [['solis', 'You turned black when my light hit you.'], ['doodle', 'I\'m black and white. You just found the black bit.']], null);
+  P('doodle', 'zephra',
+    [['zephra', 'The wind takes everything in the end.'], ['doodle', 'Not me. I hold onto my hat. Then I hold onto my head.']], null,
+    [['zephra', 'I blew you clean off the stage.'], ['doodle', 'And I walked back on from the other side! Did you see?']], null);
+  P('doodle', 'sumi',
+    [['sumi', 'Hold still. I want to draw you.'], ['doodle', 'Somebody already did! Do me with a bigger mallet.']], null,
+    [['sumi', 'The ink on you is still wet.'], ['doodle', 'It never dries. That\'s how I stay in the picture.']], { sumi: 'focused' });
+  P('doodle', 'somni',
+    [['somni', 'Sleep...'], ['doodle', 'I can\'t sleep! I\'m on in five!']], null,
+    [['somni', 'You dream in black and white.'], ['doodle', 'I LIVE in black and white. My dreams are in colour.']], null);
+  P('doodle', 'duko',
+    [['duko', 'Two sides to every story.'], ['doodle', 'Two sides to every gag. The setup and the anvil.']], null,
+    [['duko', 'One laughs. One doesn\'t.'], ['doodle', 'Guess which one\'s under the anvil.']], null);
+  P('doodle', 'bragg',
+    [['bragg', 'I\'m the biggest star here!'], ['doodle', 'Biggest target, anyway. Look up!']], { bragg: 'enraged' },
+    [['bragg', 'You SQUASHED me! Do you know who I AM?!'], ['doodle', 'A pancake, mostly. For about a second.']], null);
+  P('doodle', 'tempo',
+    [['tempo', 'I\'ve calculated every move you can make.'], ['doodle', 'Did you calculate the one where I pull a piano out of my pocket?']], { tempo: 'rattled' },
+    [['tempo', 'Nothing you do obeys physics.'], ['doodle', 'Physics is a suggestion. Timing is the law.']], null);
+  P('doodle', 'giz',
+    [['giz', 'A FELLOW CLOWN!'], ['doodle', 'Cartoon. But we can share a pie.'], ['giz', 'HONK!'], ['doodle', 'HONK HONK!']], null,
+    [['giz', 'You out-pied me!'], ['doodle', 'He taught me. He out-pied everyone.']], { giz: 'rattled' });
+  P('doodle', 'superior',
+    [['superior', 'I don\'t fight cartoons.'], ['doodle', 'Good! Then I\'ll just drop this on you.']], { superior: 'enraged' },
+    [['superior', 'An ANVIL. On ME.'], ['doodle', 'On you, under you, round the back of you. I\'ve got lots.']], null);
+  P('doodle', 'nyx',
+    [['nyx', 'I hide in the dark.'], ['doodle', 'I hide in the margins. Let\'s see who\'s better at it.']], null,
+    [['nyx', 'You were standing in my shadow the whole time.'], ['doodle', 'I know! I was waiting for my cue.']], { nyx: 'focused' });
+  P('doodle', 'rumble',
+    [['rumble', 'GIVE ME A BEAT!'], ['doodle', '*DOODLE plays a beat on her own head with two mallets.*']], null,
+    [['rumble', 'You HIT the BEAT!'], ['doodle', 'Bonk, bonk, ba-BOOM. Classic.']], null);
+  P('doodle', 'fern',
+    [['fern', 'Everything grows back.'], ['doodle', 'Me too! Watch: one squash, and boing.']], null,
+    [['fern', 'You bounce back faster than my weeds.'], ['doodle', 'Weeds don\'t have a contract.']], null);
+  P('doodle', 'vesper',
+    [['vesper', 'Sing with me.'], ['doodle', 'I only know one song. It goes \'BONK\'.']], null,
+    [['vesper', 'My bats won\'t go near you.'], ['doodle', 'They\'ve seen what I keep in my pockets.']], null);
+  P('doodle', 'techmaster',
+    [['techmaster', 'Let me just remix you real quick.'], ['doodle', 'I\'m hand-drawn. You can\'t remix hand-drawn.']], { techmaster: 'rattled' },
+    [['techmaster', 'You\'re not even a FILE!'], ['doodle', 'I\'m a doodle. You can\'t delete a doodle. Only rub it out.']], null);
+  P('doodle', 'shutter',
+    [['shutter', 'Big smile!'], ['doodle', '*DOODLE\'s smile goes all the way round her head.*']], null,
+    [['shutter', 'Every photo I take of you comes out as a drawing.'], ['doodle', 'That\'s just my good side.']], { shutter: 'rattled' });
+  P('doodle', 'aster',
+    [['aster', 'You\'re made of stars too, a little.'], ['doodle', 'The stars come round my head when I get hit. Does that count?']], null,
+    [['aster', 'I saw birds circling your head.'], ['doodle', 'They come with the bump. Free of charge.']], null);
+  P('doodle', 'queenie',
+    [['queenie', 'Find the lady, sweetheart.'], ['doodle', 'She\'s behind your back. I put her there.']], { queenie: 'rattled' },
+    [['queenie', 'You pulled MY card out of YOUR hat!'], ['doodle', 'And a rabbit! Do you want the rabbit?']], null);
+  P('doodle', 'chroma',
+    [['chroma', 'I\'m every colour there is!'], ['doodle', 'I\'m two. Black and white. Never needed more.']], null,
+    [['chroma', 'How are you faster than me in TWO COLOURS?'], ['doodle', 'Fewer colours. Less to carry.']], { chroma: 'enraged' });
+  P('doodle', 'birert',
+    [['birert', 'Hello. I have depth.'], ['doodle', 'I have NO depth! I\'m completely flat! Look!']], null,
+    [['birert', 'You turned sideways and disappeared.'], ['doodle', 'Flat on the edge. Best hiding spot there is.']], null);
+  P('doodle', 'mio',
+    [['mio', 'You\'re SO cute!'], ['doodle', 'I know! It\'s the eyes. They\'re pie-shaped.']], null,
+    [['mio', 'LATER wants a mallet too!'], ['doodle', 'Here. It\'s a small one. Don\'t tell anybody.']], null);
+  P('doodle', 'digby',
+    [['digby', 'I\'ve buried a lot of things.'], ['doodle', 'You can\'t bury me. I\'d just pop up somewhere else.']], null,
+    [['digby', 'I dug a grave and you came out of it holding a rose.'], ['doodle', 'Portable hole. Rose was extra.']], { digby: 'rattled' });
+  P('doodle', 'mano',
+    [['mano', 'You wear gloves like mine!'], ['doodle', 'White ones! The best kind!'], ['mano', '*Mano high-fives DOODLE with all four hands.*']], null,
+    [['mano', 'The big hands up there clap for you!'], ['doodle', 'Tell them I said thanks. And that I\'ll take requests.']], null);
+  P('doodle', 'piper',
+    [['piper', 'You came out of the program margin.'], ['doodle', 'And you came off the street steps. We\'re both new here.']], null,
+    [['piper', 'Pip doesn\'t like your anvil.'], ['doodle', 'Nobody likes my anvil. That\'s what makes it an anvil.']], null);
   SL.TalkData = { fighters: F, pairs };
 })();

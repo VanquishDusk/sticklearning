@@ -6844,6 +6844,216 @@
       },
     },
   };
+  // =====================================================================
+  // DOODLE — the anvil, and the iris
+  // =====================================================================
+  /** the screen closes down to a circle (r: its radius on screen) round a point */
+  function irisDraw(ctx, m, x, y, r, text) {
+    const p = m.cam.toScreen(x, y);
+    ctx.save(); m.cam.screen(ctx);
+    ctx.fillStyle = '#050407';
+    ctx.beginPath(); ctx.rect(-10, -10, 1300, 740); ctx.arc(p.x, p.y, Math.max(0.5, r), 0, TAU, true); ctx.fill('evenodd');
+    if (r > 2) { ctx.strokeStyle = 'rgba(244,239,230,0.5)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.stroke(); }
+    if (text) {
+      ctx.font = '900 72px ' + SL.UI.FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#f4efe6'; ctx.fillText(text, 640, 360);
+    }
+    ctx.restore();
+  }
+  /** CARTOON (for her finale): a puppet of his, made once */
+  function toonPup(d) {
+    const A = SL.Bosses && SL.Bosses.art && SL.Bosses.art.owner;
+    if (!A || !A.def) return null;
+    if (!d.pup) { d.pup = new SL.Puppet(A.def, 1); d.pup.snap(A.Q.idle); d.pup.fx.gpF = d.pup.fx.gpB = 'fist'; }
+    return d.pup;
+  }
+  KILLS.doodle = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, sd = k.sd, DK = SL.DoodleKit;
+        const A = SL.Bosses && SL.Bosses.art && SL.Bosses.art.owner;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          d.ax = o.x; d.ay = -1100; d.iris = 1600; d.text = null; d.flag = 0;
+          const col = (o.def.style && o.def.style.color) || '#888';
+          m.addEnt(new Prop((ctx, p) => {
+            if (!A) return;
+            if (d.ay > -1000 && !d.gone) {
+              const sk = U.clamp((d.ay + 1100) / 1100, 0, 1);
+              ctx.fillStyle = 'rgba(28,27,31,' + (0.2 + 0.4 * sk) + ')'; ctx.beginPath(); ctx.ellipse(d.ax, 1, 40 + 40 * sk, 7 + 3 * sk, 0, 0, TAU); ctx.fill();
+            }
+            if (d.under) {
+              // what's left of them, squashed out from under both ends
+              ctx.fillStyle = col; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+              ctx.beginPath(); ctx.ellipse(d.ax, -4, 92, 7, 0, 0, TAU); ctx.fill(); ctx.stroke();
+            }
+            if (d.flag > 0) {
+              ctx.save(); ctx.translate(d.ax + sd * 70, 0); ctx.scale(0.45 * d.flag, 0.45 * d.flag); A.flag(ctx, 0, 0, p.t); ctx.restore();
+            }
+            if (d.ay > -1000 && !d.gone) A.anvil(ctx, d.ax, d.ay, 0.85);
+          }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'front'));
+          m.addEnt(new Prop((ctx, p, mm) => { if (d.iris < 1500) irisDraw(ctx, mm, f.x, f.y - 70, d.iris, d.text); }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'front'));
+        }
+        // ---- they go down; she steps back and points at the sky ----
+        if (k.t < 1.3) {
+          victim(k, dt, m, KNEEL, 10);
+          d.ax = o.x;
+          const tx = o.x - sd * 230;
+          if (k.t < 0.6 && Math.abs(f.x - tx) > 8) { f.x += Math.sign(tx - f.x) * Math.min(Math.abs(tx - f.x), 260 * dt); SL.walkPose(TMP, k.t * 8); f.pup.set(TMP, 16); fall(f, dt, m); }
+          else { f.pup.fx.gpF = 'point'; winner(k, dt, m, K.point, 12); }
+          if (at(k, 0.6)) { Au().play('slide', 1, -1); say(o.x, -180, '...?', '#ffffff', 26); }
+          d.ay = k.t < 0.8 ? -1100 : U.lerp(-1100, 0, U.ease.in(span(k, 0.8, 1.3)));
+          if (k.t > 0.8) o.pup.set(PO.hurt, 20);
+          focus(m, (f.x + o.x) / 2, -120, 1.2, 4);
+          return false;
+        }
+        // ---- CLANG. She walks up and knocks on it ----
+        if (k.t < 2.7) {
+          if (at(k, 1.3)) {
+            d.ay = 0; d.under = true; o.kv.hide = true;
+            Au().play('clang', 1); Au().play('land', 1); m.cam.shake(12); FX.dust(d.ax, 0, 16); m.flash('255,255,255', 0.25);
+            say(d.ax, -200, 'CLANG!', '#ffffff', 40);
+          }
+          f.pup.fx.gpF = null;
+          const tx = d.ax - sd * 120;
+          if (k.t < 1.9 && Math.abs(f.x - tx) > 6) { f.x += Math.sign(tx - f.x) * Math.min(Math.abs(tx - f.x), 220 * dt); SL.walkPose(TMP, k.t * 8); f.pup.set(TMP, 16); fall(f, dt, m); }
+          else winner(k, dt, m, (k.t > 2.0 && k.t < 2.1) || (k.t > 2.25 && k.t < 2.35) ? K.knock2 : K.knock, 40);
+          if (at(k, 1.8)) say(f.x, -200, 'Anybody home?', '#ffffff', 24);
+          if (at(k, 2.05) || at(k, 2.3)) Au().play('clack', 0.8);
+          focus(m, (f.x + d.ax) / 2, -90, 1.4, 4);
+          return false;
+        }
+        // ---- a tiny white flag waves from under it ----
+        if (k.t < 4.0) {
+          d.flag = U.ease.outBack(span(k, 2.75, 3.0));
+          if (at(k, 2.75)) Au().play('pop', 0.5);
+          winner(k, dt, m, k.t < 3.3 ? K.idle : K.bow, 10);
+          if (at(k, 3.3)) say(f.x, -190, 'Thank you, thank you!', '#ffffff', 24);
+          focus(m, (f.x + d.ax) / 2, -80, 1.35, 3);
+          return false;
+        }
+        // ---- the picture irises in on her bow: THE END ----
+        winner(k, dt, m, K.bow, 8);
+        if (k.t < 5.0) d.iris = U.lerp(1500, 0, U.ease.inOut(span(k, 4.0, 4.7)));
+        if (at(k, 4.0)) Au().play('slide', 0.8, -1);
+        d.text = k.t > 4.7 && k.t < 5.1 ? 'THE END' : null;
+        if (k.t >= 5.1) { d.gone = true; d.under = false; d.flag = 0; d.iris = U.lerp(0, 1600, U.ease.in(span(k, 5.1, 5.4))); }
+        focus(m, f.x, -100, 1.2, 3);
+        return k.t >= 5.4;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, sd = k.sd, W = m.arena.width, DK = SL.DoodleKit;
+        const A = SL.Bosses && SL.Bosses.art && SL.Bosses.art.owner;
+        const pup = toonPup(d), Q = A ? A.Q : {};
+        if (at(k, 0.01)) {
+          faceVictim(k); epicStart(k, m, 0.35);
+          d.cx = U.clamp(o.x, 520, W - 520);
+          d.hx = d.cx + sd * 200; d.hole = 0; d.iris = 1600; d.text = null;
+          d.tx = d.hx; d.ty = 200; d.tf = -sd; d.tmal = 0; d.tnt = null;
+          m.addEnt(new Prop((ctx) => {
+            if (!A) return;
+            A.hole(ctx, d.hx, 70, d.hole);
+            if (d.tnt) A.tnt(ctx, d.tnt.x, 0, d.tnt.fuse, k.t);
+            if (pup && !d.toonGone) {
+              if (d.ty > 0) { ctx.save(); ctx.beginPath(); ctx.rect(-5000, -3000, 10000, 3000); ctx.clip(); pup.draw(ctx, { alpha: 1 }); ctx.restore(); }
+              else pup.draw(ctx, { alpha: 1 });
+              if (d.tmal > 0.01) {
+                const J = pup.J, a = Math.atan2(J.hF.y - J.eF.y, J.hF.x - J.eF.x) + Math.PI / 2;
+                A.mallet(ctx, J.hF.x, J.hF.y, a, 0.4 * d.tmal, false);
+              }
+            }
+          }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'back'));
+          m.addEnt(new Prop((ctx, p, mm) => { if (d.iris < 1500) irisDraw(ctx, mm, d.ix || f.x, -90, d.iris, d.text); }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'front'));
+        }
+        const toon = (pose, kk) => { if (pup) { pup.set(Q[pose] || Q.idle, kk || 20); pup.place(d.tx, d.ty, d.tf, true); pup.update(dt); } };
+        // ---- she snaps her fingers; a hole opens; up he pops ----
+        if (k.t < 1.4) {
+          victim(k, dt, m, KNEEL, 10);
+          o.x = U.damp(o.x, d.cx, 5, dt);
+          f.x = U.damp(f.x, d.cx - sd * 300, 5, dt); f.facing = sd;
+          winner(k, dt, m, k.t < 0.5 ? K.snap : K.idle, 14);
+          if (at(k, 0.3)) { Au().play('clack', 0.9); say(f.x, -230, 'Places, everyone!', '#ffffff', 30); DK.stars(f.pup.J.hF.x, f.pup.J.hF.y, 4, 140); }
+          d.hole = U.ease.outBack(span(k, 0.45, 0.7));
+          const u = span(k, 0.75, 0.95);
+          d.ty = U.lerp(200, 0, U.ease.outBack(u));
+          toon(u < 1 ? 'hop' : 'tada', 30);
+          if (at(k, 0.75)) { Au().play('pop', 1); DK.poof(d.hx, -40, 8); }
+          if (at(k, 0.95)) { say(d.hx, -280, 'TA-DA!', '#ffd45a', 44); Au().play('applause', 0.7); }
+          focus(m, d.cx, -150, 0.85, 3);
+          return false;
+        }
+        // ---- two mallets, out of nowhere: BONK, BONK ----
+        if (k.t < 2.7) {
+          o.pup.set(KNEEL, 30); o.facing = sd;
+          const fx = f.pup.fx;
+          fx.mal = U.clamp((k.t - 1.45) / 0.1, 0, 1); d.tmal = fx.mal;
+          if (at(k, 1.45)) { Au().play('pop', 0.8); Au().play('pop', 0.6, 1); }
+          f.x = U.damp(f.x, o.x - sd * 110, 6, dt);
+          d.tx = U.damp(d.tx, o.x + sd * 110, 6, dt); d.hole = Math.max(0, d.hole - dt * 2);
+          const down = k.t > 2.1;
+          winner(k, dt, m, down ? K.malDown : K.malUp, down ? 60 : 20);
+          toon(down ? 'slam' : 'up', down ? 60 : 20);
+          if (at(k, 2.15)) {
+            Au().play('bonk', 1); Au().play('bonk', 0.8); m.cam.shake(14); m.flash('255,255,255', 0.3);
+            DK.stars(o.x, o.y - 50, 14, 300); say(o.x, -230, 'BONK! BONK!', '#ffe27a', 44);
+            FX.dust(o.x, 0, 12);
+          }
+          if (k.t > 2.15) { const q = Math.min(1, (k.t - 2.15) / 0.06); o.kv.sx = 1 + 0.8 * q; o.kv.sy = 1 - 0.8 * q; o.kv.cx = o.x; o.kv.cy = o.y; }
+          focus(m, o.x, -130, 1.0, 4);
+          return false;
+        }
+        // ---- he leaves something lit beside them; everybody runs ----
+        if (k.t < 3.8) {
+          const fx = f.pup.fx;
+          fx.mal = Math.max(0, 1 - (k.t - 2.7) * 8); d.tmal = fx.mal;
+          if (at(k, 2.8)) { d.tnt = { x: o.x + sd * 40, fuse: 1 }; Au().play('fuse', 0.9); say(d.tx, -250, 'Hold this.', '#ffd45a', 28); }
+          if (d.tnt) d.tnt.fuse = Math.max(0, 1 - (k.t - 2.8) / 0.9);
+          if (k.t > 3.0) {
+            f.x = U.damp(f.x, o.x - sd * 420, 5, dt); d.tx = U.damp(d.tx, o.x + sd * 420, 5, dt);
+            winner(k, dt, m, K.ears, 20); toon('run', 20); d.tf = sd;
+          } else { winner(k, dt, m, K.idle, 14); toon(k.t < 2.9 ? 'toss' : 'hold', 20); }
+          focus(m, o.x, -130, 0.85, 3);
+          return false;
+        }
+        // ---- KA-BOOM: they go up, and up, black as soot ----
+        if (k.t < 5.0) {
+          if (at(k, 3.8)) {
+            d.tnt = null;
+            Au().play('boom', 1.2); m.cam.shake(22); m.flash('255,240,200', 0.7);
+            FX.ring(o.x, o.y - 40, { r0: 20, r1: 320, life: 0.5, color: '255,214,90', w: 12 });
+            for (let i = 0; i < 20; i++) FX.add({ type: 'smoke', x: o.x + U.rand(-60, 60), y: U.rand(-140, -10), vx: U.rand(-260, 260), vy: U.rand(-320, -40), drag: 2, life: U.rand(0.8, 1.4), size: U.rand(14, 24), size1: U.rand(34, 54), color: '60,56,58', add: false, alpha: 0.85, layer: 1 });
+            say(o.x, -300, 'KA-BOOM!', '#ff9a4a', 54);
+            o.kv.sx = 1; o.kv.sy = 1; o.kv.sil = '#1c1b1f'; o.kv.silA = 0.9;
+            o.vy = -2400; o.vx = 0; o.y = -20; o.onGround = false;
+          }
+          if (o.y < -2200) o.kv.hide = true;
+          else { o.y += o.vy * dt; o.pup.set(PO.launched, 20); }
+          f.facing = U.sign(o.x - f.x) || f.facing; d.tf = U.sign(o.x - d.tx) || d.tf;
+          winner(k, dt, m, k.t > 4.0 ? K.point : K.ears, 14); toon(k.t > 4.0 ? 'reachUp' : 'run', 20);
+          if (at(k, 4.6)) { Au().play('pop', 0.5); FX.add({ type: 'star', x: o.x, y: -900, size: 30, life: 0.6, color: '255,255,255', rot: 0, add: false }); }
+          focus(m, o.x, -200, 0.7, 3);
+          return false;
+        }
+        // ---- they meet in the middle and bow; the picture irises in ----
+        const mx = (f.x + d.tx) / 2;
+        d.ix = mx;
+        f.x = U.damp(f.x, d.cx - sd * 70, 4, dt); d.tx = U.damp(d.tx, d.cx + sd * 70, 4, dt);
+        f.facing = sd; d.tf = -sd;
+        const near = Math.abs(f.x - (d.cx - sd * 70)) < 20;
+        if (!near && k.t < 5.8) { SL.walkPose(TMP, k.t * 8); f.pup.set(TMP, 16); toon('run', 16); }
+        else { winner(k, dt, m, k.t < 6.0 ? K.idle : K.bow, 8); toon(k.t < 6.0 ? 'idle' : 'bow', 8); }
+        if (at(k, 5.9)) say(d.tx, -260, 'That\'s the show!', '#ffd45a', 30);
+        if (k.t < 7.0) d.iris = U.lerp(1500, 0, U.ease.inOut(span(k, 6.2, 6.9)));
+        if (at(k, 6.2)) Au().play('slide', 0.8, -1);
+        d.text = k.t > 6.9 && k.t < 7.4 ? 'THE END' : null;
+        if (k.t >= 7.4) { d.toonGone = true; d.iris = U.lerp(0, 1600, U.ease.in(span(k, 7.4, 7.7))); }
+        focus(m, d.cx, -120, 1.0, 3);
+        return k.t >= 7.9;
+      },
+    },
+  };
   function puff(x, y) {
     for (let i = 0; i < 18; i++) FX.add({ type: 'smoke', x: x + U.rand(-30, 30), y: y + U.rand(-60, 60), vx: U.rand(-120, 120), vy: U.rand(-160, 20), drag: 2, life: U.rand(0.7, 1.2), size: 14, size1: 40, color: '236,232,224', add: false, alpha: 0.8, layer: 1 });
     for (let i = 0; i < 12; i++) FX.add({ type: 'star', x: x + U.rand(-50, 50), y: y + U.rand(-70, 70), size: U.rand(12, 22), life: U.rand(0.3, 0.5), color: '255,226,120', rot: Math.random() * 6, add: false });

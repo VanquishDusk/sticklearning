@@ -15,7 +15,7 @@
   const TAU = Math.PI * 2;
   const INK = SL.INK;
 
-  const KIT = 3.0;
+  const KIT = 2.6;
   const BODY = '#17141c', BODY_B = '#2b2733', SHELL = '#f2efe9';
   const RED = '255,42,109', CYAN = '34,229,255', YEL = '255,214,40', VOID_RGB = '170,120,255';
   const BUTTERFLY = 0, TEAR = 1, DICE = 2, FRACTAL = 3, REWIND = 4;
@@ -1003,7 +1003,7 @@
     },
     style: { color: BODY, colorBack: BODY_B, glowRGB: VOID_RGB, width: 5.6 },
     colors: { main: '#6c4bd6', light: '#efeaff', dark: '#120f18' },
-    stats: { hp: 1150, speed: 620, jump: 1180 },
+    stats: { hp: 1060, speed: 620, jump: 1180 },
     dash: { speed: 1600, dur: 0.16, cd: 0.5, air: 1 },
     ai: { range: [60, 260], abilityRate: 0.9, retreat: 0.25, dashRate: 1.0, aa: 1, think },
     poses: { idle: K.idle, cutin: K.cutin, charge: K.charge, portrait: K.portrait, victory: K.victory },

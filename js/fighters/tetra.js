@@ -15,7 +15,7 @@
   const TAU = Math.PI * 2;
   const INK = SL.INK;
 
-  const KIT = 3.0;
+  const KIT = 2.5;
   const WHITE = '#f6f3ec', WHITE_B = '#dcd7cc', W_RGB = '246,243,236';
   const EL = {
     fire: { rgb: '242,106,27', hex: '#f26a1b', name: 'FIRE', el: 'fire', hero: 'flaris' },
@@ -781,7 +781,7 @@
       parts: { armF: EL.fire.hex, armB: EL.ice.hex, legF: EL.volt.hex, legB: EL.earth.hex, torso: WHITE, head: WHITE },
     },
     colors: { main: '#8a6fd1', light: '#f6f3ec', dark: '#2a2633' },
-    stats: { hp: 1150, speed: 610, jump: 1150 },
+    stats: { hp: 1070, speed: 610, jump: 1150 },
     dash: { speed: 1550, dur: 0.17, cd: 0.5, air: 1 },
     ai: { range: [60, 260], abilityRate: 0.9, retreat: 0.25, dashRate: 1.0, aa: 1, think },
     poses: { idle: K.idle, cutin: K.cutin, charge: K.charge, portrait: K.portrait, victory: K.victory },

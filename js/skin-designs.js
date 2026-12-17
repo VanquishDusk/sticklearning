@@ -1783,26 +1783,78 @@
     }),
   });
   // CHROMA — BLACKLIGHT: a black body under a blacklight, so every colour he spills glows twice as bright. Eyes go white
-  D.chroma = (def) => skin({
-    skinName: 'BLACKLIGHT',
-    style: Object.assign({}, def.style, { color: '#1f1d27', colorBack: '#15141b', glowRGB: '200,140,255', rimW: 1.8 }),
-    colors: { main: '#2a2733', light: '#f0e6ff', dark: '#0d0c12' },
-    decor: tinted(def.decor, null, {
-      back: { under(ctx, pup, J, alpha) {
-        const cx = (J.neck.x + J.hip.x) / 2, cy = (J.neck.y + J.hip.y) / 2, s = J.s;
-        ctx.save(); ctx.globalAlpha = alpha * 0.5;
-        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 70 * s); g.addColorStop(0, 'rgba(170,90,255,0.35)'); g.addColorStop(1, 'rgba(170,90,255,0)');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 70 * s, 0, TAU); ctx.fill(); ctx.restore();
-      }, over() {} },
-      front(ctx, pup, J) {
-        // his eyes glow white in the dark
-        for (const k of [0, 1]) {
-          const ex = J.head.x + J.fw.x * (2.2 + k * 4.6) * J.s + J.up.x * 1.2 * J.s, ey = J.head.y + J.fw.y * (2.2 + k * 4.6) * J.s + J.up.y * 1.2 * J.s;
-          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(ex, ey, 1.5 * J.s, 2.5 * J.s, Math.atan2(J.up.y, J.up.x) + Math.PI / 2, 0, TAU); ctx.fill();
-        }
+  D.chroma = (def) => {
+    const CK = SL.ChromaKit, base = def.decor;
+    const SHIRT = '#f4f1ea', VEST = '#e0702a', TIE = '#6f9a2c', PANTS = '#6b4f36', SKIN = '#f6e48a', HAIR = '#ffd91a';
+    const shoe = (ctx, p, J) => {
+      const s = J.s;
+      ctx.fillStyle = '#1c1b1f'; ctx.beginPath(); ctx.ellipse(p.x + J.fw.x * 3 * s, p.y - 1.5 * s, 6.5 * s, 3.2 * s, 0, 0, TAU); ctx.fill();
+    };
+    return skin({
+      skinName: 'DAPPER',
+      style: Object.assign({}, def.style, {
+        color: SHIRT, colorBack: '#d9d4c8', glowRGB: '255,217,26', rim: null,
+        parts: { armF: SHIRT, armB: '#d9d4c8', legF: PANTS, legB: '#594130', torso: SHIRT, head: SKIN },
+      }),
+      colors: { main: VEST, light: '#fff6d6', dark: '#3a2a18' },
+      decor: {
+        back(ctx, pup, J, alpha) { if (base.back) base.back(ctx, pup, J, alpha); pup.style.rim = null; },
+        mid(ctx, pup, J, alpha) { if (pup.flash > 0) return; ctx.globalAlpha = alpha; shoe(ctx, J.fB, J); },
+        // spiky yellow hair swept up and back, and a big closed-eye grin
+        hair(ctx, pup, J, alpha) {
+          if (pup.flash > 0) return;
+          ctx.globalAlpha = alpha;
+          inHead(ctx, J, (s) => {
+            const R = 10.5 * s;
+            ctx.lineJoin = 'round'; ctx.strokeStyle = '#1c1b1f'; ctx.lineWidth = 1.8 * s;
+            ctx.fillStyle = HAIR;
+            const P2 = [[0.9, 0.3], [0.85, 0.95], [0.55, 1.4], [0.2, 1.65], [-0.1, 2.3], [-0.35, 1.7], [-0.75, 2.05], [-0.8, 1.45], [-1.35, 1.45], [-1.05, 0.95], [-1.5, 0.6], [-1.05, 0.25], [-1.2, -0.15], [-0.85, -0.3], [-0.55, 0.2], [0.2, 0.5]];
+            ctx.beginPath(); P2.forEach(([x, y], i) => (i ? ctx.lineTo(x * R, y * R) : ctx.moveTo(x * R, y * R))); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#d1a800'; ctx.lineWidth = 1.2 * s;
+            ctx.beginPath(); ctx.moveTo(0.3 * R, 0.9 * R); ctx.lineTo(-0.2 * R, 1.5 * R); ctx.moveTo(-0.3 * R, 0.7 * R); ctx.lineTo(-0.9 * R, 1.2 * R); ctx.stroke();
+            // closed eyes, brows and the grin
+            ctx.strokeStyle = '#1c1b1f'; ctx.lineWidth = 1.4 * s; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.arc(0.62 * R, 0.0, 0.17 * R, 0.2, Math.PI - 0.2); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0.48 * R, 0.32 * R); ctx.lineTo(0.85 * R, 0.38 * R); ctx.stroke();
+            ctx.fillStyle = '#1c1b1f';
+            ctx.beginPath(); ctx.moveTo(0.38 * R, -0.42 * R); ctx.quadraticCurveTo(0.7 * R, -0.75 * R, 0.98 * R, -0.36 * R); ctx.quadraticCurveTo(0.7 * R, -0.5 * R, 0.38 * R, -0.42 * R); ctx.fill();
+          });
+        },
+        // the waistcoat, the collar and the green tie; then his light blade
+        weapon(ctx, pup, J, alpha) {
+          if (pup.flash <= 0) {
+            const s = J.s, ux = J.hip.x - J.neck.x, uy = J.hip.y - J.neck.y, L = Math.hypot(ux, uy) || 1, nx = -uy / L, ny = ux / L, dx = ux / L, dy = uy / L;
+            const at = (k, w) => [J.neck.x + ux * k + nx * w * s, J.neck.y + uy * k + ny * w * s];
+            ctx.save(); ctx.globalAlpha = alpha; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1c1b1f'; ctx.lineWidth = 1.8 * s;
+            ctx.fillStyle = VEST;
+            ctx.beginPath(); [at(0.12, 5.5), at(1.0, 6), [J.hip.x + dx * 4 * s, J.hip.y + dy * 4 * s], at(1.0, -6), at(0.12, -5.5), at(0.3, 0)].forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill(); ctx.stroke();
+            // collar points
+            ctx.fillStyle = SHIRT;
+            for (const w of [1, -1]) { ctx.beginPath(); [at(0.0, 0), at(0.02, 4.8 * w), at(0.18, 1.2 * w)].forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+            // the tie
+            ctx.fillStyle = TIE;
+            ctx.beginPath(); [at(0.06, 1.6), at(0.62, 2.2), at(0.7, 0), at(0.62, -2.2), at(0.06, -1.6)].forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill(); ctx.stroke();
+            const pin = at(0.34, 0); ctx.fillStyle = '#ffd91a'; ctx.beginPath(); ctx.arc(pin[0], pin[1], 1.3 * s, 0, TAU); ctx.fill();
+            shoe(ctx, J.fF, J);
+            ctx.restore();
+          }
+          if (base.weapon) base.weapon(ctx, pup, J, alpha);
+        },
+        // the spectrum ring still floats over him (a little higher, clear of the hair)
+        front(ctx, pup, J, alpha) {
+          const s = J.s, t = pup.t || 0, fx = pup.fx, lit = fx.spec === undefined ? 7 : fx.spec, full = fx.full || 0;
+          const hx = J.head.x + J.up.x * 27 * s, hy = J.head.y + J.up.y * 27 * s, spin = t * (1.2 + full * 5);
+          ctx.save(); ctx.globalAlpha = alpha;
+          for (let i = 0; i < 7; i++) {
+            const a = spin + i / 7 * TAU, x = hx + Math.cos(a) * 12 * s, y = hy + Math.sin(a) * 3.6 * s, on = i < lit;
+            ctx.fillStyle = on ? CK.RAIN_HEX[i] : 'rgba(200,200,215,0.55)'; ctx.strokeStyle = 'rgba(28,27,31,0.7)'; ctx.lineWidth = 1 * s;
+            ctx.beginPath(); ctx.arc(x, y, (on ? 2.4 : 1.6) * s * (1 + full * 0.25), 0, TAU); ctx.fill(); if (on) ctx.stroke();
+          }
+          ctx.restore();
+        },
       },
-    }),
-  });
+    });
+  };
 
   // BIRERT — ART MANNEQUIN: the wooden kind from an art shop, honey-coloured, with the grain running down every limb
   D.birert = (def) => skin({

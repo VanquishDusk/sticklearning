@@ -1069,6 +1069,27 @@
       GF: ['*ENTROPY holds the Heart. For a second it is a heart. Then it isn\'t.*', 'Chaos wins. It always does, eventually. I just got here early.'],
     },
   };
+  F.chef = {
+    temper: 'hot',
+    hello: ['Table for one, {o}? Sit. You\'re on the menu.', '*CHEF sharpens his knife on a steel, three strokes each side.*', 'Welcome, {o}. Kitchen\'s open.'],
+    taunt: ['That\'s undercooked, {o}. Back on the heat.', '*CHEF tastes something off his knife and frowns. Needs salt.*', 'Ticket\'s in. You\'re the main course.', 'Faster! The tables are waiting!'],
+    reply: ['Heard.', '*CHEF twirls one end of his mustache. Slowly.*', 'Send it back. I\'ll do it properly.'],
+    hurt: ['Ow! Hot pan, hot pan!', '*CHEF straightens his hat. It got knocked crooked, and that is unacceptable.*', 'Thirty years on the line. I\'ve had worse burns.'],
+    resolve: {
+      QF: ['First course. Keep it simple, keep it clean.', '*CHEF wipes down his knife and lays out his tools in a row.*'],
+      SF: ['Second service. This is where the kitchen gets loud.'],
+      GF: ['Last order of the night. It goes out perfect, or it doesn\'t go out.', '*CHEF pins a fresh ticket to the rail. It says FINAL.*'],
+    },
+    stakes: {
+      SF: ['If I win, every fighter in the valley eats at my place tonight. On the house.'],
+      GF: ['If I win, the Heart goes on the shelf above the stove, where everybody can see it while they eat.'],
+    },
+    win: {
+      QF: ['Service! Clean plate.', '*CHEF kisses his fingertips.*'],
+      SF: ['Two down. Somebody prep the dessert.'],
+      GF: ['*CHEF sets the Heart on a silver plate and lifts the lid for the crowd.*', 'ORDER UP! The best thing I ever served.'],
+    },
+  };
 
   // =====================================================================================
   // EVERY MATCHUP: how they open, and what comes up mid-fight
@@ -4516,5 +4537,149 @@
   P('entropy', 'tetra',
     [['tetra', 'Four elements, in order. You\'re the opposite of me.'], ['entropy', 'Order is just chaos that hasn\'t noticed yet.']], null,
     [['tetra', 'My reactions keep going off in the wrong order!'], ['entropy', 'Fire, then ice, then I roll the dice. That\'s my order.']], { tetra: 'rattled' });
+  P('chef', 'flaris',
+    [['flaris', 'CHEF! You let me work the grill last summer!'], ['chef', 'And you set the awning on fire. Twice.']], null,
+    [['flaris', 'I can sear stuff too, you know!'], ['chef', 'You can burn stuff. Searing is burning with manners.']], { flaris: 'enraged' });
+  P('chef', 'sikle',
+    [['sikle', 'Your knife is dull.'], ['chef', 'My knife has cut ten thousand onions. Yours has cut nothing that mattered.']], { sikle: 'focused' },
+    [['sikle', 'You cut fast. For a cook.'], ['chef', 'Prep cooks cut fast. A chef cuts right.']], null);
+  P('chef', 'ringo',
+    [['ringo', 'Chef! You still owe me for juggling at the restaurant opening!'], ['chef', 'I paid you in soup. Very good soup.']], null,
+    [['ringo', 'You flipped a whole wok of vegetables over my head!'], ['chef', 'You juggle plates. I fill them.']], null);
+  P('chef', 'kari',
+    [['kari', 'My sickle cut the wheat for your bread.'], ['chef', 'And it was good wheat. Thank you. Now hold still.']], null,
+    [['kari', 'Your knife and my blade. Same job, really.'], ['chef', 'Yours brings it in. Mine sends it out.']], { kari: 'focused' });
+  P('chef', 'cryonyx',
+    [['cryonyx', '...'], ['chef', 'Good. Quiet in my kitchen. I like that.']], null,
+    [['cryonyx', '*Cryonyx\'s ice creeps across the floor.*'], ['chef', 'Ah, a walk-in freezer! Very useful. Keep going.']], null);
+  P('chef', 'volt',
+    [['volt', 'Hurry up, old man!'], ['chef', 'Rush a souffle and it falls, boy.']], { volt: 'enraged' },
+    [['volt', 'Why are you so FAST with that pan?!'], ['chef', 'Friday night, two hundred covers. You learn.']], null);
+  P('chef', 'grudu',
+    [['grudu', 'I grow the roots you cook.'], ['chef', 'And I thank every one of them. Shall we?']], null,
+    [['grudu', 'You hit like a boiling pot.'], ['chef', 'Stone takes a long time to cook. I am patient.']], null);
+  P('chef', 'echo',
+    [['echo', 'Your kitchen has a rhythm. Chop, chop, sizzle.'], ['chef', 'Then you\'ll know the next beat before I do.']], null,
+    [['echo', 'Your heart is calm. Even now.'], ['chef', 'Thirty years of dinner rush. This is a quiet Tuesday.']], { echo: 'focused' });
+  P('chef', 'rucket',
+    [['rucket', 'I\'ve got forty weapons. You\'ve got a frying pan.'], ['chef', 'And forty weapons can\'t make an omelette.']], { rucket: 'enraged' },
+    [['rucket', 'Did you just SEASON me?!'], ['chef', 'Lightly. You were bland.']], null);
+  P('chef', 'orbit',
+    [['orbit', 'Everything falls toward something.'], ['chef', 'Then you\'ll love my toss. Everything falls toward you.']], null,
+    [['orbit', 'The vegetables came from above.'], ['chef', 'They always do, in a good wok.']], { orbit: 'rattled' });
+  P('chef', 'dimmi',
+    [['dimmi', 'Dinner bet, Chef? Winner eats free.'], ['chef', 'Everybody eats free at my place, Dimmi. You just never stay.']], null,
+    [['dimmi', 'You read my tell!'], ['chef', 'You lick your lips before you bluff. Like a man waiting for dessert.']], { dimmi: 'rattled' });
+  P('chef', 'juko',
+    [['juko', '*Juko waves. Behind him, SOVEREIGN sniffs the air in the direction of CHEF\'s apron.*'], ['chef', 'Your big friend smells the stew. After the fight, there\'s a bowl for each of you.']], null,
+    [['juko', '*SOVEREIGN reaches for the falling tomato and catches it.*'], ['chef', 'Good hands! Come work my line.']], null);
+  P('chef', 'marrow',
+    [['marrow', 'I could use your bones for a stock.'], ['chef', 'I make the stock around here, thank you.']], { marrow: 'enraged' },
+    [['marrow', 'Your soup burned my ribs!'], ['chef', 'Boiled, not burned. There is a difference.']], null);
+  P('chef', 'shin',
+    [['shin', 'The empty hand needs no tools.'], ['chef', 'The empty hand also eats nothing.']], null,
+    [['shin', 'You fight like you work. No wasted movement.'], ['chef', 'Same lesson, different kitchen.']], { shin: 'focused' });
+  P('chef', 'valkyan',
+    [['valkyan', 'A knight dines before battle.'], ['chef', 'A knight dines AFTER battle. With me. Bring your appetite.']], null,
+    [['valkyan', 'Pepper! In my eyes!'], ['chef', 'Seasoned to taste. Sorry, sir knight.']], { valkyan: 'rattled' });
+  P('chef', 'keni',
+    [['keni', 'Sand gets everywhere.'], ['chef', 'Not in my kitchen it doesn\'t.']], { keni: 'focused' },
+    [['keni', 'You boiled my dune!'], ['chef', 'Sand doesn\'t boil. That was just you, sweating.']], null);
+  P('chef', 'robyn',
+    [['robyn', 'I can hit an apple off your hat from here.'], ['chef', 'Leave the hat. Hit the apple. I\'ll make a pie.']], null,
+    [['robyn', 'Did you just throw an EGG at me?!'], ['chef', 'Free range. You\'re welcome.']], null);
+  P('chef', 'reva',
+    [['reva', 'My chainsaw can slice faster than your knife!'], ['chef', 'And tear everything to pieces. A chef slices.']], null,
+    [['reva', 'Ow! The pan! The PAN!'], ['chef', 'Cast iron. It remembers every fire it\'s been in.']], { reva: 'enraged' });
+  P('chef', 'maren',
+    [['maren', 'Want some water for your pot?'], ['chef', 'Sea water? Too salty. I\'ll bring my own.']], null,
+    [['maren', 'You boiled my wave!'], ['chef', 'Pinch of salt, and it\'s a broth. Thank you.']], null);
+  P('chef', 'null',
+    [['null', 'Recipe not found.'], ['chef', 'Then I\'ll write one. In your face.']], null,
+    [['null', 'Error. Too many ingredients.'], ['chef', 'No such thing.']], { null: 'rattled' });
+  P('chef', 'spindle',
+    [['spindle', 'Strings and knives. Careful, Chef.'], ['chef', 'I truss chickens tighter than your puppets.']], null,
+    [['spindle', 'You cut my thread!'], ['chef', 'Kitchen twine. I\'ll give you some of mine.']], null);
+  P('chef', 'hush',
+    [['hush', '*Hush mimes eating a big bowl of noodles, very happily.*'], ['chef', 'Ha! A customer who doesn\'t complain!']], null,
+    [['hush', '*Hush mimes sneezing three times.*'], ['chef', 'Bless you. And sorry about the pepper.']], null);
+  P('chef', 'solis',
+    [['solis', 'My heat could cook a whole field.'], ['chef', 'Too much heat, Solis. Everything you cook, you burn.']], { solis: 'enraged' },
+    [['solis', 'You turned the sun into a stove.'], ['chef', 'Low and slow. That\'s how you get flavour.']], null);
+  P('chef', 'zephra',
+    [['zephra', 'The wind smells of your kitchen from three valleys away.'], ['chef', 'Good. Free advertising.']], null,
+    [['zephra', 'My gust blew out your stove!'], ['chef', 'It\'s gas. It comes right back on.']], null);
+  P('chef', 'sumi',
+    [['sumi', 'I want to paint your kitchen. All that steam.'], ['chef', 'Paint it after service. Right now it\'s busy.']], null,
+    [['sumi', 'You splashed my painting with soup!'], ['chef', 'Now it has flavour.']], { sumi: 'rattled' });
+  P('chef', 'somni',
+    [['somni', 'I dreamed I was eating your soup...'], ['chef', 'Wake up and come eat the real thing.']], null,
+    [['somni', 'The smell woke me up.'], ['chef', 'It always does.']], null);
+  P('chef', 'duko',
+    [['duko', 'One of us wants soup. The other wants stew.'], ['chef', 'Then I\'ll make both. Same pot, two bowls.']], null,
+    [['duko', 'You didn\'t take a side.'], ['chef', 'A chef never picks a favourite customer.']], { duko: 'focused' });
+  P('chef', 'bragg',
+    [['bragg', 'I can eat more than any man alive!'], ['chef', 'Wonderful. I can cook more than any man alive.']], null,
+    [['bragg', 'That plate hit HARD!'], ['chef', 'You said you were hungry.']], { bragg: 'enraged' });
+  P('chef', 'tempo',
+    [['tempo', 'A recipe is just an opening. I know them all.'], ['chef', 'Then you know the order matters. Chop, then sear. Never the other way.']], null,
+    [['tempo', 'I saw your recipe coming three steps away.'], ['chef', 'So did I. I wrote it.']], { tempo: 'rattled' });
+  P('chef', 'giz',
+    [['giz', 'Pie in the face! Do you have one?!'], ['chef', 'Not for throwing. Pies are for eating.']], null,
+    [['giz', 'You threw a TOMATO at me!'], ['chef', 'Critics get tomatoes. You\'re a critic now.']], { giz: 'rattled' });
+  P('chef', 'superior',
+    [['superior', 'I don\'t eat. I am beyond hunger.'], ['chef', 'Nobody is beyond hunger. Just beyond good cooking.']], { superior: 'enraged' },
+    [['superior', 'You fed me in the middle of a fight?!'], ['chef', 'You looked faint. It\'s my job.']], null);
+  P('chef', 'nyx',
+    [['nyx', 'Cold dishes only, Chef.'], ['chef', 'Gazpacho, then. And a cold shoulder for dessert.']], null,
+    [['nyx', 'Your heat melts my shadows.'], ['chef', 'Every kitchen has a hot corner.']], null);
+  P('chef', 'rumble',
+    [['rumble', 'Is that a pan or a drum?'], ['chef', 'Both. Listen. *CLANG.*']], null,
+    [['rumble', 'You hit like thunder!'], ['chef', 'You should hear me on a Saturday night.']], { rumble: 'rattled' });
+  P('chef', 'fern',
+    [['fern', 'Please don\'t chop my flowers.'], ['chef', 'Only the herbs, little sprout. Basil, thyme. Never the roses.']], null,
+    [['fern', 'You\'re gentler than I expected.'], ['chef', 'You treat good ingredients gently. Always.']], { fern: 'focused' });
+  P('chef', 'vesper',
+    [['vesper', 'I\'ll take my dinner rare.'], ['chef', 'Steak for the bat! Medium rare, coming up!']], null,
+    [['vesper', 'You chased me off with GARLIC?!'], ['chef', 'I put garlic in everything. It isn\'t personal.']], { vesper: 'rattled' });
+  P('chef', 'techmaster',
+    [['techmaster', 'I\'ve hacked your oven.'], ['chef', 'I cook on fire. Hack the fire.']], { techmaster: 'rattled' },
+    [['techmaster', 'Your recipe is analogue?!'], ['chef', 'Written in grease pencil on a ticket. Unhackable.']], null);
+  P('chef', 'shutter',
+    [['shutter', 'Can I get a shot of the dish?'], ['chef', 'Quick, before it gets cold!']], null,
+    [['shutter', 'Ooh, that plate! Hold that pose!'], ['chef', '*CHEF holds the plate up perfectly, for exactly one second.*']], null);
+  P('chef', 'aster',
+    [['aster', 'You cook by the stars?'], ['chef', 'I cook by the clock. The stars come out after closing.']], null,
+    [['aster', 'Your stars are on your hat.'], ['chef', 'One for every perfect order tonight.']], null);
+  P('chef', 'queenie',
+    [['queenie', 'Find the lady, Chef!'], ['chef', 'I only find the lady who orders the special.']], null,
+    [['queenie', 'You shuffled the plates on me!'], ['chef', 'Plating is a performance too, my dear.']], null);
+  P('chef', 'chroma',
+    [['chroma', 'My colours are better than your garnish!'], ['chef', 'You haven\'t seen my garnish.']], null,
+    [['chroma', 'Is that a RAINBOW salad?'], ['chef', 'Every colour on one plate. I can do it too.']], { chroma: 'focused' });
+  P('chef', 'birert',
+    [['birert', '*BIRERT\'s grey surface reflects the copper pots.*'], ['chef', 'A blank plate. My favourite.']], null,
+    [['birert', '*BIRERT tilts its head at the smell of onions.*'], ['chef', 'Smells real, doesn\'t it?']], null);
+  P('chef', 'mio',
+    [['mio', 'One second late and the dish is ruined.'], ['chef', 'Exactly! Finally, somebody who understands kitchens.']], null,
+    [['mio', 'Your timing is perfect.'], ['chef', 'So is yours. Come work the pass.']], { mio: 'focused' });
+  P('chef', 'digby',
+    [['digby', 'I dig. You cook. We both bury things.'], ['chef', 'I bury the potatoes in coals. It\'s called roasting.']], null,
+    [['digby', 'Smells like a wake.'], ['chef', 'Food for a wake is the most important food there is.']], null);
+  P('chef', 'mano',
+    [['mano', 'Gloves on, Chef.'], ['chef', 'Gloves off for pastry. Gloves on for you.']], null,
+    [['mano', 'You flipped me in a wok!'], ['chef', 'You were sticking to the pan.']], { mano: 'rattled' });
+  P('chef', 'piper',
+    [['piper', 'Music for the dining room?'], ['chef', 'Something with a slow tempo. Digestion is important.']], null,
+    [['piper', 'You chop in time with my tune!'], ['chef', 'A good kitchen always keeps time.']], null);
+  P('chef', 'doodle',
+    [['doodle', 'I can draw any food you want!'], ['chef', 'Can you taste any of it?']], { doodle: 'rattled' },
+    [['doodle', 'My drawn pie tastes like paper!'], ['chef', 'Mine tastes like pie.']], null);
+  P('chef', 'tetra',
+    [['tetra', 'Fire, ice, water. Isn\'t that just cooking?'], ['chef', 'With a better hat.']], null,
+    [['tetra', 'You made steam faster than I do!'], ['chef', 'Lid on the pot, young lady. Old trick.']], { tetra: 'focused' });
+  P('chef', 'entropy',
+    [['entropy', 'I scrambled your recipe.'], ['chef', 'Then I\'ll make scrambled eggs.']], null,
+    [['entropy', 'Your order keeps coming out right.'], ['chef', 'That\'s what a kitchen is for. Keeping chaos on a plate.']], { entropy: 'enraged' });
   SL.TalkData = { fighters: F, pairs };
 })();

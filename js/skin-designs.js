@@ -2013,6 +2013,34 @@
     });
   };
 
+  // CHEF — PASTRY CHEF: a pink jacket and chocolate trousers, sprinkles in the air and a cherry on the hat
+  D.chef = (def) => {
+    const SPR = ['#ff5fa2', '#5fc9ff', '#ffd23f', '#7ee07e', '#b07cff'];
+    const sprinkle = (x, y, i, a, s) => { ctx0.save(); ctx0.translate(x, y); ctx0.rotate(a * 1.7 + i); ctx0.fillStyle = SPR[i % SPR.length]; ctx0.fillRect(-3.2 * s, -1.1 * s, 6.4 * s, 2.2 * s); ctx0.restore(); };
+    let ctx0 = null;
+    return skin({
+      skinName: 'PASTRY CHEF',
+      style: Object.assign({}, def.style, {
+        color: '#f9c6d6', colorBack: '#e8a9bf', glowRGB: '249,198,214',
+        parts: { armF: '#f9c6d6', armB: '#e8a9bf', legF: '#5a3a2c', legB: '#6e4a3a', torso: '#f9c6d6', head: '#efc39b' },
+      }),
+      colors: { main: '#ff5fa2', light: '#fff0f5', dark: '#4a2030' },
+      decor: tinted(def.decor, 'hue-rotate(320deg) saturate(1.4)', {
+        back: { under(ctx, pup, J, alpha) { ctx.globalAlpha = alpha; ctx0 = ctx; circling(ctx, J, pup, false, 6, 1.2, 30, 8, -18, sprinkle); }, over() {} },
+        hair(ctx, pup, J) {
+          if (pup.flash > 0) return;
+          inHead(ctx, J, (s) => {
+            ctx.strokeStyle = '#3d6a24'; ctx.lineWidth = 1.6 * s; ctx.beginPath(); ctx.moveTo(0, 31 * s); ctx.quadraticCurveTo(3 * s, 36 * s, 6 * s, 38 * s); ctx.stroke();
+            ctx.fillStyle = '#d81b3c'; ctx.strokeStyle = '#1c1b1f'; ctx.lineWidth = 1.4 * s;
+            ctx.beginPath(); ctx.arc(0, 30 * s, 4 * s, 0, TAU); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-1.3 * s, 31.3 * s, 1.2 * s, 0, TAU); ctx.fill();
+          });
+        },
+        front(ctx, pup, J) { ctx0 = ctx; circling(ctx, J, pup, true, 6, 1.2, 30, 8, -18, sprinkle); },
+      }),
+    });
+  };
+
   // DIGBY — UNDERTAKER: a black mourning coat and a tall top hat; the lantern burns ghost-green
   D.digby = (def) => {
     const base = tinted(def.decor, null, {

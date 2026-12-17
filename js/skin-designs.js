@@ -1874,7 +1874,7 @@
       for (let yy = 0; yy < HW; yy++) for (let xx = 0; xx < HW; xx++) {
         const wx = x0 + (hcx - hb + xx + 0.5) * P - J.head.x, wy = y0 + (hcy - hb + yy + 0.5) * P - J.head.y;
         const hx = (wx * J.fw.x + wy * J.fw.y) / P, hy = (wx * J.up.x + wy * J.up.y) / P;
-        HM[yy * HW + xx] = headAt(hx + 11, 15 - hy);
+        HM[yy * HW + xx] = headAt(11 - hx, 15 - hy);
       }
       for (let yy = 0; yy < HW; yy++) for (let xx = 0; xx < HW; xx++) {
         const x = hcx - hb + xx, y = hcy - hb + yy;

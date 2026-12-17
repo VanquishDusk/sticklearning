@@ -450,7 +450,7 @@ Move chains that the CPU uses work by hand too: for example press Giz's or Nyx's
 
 ### Boss battles (computer only)
 
-**BOSSES** on the title screen. Every **5 champion skins** you hold wakes a new boss (the first at 5, the next at 10, then 15). You take a boss on as **any fighter you've won a champion skin with**. The pick screen only shows those fighters, and they fight in their skin if it's switched on.
+**BOSSES** on the title screen. Every **5 champion skins** you hold wakes a new boss: THE BEARER at 5, THE COIL at 10, and something else is stirring at 15. You take a boss on as **any fighter you've won a champion skin with**. The pick screen only shows those fighters, and they fight in their skin if it's switched on.
 
 - A boss fight is one-on-one on its own stage: no clock, no CPU level to pick, and no kill animation. The boss's health bar is the big one on the right, with a line at the halfway mark.
 - Your **ultimate** wakes up when either of you is at half health, and ultimates hit a boss more than twice as hard.
@@ -469,6 +469,18 @@ Move chains that the CPU uses work by hand too: for example press Giz's or Nyx's
 - **Angry at half health.** The eyes turn red and the brows knit. It moves 1.3× faster, adds a **double slam** that bounces between both fists, and **rains red stars** onto marked spots on the floor.
 - **Stagger.** Take 7% of its health off within four seconds and it **drops to the floor dazed** for three seconds: spiral eyes and limp gloves, so it's free to hit, and hits do a little extra.
 - **When it goes down**, the eyes crack and burst, and the gloves fade away. **When it wins**, it laughs and claps.
+
+**THE COIL** (10 skins), *Beneath the Line*. A serpent dozens of segments long that swims *under the floor*. You see the dirt bulge where it's moving, and it bursts up through the ground line wherever it wants. The stage is the Sunken Floor, a sage-green hollow full of stone spires.
+- **The head is its weak spot**: hits there do 1.5× damage. Any coil sticking up out of the ground can be hit too, but only for half.
+- **Its moves.** Every one has a tell.
+  - **Lunge**: it rears back and strikes. If it misses, its head is stuck in the floor for a second; punish it.
+  - **Breach**: it dives and hunts you from under the floor. A red ring and cracks follow you, then lock in place, and it erupts straight up. It can't be blocked; move off the ring.
+  - **Skim**: it dives, a red arrow shows at the edge, and it races across the stage just under the surface with its spines out. Jump it.
+  - **Spit**: three globs of venom that leave puddles on the floor for a few seconds.
+  - **Spikes**: it slams its head down and a line of stone spikes marches along the floor at you.
+- **Furious at half health.** Its back spots glow orange and it moves 1.3× faster. Breach comes twice in a row, spit throws five globs, more spikes come, and a **roar** brings rocks down onto marked spots.
+- **Stagger.** Take 7% of its health off within four seconds and its head **flops onto the floor**, dizzy, for three seconds.
+- **When it goes down**, it thrashes up into the air and sinks back under the floor for good.
 
 ### Unlockable fighters
 
@@ -594,7 +606,8 @@ js/skins.js           play-mode rewards: champion skins and marks of completion
 js/skin-designs.js    the hand-made champion skins
 js/unlocks.js         unlockable fighters: conditions, per-tournament tracking (skips forfeit), bets, saved unlocks and stats
 js/scenes.js          title, pledge screen, play-mode fighter select, boss select, bracket, VS splash, endings gallery, fighters page, game flow
-js/bosses.js          boss battles: the boss list (one per 5 skins), saved wins, and the bosses themselves (THE BEARER) with their stage
+js/bosses.js          boss battles: the boss list (one per 5 skins), saved wins, shared boss plumbing, and THE BEARER with its stage
+js/bosses-coil.js     THE COIL, the serpent under the floor, and its stage
 js/main.js            boot, scaling, fixed-step loop
 ```
 

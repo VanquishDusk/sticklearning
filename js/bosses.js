@@ -552,6 +552,111 @@
   // =====================================================================
   // THE BEARER ITSELF: runs in place of a fighter's update, draw and getting hit
   // =====================================================================
+  /** a boss takes a blow on one of its parts (B.hurts()): the part's k scales the damage, too much too fast staggers it */
+  function hitBoss(B, h, src, px, py) {
+      const f = B.f, m = B.m;
+      if (f.state === 'ko' || f.hp <= 0 || src === f) return null;
+      if (m.phase !== 'fight' && !h.force) return null;
+      if (B.inv > 0 && !h.force) return null;
+      const TS = m.timeStop;
+      if (TS && TS.f !== f && src === TS.f) {
+        f.tsQ.push({ dmg: h.dmg || 0, x: px, y: py, kx: 0 });
+        FX.add({ type: 'star', x: px + U.rand(-10, 10), y: py + U.rand(-10, 10), size: 18, life: 0.25, color: '255,255,255', rot: Math.random() * 6, add: false });
+        return 'hit';
+      }
+      const part = f.hitAlt || B.mainHurt();
+      if (h.chip) {
+        f.hp = Math.max(1, f.hp - h.dmg); src.dmgDealt += h.dmg;
+        m.onHit(src, f, h, px, py, h.dmg, 'chip', false);
+        return 'hit';
+      }
+      src.combo = (src.comboShow > 0 ? src.combo : 0) + 1;
+      if (src.combo > src.maxCombo) src.maxCombo = src.combo;
+      src.comboShow = 1.4;
+      const scale = Math.max(0.6, 1 - (src.combo - 1) * 0.03);
+      const dmg = Math.max(1, Math.round((h.dmg || 0) * scale * (src.dmgMult || 1) * SL.moodK(src, 'dmg') * (part.k || 1) * (B.stagT > 0 ? 1.15 : 1)));
+      f.hp -= dmg;
+      src.dmgDealt += dmg;
+      if (src.def.onDealHit) { try { src.def.onDealHit(src, f, h, dmg, m); } catch (e) { /* a move that only makes sense on a stickman */ } }
+      if (part.ref) { part.ref.flash = 0.1; if (part.ref.side) part.ref.x += U.sign(part.ref.x - src.x) * 6; }
+      if (part.weak && B.weakT <= 0) { B.weakT = 1.4; FX.text(px, py - 50, 'WEAK SPOT!', '#ffe14d', 30); }
+      f.hitShake = 0.1;
+      m.onHit(src, f, h, px, py, dmg, 'hit', false);
+      B.recent.push({ t: B.t, d: dmg });
+      if (f.hp <= 0) { f.hp = 0; B.cancel(); f.setState('ko', true); return 'ko'; }
+      // too much too fast: it reels
+      B.recent = B.recent.filter((r) => B.t - r.t < 4);
+      const sum = B.recent.reduce((s, r) => s + r.d, 0);
+      if (sum >= f.maxHp * 0.07 && B.stagCd <= 0 && B.stagT <= 0 && B.trans <= 0) {
+        B.cancel();
+        B.stagCd = 10; B.recent = [];
+        B.stagger();
+      }
+      return 'hit';
+  }
+  /** stopped time ends: everything that landed meanwhile, at once */
+  function releaseBoss(B, src) {
+      const q = B.f.tsQ;
+      if (!q.length) return;
+      let dmg = 0, x = 0, y = 0;
+      for (const e of q) { dmg += e.dmg; x += e.x; y += e.y; }
+      B.f.tsQ = [];
+      const n = q.length;
+      FX.hitSpark(x / n, y / n, 1, '255,255,255', 2.2);
+      hitBoss(B, { dmg, force: true, heavy: true, element: src.def.element }, src, x / n, y / n);
+      if (n >= 4) { const w = B.weakFx; FX.text(w.x, w.y - 120, n + ' HITS AT ONCE!', '#ffffff', 34); }
+  }
+
+  /** a boss runtime B takes over the fighter f: its update, drawing and getting hit */
+  function installBoss(f, m, B) {
+      f.B = B;
+      f.ctrl = null;
+      f.passThrough = true;
+      f.update = function (dt) { B.update(dt); };
+      f.visual = function (dt) { B.visual(dt); };
+      f.draw = function (ctx) { B.draw(ctx); };
+      f.takeHit = function (h, src, px, py) { return B.takeHit(h, src, px, py); };
+      f.hurtbox = function () { const r = B.mainHurt(); return { x: r.x, y: r.y, hw: r.hw, hh: r.hh }; };
+      f.hurtList = function () { return B.hurts(); };
+      f.center = function () { const r = B.mainHurt(); return { x: r.x, y: r.y }; };
+      f.launch = function () {};
+      f.koLaunch = function () { B.cancel(); this.setState('ko', true); };
+      f.interrupt = function () { B.cancel(); };
+      f.releaseTS = function (src) { B.releaseTS(src); };
+      f.ultUnlocked = function () { return false; };
+      f.canUlt = function () { return false; };
+      // your ultimate wakes up when either of you is down to half
+      const P = m.opp(f);
+      P.ultUnlocked = function () { return !this.ultUsed && (this.hp / this.maxHp <= SL.ULT_HP || f.hp / f.maxHp <= SL.ULT_HP); };
+      P.canUlt = function () { return this.ultUnlocked() && this.hp > 0 && this.m.phase === 'fight'; };
+    }
+  /** the big health bar on the right: o = { color, sub, angry, portrait(ctx, x, y) } */
+  function drawBossBar(ctx, f, o) {
+      const UI = SL.UI, Art = SL.Art;
+      const bw = 460, bh = 22, by = 32, bx = 1164 - bw;
+      ctx.save();
+      UI.slant(ctx, bx, by, bw, bh, 10);
+      ctx.clip();
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(bx, by, bw, bh);
+      const fr = U.clamp(f.hp / f.maxHp, 0, 1), gr = U.clamp(f.hpGhost / f.maxHp, 0, 1);
+      ctx.fillStyle = '#f2a093'; ctx.fillRect(bx + bw * (1 - gr), by, bw * gr, bh);
+      ctx.fillStyle = o.color; ctx.fillRect(bx + bw * (1 - fr), by, bw * fr, bh);
+      ctx.fillStyle = 'rgba(28,27,31,0.18)';
+      for (let k = 1; k < 10; k++) ctx.fillRect(bx + (bw * k) / 10 - 1, by, 2, bh);
+      ctx.fillStyle = INK; ctx.fillRect(bx + bw * 0.5 - 1.5, by, 3, bh);
+      ctx.restore();
+      UI.slant(ctx, bx, by, bw, bh, 10, null, INK, 3);
+      ctx.save();
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(1218, 58, 44, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(1218, 58, 44, 0, TAU); ctx.clip();
+      o.portrait(ctx, 1218, 58);
+      ctx.restore();
+      ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(1218, 58, 44, 0, TAU); ctx.stroke(); ctx.restore();
+      Art.text(ctx, f.def.name, bx + bw - 4, by + bh + 32, { size: 30, align: 'right', italic: true, color: INK, stroke: '#fff', sw: 5 });
+      Art.text(ctx, o.sub, bx + bw - 4, by + bh + 56, { size: 15, font: UI.FONT2, weight: '700', align: 'right', color: o.angry ? '#d9362b' : '#6b665e', stroke: '#fff', sw: 4 });
+  }
+
   class Bearer {
     constructor(f, m) {
       this.f = f; this.m = m; this.W = m.arena.width;
@@ -586,7 +691,7 @@
     /** the parts you can hit, each with a damage multiplier: the eyes are the weak spot */
     hurts() {
       if (this.f.state === 'ko' || (this.f.kv && this.f.kv.hide)) return [];
-      const e = this.e, out = [{ x: e.x, y: e.y, hw: 128, hh: 58, k: 1.5, ref: e, eye: true }];
+      const e = this.e, out = [{ x: e.x, y: e.y, hw: 128, hh: 58, k: 1.5, ref: e, weak: true }];
       for (const g of this.g) out.push({ x: g.x, y: g.y - 12, hw: 66, hh: 72, k: 1, ref: g });
       return out;
     }
@@ -773,59 +878,15 @@
       }
     }
     // ---- getting hit ----
-    takeHit(h, src, px, py) {
-      const f = this.f, m = this.m;
-      if (f.state === 'ko' || f.hp <= 0 || src === f) return null;
-      if (m.phase !== 'fight' && !h.force) return null;
-      if (this.inv > 0 && !h.force) return null;
-      const TS = m.timeStop;
-      if (TS && TS.f !== f && src === TS.f) {
-        f.tsQ.push({ dmg: h.dmg || 0, x: px, y: py, kx: 0 });
-        FX.add({ type: 'star', x: px + U.rand(-10, 10), y: py + U.rand(-10, 10), size: 18, life: 0.25, color: '255,255,255', rot: Math.random() * 6, add: false });
-        return 'hit';
-      }
-      const part = f.hitAlt || this.mainHurt();
-      if (h.chip) {
-        f.hp = Math.max(1, f.hp - h.dmg); src.dmgDealt += h.dmg;
-        m.onHit(src, f, h, px, py, h.dmg, 'chip', false);
-        return 'hit';
-      }
-      src.combo = (src.comboShow > 0 ? src.combo : 0) + 1;
-      if (src.combo > src.maxCombo) src.maxCombo = src.combo;
-      src.comboShow = 1.4;
-      const scale = Math.max(0.6, 1 - (src.combo - 1) * 0.03);
-      const dmg = Math.max(1, Math.round((h.dmg || 0) * scale * (src.dmgMult || 1) * SL.moodK(src, 'dmg') * (part.k || 1) * (this.stagT > 0 ? 1.15 : 1)));
-      f.hp -= dmg;
-      src.dmgDealt += dmg;
-      if (src.def.onDealHit) { try { src.def.onDealHit(src, f, h, dmg, m); } catch (e) { /* a move that only makes sense on a stickman */ } }
-      if (part.ref) { part.ref.flash = 0.1; if (part.ref.side) part.ref.x += U.sign(part.ref.x - src.x) * 6; }
-      if (part.eye && this.weakT <= 0) { this.weakT = 1.4; FX.text(px, py - 50, 'WEAK SPOT!', '#ffe14d', 30); }
-      f.hitShake = 0.1;
-      m.onHit(src, f, h, px, py, dmg, 'hit', false);
-      this.recent.push({ t: this.t, d: dmg });
-      if (f.hp <= 0) { f.hp = 0; this.cancel(); f.setState('ko', true); return 'ko'; }
-      // too much too fast: it reels
-      this.recent = this.recent.filter((r) => this.t - r.t < 4);
-      const sum = this.recent.reduce((s, r) => s + r.d, 0);
-      if (sum >= f.maxHp * 0.07 && this.stagCd <= 0 && this.stagT <= 0 && this.trans <= 0) {
-        this.cancel();
-        this.stagT = 3.0; this.stagCd = 10; this.recent = [];
-        FX.text(this.e.x, this.e.y - 110, 'STAGGERED!', '#ffffff', 48);
-        m.cam.shake(12); Au().play('crumble', 0.8);
-      }
-      return 'hit';
+    takeHit(h, src, px, py) { return hitBoss(this, h, src, px, py); }
+    releaseTS(src) { releaseBoss(this, src); }
+    /** hit too hard, too fast: everything drops to the floor for a few seconds */
+    stagger() {
+      this.stagT = 3.0;
+      FX.text(this.e.x, this.e.y - 110, 'STAGGERED!', '#ffffff', 48);
+      this.m.cam.shake(12); Au().play('crumble', 0.8);
     }
-    releaseTS(src) {
-      const q = this.f.tsQ;
-      if (!q.length) return;
-      let dmg = 0, x = 0, y = 0;
-      for (const e of q) { dmg += e.dmg; x += e.x; y += e.y; }
-      this.f.tsQ = [];
-      const n = q.length;
-      FX.hitSpark(x / n, y / n, 1, '255,255,255', 2.2);
-      this.takeHit({ dmg, force: true, heavy: true, element: src.def.element }, src, x / n, y / n);
-      if (n >= 4) FX.text(this.e.x, this.e.y - 120, n + ' HITS AT ONCE!', '#ffffff', 34);
-    }
+    get weakFx() { return { x: this.e.x, y: this.e.y }; }
     // ---- drawing ----
     draw(ctx) {
       const f = this.f;
@@ -879,59 +940,24 @@
   });
   BEARER_DEF.boss = {
     ultK: 2.2,
-    install(f, m) {
-      const B = (f.B = new Bearer(f, m));
-      f.ctrl = null;
-      f.passThrough = true;
-      f.update = function (dt) { B.update(dt); };
-      f.visual = function (dt) { B.visual(dt); };
-      f.draw = function (ctx) { B.draw(ctx); };
-      f.takeHit = function (h, src, px, py) { return B.takeHit(h, src, px, py); };
-      f.hurtbox = function () { const r = B.mainHurt(); return { x: r.x, y: r.y, hw: r.hw, hh: r.hh }; };
-      f.hurtList = function () { return B.hurts(); };
-      f.center = function () { const r = B.mainHurt(); return { x: r.x, y: r.y }; };
-      f.launch = function () {};
-      f.koLaunch = function () { B.cancel(); this.setState('ko', true); };
-      f.interrupt = function () { B.cancel(); };
-      f.releaseTS = function (src) { B.releaseTS(src); };
-      f.ultUnlocked = function () { return false; };
-      f.canUlt = function () { return false; };
-      // your ultimate wakes up when either of you is down to half
-      const P = m.opp(f);
-      P.ultUnlocked = function () { return !this.ultUsed && (this.hp / this.maxHp <= SL.ULT_HP || f.hp / f.maxHp <= SL.ULT_HP); };
-      P.canUlt = function () { return this.ultUnlocked() && this.hp > 0 && this.m.phase === 'fight'; };
-    },
+    install(f, m) { installBoss(f, m, new Bearer(f, m)); },
     camera(f, m, dt) {
       const W = m.arena.width, z = 0.78;
       m.cam.follow(W / 2, -258, z, 4, dt);
     },
     drawBar(ctx, f, m) {
-      const UI = SL.UI, Art = SL.Art, B = f.B;
-      const bw = 460, bh = 22, by = 32, bx = 1164 - bw;
-      ctx.save();
-      UI.slant(ctx, bx, by, bw, bh, 10);
-      ctx.clip();
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(bx, by, bw, bh);
-      const fr = U.clamp(f.hp / f.maxHp, 0, 1), gr = U.clamp(f.hpGhost / f.maxHp, 0, 1);
-      ctx.fillStyle = '#f2a093'; ctx.fillRect(bx + bw * (1 - gr), by, bw * gr, bh);
-      ctx.fillStyle = B && B.phase2 ? '#e23b3b' : '#7a5cff'; ctx.fillRect(bx + bw * (1 - fr), by, bw * fr, bh);
-      ctx.fillStyle = 'rgba(28,27,31,0.18)';
-      for (let k = 1; k < 10; k++) ctx.fillRect(bx + (bw * k) / 10 - 1, by, 2, bh);
-      ctx.fillStyle = INK; ctx.fillRect(bx + bw * 0.5 - 1.5, by, 3, bh);
-      ctx.restore();
-      UI.slant(ctx, bx, by, bw, bh, 10, null, INK, 3);
-      // the portrait: two little eyes
-      ctx.save();
-      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(1218, 58, 44, 0, TAU); ctx.fill(); ctx.stroke();
-      for (const k of [-1, 1]) {
-        ctx.fillStyle = '#fffdf8'; ctx.beginPath(); ctx.ellipse(1218 + k * 17, 58, 14, 17, 0, 0, TAU); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = B && B.phase2 ? '#e23b3b' : '#7a5cff'; ctx.beginPath(); ctx.arc(1218 + k * 17 - 3, 60, 7, 0, TAU); ctx.fill();
-        ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(1218 + k * 17 - 3, 60, 3.2, 0, TAU); ctx.fill();
-      }
-      ctx.restore();
-      Art.text(ctx, f.def.name, bx + bw - 4, by + bh + 32, { size: 30, align: 'right', italic: true, color: INK, stroke: '#fff', sw: 5 });
-      Art.text(ctx, B && B.phase2 ? 'ENRAGED · HIT THE EYES' : 'BOSS · THE EYES ARE ITS WEAK SPOT', bx + bw - 4, by + bh + 56, { size: 15, font: UI.FONT2, weight: '700', align: 'right', color: B && B.phase2 ? '#d9362b' : '#6b665e', stroke: '#fff', sw: 4 });
+      const B = f.B;
+      drawBossBar(ctx, f, {
+        color: B && B.phase2 ? '#e23b3b' : '#7a5cff',
+        sub: B && B.phase2 ? 'ENRAGED · HIT THE EYES' : 'BOSS · THE EYES ARE ITS WEAK SPOT', angry: B && B.phase2,
+        portrait(ctx, x, y) {
+          for (const k of [-1, 1]) {
+            ctx.fillStyle = '#fffdf8'; ctx.beginPath(); ctx.ellipse(x + k * 17, y, 14, 17, 0, 0, TAU); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = B && B.phase2 ? '#e23b3b' : '#7a5cff'; ctx.beginPath(); ctx.arc(x + k * 17 - 3, y + 2, 7, 0, TAU); ctx.fill();
+            ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x + k * 17 - 3, y + 2, 3.2, 0, TAU); ctx.fill();
+          }
+        },
+      });
     },
   };
 
@@ -948,5 +974,9 @@
     },
   });
   // the next ones are coming: shown as locked slots
-  SL.Bosses.FUTURE = [10, 15];
+  SL.Bosses.FUTURE = [15];
+
+  // for the other bosses (bosses-*.js) and anything that borrows the Bearer's look
+  Bosses.kit = { installBoss, hitBoss, releaseBoss, drawBossBar, star, mix, tmpl };
+  Bosses.art = { drawGlove, drawEyes, star, V_RGB, GS, POSE };
 })();

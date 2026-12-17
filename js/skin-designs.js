@@ -1831,6 +1831,17 @@
       poly([at(0.04, -0.8), at(0.04, -4.2), at(0.62, -4.8), at(0.72, -2.5), at(0.62, -0.2)], GREEN);
       g.fillStyle = HAIR; const pin = at(0.38, -2.6); g.fillRect(pin[0] - 1.6 * s, pin[1] - 1.6 * s, 3.2 * s, 3.2 * s);
       line([J.neck, { x: J.neck.x + J.up.x * 5 * s, y: J.neck.y + J.up.y * 5 * s }], 5 * s, SKIN);
+      // head, painted in the head's frame (u = one sprite pixel, mirrored so the quiff flicks forward), then
+      // snapped to the palette with the rest of him
+      g.save(); g.transform(J.fw.x, J.fw.y, J.up.x, J.up.y, J.head.x, J.head.y);
+      const u = 1.75 * s, X = (c) => (11 - c) * u, Y = (r) => (15 - r) * u;
+      const shp = (pts, col) => { g.fillStyle = col; g.strokeStyle = BLK; g.lineWidth = P * 1.1; g.lineJoin = 'miter'; g.beginPath(); pts.forEach(([c, r], i) => (i ? g.lineTo(X(c), Y(r)) : g.moveTo(X(c), Y(r)))); g.closePath(); g.fill(); g.stroke(); };
+      const ln = (m, w) => { g.strokeStyle = HEX[m[4]]; g.lineWidth = (w || 1) * u; g.lineCap = 'square'; g.beginPath(); g.moveTo(X(m[0]), Y(m[1])); g.lineTo(X(m[2]), Y(m[3])); g.stroke(); };
+      shp(FACE_P, SKIN);
+      for (const m of MARKS) if (!m[5]) ln(m);
+      shp(HAIR_P, HAIR);
+      for (const m of MARKS) if (m[5]) ln(m);
+      g.restore();
       // the front arm last: white sleeve, yellow hand
       line([J.sh, J.eF, J.hF], 6.5 * s, WHT);
       g.fillStyle = SKIN; g.beginPath(); g.arc(J.hF.x, J.hF.y, 3.4 * s, 0, TAU); g.fill();
@@ -1868,24 +1879,6 @@
         if (nb(x - 1, y) || nb(x + 1, y) || nb(x, y - 1) || nb(x, y + 1)) c = PAL[0];
         else if (nb(x - 1 * f, y - 1) || nb(x - 2 * f, y - 1)) c = PAL[4];
         if (c) { d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255; } else d[o + 3] = 0;
-      }
-      // the head: every pixel is worked out from the shapes above, turned with his head, then outlined in ink
-      const hb = 15, hcx = Math.round((J.head.x - x0) / P), hcy = Math.round((J.head.y - y0) / P), HW = hb * 2 + 1, HM = new Int8Array(HW * HW).fill(-1);
-      for (let yy = 0; yy < HW; yy++) for (let xx = 0; xx < HW; xx++) {
-        const wx = x0 + (hcx - hb + xx + 0.5) * P - J.head.x, wy = y0 + (hcy - hb + yy + 0.5) * P - J.head.y;
-        const hx = (wx * J.fw.x + wy * J.fw.y) / P, hy = (wx * J.up.x + wy * J.up.y) / P;
-        HM[yy * HW + xx] = headAt(11 - hx, 15 - hy);
-      }
-      for (let yy = 0; yy < HW; yy++) for (let xx = 0; xx < HW; xx++) {
-        const x = hcx - hb + xx, y = hcy - hb + yy;
-        if (x < 0 || y < 0 || x >= W || y >= Hh) continue;
-        let k = HM[yy * HW + xx];
-        if (k < 0) {
-          const at = (a, b) => a >= 0 && b >= 0 && a < HW && b < HW && HM[b * HW + a] >= 0;
-          if (at(xx - 1, yy) || at(xx + 1, yy) || at(xx, yy - 1) || at(xx, yy + 1)) k = 0; else continue;
-        }
-        const o = (y * W + x) * 4, c = white && k !== 0 ? PAL[1] : PAL[k];
-        d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
       }
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.putImageData(img, 0, 0);

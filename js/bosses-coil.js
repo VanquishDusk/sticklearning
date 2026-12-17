@@ -943,6 +943,7 @@
   let PREV = null;
   Bosses.add({
     id: 'coil', name: 'THE COIL', title: 'Beneath the Line', need: 10, arena: 'coil', def: COIL_DEF,
+    reward: 'piper',
     blurb: 'A serpent longer than the stage is wide, swimming under the ground line. It rears out of the floor and lunges, bursts up right beneath you, skims across with only its spines showing, spits venom that pools on the floor, and splits the ground into spikes. Furious at half health. Its head is the weak spot, and it\'s open every time it bites the dirt.',
     preview(ctx, x, y, s, t, locked) {
       PREV = PREV || previewSegs();
@@ -956,4 +957,6 @@
   });
   Bosses.FUTURE = [15];
   Bosses.art.drawSerpentHead = drawHead;
+  // for anything that borrows the Coil's look (Piper's ultimate, her kill)
+  Bosses.art.coil = { drawSerpent, drawHead, Trail, bez, rad, glob, rock, N, SP, HS, C_RGB, VEN_RGB, BODY, BODY_D, BELLY, SCUTE, SPIKE, EYE, MAW };
 })();

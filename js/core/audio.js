@@ -442,6 +442,48 @@
       N(t, 0.24, { type: 'lowpass', f0: 1100, f1: 180, q: 0.7, gain: 0.34 * v, attack: 0.03 });
       T(t, 0.16, { f0: 95, f1: 48, gain: 0.18 * v });
     },
+    hiss(t, v) {
+      // a snake: a long breathy hiss
+      v = v || 1;
+      N(t, 0.45, { type: 'highpass', f0: 4200, gain: 0.16 * v, attack: 0.05 });
+      N(t, 0.35, { type: 'bandpass', f0: 6500, q: 2, gain: 0.08 * v, attack: 0.04 });
+    },
+    chomp(t, v) {
+      // jaws snapping shut
+      v = v || 1;
+      N(t, 0.04, { type: 'bandpass', f0: 1400, q: 3, gain: 0.35 * v, attack: 0.002 });
+      T(t, 0.09, { f0: 180, f1: 60, gain: 0.3 * v });
+      N(t + 0.03, 0.03, { type: 'highpass', f0: 2600, gain: 0.2 * v });
+    },
+    slide(t, v, n) {
+      // a slide whistle: up (n > 0) or down
+      v = v || 1;
+      const up = !(n < 0);
+      T(t, 0.42, { type: 'sine', f0: up ? 380 : 1500, f1: up ? 1500 : 320, gain: 0.12 * v, verb: 0.2 });
+    },
+    bonk(t, v) {
+      // a cartoon mallet on a head: a hollow wooden knock with a ring
+      v = v || 1;
+      T(t, 0.12, { type: 'square', f0: 520, f1: 180, gain: 0.16 * v, lp: 1800 });
+      T(t, 0.35, { type: 'sine', f0: 820, gain: 0.06 * v, verb: 0.4 });
+      N(t, 0.04, { type: 'lowpass', f0: 1600, gain: 0.3 * v, attack: 0.002 });
+    },
+    zip(t, v) {
+      // zooming off: a fast rising whistle
+      v = v || 1;
+      T(t, 0.18, { type: 'triangle', f0: 600, f1: 2600, gain: 0.08 * v, lp: 5000 });
+      N(t, 0.12, { type: 'bandpass', f0: 3000, q: 1, gain: 0.08 * v });
+    },
+    fuse(t, v) {
+      // a lit fuse fizzing
+      v = v || 1;
+      N(t, 0.6, { type: 'highpass', f0: 5200, gain: 0.08 * v, attack: 0.01 });
+    },
+    honkhonk(t, v) {
+      // a bicycle horn, twice
+      v = v || 1;
+      for (const d of [0, 0.16]) T(t + d, 0.12, { type: 'sawtooth', f0: 420, f1: 380, gain: 0.09 * v, lp: 1800 });
+    },
     sand(t, v) {
       // a hiss of pouring sand over a low rumble
       v = v || 1;

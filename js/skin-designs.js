@@ -1711,6 +1711,29 @@
     }),
   });
 
+  // PIPER — MOONLIGHT: midnight blue, a silver pipe, a crescent moon in her hair, and Pip gone gold
+  D.piper = (def) => {
+    const moon = (ctx, pup, J) => {
+      inHead(ctx, J, (s) => {
+        ctx.save(); ctx.translate(-7 * s, 9.5 * s);
+        ctx.fillStyle = '#f3e6a8'; ctx.strokeStyle = INK; ctx.lineWidth = 1.1 * s;
+        ctx.beginPath(); ctx.arc(0, 0, 4.4 * s, 0.6, Math.PI * 2 - 0.6); ctx.arc(2.6 * s, 0, 3.4 * s, Math.PI * 2 - 1.0, 1.0, true); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        for (const [x, y] of [[6, 4], [8, -1]]) { ctx.beginPath(); ctx.arc(x * s, y * s, 0.8 * s, 0, Math.PI * 2); ctx.fill(); }
+        ctx.restore();
+      });
+    };
+    const rest = tinted({ back: def.decor.back, hair: def.decor.hair }, null, { hair: { under() {}, over: moon } });
+    const gold = tinted({ front: def.decor.front }, 'hue-rotate(-130deg) saturate(1.6) brightness(1.15)');
+    const silver = tinted({ weapon: def.decor.weapon }, 'grayscale(1) brightness(1.4)');
+    return skin({
+      skinName: 'MOONLIGHT', fx: ['40,40,110', '243,230,168', '255,250,230'], fxFilter: 'hue-rotate(60deg) saturate(1.1)',
+      style: Object.assign({}, def.style, { color: '#2d3a7a', colorBack: '#212b5c', glowRGB: '243,230,168' }),
+      colors: { main: '#2d3a7a', light: '#e6e8ff', dark: '#10163a' },
+      decor: Object.assign({}, rest, gold, silver),
+    });
+  };
+
   // DIGBY — UNDERTAKER: a black mourning coat and a tall top hat; the lantern burns ghost-green
   D.digby = (def) => {
     const base = tinted(def.decor, null, {

@@ -982,6 +982,27 @@
       GF: ['*Mano holds both gloves up to the crowd. For the first time, the crowd is clapping for him.*', 'Thank you! Thank you! I love all of you!'],
     },
   };
+  F.piper = {
+    temper: 'cool',
+    hello: ['Evening, {o}. Mind your feet.', '*Piper plays three notes. The floor under {o} hums the fourth.*', 'Pip says hello. Pip also bites, so maybe don\'t say it back.'],
+    taunt: ['Keep dancing, {o}. I\'m the one playing.', '*Pip lifts his head off her shoulder and hisses at {o}.*', 'Hear that? No? The floor does.', 'You walk like you\'ve never been listened to from underneath.'],
+    reply: ['Fair.', '*Piper plays a little sour note at {o}.*', 'Pip didn\'t like that one.'],
+    hurt: ['Ow. Fine. Pip, get them.', '*Piper wipes the mouthpiece and keeps playing.*', 'That\'s going in the song.'],
+    resolve: {
+      QF: ['I played for coins on the steps out there for nine years. I\'m inside now.', '*Pip winds tighter round her neck and goes very still.*'],
+      SF: ['The floor\'s humming louder the further I get. Something down there wants to see this.'],
+      GF: ['Last tune of the night. Let\'s make it a loud one.', '*Piper plays one long low note, and the whole arena floor shivers.*'],
+    },
+    stakes: {
+      SF: ['One more and I\'m in the final. I\'ve never even had a ticket.'],
+      GF: ['If I win, the Heart goes down to the Sunken Floor. It\'s been lonely under there.'],
+    },
+    win: {
+      QF: ['Good dance, {o}.', '*Pip yawns, very wide, and goes back to sleep on her shoulder.*'],
+      SF: ['Final. Someone tell the steps outside I won\'t be in tonight.'],
+      GF: ['*Piper plays the crowd out, and the floor plays along.*', 'Thanks for listening. All of you. Both of you.'],
+    },
+  };
 
   // =====================================================================================
   // EVERY MATCHUP: how they open, and what comes up mid-fight
@@ -3883,5 +3904,137 @@
   P('mano', 'digby',
     [['digby', 'Those gloves were somebody\'s, once. Rest easy.'], ['mano', 'They\'re not gone! They\'re just between hands!']], null,
     [['digby', 'You clap at funerals as well?'], ['mano', 'For the life they had! Somebody has to!']], { digby: 'focused' });
+  P('piper', 'flaris',
+    [['flaris', 'Play something with a bit of FIRE in it!'], ['piper', 'I don\'t do requests. The floor does.']], null,
+    [['flaris', 'What is that THING on your neck?!'], ['piper', 'Pip. He\'s fireproof. Probably. Pip, go find out.']], { flaris: 'rattled' });
+  P('piper', 'cryonyx',
+    [['piper', 'Cold floors don\'t carry a tune.'], ['cryonyx', '...']], null,
+    [['cryonyx', '*Frost creeps over the floor. Under it, something still hums.*'], ['piper', 'He doesn\'t mind the cold. He minds you.']], { cryonyx: 'focused' });
+  P('piper', 'volt',
+    [['volt', 'Hey! You\'re the pipe girl from the steps!'], ['piper', 'You never tipped, Volt.']], null,
+    [['volt', 'How is the FLOOR hitting me?!'], ['piper', 'You stood on the wrong note.']], { volt: 'rattled' });
+  P('piper', 'grudu',
+    [['grudu', 'The ground speaks to me.'], ['piper', 'It sings to me. Different thing.']], null,
+    [['grudu', 'There is something under my stone.'], ['piper', 'There\'s something under everybody\'s stone. Mine\'s just bigger.']], { grudu: 'focused' });
+  P('piper', 'echo',
+    [['echo', 'Your song has a second voice. Under the floor.'], ['piper', 'Most people can\'t hear it. You can?']], null,
+    [['echo', 'We should play together.'], ['piper', 'After. If Pip hasn\'t bitten you.']], null);
+  P('piper', 'sikle',
+    [['sikle', 'Don\'t blink.'], ['piper', 'Snakes don\'t blink. Pip, show him.']], null,
+    [['sikle', 'The hatchling. It\'s watching me.'], ['piper', 'It\'s watching your neck, actually.']], { sikle: 'rattled' });
+  P('piper', 'rucket',
+    [['rucket', 'Out of my way, busker.'], ['piper', 'Rocket boy. Ground\'s that way.']], null,
+    [['rucket', 'The FLOOR keeps biting my rockets!'], ['piper', 'It doesn\'t like loud things it didn\'t invite.']], { rucket: 'enraged' });
+  P('piper', 'orbit',
+    [['orbit', 'Everything that goes down comes back up.'], ['piper', 'You\'d know. You should see what comes up for me.']], null,
+    [['orbit', 'Your song pulls on things.'], ['piper', 'Only the big ones.']], null);
+  P('piper', 'dimmi',
+    [['dimmi', 'Twenty chips says the snake bites first.'], ['piper', 'Pip always bites first. Keep your chips.']], null,
+    [['dimmi', 'I\'ve been tipping you for years, kid.'], ['piper', 'In buttons, Dimmi. You tipped in buttons.']], { dimmi: 'rattled' });
+  P('piper', 'juko',
+    [['piper', 'You walk with something big behind you, too.'], ['juko', '*Juko looks at the floor under Piper for a long moment.*']], null,
+    [['juko', '*Behind Juko, SOVEREIGN tilts its head at the humming floor.*'], ['piper', 'Yours stands behind you. Mine waits under me.']], { juko: 'focused' });
+  P('piper', 'marrow',
+    [['marrow', 'Snake bones. Delightful.'], ['piper', 'He\'s using them, thanks.']], null,
+    [['marrow', 'Play me a funeral march.'], ['piper', 'Only if it\'s yours.']], { marrow: 'enraged' });
+  P('piper', 'shin',
+    [['shin', 'A pipe is not a weapon.'], ['piper', 'No. It\'s a leash.']], null,
+    [['shin', 'There is no form in what you do.'], ['piper', 'There\'s a melody. That\'s enough.']], { shin: 'rattled' });
+  P('piper', 'valkyan',
+    [['valkyan', 'I have heard a song like yours under the red sky.'], ['piper', 'Did something big come up to listen?']], null,
+    [['valkyan', 'Your music has teeth.'], ['piper', 'Most good music does.']], null);
+  P('piper', 'keni',
+    [['keni', 'Mind the sand. It gets into everything.'], ['piper', 'Even the pipe. That\'s why it buzzes.']], null,
+    [['keni', 'Something moved under my dunes.'], ['piper', 'Wasn\'t me. Well. Was me. Wasn\'t my fault.']], null);
+  P('piper', 'robyn',
+    [['robyn', 'Hold still, I\'ve got the shot.'], ['piper', 'You\'ve got the shot. He\'s got the floor.']], { robyn: 'rattled' },
+    [['robyn', 'I can\'t aim at the floor!'], ['piper', 'No one can. That\'s the trick.']], null);
+  P('piper', 'reva',
+    [['reva', 'A flute?! I\'ve got a CHAINSAW!'], ['piper', 'It\'s a pipe. And you\'ve got about three seconds.']], null,
+    [['reva', 'Make it stop humming!'], ['piper', 'It\'s not me humming. It\'s under you.']], { reva: 'enraged' });
+  P('piper', 'maren',
+    [['maren', 'You keep score on anybody?'], ['piper', 'Just the coins in the hat.']], null,
+    [['maren', 'Fourteen hits from a snake. That\'s a first.'], ['piper', 'Write him down. He\'d like that.']], null);
+  P('piper', 'null',
+    [['null', 'I heard you from the arena. Every night.'], ['piper', 'You were the only one who stopped to listen.']], { null: 'focused' },
+    [['null', 'Your song doesn\'t glitch.'], ['piper', 'It\'s been played too many times to break.']], null);
+  P('piper', 'ringo',
+    [['ringo', 'A street act! Respect.'], ['piper', 'A juggler. Professional courtesy, then.']], null,
+    [['ringo', 'Your snake caught my ring!'], ['piper', 'He thinks it\'s a hoop. Let him have it.']], { ringo: 'rattled' });
+  P('piper', 'spindle',
+    [['spindle', 'You\'ve got strings too, charmer. Just under the floor.'], ['piper', 'Mine pull the other way.']], null,
+    [['spindle', 'I danced on strings for ninety years.'], ['piper', 'I can play you something to dance to, then.']], { spindle: 'focused' });
+  P('piper', 'hush',
+    [['hush', '*Hush mimes covering their ears.*'], ['piper', 'Rude. Accurate, but rude.']], null,
+    [['hush', '*Hush mimes a snake. Pip hisses at it.*'], ['piper', 'He doesn\'t like the competition.']], { hush: 'focused' });
+  P('piper', 'kari',
+    [['kari', 'My chain\'s longer than your snake.'], ['piper', 'Pip, hear that? She thinks so.']], null,
+    [['kari', 'Get it OFF my chain!'], ['piper', 'He thinks it\'s his sister.']], { kari: 'enraged' });
+  P('piper', 'solis',
+    [['solis', 'I bring the dawn.'], ['piper', 'Good. I play nights.']], null,
+    [['solis', 'Your shadow has scales.'], ['piper', 'Everybody\'s shadow has something.']], null);
+  P('piper', 'zephra',
+    [['zephra', 'The wind plays music too.'], ['piper', 'The wind plays my pipe when I\'m not looking. Never asks.']], null,
+    [['zephra', 'Your song carries far.'], ['piper', 'Down, mostly.']], null);
+  P('piper', 'sumi',
+    [['sumi', 'Hold still. I want to draw the snake.'], ['piper', 'He\'ll want to see it. Then he\'ll want to eat it.']], null,
+    [['sumi', 'The ink won\'t take on scales.'], ['piper', 'Nothing takes on scales. That\'s the point.']], { sumi: 'rattled' });
+  P('piper', 'somni',
+    [['somni', 'A lullaby. How sweet.'], ['piper', 'Yours put people to sleep. Mine wakes something up.']], null,
+    [['somni', 'Sleep, charmer.'], ['piper', 'Can\'t. He\'s listening.']], null);
+  P('piper', 'duko',
+    [['duko', 'Two sides to every song.'], ['piper', 'Above the floor, and under it.']], null,
+    [['duko', 'One hears. One answers.'], ['piper', 'You get it. Nobody gets it.']], null);
+  P('piper', 'bragg',
+    [['bragg', 'I don\'t take requests from buskers.'], ['piper', 'Good. I wasn\'t going to play you one.']], null,
+    [['bragg', 'Your snake is staring at me!'], ['piper', 'He\'s sizing you up. He does that with dinner.']], { bragg: 'enraged' });
+  P('piper', 'tempo',
+    [['tempo', 'I\'ve calculated every note you know.'], ['piper', 'Calculate the ones under the floor.']], null,
+    [['tempo', 'The hum isn\'t in my model.'], ['piper', 'It\'s not in mine either. I just play.']], { tempo: 'rattled' });
+  P('piper', 'giz',
+    [['giz', 'Street performer! My people!'], ['piper', 'You honk. I play. Let\'s see who gets more coins.']], null,
+    [['giz', 'HONK.'], ['piper', '*Pip hisses at the horn, very offended.*']], null);
+  P('piper', 'superior',
+    [['superior', 'Play me an anthem, busker.'], ['piper', 'I only play for things that deserve it.']], { superior: 'enraged' },
+    [['superior', 'I don\'t fear a snake.'], ['piper', 'You haven\'t met his mother.']], null);
+  P('piper', 'nyx',
+    [['nyx', 'Snakes see in the dark.'], ['piper', 'So do you. You two should talk.']], null,
+    [['nyx', 'The hatchling keeps finding me.'], ['piper', 'He smells the cold on you.']], { nyx: 'rattled' });
+  P('piper', 'rumble',
+    [['rumble', 'GIVE ME A BEAT!'], ['piper', 'I play tunes, not beats. The floor does the beat.']], null,
+    [['rumble', 'Your floor\'s got RHYTHM!'], ['piper', 'Nine years of practice under there.']], null);
+  P('piper', 'fern',
+    [['fern', 'Is your snake hungry?'], ['piper', 'Always. But he doesn\'t eat leaves.']], null,
+    [['fern', 'The ground is warm where you play.'], ['piper', 'He sleeps under it. Big animals run warm.']], { fern: 'enraged' });
+  P('piper', 'vesper',
+    [['vesper', 'You sing to the ground, and it sings back.'], ['piper', 'And you sing to the dark. Same trick.']], null,
+    [['vesper', 'Play a harmony with me.'], ['piper', 'After. Pip doesn\'t like bats.']], null);
+  P('piper', 'techmaster',
+    [['techmaster', 'Let me just remix your little tune.'], ['piper', 'Go ahead. The floor won\'t answer it.']], null,
+    [['techmaster', 'Your snake isn\'t on ANY network!'], ['piper', 'He\'s on the oldest one there is.']], { techmaster: 'enraged' });
+  P('piper', 'shutter',
+    [['shutter', 'Big smile! And the snake!'], ['piper', '*Pip shows every one of his teeth for the camera.*']], null,
+    [['shutter', 'I\'ve got a hundred photos of you on the steps.'], ['piper', 'And not one coin in the hat.']], { shutter: 'focused' });
+  P('piper', 'aster',
+    [['aster', 'Your notes look like stars.'], ['piper', 'The ones that go up do. The rest go down.']], null,
+    [['aster', 'Is there a constellation for snakes?'], ['piper', 'There is now. Draw it.']], null);
+  P('piper', 'queenie',
+    [['queenie', 'Find the lady, charmer?'], ['piper', 'Under which floorboard?']], { queenie: 'rattled' },
+    [['queenie', 'No snakes at my table!'], ['piper', 'He\'s not at it. He\'s under it.']], null);
+  P('piper', 'chroma',
+    [['chroma', 'Am I the brightest thing you\'ve ever seen?'], ['piper', 'You\'re the loudest thing I\'ve ever seen.']], { chroma: 'rattled' },
+    [['chroma', 'Your snake is so... teal.'], ['piper', 'He heard that. He agrees.']], null);
+  P('piper', 'birert',
+    [['birert', 'Hello. I have depth.'], ['piper', 'So does the floor. Want to see?']], null,
+    [['birert', 'The snake is very smooth-shaded.'], ['piper', 'I\'ll tell him. He likes compliments.']], null);
+  P('piper', 'mio',
+    [['mio', 'Can I pet the snake?!'], ['piper', 'Gently. Pip, be nice. ...Pip.']], null,
+    [['mio', 'LATER wants to play with the snake!'], ['piper', '*Pip and LATER look at each other for a long moment, and decide not to.*']], null);
+  P('piper', 'digby',
+    [['digby', 'Something\'s moving under the floor. I know a dig when I hear one.'], ['piper', 'Not a dig. A swim.']], null,
+    [['digby', 'Mind my graves.'], ['piper', 'He goes round them. He\'s polite like that.']], { digby: 'focused' });
+  P('piper', 'mano',
+    [['mano', 'Piper! I clap for you on the steps every night!'], ['piper', 'You\'re the only one who does.']], null,
+    [['mano', 'Is your big friend down there? Mine\'s up there!'], ['piper', '*Under the floor, something hums back at the gloves.*']], null);
   SL.TalkData = { fighters: F, pairs };
 })();

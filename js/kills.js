@@ -6670,6 +6670,180 @@
     },
   };
 
+  /** THE COIL, for Piper's kill and finale: d.H is its head, d.tr its trail, d.hole the hole it comes out of */
+  function coilProp(k, m, d, layer) {
+    const A = SL.Bosses && SL.Bosses.art && SL.Bosses.art.coil;
+    if (!A) return;
+    const S = [];
+    m.addEnt(new Prop((ctx) => {
+      if (d.hole > 0.01) { ctx.fillStyle = 'rgba(28,27,31,0.6)'; ctx.beginPath(); ctx.ellipse(d.hx, 2, (d.hr || 90) * d.hole, 12 * d.hole, 0, 0, Math.PI * 2); ctx.fill(); }
+      if (d.crack > 0.01) {
+        ctx.save(); ctx.strokeStyle = 'rgba(28,27,31,' + (0.3 + 0.5 * d.crack) + ')'; ctx.lineWidth = 3; ctx.beginPath();
+        for (let i = -4; i <= 4; i++) { ctx.moveTo(d.hx + i * 12 * d.crack, 0); ctx.lineTo(d.hx + i * 22 * d.crack + Math.sin(i * 7) * 8, -2 + Math.cos(i * 3) * 4); }
+        ctx.stroke(); ctx.restore();
+      }
+      if (!d.tr || d.coilA === 0) return;
+      A.drawSerpent(ctx, d.tr.layout(S), { x: d.H.x, y: d.H.y, ang: d.H.ang, jaw: d.H.jaw || 0, tongue: d.H.tongue || 0, eye: d.H.eye || 'open', t: k.t, glow: d.H.glow || 0, flash: 0, s: d.H.s }, { t: k.t });
+    }, (p) => { if (k.done && k.after > 3) p.dead = true; }, layer || 'back'));
+  }
+  /** the whole serpent sinks straight down under the line (its body goes with its head) */
+  function sinkCoil(d, dy) {
+    d.H.y += dy;
+    if (d.tr) for (const p of d.tr.p) p.y += dy;
+  }
+  KILLS.piper = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, PK = SL.PiperKit, K = f.def.K, d = k.d, sd = k.sd;
+        const A = SL.Bosses && SL.Bosses.art && SL.Bosses.art.coil;
+        if (at(k, 0.01)) {
+          faceVictim(k);
+          d.hx = o.x; d.hole = 0; d.crack = 0; d.hr = 70;
+          d.H = { x: o.x, y: 320, ang: -Math.PI / 2, jaw: 0 };
+          d.tr = A ? new A.Trail(o.x, 320, 0, -1) : null;
+          coilProp(k, m, d);
+        }
+        const push = () => { if (d.tr) d.tr.push(d.H.x, d.H.y); };
+        // ---- they go down; she steps back and lifts the pipe ----
+        if (k.t < 0.9) {
+          victim(k, dt, m, KNEEL, 10);
+          const tx = o.x - sd * 260;
+          if (Math.abs(f.x - tx) > 8 && k.t < 0.7) { f.x += Math.sign(tx - f.x) * Math.min(Math.abs(tx - f.x), 220 * dt); SL.walkPose(TMP, k.t * 8); f.pup.set(TMP, 16); fall(f, dt, m); }
+          else winner(k, dt, m, K.idle, 10);
+          focus(m, (f.x + o.x) / 2, -80, 1.4, 4);
+          return false;
+        }
+        // ---- she plays; the floor cracks under them ----
+        if (k.t < 1.7) {
+          f.pup.fx.play = 1;
+          winner(k, dt, m, Math.floor(k.t * 5) % 2 ? K.play : K.sway, 12);
+          if (Math.floor(k.t * 6) !== d.nt) { d.nt = Math.floor(k.t * 6); PK.notes(f.x + sd * 40, f.y - 100, 1, 90); m.cam.shake(1 + span(k, 0.9, 1.7) * 3); }
+          if (at(k, 0.95)) Au().play('chime', 0.7);
+          if (at(k, 1.3)) { say(o.x, -170, '...is the floor humming?', '#ffffff', 22); Au().play('rumble', 0.6); }
+          d.crack = span(k, 1.0, 1.6);
+          o.pup.set(KNEEL, 30);
+          d.H.y = 320; push();
+          focus(m, (f.x + o.x) / 2, -120, 1.15, 4);
+          return false;
+        }
+        // ---- up it comes, mouth first, and they're gone ----
+        if (k.t < 3.0) {
+          f.pup.fx.play = 0;
+          if (at(k, 1.7)) { d.crack = 0; Au().play('crumble', 1); Au().play('whoosh', 0.7); FX.dust(d.hx, 0, 16); m.cam.shake(10); }
+          d.hole = Math.min(1, (k.t - 1.7) * 6);
+          const up = span(k, 1.7, 1.95);
+          d.H.ang = -Math.PI / 2 + Math.sin(k.t * 3) * 0.12;
+          d.H.jaw = k.t < 1.92 ? 1 : 0;
+          if (k.t < 2.45) { d.H.x = d.hx; d.H.y = U.lerp(320, -230, U.ease.out(up)); push(); }
+          else sinkCoil(d, 1100 * U.ease.in(span(k, 2.45, 2.95)) * dt * 2);
+          if (at(k, 1.92)) {
+            o.kv.hide = true;
+            Au().play('chomp', 1); m.flash('255,255,255', 0.25);
+            say(d.hx, -330, 'GULP.', '#c8f06a', 40);
+          }
+          winner(k, dt, m, k.t < 2.2 ? K.point : K.idle, 14);
+          focus(m, (f.x + o.x) / 2, -170, 1.0, 4);
+          return false;
+        }
+        // ---- the hole closes. A little burp from under the floor ----
+        d.hole = Math.max(0, d.hole - dt * 3);
+        if (at(k, 3.35)) {
+          FX.add({ type: 'glow', x: d.hx, y: -10, vx: 0, vy: -120, life: 0.6, size: 18, size1: 4, color: o.def.style.glowRGB || '200,200,200' });
+          Au().play('pop', 0.6); say(d.hx, -90, 'burp', '#c8f06a', 22);
+        }
+        f.pup.fx.pk = 0.45; f.pup.fx.px = f.x + sd * 50; f.pup.fx.py = f.y - 110; f.pup.fx.pipHold = 0.1; f.pup.fx.pkT = 0.45;
+        winner(k, dt, m, k.t < 3.6 ? K.idle : K.bow, 10);
+        if (at(k, 3.7)) say(f.x, -190, 'Good boy.', '#d8fff5', 26);
+        focus(m, (f.x + d.hx) / 2, -100, 1.2, 3);
+        return k.t >= 4.8;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, PK = SL.PiperKit, K = f.def.K, d = k.d, sd = k.sd, W = m.arena.width;
+        const A = SL.Bosses && SL.Bosses.art && SL.Bosses.art.coil;
+        if (at(k, 0.01)) {
+          faceVictim(k); epicStart(k, m, 0.35);
+          d.cx = U.clamp(o.x, 520, W - 520);
+          d.hx = d.cx + sd * 200; d.hole = 0; d.crack = 0; d.hr = 110;
+          d.H = { x: d.hx, y: 420, ang: -Math.PI / 2, jaw: 0 };
+          d.tr = A ? new A.Trail(d.hx, 420, 0, -1) : null;
+          coilProp(k, m, d);
+        }
+        const H = d.H, push = () => { if (d.tr) d.tr.push(H.x, H.y); };
+        // ---- she plays the tune it always answers ----
+        if (k.t < 1.3) {
+          victim(k, dt, m, KNEEL, 10);
+          o.x = U.damp(o.x, d.cx, 5, dt);
+          f.x = U.damp(f.x, d.cx - sd * 330, 5, dt); f.facing = sd;
+          f.pup.fx.play = 1;
+          winner(k, dt, m, k.t < 0.6 ? K.play : K.playUp, 10);
+          if (Math.floor(k.t * 6) !== d.nt) { d.nt = Math.floor(k.t * 6); PK.notes(f.x + sd * 40, f.y - 110, 2, 110); m.cam.shake(1 + k.t * 3); }
+          if (at(k, 0.2)) { say(f.x, -230, 'Come up, big one.', '#d8fff5', 30); Au().play('chime', 0.8); Au().play('rumble', 0.6); }
+          d.crack = span(k, 0.6, 1.2);
+          H.y = 420; push();
+          focus(m, d.cx - sd * 80, -200, 0.85, 3);
+          return false;
+        }
+        // ---- THE COIL rises behind them, all the way up, and looks down ----
+        if (k.t < 2.7) {
+          f.pup.fx.play = 0;
+          if (at(k, 1.3)) { d.crack = 0; Au().play('boom', 0.8); Au().play('crumble', 1); FX.dust(d.hx, 0, 20); m.cam.shake(14); m.flash('255,255,255', 0.3); }
+          d.hole = Math.min(1, (k.t - 1.3) * 5);
+          const u = U.ease.out(span(k, 1.3, 2.1));
+          H.x = d.hx + Math.sin(u * 3) * 30 * sd; H.y = U.lerp(420, -560, u);
+          H.ang = U.lerp(-Math.PI / 2, sd > 0 ? Math.PI * 0.75 : Math.PI * 0.25, span(k, 1.9, 2.6));
+          H.jaw = k.t > 2.3 ? 0.35 : 0; H.tongue = (k.t % 0.7) < 0.2 ? 1 : 0;
+          push();
+          o.pup.set(KNEEL, 30); o.facing = sd;
+          if (at(k, 2.3)) { Au().play('hiss', 1); say(o.x, -170, '...', '#ffffff', 26); }
+          winner(k, dt, m, K.victory, 10);
+          focus(m, d.cx, -300, 0.62, 3);
+          return false;
+        }
+        // ---- it comes down on them, and takes them up in its jaws ----
+        if (k.t < 4.0) {
+          const u = U.ease.in(span(k, 2.7, 3.05)), v = U.ease.inOut(span(k, 3.1, 3.9));
+          if (k.t < 3.1) { H.x = U.lerp(d.hx, o.x + sd * 30, u); H.y = U.lerp(-470, -90, u); H.jaw = 1; }
+          else {
+            if (at(k, 3.1)) { Au().play('chomp', 1); m.cam.shake(8); PK.venom(o.x, o.y - 60, 10, 260); say(o.x, -260, 'CHOMP!', '#c8f06a', 40); }
+            H.jaw = 0.15; H.x = U.lerp(o.x + sd * 30, d.hx - sd * 120, v); H.y = U.lerp(-90, -600, v);
+            o.x = H.x + Math.cos(H.ang) * 70; o.y = H.y + Math.sin(H.ang) * 70 + 60; o.pup.set(PO.launched, 20);
+          }
+          H.ang = U.damp(H.ang, k.t < 3.1 ? (sd > 0 ? Math.PI * 0.6 : Math.PI * 0.4) : -Math.PI / 2 - sd * 0.3, 6, dt);
+          push();
+          winner(k, dt, m, K.point, 14);
+          focus(m, d.cx, -280, 0.65, 3);
+          return false;
+        }
+        // ---- and dives back under the line with them ----
+        if (k.t < 5.0) {
+          const u = U.ease.in(span(k, 4.0, 4.5));
+          H.ang = U.damp(H.ang, Math.PI / 2 + sd * 0.25, 8, dt);
+          H.x = U.lerp(d.hx - sd * 120, d.hx + sd * 160, u); H.y = U.lerp(-600, 380, u);
+          push();
+          if (H.y < -40) { o.x = H.x + Math.cos(H.ang) * 70; o.y = H.y + Math.sin(H.ang) * 70 + 40; o.pup.set(PO.launched, 20); }
+          else if (!o.kv.hide) { o.kv.hide = true; Au().play('boom', 1); Au().play('crumble', 1); FX.dust(H.x, 0, 24); m.cam.shake(16); m.flash('255,255,255', 0.5); }
+          if (k.t > 4.5) d.hole = Math.max(0, d.hole - dt * 2);
+          winner(k, dt, m, K.idle, 10);
+          focus(m, d.cx, -220, 0.7, 3);
+          return false;
+        }
+        // ---- it comes up once more, gently, beside her; she pats it, and it sinks away ----
+        const u = k.t - 5.0;
+        d.hx = f.x + sd * 150; d.hr = 60;
+        d.hole = u < 1.4 ? Math.min(1, u * 4) : Math.max(0, 1 - (u - 1.4) * 3);
+        H.ang = -Math.PI / 2 - sd * 0.9; H.jaw = 0; H.tongue = (u % 0.9) < 0.2 ? 1 : 0; H.eye = u > 0.6 && u < 1.2 ? 'shut' : 'open';
+        if (u < 1.3) { H.x = d.hx; H.y = U.lerp(260, -120, U.ease.out(Math.min(1, u / 0.5))); push(); }
+        else sinkCoil(d, 900 * dt);
+        if (at(k, 5.05)) { FX.dust(d.hx, 0, 8); Au().play('crumble', 0.5); }
+        if (u < 1.3) { winner(k, dt, m, K.point, 10); if (at(k, 5.6)) say(f.x, -220, 'Thanks, big one.', '#d8fff5', 28); }
+        else winner(k, dt, m, K.bow, 8);
+        focus(m, f.x + sd * 80, -140, 1.0, 2);
+        return k.t >= 7.0;
+      },
+    },
+  };
   function puff(x, y) {
     for (let i = 0; i < 18; i++) FX.add({ type: 'smoke', x: x + U.rand(-30, 30), y: y + U.rand(-60, 60), vx: U.rand(-120, 120), vy: U.rand(-160, 20), drag: 2, life: U.rand(0.7, 1.2), size: 14, size1: 40, color: '236,232,224', add: false, alpha: 0.8, layer: 1 });
     for (let i = 0; i < 12; i++) FX.add({ type: 'star', x: x + U.rand(-50, 50), y: y + U.rand(-70, 70), size: U.rand(12, 22), life: U.rand(0.3, 0.5), color: '255,226,120', rot: Math.random() * 6, add: false });

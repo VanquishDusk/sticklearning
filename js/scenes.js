@@ -882,7 +882,7 @@
         ctx.font = '700 22px ' + UI.FONT2;
         ctx.textAlign = 'left';
         ctx.fillStyle = INK;
-        ctx.fillText('Someone has been watching the tournament...', 88, 290);
+        ctx.fillText(d.unlock && d.unlock.tease || 'Someone has been watching the tournament...', 88, 290);
       }
       UI.drawMute(ctx);
     }
@@ -1132,7 +1132,7 @@
       wrap(ctx, SL.Unlocks.hint(d), 76, 400, 700, 23);
       ctx.font = '600 15px ' + UI.FONT2;
       ctx.fillStyle = '#77726a';
-      wrap(ctx, 'It has to happen in a tournament where you watch every match: skipping any match forfeits that tournament\'s unlocks.', 60, 480, 760, 19);
+      wrap(ctx, d.unlock && d.unlock.boss ? 'This one is earned in a boss battle: BOSSES on the title screen, with any fighter you\'ve won a champion skin with.' : 'It has to happen in a tournament where you watch every match: skipping any match forfeits that tournament\'s unlocks.', 60, 480, 760, 19);
     }
     drawFighter(ctx, d, show) {
       const t = this.t;
@@ -1484,6 +1484,15 @@
         ctx.font = '700 15px ' + UI.FONT2;
         ctx.fillStyle = st === 'open' ? '#fff' : INK;
         ctx.fillText(tag, r.x + r.w / 2, y + 350);
+        // what beating it gets you
+        if (c.b && c.b.reward) {
+          const got = SL.Unlocks.has(c.b.reward), rd = SL.Roster.find((d) => d.id === c.b.reward);
+          ctx.save(); ctx.translate(r.x + 22, y + 22); ctx.rotate(-0.06);
+          UI.slant(ctx, 0, 0, got ? 168 : 150, 30, 7, SL.Skins.GOLD, INK, 2);
+          ctx.font = '800 14px ' + UI.FONT2; ctx.textAlign = 'left'; ctx.fillStyle = INK;
+          ctx.fillText(got && rd ? '★ ' + rd.name + ' JOINED YOU' : '★ REWARD: A FIGHTER', 12, 20);
+          ctx.restore();
+        }
         if (st === 'locked') {
           // a padlock
           ctx.save(); ctx.translate(r.x + r.w / 2, y + 150);
@@ -1512,6 +1521,16 @@
       ctx.fillStyle = INK;
       const blurb = c.b && this.state(c) !== 'locked' ? c.b.blurb : c.b ? 'Hold ' + c.need + ' champion skins to wake it. Win a play-mode tournament on Normal or Hard to earn a fighter\'s skin.' : 'Another boss wakes at ' + c.need + ' skins. It isn\'t here yet.';
       wrapText(ctx, blurb, 640, 586, 1000, 22);
+      if (c.b && c.b.reward) {
+        const rd = SL.Roster.find((d) => d.id === c.b.reward), got = SL.Unlocks.has(c.b.reward);
+        if (rd) {
+          ctx.font = '800 16px ' + UI.FONT2; ctx.fillStyle = '#7a5cff';
+          const line = got ? 'REWARD CLAIMED: ' + rd.name + ', ' + rd.title + ', is in the roster.' : 'REWARD: beat it to unlock a new fighter, ' + rd.name + ', ' + rd.title + '.';
+          const w = ctx.measureText(line).width;
+          ctx.fillText(line, 640 + 20, 660);
+          UI.portrait(ctx, rd, 640 - w / 2 - 6, 654, 15, t, false);
+        }
+      }
       if (this.beat) {
         const k = Math.min(1, t / 0.5);
         ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, 3.5 - t));

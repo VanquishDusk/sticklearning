@@ -6481,6 +6481,195 @@
     },
   };
 
+  // =====================================================================
+  // MANO — a big hand
+  // =====================================================================
+  /** the Bearer, lending a hand: its eyes (back layer) and its gloves (front layer) */
+  function bearerProps(k, m, d) {
+    const A = SL.Bosses && SL.Bosses.art;
+    if (!A) return;
+    m.addEnt(new Prop((ctx) => {
+      if (!(d.ea > 0.01)) return;
+      ctx.save(); ctx.globalAlpha = d.ea;
+      ctx.translate(d.ex, d.ey); ctx.scale(0.7, 0.7); ctx.translate(-d.ex, -d.ey);
+      A.drawEyes(ctx, { t: k.t, phase2: false, gloat: d.gloat || 0, stagT: 0, dying: 0, f: { state: 'idle' }, e: { x: d.ex, y: d.ey, lx: d.lx || 0, ly: d.ly || 0, blink: d.blink === undefined ? 0 : d.blink, flash: 0, glow: d.glow || 0, shake: 0 } });
+      ctx.restore();
+      if (d.beam > 0.01) {
+        ctx.save(); ctx.lineCap = 'round';
+        for (const [w, col, al] of [[34, 'rgba(150,120,255,0.35)', 1], [16, '#9678ff', 0.9], [6, '#ffffff', 1]]) {
+          ctx.globalAlpha = d.beam * al; ctx.strokeStyle = col; ctx.lineWidth = w * (0.85 + 0.15 * Math.sin(k.t * 40));
+          ctx.beginPath(); for (const s of [-1, 1]) { ctx.moveTo(d.ex + s * 52, d.ey); ctx.lineTo(d.bx, d.by); } ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'back'));
+    m.addEnt(new Prop((ctx) => {
+      for (const g of d.G) if (g.a > 0.01) A.drawGlove(ctx, { side: g.side, x: g.x, y: g.y, rot: g.rot, pose: g.pose, sc: g.sc || 0.95, alpha: g.a, shake: g.shake || 0, flash: g.flash || 0 }, false);
+    }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'front'));
+  }
+  KILLS.mano = {
+    kill: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, MK = SL.ManoKit, K = f.def.K, d = k.d, sd = k.sd;
+        if (at(k, 0.01)) faceVictim(k);
+        // ---- they go down; he walks over, cracking his knuckles ----
+        if (k.t < 0.9) {
+          victim(k, dt, m, KNEEL, 10);
+          const tx = o.x - sd * 84;
+          if (Math.abs(f.x - tx) > 8 && k.t < 0.8) { f.x += Math.sign(tx - f.x) * Math.min(Math.abs(tx - f.x), 260 * dt); SL.walkPose(TMP, k.t * 8); f.pup.set(TMP, 16); fall(f, dt, m); }
+          else winner(k, dt, m, K.idle, 10);
+          MK.glove(f, 'both', 'fist', 1);
+          focus(m, (f.x + o.x) / 2, -80, 1.5, 4);
+          return false;
+        }
+        // ---- the glove swells up over them ----
+        if (k.t < 1.62) {
+          o.pup.set(KNEEL, 30);
+          MK.glove(f, 'F', 'fist', 1 + 3.4 * U.ease.out(span(k, 0.9, 1.5)));
+          MK.glove(f, 'B', 'open', 1);
+          winner(k, dt, m, K.slamUp, 12);
+          if (at(k, 0.95)) Au().play('charge', 0.4);
+          if (at(k, 1.2)) say(o.x, -170, '...oh no.', '#ffffff', 22);
+          focus(m, (f.x + o.x) / 2, -150, 1.15, 4);
+          return false;
+        }
+        // ---- BONK ----
+        if (k.t < 2.5) {
+          MK.glove(f, 'F', 'fist', k.t < 2.1 ? 4.4 : U.lerp(4.4, 1.3, span(k, 2.1, 2.45)));
+          winner(k, dt, m, k.t < 2.1 ? K.slamDn : K.stare, k.t < 1.8 ? 50 : 10);
+          if (at(k, 1.7)) {
+            o.kv.cx = o.x; o.kv.cy = o.y; o.kv.sx = 1.7; o.kv.sy = 0.22;
+            Au().play('boom', 0.8); Au().play('boing', 0.9); m.cam.shake(9); m.flash('255,255,255', 0.3);
+            FX.dust(o.x, 0, 14); MK.stars(o.x, -20, 14, 320);
+            say(o.x, -150, 'BONK!', '#e9e0ff', 44);
+          }
+          if (k.t > 1.7) o.pup.set(KNEEL, 30);
+          focus(m, (f.x + o.x) / 2, -70, 1.4, 5);
+          return false;
+        }
+        // ---- and he flicks them off the stage ----
+        if (k.t < 3.6) {
+          if (k.t < 2.75) { MK.glove(f, 'F', 'point', 1.7); winner(k, dt, m, K.point, 20); }
+          else { MK.glove(f, 'F', 'open', 1.5); winner(k, dt, m, K.flick, 30); }
+          if (at(k, 2.75)) {
+            d.vx = sd * 1100; d.vy = -1050; d.fly = true; o.kv.sx = 1; o.kv.sy = 1;
+            Au().play('snap', 1); Au().play('boing', 0.7); MK.stars(o.x, o.y - 40, 8, 240);
+          }
+          if (d.fly && !o.kv.hide) {
+            d.vy += 1300 * dt; o.x += d.vx * dt; o.y += d.vy * dt;
+            o.kv.rot = (o.kv.rot || 0) + dt * 16 * sd; o.kv.cx = o.x; o.kv.cy = o.y - 50;
+            o.pup.set(PO.launched, 20);
+            if (k.t > 3.3 || o.y < -900) {
+              o.kv.hide = true; Au().play('ching', 0.8);
+              FX.add({ type: 'star', x: o.x, y: Math.max(o.y, -520), size: 34, life: 0.6, color: '255,255,255', rot: 0, add: false });
+              MK.stars(o.x, Math.max(o.y, -520), 10, 200);
+            }
+          }
+          focus(m, (f.x + o.x) / 2, -180, 1.0, 3);
+          return false;
+        }
+        // ---- a round of applause for them ----
+        MK.glove(f, 'both', 'open', 1.25);
+        winner(k, dt, m, Math.floor(k.t * 8) % 2 ? K.clapA : K.clapB, 30);
+        if (Math.floor(k.t * 8) !== d.cl) { d.cl = Math.floor(k.t * 8); if (d.cl % 2) Au().play('palm', 0.35); }
+        if (at(k, 3.7)) say(f.x, -180, 'Big hand for ' + o.def.name + '!', '#e9e0ff', 24);
+        focus(m, f.x, -100, 1.3, 3);
+        return k.t >= 4.8;
+      },
+    },
+    finale: {
+      update(k, dt, m) {
+        const f = k.f, o = k.o, MK = SL.ManoKit, K = f.def.K, d = k.d, sd = k.sd, W = m.arena.width;
+        if (at(k, 0.01)) {
+          faceVictim(k); epicStart(k, m, 0.35);
+          d.cx = U.clamp(o.x, 460, W - 460);
+          d.ex = d.cx - sd * 40; d.ey = -420; d.ea = 0; d.blink = 1; d.beam = 0;
+          d.G = [
+            { side: sd, x: d.cx, y: -1000, rot: Math.PI, pose: 'claw', a: 0 },
+            { side: -sd, x: d.cx + sd * 700, y: -300, rot: -sd * Math.PI / 2, pose: 'open', a: 0 },
+          ];
+          bearerProps(k, m, d);
+        }
+        const G0 = d.G[0], G1 = d.G[1];
+        d.lx = U.clamp((o.x - d.ex) / 260, -1, 1); d.ly = U.clamp((o.y - 80 - d.ey) / 260, -1, 1);
+        // ---- he asks for a hand; the eyes open over the stage ----
+        if (k.t < 1.2) {
+          victim(k, dt, m, KNEEL, 10);
+          o.x = U.damp(o.x, d.cx, 5, dt);
+          f.x = U.damp(f.x, d.cx - sd * 320, 5, dt); f.facing = sd;
+          MK.glove(f, 'both', 'open', 1 + k.t);
+          winner(k, dt, m, k.t > 0.3 ? K.victory : K.idle, 12);
+          if (at(k, 0.3)) { say(f.x, -220, 'A little help?', '#e9e0ff', 30); Au().play('rumble', 0.6); }
+          d.ea = span(k, 0.4, 0.9); d.blink = 1 - span(k, 0.8, 1.1);
+          focus(m, d.cx - sd * 120, -220, 0.8, 3);
+          return false;
+        }
+        // ---- the claw comes down and takes them up ----
+        if (k.t < 2.8) {
+          G0.a = Math.min(1, G0.a + dt * 3);
+          if (k.t < 1.85) { G0.x = o.x; G0.y = U.lerp(-1000, o.y - 120, U.ease.in(span(k, 1.2, 1.8))); o.pup.set(KNEEL, 30); }
+          else {
+            if (G0.pose !== 'fist') { G0.pose = 'fist'; Au().play('clack', 1); m.cam.shake(7); MK.stars(o.x, o.y - 60, 10, 260); }
+            G0.y = U.lerp(-120, -300, U.ease.inOut(span(k, 1.9, 2.7)));
+            o.y = G0.y + 110; o.x = G0.x; o.pup.set(PO.launched, 20);
+          }
+          winner(k, dt, m, K.point, 14); MK.glove(f, 'F', 'point', 1.5);
+          focus(m, d.cx - sd * 60, -230, 0.8, 3);
+          return false;
+        }
+        // ---- the eyes look at them, and light up ----
+        if (k.t < 3.9) {
+          o.y = G0.y + 110 + Math.sin(k.t * 20) * 2; o.x = G0.x; o.pup.set(PO.launched, 20);
+          d.glow = span(k, 2.8, 3.3);
+          if (at(k, 3.3)) { Au().play('laser', 1); m.flash('150,120,255', 0.4); }
+          d.beam = k.t > 3.3 ? Math.min(1, (k.t - 3.3) * 8) : 0; d.bx = o.x; d.by = o.y - 60;
+          if (k.t > 3.3) { o.kv.sil = '#ffffff'; o.kv.silA = Math.min(0.95, (k.t - 3.3) * 2); if (Math.random() < dt * 30) MK.stars(o.x, o.y - 60, 1, 200); m.cam.shake(3); }
+          G0.shake = k.t > 3.3 ? 4 : 0;
+          winner(k, dt, m, K.stare, 14); MK.glove(f, 'both', 'open', 1.2); f.pup.fx.glow = d.glow;
+          focus(m, d.cx, -260, 0.8, 3);
+          return false;
+        }
+        // ---- and both hands: CLAP ----
+        if (k.t < 4.6) {
+          d.beam = Math.max(0, d.beam - dt * 5); d.glow = Math.max(0, d.glow - dt * 2); f.pup.fx.glow = d.glow;
+          G1.a = Math.min(1, G1.a + dt * 5); G0.shake = 0;
+          if (k.t < 4.2) {
+            G0.pose = 'open'; G0.rot = U.damp(G0.rot, sd * Math.PI / 2, 10, dt);
+            G0.x = U.damp(G0.x, o.x - sd * 210, 8, dt); G1.x = U.damp(G1.x, o.x + sd * 210, 8, dt);
+            G0.y = U.damp(G0.y, o.y - 60, 8, dt); G1.y = U.damp(G1.y, o.y - 60, 8, dt);
+            o.pup.set(PO.launched, 20);
+          } else {
+            G0.x = U.damp(G0.x, o.x - sd * 60, 40, dt); G1.x = U.damp(G1.x, o.x + sd * 60, 40, dt);
+          }
+          if (at(k, 4.25)) {
+            o.kv.hide = true;
+            Au().play('palm', 1); Au().play('boom', 1); m.flash('255,255,255', 0.8); m.cam.shake(14);
+            FX.ring(o.x, o.y - 60, { r0: 20, r1: 260, life: 0.4, color: MK.V_RGB, w: 9 });
+            MK.stars(o.x, o.y - 60, 40, 560);
+            say(o.x, o.y - 240, 'CLAP!', '#ffffff', 56);
+          }
+          winner(k, dt, m, k.t < 4.2 ? K.clap0 : K.clap1, 24); MK.glove(f, 'both', 'open', 1.4);
+          focus(m, d.cx, -240, 0.8, 4);
+          return false;
+        }
+        // ---- the hands wave goodbye; the eyes close ----
+        const u = k.t - 4.6;
+        G0.rot = U.damp(G0.rot, 0, 4, dt); G1.rot = U.damp(G1.rot, 0, 4, dt);
+        G0.x = U.damp(G0.x, d.cx - 240, 3, dt); G1.x = U.damp(G1.x, d.cx + 240, 3, dt);
+        G0.y = U.damp(G0.y, -260 + Math.sin(u * 8) * 10, 3, dt); G1.y = U.damp(G1.y, -260 + Math.sin(u * 8 + 1) * 10, 3, dt);
+        G0.rot = Math.sin(u * 7) * 0.3; G1.rot = -Math.sin(u * 7) * 0.3;
+        d.lx = U.clamp((f.x - d.ex) / 260, -1, 1); d.ly = 0.8;
+        if (u > 1.4) { d.blink = Math.min(1, (u - 1.4) * 2.5); d.ea = Math.max(0, 1 - (u - 1.6) * 1.5); for (const g of d.G) { g.a = d.ea; g.y -= 200 * dt; } }
+        f.facing = sd;
+        if (u < 1.4) { winner(k, dt, m, K.victory, 10); MK.glove(f, 'both', 'open', 1.3); }
+        else { winner(k, dt, m, K.bow, 8); MK.glove(f, 'both', 'open', 1.1); }
+        if (at(k, 4.8)) say(f.x, -220, 'Thanks, big guy.', '#e9e0ff', 28);
+        focus(m, (f.x + d.cx) / 2, -200, 0.85, 2);
+        return k.t >= 7.0;
+      },
+    },
+  };
+
   function puff(x, y) {
     for (let i = 0; i < 18; i++) FX.add({ type: 'smoke', x: x + U.rand(-30, 30), y: y + U.rand(-60, 60), vx: U.rand(-120, 120), vy: U.rand(-160, 20), drag: 2, life: U.rand(0.7, 1.2), size: 14, size1: 40, color: '236,232,224', add: false, alpha: 0.8, layer: 1 });
     for (let i = 0; i < 12; i++) FX.add({ type: 'star', x: x + U.rand(-50, 50), y: y + U.rand(-70, 70), size: U.rand(12, 22), life: U.rand(0.3, 0.5), color: '255,226,120', rot: Math.random() * 6, add: false });

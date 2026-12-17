@@ -41,10 +41,18 @@
         levels: ['hard', 'hard'],
         onEnd(r) {
           const won = r.winner && r.winner !== b.def;
-          if (won) Bosses.win(b.id, def.id);
-          if (r.action === 'retry') Bosses.fight(b, def);
-          else if (r.action === 'menu') SL.Game.go(new SL.Scenes.Title());
-          else SL.Game.go(new SL.Scenes.BossSelect(won ? b.id : null));
+          // the first time a boss with a reward goes down, the reward joins the roster
+          let fresh = null;
+          if (won) {
+            Bosses.win(b.id, def.id);
+            if (b.reward && !SL.Unlocks.has(b.reward)) { SL.Unlocks.give(b.reward); fresh = SL.Roster.find((d) => d.id === b.reward) || null; }
+          }
+          const next = () => {
+            if (r.action === 'retry') Bosses.fight(b, def);
+            else if (r.action === 'menu') SL.Game.go(new SL.Scenes.Title());
+            else SL.Game.go(new SL.Scenes.BossSelect(won ? b.id : null));
+          };
+          if (fresh && SL.Flow) SL.Flow.reveal([fresh], next); else next();
         },
       }));
     },
@@ -140,11 +148,11 @@
     const L = POSE[g.pose] || POSE.open;
     // the cuff
     ctx.lineJoin = 'round';
-    ctx.fillStyle = angry ? CUFF_R : CUFF; ctx.strokeStyle = INK; ctx.lineWidth = 4;
+    ctx.fillStyle = angry ? CUFF_R : (g.cuff || CUFF); ctx.strokeStyle = INK; ctx.lineWidth = g.lw || 4;
     ctx.beginPath(); ctx.moveTo(-34, 36); ctx.lineTo(34, 36); ctx.lineTo(38, 66); ctx.lineTo(-38, 66); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#ffffff'; ctx.fillRect(-36, 54, 72, 5);
-    const fill = g.flash > 0 ? '#ffd6d0' : GLOVE;
-    for (const layer of L) { shapes(ctx, layer, 9, INK); shapes(ctx, layer, 0, fill); }
+    const fill = g.flash > 0 ? '#ffd6d0' : (g.fill || GLOVE);
+    for (const layer of L) { shapes(ctx, layer, g.pad || 9, INK); shapes(ctx, layer, 0, fill); }
     // stitching down the back of the hand
     ctx.strokeStyle = STITCH; ctx.lineWidth = 3; ctx.lineCap = 'round';
     ctx.beginPath();
@@ -963,6 +971,7 @@
 
   Bosses.add({
     id: 'bearer', name: 'THE BEARER', title: 'The Hands That Hold', need: 5, arena: 'bearer', def: BEARER_DEF,
+    reward: 'mano',
     blurb: 'Two giant eyes and a pair of white gloves. It slams, sweeps, flicks stars, grabs and squeezes, punches from off-screen, claps, and stares lasers along the floor. Halfway down it loses its temper. The eyes are the weak spot; hit it hard enough, fast enough, and it drops to the floor dazed.',
     preview(ctx, x, y, s, t, locked) {
       const fake = { t, phase2: false, gloat: 0, stagT: 0, dying: 0, f: { state: 'idle' }, e: { x: 0, y: 0, lx: Math.sin(t) * 0.6, ly: 0.3, blink: (t % 4) > 3.85 ? 1 : 0, flash: 0, glow: 0, shake: 0 } };

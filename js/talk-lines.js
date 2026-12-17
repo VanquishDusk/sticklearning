@@ -961,6 +961,27 @@
       GF: ['*Digby leans on his shovel and looks out over the crowd, the way he looks out over the yard.*', 'That\'s the last of them.'],
     },
   };
+  F.mano = {
+    temper: 'hot',
+    hello: ['Hi! Big fan. Huge fan. Front row, every year!', '*Mano waves. Both gloves wave too, a lot harder than he meant them to.*', 'Let\'s have a good one, {o}! I\'ll clap either way!'],
+    taunt: ['Big hand for {o}, everybody!', '*Mano points at {o}. The glove points too, and then it flicks.*', 'Sorry! The hands do that!', 'I\'ve watched all your matches, {o}. I know your moves!'],
+    reply: ['Aw, that\'s fair.', '*Mano gives a thumbs up. The glove gives a bigger one.*', 'Still a fan!'],
+    hurt: ['Ow! Okay! Good hit!', '*The gloves pat him on the back, and he gets up.*', 'I\'m okay! The gloves are okay!'],
+    resolve: {
+      QF: ['Okay. Okay! I\'m IN it this time!', '*Mano cracks his knuckles. The gloves crack theirs, much louder.*'],
+      SF: ['I used to watch the semis from row one. Row one is RIGHT THERE.'],
+      GF: ['I clapped for every single one of you. Just once, I want to hear it back.', '*The gloves go quiet, and curl into two fists.*'],
+    },
+    stakes: {
+      SF: ['One more win and I\'m in the final. The final! ME!'],
+      GF: ['If I win, I\'m taking the Heart back to the Hollow. Somebody there lost a lot more than a match.'],
+    },
+    win: {
+      QF: ['Good match! Great match! Big hand for {o}!', '*Mano claps for {o}. They\'re still lying down. He claps anyway.*'],
+      SF: ['I\'m in the final. Somebody pinch me. Not you, gloves.'],
+      GF: ['*Mano holds both gloves up to the crowd. For the first time, the crowd is clapping for him.*', 'Thank you! Thank you! I love all of you!'],
+    },
+  };
 
   // =====================================================================================
   // EVERY MATCHUP: how they open, and what comes up mid-fight
@@ -3733,5 +3754,134 @@
   P('digby', 'birert',
     [['birert', 'Hello. I have depth.'], ['digby', 'Six feet of it, if you like.']], null,
     [['birert', 'You cannot bury a model.'], ['digby', 'Watch me.']], { birert: 'rattled' });
+  P('mano', 'flaris',
+    [['mano', 'Flaris! I have your poster! The one with the fire!'], ['flaris', 'Which one? They\'ve ALL got fire!']], null,
+    [['flaris', 'Quit clapping every time I hit you!'], ['mano', 'I can\'t help it! That one was really good!']], { flaris: 'rattled' });
+  P('mano', 'cryonyx',
+    [['mano', 'Mister Cryonyx! Could you sign my... no? Okay.'], ['cryonyx', '...']], null,
+    [['mano', '*Mano\'s glove is frozen solid. He knocks on it.* Hello? Anyone in there?'], ['cryonyx', '*Cryonyx very nearly smiles.*']], { cryonyx: 'focused' });
+  P('mano', 'volt',
+    [['volt', 'You\'re the guy who yells my name from the front row!'], ['mano', 'VOLT! VOLT! VOLT! ...sorry. Habit.']], null,
+    [['volt', 'Your hands are faster than you are!'], ['mano', 'I know! I\'m trying to catch up with them!']], null);
+  P('mano', 'grudu',
+    [['mano', 'Can I shake your hand, Grudu?'], ['grudu', '*Grudu offers one enormous stone hand. The glove shakes it, and holds its own.*']], null,
+    [['grudu', 'The mountain has felt hands like these before.'], ['mano', 'They\'re borrowed! I\'m giving them back one day!']], { grudu: 'focused' });
+  P('mano', 'echo',
+    [['echo', 'Your hands have a heartbeat. It isn\'t yours.'], ['mano', 'Yeah, it came with them. It\'s a nice one, though.']], null,
+    [['echo', 'There is so much applause in you.'], ['mano', 'Years of practice!']], null);
+  P('mano', 'sikle',
+    [['sikle', 'Don\'t blink.'], ['mano', 'I never blink at your matches! I don\'t want to miss anything!']], null,
+    [['sikle', 'You see everything.'], ['mano', 'Front row, Sikle. Front row.']], { sikle: 'rattled' });
+  P('mano', 'rucket',
+    [['rucket', 'Out of the way, fanboy.'], ['mano', 'Rucket! Will you sign my glove?']], null,
+    [['rucket', 'Those gloves just slapped a rocket out of the AIR!'], ['mano', 'They do that! I don\'t know how either!']], { rucket: 'enraged' });
+  P('mano', 'orbit',
+    [['orbit', 'Everything comes back around.'], ['mano', 'The gloves did! Right after the Bearer fell.']], null,
+    [['orbit', 'Your hands pull at things, the way I do.'], ['mano', 'Is that why I keep catching stuff?']], null);
+  P('mano', 'dimmi',
+    [['dimmi', 'Ten chips on the guy with the big hands. Ten more against.'], ['mano', 'Which one\'s me?']], null,
+    [['dimmi', 'Kid, I\'ve bet against you three times this year.'], ['mano', 'And I clapped every time you won!']], { dimmi: 'rattled' });
+  P('mano', 'juko',
+    [['mano', 'Juko! I was there! On the road! I clapped so hard!'], ['juko', '*Juko nods, very slightly.*']], null,
+    [['mano', 'Your big friend and my big friend should meet.'], ['juko', '*Behind Juko, SOVEREIGN looks at the gloves for a long moment.*']], { juko: 'focused' });
+  P('mano', 'marrow',
+    [['marrow', 'Lovely hands. I\'ll keep the bones.'], ['mano', 'They\'re not even MY hands!']], null,
+    [['marrow', 'Hold still and clap for me.'], ['mano', 'No! You\'re the one I don\'t clap for!']], { marrow: 'enraged' });
+  P('mano', 'shin',
+    [['shin', 'You fight with your hands open.'], ['mano', 'I fight with whatever the hands feel like!']], null,
+    [['shin', 'There is no discipline in it.'], ['mano', 'There\'s a LOT of enthusiasm in it.']], { shin: 'rattled' });
+  P('mano', 'valkyan',
+    [['valkyan', 'I have watched many fighters from the red sky. Never one with hands like yours.'], ['mano', 'I have! Well, I\'ve seen the hands. From the wrong side.']], null,
+    [['valkyan', 'You fight like you have nothing to lose.'], ['mano', 'I\'m just happy to be down here!']], null);
+  P('mano', 'keni',
+    [['keni', 'Mind the sand. It gets into everything.'], ['mano', 'Even the gloves? Aw. They hate that.']], null,
+    [['keni', 'Your hands are bigger than my dunes.'], ['mano', 'Sometimes! It depends how excited they get!']], null);
+  P('mano', 'robyn',
+    [['robyn', 'Hold still, I\'ve got the shot.'], ['mano', '*The glove catches the arrow, and politely hands it back.*']], { robyn: 'rattled' },
+    [['robyn', 'How do you keep catching them?!'], ['mano', 'I don\'t! The gloves do! I just watch!']], null);
+  P('mano', 'reva',
+    [['reva', 'Big gloves, huh? I\'ve got a chainsaw. Wanna trade?'], ['mano', 'NO. Sorry. No. They\'re borrowed.']], null,
+    [['reva', 'You\'re slow, front-row guy!'], ['mano', 'The hands aren\'t!']], { reva: 'enraged' });
+  P('mano', 'maren',
+    [['maren', 'I keep score on Flaris. Who keeps score on you?'], ['mano', 'Nobody! I keep score on everybody else!']], null,
+    [['maren', 'Twelve hits. Not bad.'], ['mano', 'You were counting?! Can I see the list?']], null);
+  P('mano', 'null',
+    [['null', 'You\'re the one who claps for the ninth seed.'], ['mano', 'Every year! Somebody has to!']], { null: 'focused' },
+    [['null', 'You remember me.'], ['mano', 'Course I do. Big hand for NULL, everybody!']], null);
+  P('mano', 'ringo',
+    [['ringo', 'I\'ve never dropped a thing, gloves.'], ['mano', 'Neither have they! We should start a club!']], null,
+    [['ringo', 'Your hands keep catching my rings!'], ['mano', 'They really like your act!']], { ringo: 'rattled' });
+  P('mano', 'spindle',
+    [['spindle', 'I hung on strings for ninety years. Who works yours?'], ['mano', 'Nobody! I just let the gloves go where they want.']], null,
+    [['spindle', 'I cut my strings during the applause.'], ['mano', 'I was probably the one clapping. Sorry!']], { spindle: 'focused' });
+  P('mano', 'hush',
+    [['hush', '*Hush mimes a pair of enormous gloves. Mano can feel them.*'], ['mano', 'Hey! Those are good! Those are REALLY good!']], null,
+    [['mano', 'Big hand for Hush!'], ['hush', '*Hush mimes clapping. Somehow it\'s louder than Mano\'s.*']], { hush: 'focused' });
+  P('mano', 'kari',
+    [['kari', 'My chain doesn\'t care how big your hands are.'], ['mano', 'The hands care! They\'re very proud!']], null,
+    [['kari', 'Let go of my chain!'], ['mano', 'I\'m trying! I\'m not the one holding it!']], { kari: 'enraged' });
+  P('mano', 'solis',
+    [['solis', 'I bring the dawn.'], ['mano', 'I bring the applause! For the dawn!']], null,
+    [['solis', 'You cheer even when you\'re losing.'], ['mano', 'Especially then! Somebody just did something great.']], null);
+  P('mano', 'zephra',
+    [['zephra', 'The wind can\'t be held.'], ['mano', 'The gloves can hold anything! Probably. Let me try.']], null,
+    [['zephra', 'Let go of the breeze.'], ['mano', 'It slipped through my fingers anyway!']], null);
+  P('mano', 'sumi',
+    [['sumi', 'I could draw those hands.'], ['mano', 'Draw me a pair too! Mine are on loan!']], null,
+    [['sumi', 'You\'ve got ink on the gloves.'], ['mano', 'Oh no. Oh no, they hate that.']], { sumi: 'rattled' });
+  P('mano', 'somni',
+    [['somni', 'I have dreamed of hands like those.'], ['mano', 'Me too! In mine they\'re always clapping.']], null,
+    [['somni', 'Sleep, and the hands will sleep with you.'], ['mano', 'They don\'t sleep! I\'ve checked!']], null);
+  P('mano', 'duko',
+    [['duko', 'Two sides. Two hands.'], ['mano', 'And two eyes! It\'s a set!']], null,
+    [['duko', 'One hand gives. The other takes.'], ['mano', 'Mine both just clap!']], null);
+  P('mano', 'bragg',
+    [['bragg', 'Front row, huh? I\'m used to fans.'], ['mano', 'I\'m used to clapping for you! Wait. Should I stop?']], null,
+    [['bragg', 'How are your hands BIGGER than me?!'], ['mano', 'They get excited! Same as you!']], { bragg: 'enraged' });
+  P('mano', 'tempo',
+    [['tempo', 'I\'ve calculated every move you have.'], ['mano', 'Even the gloves? I can\'t even calculate the gloves.']], null,
+    [['tempo', 'The hands aren\'t in my model.'], ['mano', 'They aren\'t in mine either!']], { tempo: 'rattled' });
+  P('mano', 'giz',
+    [['giz', 'Big white gloves! You\'re one of us!'], ['mano', 'Am I a clown?! I\'ve always wanted to be a clown!']], null,
+    [['giz', 'HONK.'], ['mano', '*Mano claps once. Somewhere in the glove, something honks back.*']], null);
+  P('mano', 'superior',
+    [['superior', 'A fan. How adorable. Kneel.'], ['mano', 'I\'m a fan of the OTHER heroes.']], { superior: 'enraged' },
+    [['superior', 'I could crush those gloves with one hand.'], ['mano', 'They\'ve been crushed before! They came back!']], null);
+  P('mano', 'nyx',
+    [['nyx', 'Your eyes see in the dark?'], ['mano', 'They see a lot of places. I\'m not sure where they\'ve been.']], null,
+    [['nyx', 'Stop staring at me.'], ['mano', 'I can\'t! They\'re googly!']], { nyx: 'rattled' });
+  P('mano', 'rumble',
+    [['rumble', 'BOOM! BOOM! CLAP ALONG!'], ['mano', 'I\'m clapping! I\'m clapping!']], null,
+    [['rumble', 'Nobody keeps the beat like you!'], ['mano', 'Front row, Rumble! Every beat!']], null);
+  P('mano', 'fern',
+    [['fern', 'Hold the leaves gently, please.'], ['mano', 'The gloves are VERY gentle! Mostly!']], null,
+    [['fern', 'Your gloves squashed my sprout.'], ['mano', 'Sorry! I\'ll clap for it! That helps! Probably!']], { fern: 'enraged' });
+  P('mano', 'vesper',
+    [['vesper', 'I sang to the dark, and the dark sang back.'], ['mano', 'I clapped at the dark, and it gave me gloves!']], null,
+    [['vesper', 'Your clapping echoes beautifully.'], ['mano', 'You should hear it from the front row!']], null);
+  P('mano', 'techmaster',
+    [['techmaster', 'Let me just hack those hands real quick.'], ['mano', 'Good luck! I can\'t even get them to stop!']], null,
+    [['techmaster', 'The gloves don\'t run ANY software!'], ['mano', 'They run on applause!']], { techmaster: 'enraged' });
+  P('mano', 'shutter',
+    [['shutter', 'Big smile! The hands too!'], ['mano', '*Both gloves give a thumbs up for the photo.*']], null,
+    [['shutter', 'You\'re in the background of every shot I\'ve ever taken.'], ['mano', 'Front row! That\'s me!']], { shutter: 'focused' });
+  P('mano', 'aster',
+    [['aster', 'I can draw you in the stars.'], ['mano', 'Draw the gloves! They\'d look amazing up there!']], null,
+    [['aster', 'Your flicks look like little stars.'], ['mano', 'The Bearer taught them that!']], null);
+  P('mano', 'queenie',
+    [['queenie', 'Find the lady, big hands?'], ['mano', 'The gloves already found her. Sorry.']], { queenie: 'rattled' },
+    [['queenie', 'Nobody\'s allowed hands that big at my table.'], ['mano', 'I\'m not cheating! They just came like this!']], null);
+  P('mano', 'chroma',
+    [['chroma', 'Am I the brightest thing you\'ve ever seen?'], ['mano', 'Top three! The Bearer\'s laser is up there!']], { chroma: 'rattled' },
+    [['chroma', 'Your gloves are SO white.'], ['mano', 'I wash them every night!']], null);
+  P('mano', 'birert',
+    [['birert', 'Hello. I have depth.'], ['mano', 'Hello! I have gloves!']], null,
+    [['birert', 'Your hands are higher-poly than the rest of you.'], ['mano', 'I don\'t know what that means, but THANK you!']], null);
+  P('mano', 'mio',
+    [['mio', 'Mister! Your hands are HUGE!'], ['mano', 'I know! Want to see them clap?']], null,
+    [['mio', 'Can LATER have gloves too?'], ['mano', '*One glove pats Mio on the head. One second later, LATER pats it back.*']], null);
+  P('mano', 'digby',
+    [['digby', 'Those gloves were somebody\'s, once. Rest easy.'], ['mano', 'They\'re not gone! They\'re just between hands!']], null,
+    [['digby', 'You clap at funerals as well?'], ['mano', 'For the life they had! Somebody has to!']], { digby: 'focused' });
   SL.TalkData = { fighters: F, pairs };
 })();

@@ -1672,6 +1672,45 @@
     }),
   });
 
+  // MANO — VIP: red velvet, gold gloves, a backstage pass on a lanyard, and star-shaped shades over the googly eyes
+  D.mano = (def) => skin({
+    skinName: 'VIP', fx: ['150,30,40', '255,212,94', '255,244,200'], fxFilter: 'hue-rotate(150deg) saturate(1.25)',
+    style: Object.assign({}, def.style, { color: '#c0262f', colorBack: '#931c24', glowRGB: '255,212,94' }),
+    colors: { main: '#c0262f', light: '#fff0c8', dark: '#4a0c12' },
+    decor: tinted(def.decor, null, {
+      mid: { under(ctx, pup) { pup.fx.gFill = '#ffd45e'; pup.fx.gCuff = '#c0262f'; }, over() {} },
+      hair: {
+        under(ctx, pup, J) {
+          // the pass, on a gold cord
+          const s = J.s, fw = J.facing || 1;
+          const cx = U2.lerp(J.neck.x, J.hip.x, 0.42), cy = U2.lerp(J.neck.y, J.hip.y, 0.42);
+          ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+          ctx.strokeStyle = '#ffd45e'; ctx.lineWidth = 1.4 * s;
+          ctx.beginPath(); ctx.moveTo(J.neck.x - fw * 3 * s, J.neck.y); ctx.lineTo(cx, cy - 4 * s); ctx.lineTo(J.neck.x + fw * 3 * s, J.neck.y); ctx.stroke();
+          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 1.1 * s;
+          ctx.fillRect(cx - 3.6 * s, cy - 4 * s, 7.2 * s, 9 * s); ctx.strokeRect(cx - 3.6 * s, cy - 4 * s, 7.2 * s, 9 * s);
+          ctx.fillStyle = '#c0262f'; ctx.fillRect(cx - 3.6 * s, cy - 4 * s, 7.2 * s, 3 * s);
+          ctx.fillStyle = '#ffd45e'; ctx.fillRect(cx - 2.2 * s, cy + 1 * s, 4.4 * s, 1.4 * s);
+          ctx.restore();
+        },
+        over(ctx, pup, J) {
+          inHead(ctx, J, (s) => {
+            ctx.lineJoin = 'round';
+            for (const [x, r] of [[1.5, 5.6], [8.5, 5.2]]) {
+              ctx.beginPath();
+              for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.55 : r; ctx.lineTo(x * s + Math.cos(a) * rr * s, 3.5 * s + Math.sin(a) * rr * s); }
+              ctx.closePath();
+              ctx.fillStyle = 'rgba(255,80,140,0.5)'; ctx.fill();
+              ctx.strokeStyle = '#ffd45e'; ctx.lineWidth = 1.5 * s; ctx.stroke();
+            }
+            ctx.strokeStyle = '#ffd45e'; ctx.lineWidth = 1.2 * s;
+            ctx.beginPath(); ctx.moveTo(4.6 * s, 4.5 * s); ctx.lineTo(5.4 * s, 4.5 * s); ctx.moveTo(-3.6 * s, 4.2 * s); ctx.lineTo(-9 * s, 5.5 * s); ctx.stroke();
+          });
+        },
+      },
+    }),
+  });
+
   // DIGBY — UNDERTAKER: a black mourning coat and a tall top hat; the lantern burns ghost-green
   D.digby = (def) => {
     const base = tinted(def.decor, null, {

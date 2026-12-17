@@ -1786,7 +1786,10 @@
   // CHROMA — DAPPER: drawn as a live pixel-art sprite. The body is painted small on an offscreen canvas,
   // snapped to a fixed palette, outlined in black with an olive drop-shadow, and blown back up with hard edges
   const PIX = (() => {
-    const PAL = [[0, 0, 0], [255, 255, 255], [255, 227, 26], [255, 241, 110], [168, 160, 52], [108, 160, 42], [228, 120, 44], [120, 88, 60], [88, 64, 46]];
+    const PAL = [[0, 0, 0], [255, 255, 255], [254, 229, 2], [255, 240, 111], [115, 106, 60], [111, 166, 38], [223, 115, 50], [113, 88, 68], [86, 66, 50]];
+    // the head, pixel for pixel: # ink, o olive, Y hair, s skin, w white
+    const HEAD = ['...#...............', '...###.............', '....#Y####.........', '....#YYYYYo###.....', '.#..#oYYYYYYoo#....', '.##.ooYYYYYYYYY#...', '.#Y##ooYYYYYYYYo#..', '.#oYYYYYYYYYoYYY#..', '.#oYYYYYYYoooYYY#..', '..#oYYoooooosoYY##.', '..##oYossssssoYYY#.', '...#o#soosoosooYY#.', '....##ssssssoso#Y#.', '.....os##s##ssoo#..', '.....oosssss#soos#.', '.....ossoossssoss#.', '.....osoosssssos#..', '.....osssssssso#...', '.....osssss#soo#...', '......#s###ssoo#...', '......#osssso###...'];
+    const HK = { '#': 0, w: 1, Y: 2, s: 3, o: 4 };
     const HEX = PAL.map((c) => 'rgb(' + c + ')');
     const [BLK, WHT, HAIR, SKIN, OLIVE, GREEN, ORANGE, BROWN, BROWN2] = HEX;
     let cv = null, cx2 = null;
@@ -1813,31 +1816,6 @@
       poly([at(0.04, -0.8), at(0.04, -4.2), at(0.62, -4.8), at(0.72, -2.5), at(0.62, -0.2)], GREEN);
       g.fillStyle = HAIR; const pin = at(0.38, -2.6); g.fillRect(pin[0] - 1.6 * s, pin[1] - 1.6 * s, 3.2 * s, 3.2 * s);
       line([J.neck, { x: J.neck.x + J.up.x * 5 * s, y: J.neck.y + J.up.y * 5 * s }], 5 * s, SKIN);
-      // head: a tall yellow face with olive shading at the back, closed eyes and a wide grin
-      g.save(); g.transform(J.fw.x, J.fw.y, J.up.x, J.up.y, J.head.x, J.head.y);
-      const R = 12.5 * s;
-      g.fillStyle = BLK; g.beginPath(); g.ellipse(0, -0.05 * R, 0.95 * R + P, 1.1 * R + P, 0, 0, TAU); g.fill();
-      g.fillStyle = SKIN; g.beginPath(); g.ellipse(0, -0.05 * R, 0.95 * R, 1.1 * R, 0, 0, TAU); g.fill();
-      g.fillStyle = OLIVE; g.beginPath(); g.ellipse(-0.78 * R, -0.25 * R, 0.2 * R, 0.68 * R, 0.1, 0, TAU); g.fill();
-      g.beginPath(); g.ellipse(0.3 * R, -0.95 * R, 0.4 * R, 0.12 * R, 0, 0, TAU); g.fill();
-      g.strokeStyle = BLK; g.lineWidth = P * 1.1; g.lineCap = 'butt';
-      // closed eyes and brows
-      g.beginPath(); g.moveTo(0.12 * R, 0.1 * R); g.lineTo(0.45 * R, 0.06 * R); g.moveTo(0.6 * R, 0.06 * R); g.lineTo(0.9 * R, 0.1 * R); g.stroke();
-      g.beginPath(); g.moveTo(0.1 * R, 0.36 * R); g.lineTo(0.45 * R, 0.42 * R); g.moveTo(0.6 * R, 0.42 * R); g.lineTo(0.92 * R, 0.36 * R); g.stroke();
-      g.beginPath(); g.moveTo(0.98 * R, 0.0); g.lineTo(1.04 * R, -0.2 * R); g.lineTo(0.92 * R, -0.24 * R); g.stroke();
-      // a big open grin
-      g.fillStyle = BLK; g.beginPath(); g.moveTo(0.22 * R, -0.4 * R); g.lineTo(0.98 * R, -0.34 * R); g.lineTo(0.82 * R, -0.74 * R); g.lineTo(0.42 * R, -0.72 * R); g.closePath(); g.fill();
-      g.fillStyle = WHT; g.fillRect(0.4 * R, -0.5 * R, 0.45 * R, 0.1 * R);
-      // the hair: a big swept-up quiff, wider than the head, flicking up and back at the top
-      const H = [[0.95, 0.3], [1.08, 0.85], [0.88, 1.28], [1.02, 1.72], [0.58, 1.7], [0.38, 2.12], [0.06, 2.06], [-0.18, 2.62], [-0.42, 2.06], [-0.88, 2.28], [-0.86, 1.78], [-1.32, 1.56], [-1.1, 1.1], [-1.28, 0.55], [-1.02, 0.12], [-1.0, -0.42], [-0.72, -0.2], [-0.58, 0.42], [0.08, 0.68], [0.6, 0.55]];
-      poly(H.map(([x, y]) => [x * R, y * R]), HAIR);
-      g.strokeStyle = OLIVE; g.lineWidth = P * 1.2; g.lineCap = 'round';
-      g.beginPath();
-      g.moveTo(0.55 * R, 1.0 * R); g.quadraticCurveTo(0.1 * R, 1.5 * R, -0.15 * R, 2.3 * R);
-      g.moveTo(-0.2 * R, 0.85 * R); g.quadraticCurveTo(-0.6 * R, 1.3 * R, -0.75 * R, 2.0 * R);
-      g.moveTo(-0.85 * R, 0.4 * R); g.lineTo(-1.05 * R, 1.25 * R);
-      g.stroke();
-      g.restore();
       // the front arm last: white sleeve, yellow hand
       line([J.sh, J.eF, J.hF], 6.5 * s, WHT);
       g.fillStyle = SKIN; g.beginPath(); g.arc(J.hF.x, J.hF.y, 3.4 * s, 0, TAU); g.fill();
@@ -1876,6 +1854,16 @@
         else if (nb(x - 1 * f, y - 1) || nb(x - 2 * f, y - 1)) c = PAL[4];
         if (c) { d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255; } else d[o + 3] = 0;
       }
+      // the head goes on last, exactly as drawn in the reference (mirrored when he faces left)
+      const hx = Math.round((J.head.x - x0) / P), hy = Math.round((J.head.y + 10.5 * s - y0) / P);
+      for (let r = 0; r < HEAD.length; r++) for (let q = 0; q < HEAD[r].length; q++) {
+        const ch = HEAD[r][f > 0 ? q : HEAD[r].length - 1 - q];
+        if (ch === '.') continue;
+        const x = hx + q - 11 * (f > 0 ? 1 : 0) - (f > 0 ? 0 : HEAD[r].length - 12), y = hy - (HEAD.length - 1) + r;
+        if (x < 0 || y < 0 || x >= W || y >= Hh) continue;
+        const o = (y * W + x) * 4, c = white && HK[ch] !== 0 ? PAL[1] : PAL[HK[ch]];
+        d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+      }
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.putImageData(img, 0, 0);
       ctx.save(); ctx.globalAlpha = alpha; ctx.imageSmoothingEnabled = false;
@@ -1896,7 +1884,7 @@
         // the spectrum ring still floats over him, clear of the hair
         front(ctx, pup, J, alpha) {
           const s = J.s, t = pup.t || 0, fx = pup.fx, lit = fx.spec === undefined ? 7 : fx.spec, full = fx.full || 0;
-          const hx = J.head.x + J.up.x * 40 * s, hy = J.head.y + J.up.y * 40 * s, spin = t * (1.2 + full * 5);
+          const hx = J.head.x + J.up.x * 30 * s, hy = J.head.y + J.up.y * 30 * s, spin = t * (1.2 + full * 5);
           ctx.save(); ctx.globalAlpha = alpha;
           for (let i = 0; i < 7; i++) {
             const a = spin + i / 7 * TAU, x = hx + Math.cos(a) * 12 * s, y = hy + Math.sin(a) * 3.6 * s, on = i < lit;

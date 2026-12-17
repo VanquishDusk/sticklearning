@@ -1374,6 +1374,65 @@
   }
   const skin = (o) => o;
 
+  // ---------------- props for the later skins ----------------
+  /** n things circling the body like ORBIT's moon: draw(x, y, i, a, s) for the half (front or back) asked for */
+  function circling(ctx, J, pup, front, n, spd, rx, ry, dy, draw) {
+    const t = T(pup), s = J.s;
+    const cx = (J.neck.x + J.hip.x) / 2, cy = (J.neck.y + J.hip.y) / 2 + (dy || 0) * s;
+    for (let i = 0; i < n; i++) {
+      const a = t * spd + i * TAU / n;
+      if ((Math.sin(a) > 0) !== front) continue;
+      draw(cx + Math.cos(a) * rx * s, cy + Math.sin(a) * ry * s, i, a, s);
+    }
+  }
+  /** a cape from the shoulders, streaming out behind them */
+  function cape(ctx, pup, J, fill, lining, len, w) {
+    const f = J.facing || 1, s = J.s, t = T(pup), sw = Math.sin(t * 2.4) * 4 * s, L = (len || 58) * s, W = (w || 24) * s;
+    const nx = J.neck.x, ny = J.neck.y;
+    ctx.save(); ctx.lineJoin = 'round';
+    const outline = (k) => {
+      ctx.beginPath();
+      ctx.moveTo(nx + f * 3 * s, ny - 1 * s);
+      ctx.quadraticCurveTo(nx - f * (W * 0.6 * k), ny + L * 0.45, nx - f * (W * k + sw), ny + L * k);
+      ctx.lineTo(nx - f * (W * 0.45 * k + sw * 0.5), ny + L * k - 6 * s);
+      ctx.lineTo(nx - f * 2 * s, ny + L * 0.9 * k);
+      ctx.quadraticCurveTo(nx - f * 3 * s, ny + L * 0.4, nx - f * 5 * s, ny);
+      ctx.closePath();
+    };
+    outline(1); ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2 * s; ctx.stroke();
+    if (lining) { outline(0.82); ctx.fillStyle = lining; ctx.fill(); }
+    ctx.restore();
+  }
+  /** a crown on the head: points, a band, a gem */
+  function crown(ctx, J, fill, gem, h) {
+    inHead(ctx, J, (s) => {
+      const H = (h || 9) * s;
+      shape(ctx, [-9.5 * s, 7.5 * s, 9.5 * s, 7.5 * s, 10.5 * s, 8 * s + H, 5 * s, 11 * s + H * 0.3, 0, 9 * s + H * 1.15, -5 * s, 11 * s + H * 0.3, -10.5 * s, 8 * s + H], fill, 1.4 * s);
+      ctx.fillStyle = gem; ctx.strokeStyle = INK; ctx.lineWidth = 1 * s;
+      ctx.beginPath(); ctx.arc(0, 10.5 * s, 2 * s, 0, TAU); ctx.fill(); ctx.stroke();
+      for (const x of [-10.5, 0, 10.5]) { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x * s, (x ? 8 : 9) * s + H * (x ? 1 : 1.15), 1.2 * s, 0, TAU); ctx.fill(); }
+    });
+  }
+  function star(ctx, x, y, r, fill, rot) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) { const a = (rot || 0) - Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+    ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+  }
+  function gemAt(ctx, x, y, r, fill, rot) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0);
+    shape(ctx, [0, -r, r * 0.8, 0, 0, r, -r * 0.8, 0], fill, Math.max(0.8, r * 0.25));
+    ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.moveTo(0, -r * 0.7); ctx.lineTo(r * 0.35, -r * 0.1); ctx.lineTo(0, -r * 0.2); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  function card(ctx, x, y, s, rot, face) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+    ctx.fillStyle = '#f4f4f8'; ctx.strokeStyle = INK; ctx.lineWidth = 1.2 * s;
+    ctx.fillRect(-3.6 * s, -5 * s, 7.2 * s, 10 * s); ctx.strokeRect(-3.6 * s, -5 * s, 7.2 * s, 10 * s);
+    ctx.fillStyle = '#1a1920'; ctx.beginPath(); ctx.moveTo(0, -3 * s); ctx.bezierCurveTo(3.5 * s, 0, 2 * s, 2.2 * s, 0, 1 * s); ctx.bezierCurveTo(-2 * s, 2.2 * s, -3.5 * s, 0, 0, -3 * s); ctx.fill();
+    ctx.fillRect(-0.5 * s, 0.5 * s, 1 * s, 2.4 * s);
+    ctx.restore();
+  }
+
   // SOMNI — TEDDY: a bear onesie. Brown and fuzzy, round ears on the hood, a patch on the tummy
   D.somni = (def) => skin({
     skinName: 'TEDDY', fx: ['120,70,30', '230,160,80', '255,235,190'],
@@ -1425,16 +1484,34 @@
     }),
   });
 
-  // BRAGG — SOLID GOLD: a statue of himself, in gold, with a red sash. Of course
+  // BRAGG — SOLID GOLD: a statue of himself, in gold, with a red sash, a laurel wreath, a medal the size of a plate,
+  // and sparkles circling him. Of course
   D.bragg = (def) => skin({
     skinName: 'SOLID GOLD', fx: ['130,85,10', '245,190,50', '255,245,200'],
     style: Object.assign({}, def.style, { color: '#e8b43a', colorBack: '#c9921c', glowRGB: '245,190,50', parts: undefined, rim: '#fff1b0', rimW: 1.1 }),
     colors: { main: '#d99a1c', light: '#fff1c2', dark: '#6b4a10' },
     decor: tinted(def.decor, 'sepia(0.6) saturate(2) hue-rotate(-5deg)', {
+      back: { under(ctx, pup, J, alpha) { ctx.globalAlpha = alpha; circling(ctx, J, pup, false, 4, 1.4, 34, 8, -16, (x, y, i, a, s) => star(ctx, x, y, 2.6 * s, '#fff1b0', a)); }, over() {} },
       hair(ctx, pup, J) {
         along(ctx, J.neck, J.hip, J, (l, s) => shape(ctx, [0, -5 * s, l * 0.2, -5 * s, l * 1, 5 * s, l * 0.8, 5 * s], '#c8283c', 1.3 * s));
-        inHead(ctx, J, (s) => { ctx.strokeStyle = '#fff6d0'; ctx.lineWidth = 1.6 * s; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(1 * s, 1 * s, 7 * s, 0.5, 1.4); ctx.stroke(); });
+        // the medal
+        const s = J.s, mx = J.neck.x + (J.hip.x - J.neck.x) * 0.35, my = J.neck.y + (J.hip.y - J.neck.y) * 0.35;
+        ctx.strokeStyle = '#c8283c'; ctx.lineWidth = 2 * s; ctx.beginPath(); ctx.moveTo(J.neck.x - 3 * s, J.neck.y); ctx.lineTo(mx, my); ctx.lineTo(J.neck.x + 3 * s, J.neck.y); ctx.stroke();
+        ctx.fillStyle = '#ffd45e'; ctx.strokeStyle = INK; ctx.lineWidth = 1.2 * s; ctx.beginPath(); ctx.arc(mx, my + 2 * s, 4.2 * s, 0, TAU); ctx.fill(); ctx.stroke();
+        star(ctx, mx, my + 2 * s, 2.4 * s, '#c9921c', 0);
+        inHead(ctx, J, (s2) => {
+          ctx.strokeStyle = '#fff6d0'; ctx.lineWidth = 1.6 * s2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(1 * s2, 1 * s2, 7 * s2, 0.5, 1.4); ctx.stroke();
+          // laurel wreath
+          for (const sd of [-1, 1]) for (let i = 0; i < 5; i++) {
+            const a = Math.PI / 2 + sd * (0.5 + i * 0.32), x = Math.cos(a) * 11 * s2, y = Math.sin(a) * 11 * s2 - 1 * s2;
+            ctx.save(); ctx.translate(x, y); ctx.rotate(a + sd * 0.9);
+            ctx.fillStyle = '#7aa83a'; ctx.strokeStyle = INK; ctx.lineWidth = 0.9 * s2;
+            ctx.beginPath(); ctx.ellipse(0, 0, 3.2 * s2, 1.5 * s2, 0, 0, TAU); ctx.fill(); ctx.stroke();
+            ctx.restore();
+          }
+        });
       },
+      front(ctx, pup, J) { circling(ctx, J, pup, true, 4, 1.4, 34, 8, -16, (x, y, i, a, s) => star(ctx, x, y, 3 * s, '#ffffff', a)); },
     }),
   });
 
@@ -1461,22 +1538,43 @@
     }),
   });
 
-  // SUPERIOR — PLATINUM: polished silver from head to toe, a royal purple cape, and the eyes still glow
+  // SUPERIOR — PLATINUM: polished silver from head to toe, a royal purple cape lined in gold, a platinum crown, and the eyes still glow
   D.superior = (def) => skin({
     skinName: 'PLATINUM', fx: ['60,20,110', '170,90,240', '240,220,255'],
     style: { color: '#d9dde6', colorBack: '#b3b9c6', glowRGB: '170,90,240', width: 6.2, rim: '#7f8696', rimW: 1.1 },
     colors: { main: '#8a4fd0', light: '#f0e6ff', dark: '#2a1640' },
     decor: tinted(def.decor, 'hue-rotate(-90deg) saturate(1.1)', {
-      hair(ctx, pup, J) { along(ctx, J.neck, J.hip, J, (l, s) => { shape(ctx, [l * 0.15, 0, l * 0.3, -4 * s, l * 0.45, 0, l * 0.3, 4 * s], '#8a4fd0', 1.2 * s); ctx.fillStyle = '#ffffff'; ctx.fillRect(l * 0.55, -0.6 * s, l * 0.3, 1.2 * s); }); },
+      back: { under(ctx, pup, J, alpha) { ctx.globalAlpha = alpha; cape(ctx, pup, J, '#6a2fb8', '#e8c14a', 66, 28); }, over() {} },
+      hair(ctx, pup, J) {
+        along(ctx, J.neck, J.hip, J, (l, s) => { shape(ctx, [l * 0.15, 0, l * 0.3, -4 * s, l * 0.45, 0, l * 0.3, 4 * s], '#8a4fd0', 1.2 * s); ctx.fillStyle = '#ffffff'; ctx.fillRect(l * 0.55, -0.6 * s, l * 0.3, 1.2 * s); });
+        crown(ctx, J, '#eef0f6', '#8a4fd0', 8);
+      },
+      front(ctx, pup, J) { circling(ctx, J, pup, true, 3, 1.6, 26, 5, -10, (x, y, i, a, s) => star(ctx, x, y, 2.6 * s, '#e8c14a', a)); },
     }),
   });
 
-  // NYX — AURORA: deep polar night with northern lights running down the edges, and the blade glowing green
+  // NYX — AURORA: deep polar night, a curtain of northern lights rippling up behind him, stars circling, and the blade glowing green
   D.nyx = (def) => skin({
     skinName: 'AURORA', fx: ['20,90,70', '90,240,170', '220,255,240'],
     style: Object.assign({}, def.style, { color: '#0f2a2e', colorBack: '#0a1e22', glowRGB: '90,240,170', rim: '#7dffb0' }),
     colors: { main: '#2fae7a', light: '#d6fff0', dark: '#0f2a2e' },
     decor: tinted(def.decor, 'hue-rotate(-60deg) saturate(1.3)', {
+      back: { under(ctx, pup, J, alpha) {
+        const t = T(pup), s = J.s, f = J.facing || 1;
+        ctx.save(); ctx.lineCap = 'round';
+        // ribbons of aurora rising off his back and shoulders
+        for (let i = 0; i < 4; i++) {
+          const bx = J.neck.x - f * (6 + i * 7) * s, by = J.hip.y - i * 6 * s;
+          for (const [col, w, a] of [['90,255,170', 7, 0.28], [i % 2 ? '255,110,210' : '150,255,200', 2.6, 0.85]]) {
+            ctx.globalAlpha = alpha * a; ctx.strokeStyle = 'rgb(' + col + ')'; ctx.lineWidth = w * s;
+            ctx.beginPath();
+            for (let k = 0; k <= 10; k++) { const u = k / 10, x = bx - f * u * 22 * s + Math.sin(t * 2.2 + u * 5 + i) * 5 * s, y = by - u * (70 + i * 8) * s; k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+            ctx.stroke();
+          }
+        }
+        ctx.restore(); ctx.globalAlpha = alpha;
+        circling(ctx, J, pup, false, 4, 1.2, 32, 7, -18, (x, y, i, a, s2) => star(ctx, x, y, 2 * s2, '#d6fff0', a));
+      }, over() {} },
       hair(ctx, pup, J) {
         const t = T(pup);
         along(ctx, J.neck, J.hip, J, (l, s) => {
@@ -1486,7 +1584,15 @@
             ctx.beginPath(); for (let k = 0; k <= 8; k++) { const x = l * (0.1 + k * 0.1), y = Math.sin(t * 3 + k * 0.9 + i * 2) * 2.2 * s; k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
           }
         });
+        // a fur-trimmed hood
+        inHead(ctx, J, (s) => {
+          ctx.lineWidth = 1.5 * s; ctx.strokeStyle = INK; ctx.fillStyle = '#163a40';
+          ctx.beginPath(); ctx.arc(-1 * s, 0, 13 * s, -0.4, Math.PI + 0.9); ctx.arc(1 * s, 0, 10.8 * s, Math.PI + 0.9, -0.4, true); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#e8fff4';
+          for (let i = 0; i < 9; i++) { const a = -0.4 + i * 0.22; ctx.beginPath(); ctx.arc(Math.cos(a) * 11.8 * s, Math.sin(a) * 11.8 * s, 1.8 * s, 0, TAU); ctx.fill(); }
+        });
       },
+      front(ctx, pup, J) { circling(ctx, J, pup, true, 4, 1.2, 32, 7, -18, (x, y, i, a, s) => star(ctx, x, y, 2.4 * s, '#ffffff', a)); },
     }),
   });
 
@@ -1507,21 +1613,46 @@
     }),
   });
 
-  // FERN — AUTUMN: the same sprout a season later. Orange and red, leaves turning, a little acorn cap
-  D.fern = (def) => skin({
-    skinName: 'AUTUMN', fx: ['120,40,10', '230,120,40', '255,220,150'],
-    style: Object.assign({}, def.style, { color: '#d9662a', colorBack: '#b44d1a', glowRGB: '230,120,40' }),
-    colors: { main: '#d9662a', light: '#ffe2c6', dark: '#5a2408' },
-    decor: tinted(def.decor, 'hue-rotate(-75deg) saturate(1.3)', {
-      hair(ctx, pup, J) {
-        inHead(ctx, J, (s) => {
-          ctx.beginPath(); ctx.arc(0, 2 * s, 11.5 * s, 0.25, Math.PI - 0.25); ctx.closePath();
-          ctx.fillStyle = '#7a4f2a'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.6 * s; ctx.stroke();
-          ctx.strokeStyle = '#5a3a1a'; ctx.lineWidth = 0.9 * s; ctx.beginPath(); for (let x = -8; x < 9; x += 3) { ctx.moveTo(x * s, 5 * s); ctx.lineTo(x * s + 1.5 * s, 9 * s); } ctx.stroke();
-        });
-      },
-    }),
-  });
+  // FERN — AUTUMN: the same sprout a season later. Orange and red, an acorn cap, a maple leaf on her chest and leaves falling all round her
+  D.fern = (def) => {
+    const LEAF = ['#e2552a', '#f0a030', '#c8283c', '#d9862a'];
+    const leaf = (ctx, x, y, r, rot, col) => {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+      ctx.beginPath(); ctx.moveTo(0, -r); ctx.quadraticCurveTo(r * 0.9, -r * 0.2, 0, r); ctx.quadraticCurveTo(-r * 0.9, -r * 0.2, 0, -r);
+      ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = Math.max(0.8, r * 0.18); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, -r * 0.8); ctx.lineTo(0, r); ctx.stroke();
+      ctx.restore();
+    };
+    const falling = (front) => (ctx, pup, J, alpha) => {
+      const t = T(pup), s = J.s, cx = (J.neck.x + J.hip.x) / 2, top = J.head.y - 30 * s;
+      ctx.globalAlpha = alpha;
+      for (let i = 0; i < 6; i++) {
+        if ((i % 2 === 0) !== front) continue;
+        const u = ((t * 0.35 + i / 6) % 1), x = cx + Math.sin(i * 2.4) * 30 * s + Math.sin(t * 2 + i) * 8 * s, y = top + u * 120 * s;
+        ctx.globalAlpha = alpha * Math.min(1, (1 - u) * 4, u * 6);
+        leaf(ctx, x, y, 4 * s, Math.sin(t * 3 + i) * 1.2, LEAF[i % 4]);
+      }
+      ctx.globalAlpha = alpha;
+    };
+    return skin({
+      skinName: 'AUTUMN', fx: ['120,40,10', '230,120,40', '255,220,150'],
+      style: Object.assign({}, def.style, { color: '#d9662a', colorBack: '#b44d1a', glowRGB: '230,120,40' }),
+      colors: { main: '#d9662a', light: '#ffe2c6', dark: '#5a2408' },
+      decor: tinted(def.decor, 'hue-rotate(-75deg) saturate(1.3)', {
+        back: { under: falling(false), over() {} },
+        hair(ctx, pup, J) {
+          inHead(ctx, J, (s) => {
+            ctx.beginPath(); ctx.arc(0, 2 * s, 11.5 * s, 0.25, Math.PI - 0.25); ctx.closePath();
+            ctx.fillStyle = '#7a4f2a'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.6 * s; ctx.stroke();
+            ctx.strokeStyle = '#5a3a1a'; ctx.lineWidth = 0.9 * s; ctx.beginPath(); for (let x = -8; x < 9; x += 3) { ctx.moveTo(x * s, 5 * s); ctx.lineTo(x * s + 1.5 * s, 9 * s); } ctx.stroke();
+            ctx.strokeStyle = INK; ctx.lineWidth = 1.6 * s; ctx.beginPath(); ctx.moveTo(0, 12.5 * s); ctx.quadraticCurveTo(2 * s, 16 * s, 4 * s, 16.5 * s); ctx.stroke();
+          });
+          along(ctx, J.neck, J.hip, J, (l, s) => leaf(ctx, l * 0.38, 0, 4.6 * s, 0.3, '#c8283c'));
+        },
+        front: falling(true),
+      }),
+    });
+  };
 
   // VESPER — OPERA CAPE: black tails, a white shirt front and bow, and wings lined in crimson velvet
   D.vesper = (def) => skin({
@@ -1558,35 +1689,83 @@
     });
   }
 
-  // SHUTTER — DARKROOM: lit only by the red safelight. Dark body, red glow on the edges, a roll of film over the shoulder
+  // SHUTTER — DARKROOM: lit only by the red safelight. Dark body, red glow on the edges, a safelight lamp on her forehead,
+  // a roll of film over the shoulder and freshly developed prints pegged up round her
   D.shutter = (def) => skin({
     skinName: 'DARKROOM', fx: ['90,0,10', '220,40,40', '255,170,160'],
     style: Object.assign({}, def.style, { color: '#2a1416', colorBack: '#1d0e10', glowRGB: '220,40,40', rim: '#e23a3a', rimW: 1.2 }),
     colors: { main: '#c8283c', light: '#ffd0d0', dark: '#2a1416' },
     decor: tinted(def.decor, 'sepia(1) saturate(4) hue-rotate(-40deg) brightness(0.85)', {
+      back: { under(ctx, pup, J, alpha) {
+        ctx.globalAlpha = alpha;
+        const s = J.s, c = { x: J.head.x, y: J.head.y }, g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, 60 * s);
+        g.addColorStop(0, 'rgba(226,58,58,0.35)'); g.addColorStop(1, 'rgba(226,58,58,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c.x, c.y, 60 * s, 0, TAU); ctx.fill();
+        circling(ctx, J, pup, false, 3, 0.9, 30, 6, -22, (x, y, i, a, s2) => print(ctx, x, y, s2, a));
+      }, over() {} },
       hair(ctx, pup, J) {
         along(ctx, J.neck, J.hip, J, (l, s) => {
           ctx.fillStyle = INK; ctx.fillRect(0, -2.6 * s, l * 0.95, 5.2 * s);
           ctx.fillStyle = '#e23a3a'; for (let x = 2 * s; x < l * 0.9; x += 3.2 * s) { ctx.fillRect(x, -2.1 * s, 1.4 * s, 1 * s); ctx.fillRect(x, 1.1 * s, 1.4 * s, 1 * s); }
         });
+        inHead(ctx, J, (s) => {
+          // strap and the safelight lamp
+          ctx.strokeStyle = INK; ctx.lineWidth = 2.4 * s; ctx.beginPath(); ctx.arc(0, 0, 10.6 * s, 0.25, 1.6); ctx.stroke();
+          shape(ctx, [6 * s, 4 * s, 13 * s, 2.5 * s, 13 * s, 9.5 * s, 6 * s, 8 * s], '#3a1a1c', 1.2 * s);
+          ctx.fillStyle = '#ff4a4a'; ctx.beginPath(); ctx.ellipse(13.2 * s, 6 * s, 1.6 * s, 3 * s, 0, 0, TAU); ctx.fill();
+          const g = ctx.createLinearGradient(13 * s, 0, 40 * s, 0); g.addColorStop(0, 'rgba(255,60,60,0.45)'); g.addColorStop(1, 'rgba(255,60,60,0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(13 * s, 3 * s); ctx.lineTo(40 * s, -6 * s); ctx.lineTo(40 * s, 16 * s); ctx.lineTo(13 * s, 9 * s); ctx.closePath(); ctx.fill();
+        });
       },
+      front(ctx, pup, J) { circling(ctx, J, pup, true, 3, 0.9, 30, 6, -22, (x, y, i, a, s) => print(ctx, x, y, s, a)); },
     }),
   });
+  /** a little print, pegged up to dry */
+  function print(ctx, x, y, s, a) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(a * 2) * 0.25);
+    ctx.fillStyle = '#f2e6e0'; ctx.strokeStyle = INK; ctx.lineWidth = 1 * s;
+    ctx.fillRect(-4 * s, -3 * s, 8 * s, 7 * s); ctx.strokeRect(-4 * s, -3 * s, 8 * s, 7 * s);
+    ctx.fillStyle = '#6a1a1e'; ctx.fillRect(-3 * s, -2 * s, 6 * s, 4.4 * s);
+    ctx.fillStyle = '#c8283c'; ctx.beginPath(); ctx.arc(-0.5 * s, 0, 1.3 * s, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#a98f6a'; ctx.fillRect(-0.8 * s, -5 * s, 1.6 * s, 3 * s);
+    ctx.restore();
+  }
 
-  // ASTER — SUPERNOVA: a star at the end of its life, burning hot pink and orange, the chart lines glowing like embers
+  // ASTER — SUPERNOVA: a star at the end of its life, burning hot pink and orange: a blazing corona round her head,
+  // the chart lines glowing like embers, and burning fragments flung out in orbit
   D.aster = (def) => skin({
     skinName: 'SUPERNOVA', fx: ['140,30,90', '255,110,160', '255,222,200'],
     style: Object.assign({}, def.style, { color: '#4a1240', colorBack: '#360c2e', glowRGB: '255,110,160', rim: '#ff8ac0' }),
     colors: { main: '#e0508a', light: '#ffe0ec', dark: '#360c2e' },
-    decor: tinted(def.decor, 'hue-rotate(110deg) saturate(1.6)', null),
+    decor: tinted(def.decor, 'hue-rotate(110deg) saturate(1.6)', {
+      back: { under(ctx, pup, J, alpha) {
+        const t = T(pup), s = J.s, hx = J.head.x, hy = J.head.y;
+        ctx.save(); ctx.globalAlpha = alpha;
+        const g = ctx.createRadialGradient(hx, hy, 6 * s, hx, hy, 34 * s);
+        g.addColorStop(0, 'rgba(255,240,200,0.9)'); g.addColorStop(0.4, 'rgba(255,140,80,0.55)'); g.addColorStop(1, 'rgba(255,60,140,0)');
+        ctx.fillStyle = g; ctx.beginPath();
+        for (let i = 0; i < 24; i++) { const a = t * 0.6 + i * TAU / 24, r = (i % 2 ? 16 : 30 + Math.sin(t * 5 + i * 1.7) * 5) * s; ctx.lineTo(hx + Math.cos(a) * r, hy + Math.sin(a) * r); }
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+        circling(ctx, J, pup, false, 5, 1.7, 34, 9, -8, (x, y, i, a, s2) => ember(ctx, x, y, s2, i));
+      }, over() {} },
+      front(ctx, pup, J) { circling(ctx, J, pup, true, 5, 1.7, 34, 9, -8, (x, y, i, a, s) => ember(ctx, x, y, s, i)); },
+    }),
   });
+  function ember(ctx, x, y, s, i) {
+    ctx.fillStyle = i % 2 ? 'rgba(255,110,160,0.4)' : 'rgba(255,170,80,0.4)'; ctx.beginPath(); ctx.arc(x, y, 4.5 * s, 0, TAU); ctx.fill();
+    star(ctx, x, y, 3 * s, i % 2 ? '#ff8ac0' : '#ffd080', i);
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 1 * s, 0, TAU); ctx.fill();
+  }
 
-  // QUEENIE — QUEEN OF SPADES: the other queen in the deck. Black and silver, spades for hearts, a grey deck
+  // QUEENIE — QUEEN OF SPADES: the other queen in the deck. Black and silver, a silver crown and ruff, spades for hearts,
+  // and three cards from a grey deck dealing themselves round her
   D.queenie = (def) => skin({
     skinName: 'QUEEN OF SPADES', fx: ['30,30,40', '110,120,150', '230,235,250'], fxFilter: 'grayscale(1) brightness(0.9) contrast(1.2)',
     style: Object.assign({}, def.style, { color: '#26252e', colorBack: '#1a1920', glowRGB: '150,160,190', rim: '#b9bfd0', rimW: 1.1 }),
     colors: { main: '#4a4c5e', light: '#e6e8f0', dark: '#1a1920' },
     decor: tinted(def.decor, 'grayscale(1) contrast(1.2)', {
+      back: { under(ctx, pup, J, alpha) { ctx.globalAlpha = alpha; circling(ctx, J, pup, false, 3, 1.3, 30, 7, -12, (x, y, i, a, s) => card(ctx, x, y, s, Math.sin(a) * 0.5 + i)); }, over() {} },
       hair(ctx, pup, J) {
         along(ctx, J.neck, J.hip, J, (l, s) => {
           ctx.save(); ctx.translate(l * 0.4, 0); ctx.rotate(Math.PI / 2);
@@ -1594,7 +1773,13 @@
           ctx.fillRect(-0.6 * s, 1 * s, 1.2 * s, 3 * s);
           ctx.restore();
         });
+        // the ruff
+        const s = J.s;
+        ctx.fillStyle = '#d6d9e4'; ctx.strokeStyle = INK; ctx.lineWidth = 1.2 * s;
+        for (let i = 0; i < 7; i++) { const a = i * TAU / 7; ctx.beginPath(); ctx.arc(J.neck.x + Math.cos(a) * 5 * s, J.neck.y + Math.sin(a) * 2.5 * s, 3 * s, 0, TAU); ctx.fill(); ctx.stroke(); }
+        crown(ctx, J, '#c9cedc', '#1a1920', 10);
       },
+      front(ctx, pup, J) { circling(ctx, J, pup, true, 3, 1.3, 30, 7, -12, (x, y, i, a, s) => card(ctx, x, y, s, Math.sin(a) * 0.5 + i)); },
     }),
   });
   // CHROMA — BLACKLIGHT: a black body under a blacklight, so every colour he spills glows twice as bright. Eyes go white
@@ -1734,32 +1919,99 @@
     });
   };
 
-  // DOODLE — SEPIA: an old print of her, gone brown at the edges
+  // DOODLE — SEPIA: an old print of her, gone brown at the edges: a straw boater, a cane, and film scratches flickering over her
   D.doodle = (def) => skin({
     skinName: 'SEPIA', fx: ['90,64,48', '214,184,140', '246,230,200'], fxFilter: 'sepia(1) saturate(1.2)',
     style: Object.assign({}, def.style, { color: '#5a4030', colorBack: '#7a5a42', glowRGB: '214,184,140' }),
     colors: { main: '#5a4030', light: '#f3e4c8', dark: '#2a1c12' },
-    decor: tinted(def.decor, 'sepia(1) saturate(1.3) brightness(1.02)'),
-  });
-
-  // TETRA — GEMSTONE: cut-gem limbs (ruby, sapphire, topaz, emerald) on a silver body; her head follows the gems
-  D.tetra = (def) => skin({
-    skinName: 'GEMSTONE',
-    style: Object.assign({}, def.style, {
-      color: '#c9ccd6', colorBack: '#a9adba', glowRGB: '201,204,214',
-      parts: { armF: '#d81b3c', armB: '#1f4fd8', legF: '#f0a81b', legB: '#13a35a', torso: '#c9ccd6', head: '#c9ccd6' },
+    decor: tinted(def.decor, 'sepia(1) saturate(1.3) brightness(1.02)', {
+      hair(ctx, pup, J) {
+        inHead(ctx, J, (s) => {
+          // a straw boater, tipped
+          ctx.save(); ctx.translate(1 * s, 0); ctx.rotate(0.12);
+          shape(ctx, [-17 * s, 8 * s, 17 * s, 8 * s, 16 * s, 10.5 * s, -16 * s, 10.5 * s], '#e2c58e', 1.4 * s);
+          shape(ctx, [-10 * s, 10 * s, 10 * s, 10 * s, 9.5 * s, 18 * s, -9.5 * s, 18 * s], '#e2c58e', 1.4 * s);
+          ctx.fillStyle = '#5a2a1c'; ctx.fillRect(-9.8 * s, 10.5 * s, 19.6 * s, 3 * s);
+          ctx.restore();
+        });
+      },
+      front(ctx, pup, J) {
+        // the cane, held in the back hand
+        const s = J.s;
+        ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 3.4 * s; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(J.hB.x, J.hB.y); ctx.lineTo(J.hB.x + (J.facing || 1) * 4 * s, J.hB.y + 30 * s); ctx.stroke();
+        ctx.strokeStyle = '#d8b878'; ctx.lineWidth = 1.6 * s; ctx.stroke();
+        ctx.beginPath(); ctx.arc(J.hB.x - (J.facing || 1) * 3 * s, J.hB.y, 3 * s, Math.PI, 0); ctx.strokeStyle = INK; ctx.lineWidth = 3.4 * s; ctx.stroke(); ctx.strokeStyle = '#d8b878'; ctx.lineWidth = 1.6 * s; ctx.stroke();
+        ctx.restore();
+        // old-film scratches and dust that come and go
+        const t = Math.floor(T(pup) * 12);
+        const r = (i) => { const v = Math.sin(t * 12.9898 + i * 78.233) * 43758.5453; return v - Math.floor(v); };
+        ctx.save(); ctx.strokeStyle = 'rgba(60,40,24,0.55)'; ctx.lineWidth = 0.9 * s;
+        if (r(1) < 0.6) { const x = J.hip.x + (r(2) - 0.5) * 40 * s; ctx.beginPath(); ctx.moveTo(x, J.head.y - 20 * s); ctx.lineTo(x + (r(3) - 0.5) * 4 * s, J.fF.y); ctx.stroke(); }
+        ctx.fillStyle = 'rgba(60,40,24,0.6)';
+        for (let i = 0; i < 3; i++) if (r(10 + i) < 0.5) { ctx.beginPath(); ctx.arc(J.hip.x + (r(20 + i) - 0.5) * 60 * s, J.head.y + r(30 + i) * 110 * s, 1 * s, 0, TAU); ctx.fill(); }
+        ctx.restore();
+      },
     }),
-    colors: { main: '#5b4bb0', light: '#eef0f6', dark: '#24202e' },
-    decor: def.decor,
   });
 
-  // ENTROPY — NEGATIVE: the photo negative of him, white where he was black, and the noise gone grey
-  D.entropy = (def) => skin({
-    skinName: 'NEGATIVE', fx: ['20,18,24', '200,200,210', '255,255,255'], fxFilter: 'grayscale(1) contrast(1.3)',
-    style: Object.assign({}, def.style, { color: '#efecf5', colorBack: '#cdc9d6', glowRGB: '230,230,240' }),
-    colors: { main: '#3a3842', light: '#ffffff', dark: '#0d0c10' },
-    decor: tinted(def.decor, 'invert(1) hue-rotate(180deg)'),
-  });
+  // TETRA — GEMSTONE: cut-gem limbs (ruby, sapphire, topaz, emerald) on a silver body, a crystal tiara, glints running
+  // down the facets, and four cut stones circling her
+  D.tetra = (def) => {
+    const GEMS = ['#d81b3c', '#1f4fd8', '#f0a81b', '#13a35a'];
+    const glints = (ctx, pup, J) => {
+      if (pup.flash > 0) return;
+      const t = T(pup);
+      [[J.sh, J.hF], [J.sh, J.hB], [J.hip, J.fF], [J.hip, J.fB]].forEach(([a, b], i) => {
+        const u = (t * 0.8 + i * 0.27) % 1;
+        along(ctx, a, b, J, (l, s) => { if (u < 0.6) star(ctx, l * (0.15 + u * 1.2), 0, 2.4 * s * Math.sin(u / 0.6 * Math.PI), '#ffffff', 0); });
+      });
+    };
+    return skin({
+      skinName: 'GEMSTONE',
+      style: Object.assign({}, def.style, {
+        color: '#c9ccd6', colorBack: '#a9adba', glowRGB: '201,204,214',
+        parts: { armF: GEMS[0], armB: GEMS[1], legF: GEMS[2], legB: GEMS[3], torso: '#c9ccd6', head: '#c9ccd6' },
+      }),
+      colors: { main: '#5b4bb0', light: '#eef0f6', dark: '#24202e' },
+      decor: tinted(def.decor, null, {
+        back: { under(ctx, pup, J, alpha) { ctx.globalAlpha = alpha; circling(ctx, J, pup, false, 4, 1.5, 32, 7, -14, (x, y, i, a, s) => gemAt(ctx, x, y, 4 * s, GEMS[i], a * 0.5)); }, over() {} },
+        hair(ctx, pup, J) {
+          inHead(ctx, J, (s) => {
+            ctx.strokeStyle = '#eef0f6'; ctx.lineWidth = 1.6 * s; ctx.beginPath(); ctx.arc(0, 0, 11 * s, 0.35, Math.PI - 0.35); ctx.stroke();
+            for (let i = 0; i < 5; i++) { const a = 0.55 + i * (Math.PI - 1.1) / 4; gemAt(ctx, Math.cos(a) * 12.5 * s, Math.sin(a) * 12.5 * s, (i === 2 ? 3.6 : 2.4) * s, i === 2 ? '#eef0f6' : GEMS[i % 4], a - Math.PI / 2); }
+          });
+        },
+        front(ctx, pup, J) {
+          glints(ctx, pup, J);
+          circling(ctx, J, pup, true, 4, 1.5, 32, 7, -14, (x, y, i, a, s) => gemAt(ctx, x, y, 4.6 * s, GEMS[i], a * 0.5));
+        },
+      }),
+    });
+  };
+
+  // ENTROPY — NEGATIVE: the photo negative of him, white where he was black, the noise gone grey, and a strip of
+  // negatives spinning round him like a reel that came off its spool
+  D.entropy = (def) => {
+    const reel = (front) => (ctx, pup, J, alpha) => {
+      ctx.globalAlpha = alpha;
+      circling(ctx, J, pup, front, 9, 1.1, 36, 10, -10, (x, y, i, a, s) => {
+        const w = 8 * s * (0.55 + 0.45 * Math.abs(Math.sin(a + Math.PI / 2)));
+        ctx.save(); ctx.translate(x, y);
+        ctx.fillStyle = '#2a2830'; ctx.fillRect(-w / 2 - 0.6 * s, -6 * s, w + 1.2 * s, 12 * s);
+        ctx.fillStyle = i % 3 ? '#c9c4d6' : '#f2eefa'; ctx.fillRect(-w / 2 + 0.6 * s, -3.8 * s, w - 1.2 * s, 7.6 * s);
+        ctx.fillStyle = '#efecf5'; for (const yy of [-5.3, 4.1]) for (let k = -1; k <= 1; k++) ctx.fillRect(k * w * 0.3 - 0.6 * s, yy * s, 1.2 * s, 1.2 * s);
+        ctx.fillStyle = '#2a2830'; ctx.beginPath(); ctx.arc(0, 0, 1.8 * s, 0, TAU); ctx.fill();
+        ctx.restore();
+      });
+    };
+    return skin({
+      skinName: 'NEGATIVE', fx: ['20,18,24', '200,200,210', '255,255,255'], fxFilter: 'grayscale(1) contrast(1.3)',
+      style: Object.assign({}, def.style, { color: '#efecf5', colorBack: '#cdc9d6', glowRGB: '230,230,240' }),
+      colors: { main: '#3a3842', light: '#ffffff', dark: '#0d0c10' },
+      decor: tinted(def.decor, 'invert(1) hue-rotate(180deg)', { back: { under: reel(false), over() {} }, front: reel(true) }),
+    });
+  };
 
   // DIGBY — UNDERTAKER: a black mourning coat and a tall top hat; the lantern burns ghost-green
   D.digby = (def) => {

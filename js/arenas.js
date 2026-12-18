@@ -57,7 +57,7 @@
     base: { sky: [[0, '#efebe4'], [0.62, PAPER]], far: '#ebe6dd', farL: '#d9d3c8', mid: '#e6e1d8', midS: '#cfc8bc', midL: '#d5cfc4', near: '#e1dbd0', nearS: '#b9b2a6', floor: '#efeae2', floorL: '#ddd6ca', line: INK },
     hard: {
       sky: [[0, '#b9b0d0'], [0.38, '#dcc4d4'], [0.66, '#f4d8c6']], far: '#e6c6c4', farL: '#cfa5a8', mid: '#dfc0c3', midS: '#b8939d', midL: '#c9a3aa', near: '#d3b0b7', nearS: '#93727f', floor: '#f0dcd2', floorL: '#d9bdb4', line: INK,
-      sun: { y: 470, r: 120, c: ['255,170,140', '246,120,104'] }, birds: true,
+      sun: { y: 430, r: 120, c: ['255,170,140', '246,120,104'] }, birds: true,
     },
     final: {
       sky: [[0, '#3a2c4c'], [0.34, '#b8574a'], [0.58, '#f0a05c'], [0.72, '#fbe0a2']], far: '#d98856', farL: '#b8603e', mid: '#9c5444', midS: '#6e3530', midL: '#6e3530', near: '#5a3034', nearS: '#2c181c', floor: '#efd8b4', floorL: '#d6b386', line: INK,
@@ -169,6 +169,8 @@
       ctx.fillStyle = L.far;
       if (L.spires) tiled(FAR, FAR_P, -2600, sp[0], sp[1], (m, x) => { ctx.beginPath(); ctx.moveTo(x, hz); ctx.lineTo(x + m[1] * 0.3, hz - m[2] * 0.8); ctx.lineTo(x + m[1] * 0.5, hz - m[2] * 1.5); ctx.lineTo(x + m[1] * 0.7, hz - m[2] * 0.8); ctx.lineTo(x + m[1], hz); ctx.fill(); });
       else tiled(FAR, FAR_P, -2600, sp[0], sp[1], (m, x) => ctx.fillRect(x, hz - m[2], m[1], m[2]));
+      // with a sun or moon in the sky, the land below the horizon hides its lower half (it sets behind everything)
+      if (L.sun) { ctx.fillStyle = L.far; ctx.fillRect(sp[0] - 100, hz, sp[1] - sp[0] + 200, 900); }
       ctx.fillStyle = L.farL;
       ctx.fillRect(sp[0] - 100, hz - 1, sp[1] - sp[0] + 200, 2);
       // middle distance: thin slabs and a few gates, drawn in light line art

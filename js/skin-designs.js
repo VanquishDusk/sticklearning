@@ -2284,4 +2284,32 @@
       decor: base,
     });
   };
+  // ENGINEER — STEAMWORKS: copper overalls, a brass helmet with a pair of goggles pushed up on it, and a rig of riveted brass
+  D.engineer = (def) => skin({
+    skinName: 'STEAMWORKS',
+    style: Object.assign({}, def.style, { color: '#c8743a', colorBack: '#9c5526', glowRGB: '230,170,90' }),
+    colors: { main: '#b5652a', light: '#fbe7c8', dark: '#3a1d0a' },
+    fx: ['90,50,20', '205,145,65', '255,228,170'],
+    fxFilter: 'sepia(0.8) saturate(1.35) hue-rotate(-8deg)',
+    decor: Object.assign(tinted(def.decor, 'sepia(0.7) saturate(1.4) hue-rotate(-10deg)'), {
+      hair(ctx, pup, J, alpha) {
+        if (pup.flash > 0) return;
+        // a brass helmet (the hard hat's shape in brass), with the goggles pushed up on it
+        if (SL.EngineerKit) SL.EngineerKit.hat(ctx, pup, J, alpha, ['#d9a441', '#a8762a', '#fff0b8', '#5a8a7a']);
+        ctx.globalAlpha = alpha;
+        inHead(ctx, J, (s) => {
+          const R = SL.SK.head * s;
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = '#3a2414'; ctx.lineWidth = 2.6 * s;
+          ctx.beginPath(); ctx.moveTo(-R * 1.02, R * 0.6); ctx.quadraticCurveTo(0, R * 0.74, R * 1.02, R * 0.6); ctx.stroke();
+          for (const [x, r] of [[R * 0.6, R * 0.34], [R * 0.02, R * 0.3]]) {
+            ctx.fillStyle = '#d9a441'; ctx.strokeStyle = SL.INK; ctx.lineWidth = 1.4 * s;
+            ctx.beginPath(); ctx.arc(x, R * 0.66, r, 0, TAU); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#7fd6c8'; ctx.beginPath(); ctx.arc(x, R * 0.66, r * 0.62, 0, TAU); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.beginPath(); ctx.arc(x + r * 0.2, R * 0.66 + r * 0.22, r * 0.2, 0, TAU); ctx.fill();
+          }
+        });
+      },
+    }),
+  });
 })();

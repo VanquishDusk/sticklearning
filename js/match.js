@@ -119,7 +119,37 @@
       if (this.training || this.boss) this.talk.on = false;
       this.talkT = this.talk.prepIntro();
       if (this.boss) this.boss.def.boss.install(this.boss, this);
+      // THE WORKSHOP: a fighter who builds before the fight (THE ENGINEER) gets a build phase first, and the intro waits for it.
+      // No time for one in a boss battle (it's built at once), and a training dummy builds nothing
+      this.shopQ = this.fighters.filter((f) => f.def.workshop && !(this.training && f !== this.player));
+      this.shop = null;
+      if (this.boss) { for (const f of this.shopQ) f.def.workshop.instant(f, this); this.shopQ.length = 0; }
+      if (this.shopQ.length) this.nextShop();
       Au().playMusic('battle');
+    }
+
+    /** the next fighter's workshop, or on to the intro once they've all built */
+    nextShop() {
+      const f = this.shopQ.shift();
+      if (f) {
+        this.phase = 'build';
+        for (const g of this.fighters) g.setState('idle', true);
+        this.shop = f.def.workshop.open(f, this);
+        return;
+      }
+      this.shop = null;
+      this.phase = 'intro';
+      this.pt = 0;
+      this.focus = null;
+      for (const g of this.fighters) { g.setState('intro', true); g.vx = g.vy = 0; }
+    }
+    updateBuild(dt) {
+      const S = this.shop;
+      for (const f of this.fighters) if (f !== S.f) f.update(dt);
+      this.updateEnts(dt);
+      const done = S.update(dt);
+      this.focus = S.focus;
+      if (done) { S.close(); this.nextShop(); }
     }
 
     opp(f) { return f === this.fighters[0] ? this.fighters[1] : this.fighters[0]; }
@@ -644,7 +674,7 @@
         SL.Game.speed = (SL.Game.speed || 1) >= 4 ? 1 : (SL.Game.speed || 1) * 2;
         Au().play('ui');
       }
-      const pauseTap = I.mouse.clicked && Math.hypot(I.mouse.x - 640, I.mouse.y - 134) < 26;
+      const pauseTap = this.phase !== 'build' && I.mouse.clicked && Math.hypot(I.mouse.x - 640, I.mouse.y - 134) < 26;
       if ((this.pauseKey() || pauseTap) && this.phase !== 'intro') {
         I.mouse.clicked = false;
         this.paused = true;
@@ -684,6 +714,7 @@
         return;
       }
       switch (this.phase) {
+        case 'build': this.updateBuild(dt); break;
         case 'intro': this.updateIntro(dt); break;
         case 'fight': this.updateFight(sdt); break;
         case 'ult': this.updateUlt(sdt); break;
@@ -1002,7 +1033,8 @@
       if (this.phase !== 'result') this.drawCallouts(ctx);
       this.drawKillOverlay(ctx);
       const finale = this.kill && this.kill.epic && (!this.kill.done || this.kill.after < 2);
-      if ((this.phase !== 'intro' || this.pt > 2.85) && !finale) this.drawHUD(ctx);
+      if (this.phase === 'build') { if (this.shop) this.shop.drawHUD(ctx); }
+      else if ((this.phase !== 'intro' || this.pt > 2.85) && !finale) this.drawHUD(ctx);
       if (this.phase === 'intro') this.drawIntro(ctx);
       if (this.cut) this.drawCutIn(ctx);
       if (this.phase !== 'result' && !this.cut && !finale) { this.cam.screen(ctx); this.talk.draw(ctx); }

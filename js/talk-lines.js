@@ -1090,6 +1090,27 @@
       GF: ['*CHEF sets the Heart on a silver plate and lifts the lid for the crowd.*', 'ORDER UP! The best thing I ever served.'],
     },
   };
+  F.engineer = {
+    temper: 'cool',
+    hello: ['Afternoon, {o}. Mind the cables.', '*ENGINEER taps his hard hat twice. Safety first.*', '{o}. I\'ve had a minute and a box of parts. Let\'s see what you\'ve got.'],
+    taunt: ['You\'re out of spec, {o}.', '*ENGINEER checks a gauge on his rig, looks at you, then checks the gauge again.*', 'Measure twice, hit once.', 'That\'s going in the incident report, {o}.'],
+    reply: ['Noted.', '*ENGINEER makes a small mark on his clipboard.*', 'I\'ll fix that after.'],
+    hurt: ['That\'s not up to code!', '*ENGINEER\'s hard hat takes the hit. That\'s what it\'s there for.*', 'Ow. Right. Hard hat area, that.'],
+    resolve: {
+      QF: ['First job of the day. Frame first, then the fancy bits.', '*ENGINEER lays his tools out on the bench: wrench, hammer, welder.*'],
+      SF: ['Halfway through the job. Don\'t cut corners now.'],
+      GF: ['Last job. I\'m building it properly this time.', '*ENGINEER rolls up his sleeves. He means it.*'],
+    },
+    stakes: {
+      SF: ['If I win, Rucket and TechMaster say thank you. Out loud. Once.'],
+      GF: ['If I win, I\'m taking the Heart apart to see how it works. Then I\'m putting it back together. Better.'],
+    },
+    win: {
+      QF: ['Job done. On time and under budget.', '*ENGINEER signs off on the rig with the pencil from behind his ear.*'],
+      SF: ['Two down. Somebody sweep up the bolts.'],
+      GF: ['*ENGINEER holds the Heart up to the light and squints at it like a part that needs replacing.*', 'Didn\'t build it. Did win it. Close enough.'],
+    },
+  };
   F.glyph = {
     temper: 'cool',
     hello: ['> hello, {o}', '*GLYPH\'s cursor blinks twice. A greeting.*', 'Connection established, {o}.'],
@@ -5020,5 +5041,158 @@
   P('putty', 'ringo',
     [['ringo','Can I juggle you?'], ['putty','Only if you roll me into a ball first!']], null,
     [['ringo','You\'re leaving clay on all my rings!'], ['putty','Now they\'re sticky rings! Easier to catch!']], null);
+  P('engineer', 'aster',
+    [['aster', 'I had a star missing for years. Could you have fixed that?'], ['engineer', 'Probably. I\'d have needed a very tall ladder.']], null,
+    [['aster', 'Your machine blinks like a constellation.'], ['engineer', 'That\'s a warning light. It means duck.']], null);
+  P('engineer', 'birert',
+    [['birert', 'I was modelled from a tutorial.'], ['engineer', 'I can tell. Lovely tidy joints.']], null,
+    [['birert', 'Your machine has no texture on it at all.'], ['engineer', 'It\'s got rust. Rust is a texture.']], null);
+  P('engineer', 'bragg',
+    [['bragg', 'I built a castle once. Bare hands. One afternoon.'], ['engineer', 'Lovely. Who signed off on the foundations?']], { bragg: 'rattled' },
+    [['bragg', 'My machine would be TWICE that size!'], ['engineer', 'Then it\'d fall over. That\'s not me, that\'s physics.']], null);
+  P('engineer', 'chef',
+    [['chef', 'You fixed my walk-in freezer in a blizzard.'], ['engineer', 'And you never paid the call-out fee.']], null,
+    [['chef', 'That machine smells of burnt oil!'], ['engineer', 'So does your kitchen. Different oil.']], null);
+  P('engineer', 'chroma',
+    [['chroma', 'Is orange the only colour you\'ve got?'], ['engineer', 'It\'s safety orange. You can see it from a mile off.']], null,
+    [['chroma', 'Paint your machine! Go on! Rainbow!'], ['engineer', 'It\'s getting hazard stripes and that\'s final.']], null);
+  P('engineer', 'cryonyx',
+    [['cryonyx', '...'], ['engineer', 'Fair enough. I don\'t talk much on the job either.']], null,
+    [['cryonyx', '*Frost creeps across the rig\'s gauges.*'], ['engineer', 'Oi! That\'s a pressure gauge, not an ice rink!']], { engineer: 'enraged' });
+  P('engineer', 'digby',
+    [['digby', 'I could use you on the cemetery gate. The hinges groan.'], ['engineer', 'Bit of oil. And a word with whoever\'s pushing on it from the other side.']], null,
+    [['digby', 'Your machine\'s making a racket. You\'ll wake them.'], ['engineer', 'They were already up, Digby.']], null);
+  P('engineer', 'dimmi',
+    [['dimmi', 'Fancy a bet on how long that machine lasts?'], ['engineer', 'I built it. I\'ll give you odds.']], null,
+    [['dimmi', 'The odds say your rig blows up.'], ['engineer', 'The odds didn\'t weld it.']], { dimmi: 'focused' });
+  P('engineer', 'doodle',
+    [['doodle', 'I could just draw a bigger machine than yours!'], ['engineer', 'Draw me a spanner while you\'re at it. Mine\'s gone walkabout.']], null,
+    [['doodle', 'Your machine doesn\'t squash and stretch!'], ['engineer', 'If it did, I\'d be worried.']], null);
+  P('engineer', 'duko',
+    [['duko', 'There are two of us. You only built one machine.'], ['engineer', 'I\'ve only got two hands. Same as you. Well. Same as one of you.']], null,
+    [['duko', 'Our other half wants your blueprints.'], ['engineer', 'Tell them to get in line behind Rucket.']], null);
+  P('engineer', 'echo',
+    [['echo', 'Your machine is SO loud.'], ['engineer', 'Ear protection\'s provided. You\'re already wearing it.']], null,
+    [['echo', 'I can hear a loose bolt rattling around in there.'], ['engineer', '...Which one?']], { engineer: 'rattled' });
+  P('engineer', 'entropy',
+    [['entropy', 'I\'ll take your machine apart, bolt by bolt!'], ['engineer', 'Good. Saves me a job. Put them in a tray, would you?']], { entropy: 'rattled' },
+    [['entropy', 'Your wiring\'s a mess now!'], ['engineer', 'It was a mess before. It was MY mess.']], { engineer: 'enraged' });
+  P('engineer', 'fern',
+    [['fern', 'What\'s that big metal thing?! Is it alive?!'], ['engineer', 'No. Don\'t water it.']], null,
+    [['fern', 'I planted a seed in your machine!'], ['engineer', 'Get it out of the gearbox, please.']], null);
+  P('engineer', 'flaris',
+    [['flaris', 'Can your machine take the heat?'], ['engineer', 'It\'s rated for six hundred degrees. You\'re running about four.']], { flaris: 'enraged' },
+    [['flaris', 'I melted one of your bolts!'], ['engineer', 'I\'ve got forty. Keep going, I\'ll keep count.']], null);
+  P('engineer', 'giz',
+    [['giz', 'Ooh, a big shiny box! What\'s inside?'], ['engineer', 'Nothing with a spring in it. Hands off.']], null,
+    [['giz', 'I put a squeaky horn on your turret!'], ['engineer', '...It does fire faster now. I hate that.']], { engineer: 'rattled' });
+  P('engineer', 'glyph',
+    [['glyph', '> open blueprint.txt'], ['engineer', 'You read blueprints? Brilliant. Most people just look at the pictures.']], null,
+    [['glyph', 'Your machine is all straight lines and right angles.'], ['engineer', 'So are you. We\'d get on.']], null);
+  P('engineer', 'grudu',
+    [['grudu', 'The mountain gave its iron for your machine.'], ['engineer', 'Tell the mountain ta. It\'s good iron.']], null,
+    [['grudu', 'Stone does not need welding.'], ['engineer', 'Stone hasn\'t got a turret either.']], null);
+  P('engineer', 'hush',
+    [['hush', '*HUSH mimes cranking a very big wrench.*'], ['engineer', 'Lefty-loosey, mate. You\'re tightening it.']], null,
+    [['hush', '*HUSH mimes leaning on the rig. The rig creaks.*'], ['engineer', 'How did you DO that?']], { engineer: 'rattled' });
+  P('engineer', 'juko',
+    [['juko', '...'], ['engineer', 'Nice spirit you\'ve got there. What does it run on?']], null,
+    [['juko', '*SOVEREIGN holds the spring glove still with two fingers.*'], ['engineer', 'That spring\'s rated for half a tonne!']], { engineer: 'rattled' });
+  P('engineer', 'kari',
+    [['kari', 'My chain snapped last spring. You forged me a new link.'], ['engineer', 'And it\'s held. Told you it would.']], null,
+    [['kari', 'My hook keeps catching on your treads.'], ['engineer', 'Then stop throwing it at my treads.']], null);
+  P('engineer', 'keni',
+    [['keni', 'The sand will get into your gears.'], ['engineer', 'It\'s sealed. Mostly. Please don\'t.']], null,
+    [['keni', 'Your machine is sinking.'], ['engineer', 'That\'s what anchor legs are for. I didn\'t fit the anchor legs.']], { engineer: 'rattled' });
+  P('engineer', 'mano',
+    [['mano', 'Can you build me something that claps?'], ['engineer', 'You\'ve got the gloves for it. Use those.']], null,
+    [['mano', 'Your machine has a glove too! We match!'], ['engineer', 'Mine\'s on a spring. Yours are on... I don\'t know what yours are on.']], null);
+  P('engineer', 'maren',
+    [['maren', 'Salt water and machines don\'t mix, Engineer.'], ['engineer', 'I know. I\'ve been greasing your lighthouse lamp for ten years.']], null,
+    [['maren', 'Your machine\'s going rusty!'], ['engineer', 'It was always going rusty. You\'re just speeding it up.']], { engineer: 'enraged' });
+  P('engineer', 'marrow',
+    [['marrow', 'A fine frame. Very well jointed.'], ['engineer', 'Ta. You\'ve got a good frame on you too. Bit bendy.']], null,
+    [['marrow', 'I could set that bent axle for you.'], ['engineer', 'You stay away from my axle.']], null);
+  P('engineer', 'mio',
+    [['mio', 'Can I ride on your machine?!'], ['engineer', 'After the fight. With a helmet on.']], null,
+    [['mio', 'LATER says your machine is cute!'], ['engineer', 'It\'s not cute. It\'s got a saw on it.']], null);
+  P('engineer', 'null',
+    [['null', 'Your machine has more parts than I have frames.'], ['engineer', 'I could fix your frames. Bit of solder. Bit of patience.']], null,
+    [['null', 'I lagged your turret!'], ['engineer', 'You WHAT my turret?']], { engineer: 'rattled' });
+  P('engineer', 'nyx',
+    [['nyx', 'He\'d have built nothing. He\'d have stood in the snow and stared.'], ['engineer', 'And you\'d have stood behind him. Oh. Sorry.']], { nyx: 'enraged' },
+    [['nyx', 'Your machine is all noise.'], ['engineer', 'Noise means it\'s working. It\'s when it goes quiet you worry.']], null);
+  P('engineer', 'orbit',
+    [['orbit', 'Your machine is very attached to the ground.'], ['engineer', 'Anchor legs. You should try some.']], null,
+    [['orbit', 'I made your machine float a bit.'], ['engineer', 'Put it down. Gently. Please.']], null);
+  P('engineer', 'piper',
+    [['piper', 'Pip wants to curl up inside your machine. It\'s warm.'], ['engineer', 'That\'s the battery. He\'s welcome. Don\'t let him chew the wires.']], null,
+    [['piper', 'Pip is chewing the wires.'], ['engineer', '...Course he is.']], null);
+  P('engineer', 'putty',
+    [['putty', 'Can I be one of the parts? I can be any shape!'], ['engineer', 'You\'d make a lovely gasket.']], null,
+    [['putty', 'I\'m stuck in your gears!'], ['engineer', 'Hold still. I\'ll get the long pliers.']], null);
+  P('engineer', 'queenie',
+    [['queenie', 'Pick a card, Engineer. Any card.'], ['engineer', 'I\'ll take the one up your sleeve. Saves time.']], { queenie: 'rattled' },
+    [['queenie', 'You\'re reading my hand!'], ['engineer', 'I read gauges all day. Faces aren\'t harder.']], null);
+  P('engineer', 'reva',
+    [['reva', 'My uncle says you\'re the second-best mechanic in the valley!'], ['engineer', 'And who\'s the first? Oh. Right. Your uncle.']], null,
+    [['reva', 'My saw\'s faster than your saw!'], ['engineer', 'Mine isn\'t bolted to my arm. I\'d call that a win.']], { reva: 'enraged' });
+  P('engineer', 'ringo',
+    [['ringo', 'You built a machine to punch me? From over there?'], ['engineer', 'I built a machine so I don\'t have to.']], null,
+    [['ringo', 'I caught a bolt off your machine! Want it back?'], ['engineer', 'Yes! That one holds the turret on!']], { engineer: 'rattled' });
+  P('engineer', 'robyn',
+    [['robyn', 'Bet I can shoot a bolt off your machine from here!'], ['engineer', 'Bet you can. Please don\'t.']], null,
+    [['robyn', 'Bullseye! Right in the dial!'], ['engineer', 'That was my pressure gauge! I need that!']], { engineer: 'enraged' });
+  P('engineer', 'rucket',
+    [['rucket', 'ENGINEER! Gerald\'s jamming again!'], ['engineer', 'Gerald jams because you never clean him, Rucket.']], null,
+    [['rucket', 'Your turret\'s nice! Can I name it?'], ['engineer', 'No. It\'s called Turret.']], { rucket: 'rattled' });
+  P('engineer', 'rumble',
+    [['rumble', 'BOOM!'], ['engineer', 'That\'s not a fault, that\'s just you. Right.']], null,
+    [['rumble', 'I\'m LOUDER than your machine!'], ['engineer', 'Everything\'s louder than my machine when you\'re about.']], null);
+  P('engineer', 'shin',
+    [['shin', 'You hide behind a machine.'], ['engineer', 'I work next to it. There\'s a difference.']], null,
+    [['shin', 'No wasted movement. Your machine wastes plenty.'], ['engineer', 'It\'s a prototype. Give it a minute.']], { shin: 'focused' });
+  P('engineer', 'shutter',
+    [['shutter', 'Can I get a picture of you with your machine?'], ['engineer', 'Make sure you get the hazard stripes in.']], null,
+    [['shutter', 'Your machine keeps photobombing me!'], ['engineer', 'It doesn\'t know about cameras. It just knows about you.']], null);
+  P('engineer', 'sikle',
+    [['sikle', 'Your machine is slow.'], ['engineer', 'My machine is patient. You\'ll come to it.']], null,
+    [['sikle', 'I cut your cables.'], ['engineer', 'I\'ve got spare cables. Got a spare afterimage?']], { sikle: 'focused' });
+  P('engineer', 'solis',
+    [['solis', 'GOOD MORNING, ENGINEER! My gong stand\'s got a loose bolt!'], ['engineer', 'Because you hit it too hard, Solis. Every morning.']], null,
+    [['solis', 'Your machine shines in the sun!'], ['engineer', 'It\'s overheating in the sun. Move.']], null);
+  P('engineer', 'somni',
+    [['somni', '*SOMNI sleepwalks straight into the rig and bounces off.*'], ['engineer', 'Mind the... right. Never mind.']], null,
+    [['somni', '*SOMNI mumbles: five more minutes...*'], ['engineer', 'You and every apprentice I\'ve ever had.']], null);
+  P('engineer', 'spindle',
+    [['spindle', 'Strings and pulleys and little bolts. I like your toy.'], ['engineer', 'It\'s not a toy. And no strings on it, thanks.']], null,
+    [['spindle', 'I sewed a thread onto your turret.'], ['engineer', 'Cut it off. Now. That\'s a moving part.']], { engineer: 'enraged' });
+  P('engineer', 'sumi',
+    [['sumi', 'May I paint your machine?'], ['engineer', 'Only if you paint it working.']], null,
+    [['sumi', 'Your machine, in nine strokes of ink.'], ['engineer', 'Took me sixty seconds to build. Sounds about fair.']], null);
+  P('engineer', 'superior',
+    [['superior', 'Citizen! Step away from the dangerous machine!'], ['engineer', 'I MADE the dangerous machine.']], { engineer: 'enraged' },
+    [['superior', 'I shall save you from your own robot!'], ['engineer', 'It\'s not a robot! It\'s a rig!']], null);
+  P('engineer', 'techmaster',
+    [['techmaster', 'My broadcast rig needs looking at again.'], ['engineer', 'You plugged a kettle into it again. Didn\'t you.']], { techmaster: 'rattled' },
+    [['techmaster', 'Want eleven seconds on the stream?'], ['engineer', 'Only if you pay me for the last two repairs.']], null);
+  P('engineer', 'tempo',
+    [['tempo', 'I worked out your build. Turret, glove, armour, treads.'], ['engineer', 'Close. You forgot the spare bolts.']], null,
+    [['tempo', 'Your machine moves like a rook. Straight lines only.'], ['engineer', 'Rooks are useful. Ask anyone.']], { tempo: 'focused' });
+  P('engineer', 'tetra',
+    [['tetra', 'Fire, ice, lightning and stone. Can your machine take all four?'], ['engineer', 'Fire\'s fine. Ice is fine. Lightning, it\'s earthed. Stone, we\'ll see.']], null,
+    [['tetra', 'I shorted your coil!'], ['engineer', 'Lightning into a tesla coil. You know what that does, right?']], { tetra: 'rattled' });
+  P('engineer', 'valkyan',
+    [['valkyan', 'My wings need adjusting before the next storm.'], ['engineer', 'Bring them round after. I\'ve got a feather gauge somewhere.']], null,
+    [['valkyan', 'A machine is no soldier.'], ['engineer', 'It doesn\'t need to be. It just needs to not stop.']], null);
+  P('engineer', 'vesper',
+    [['vesper', 'I can hear every gear in your machine turning.'], ['engineer', 'Then tell me which one\'s squeaking. It\'s been driving me mad.']], null,
+    [['vesper', 'Third gear from the left.'], ['engineer', '...Cheers. Genuinely.']], null);
+  P('engineer', 'volt',
+    [['volt', 'I could build a thing like that in ten seconds!'], ['engineer', 'You couldn\'t sit still for ten seconds.']], { volt: 'enraged' },
+    [['volt', 'Too slow, too slow!'], ['engineer', 'The turret fires faster than you run. Go on, test it.']], null);
+  P('engineer', 'zephra',
+    [['zephra', 'You build machines? I build kites!'], ['engineer', 'A kite\'s just a machine that\'s good at falling.']], null,
+    [['zephra', 'Your machine can\'t fly!'], ['engineer', 'Neither can you. You just haven\'t landed yet.']], null);
   SL.TalkData = { fighters: F, pairs };
 })();

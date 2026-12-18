@@ -77,6 +77,7 @@
         type: o.type || 'glow', add: o.add === undefined ? true : o.add,
         rot: o.rot || 0, vr: o.vr || 0, layer: o.layer === undefined ? 1 : o.layer,
         floor: o.floor, fill: o.fill, seed: Math.random() * 100, len: o.len || 1,
+        ch: o.ch, flat: 0,
       };
       // a champion skin's colours: whatever the skinned fighter spawns is recoloured to match
       const T = this.tint;
@@ -141,6 +142,8 @@
         p.rot += p.vr * dt;
         if (p.floor !== undefined && p.y > p.floor) {
           p.y = p.floor;
+          // a lump of clay does not bounce: it lands with a splat and stays flat
+          if (p.type === 'clay') { p.vx = p.vy = p.ax = p.ay = p.vr = 0; p.flat = p.flat || 0.001; continue; }
           p.vy *= -0.32;
           p.vx *= 0.55;
           p.vr *= 0.5;
@@ -276,6 +279,56 @@
             ctx.strokeStyle = 'rgba(' + p.color + ',0.9)';
             ctx.lineWidth = 1.5;
             ctx.stroke();
+            break;
+          }
+          case 'glyph': {
+            // a single text character (GLYPH): ink-outlined so it reads on any arena
+            ctx.globalAlpha = p.alpha * (k > 0.6 ? (1 - k) / 0.4 : 1);
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            if (p.rot) ctx.rotate(p.rot);
+            ctx.font = 'bold ' + Math.max(6, s).toFixed(1) + 'px "Courier New", Consolas, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = 'rgba(16,18,20,0.95)';
+            ctx.lineWidth = Math.max(2, s * 0.2);
+            ctx.strokeText(p.ch || '#', 0, 0);
+            ctx.fillStyle = p.fill || 'rgb(' + p.color + ')';
+            ctx.fillText(p.ch || '#', 0, 0);
+            ctx.restore();
+            break;
+          }
+          case 'clay': {
+            // a lump of plasticine (PUTTY): round in the air, squashed flat once it lands
+            if (p.flat) p.flat = Math.min(1, p.flat + 0.09);
+            const fl = p.flat || 0;
+            ctx.globalAlpha = p.alpha * (k > 0.85 ? (1 - k) / 0.15 : 1);
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(fl ? 0 : p.rot);
+            const sx = 1 + fl * 0.75, sy = 1 - fl * 0.62;
+            ctx.scale(sx, sy);
+            if (fl) ctx.translate(0, -s * 0.5);
+            ctx.beginPath();
+            {
+              // a smooth lumpy outline: curves rounded off through seven wobbled corners
+              const n = 7, pt = (j) => { const a = (j / n) * Math.PI * 2, rr = s * (0.86 + 0.14 * Math.sin(j * 2.1 + p.seed) + 0.06 * Math.sin(j * 4.7 + p.seed * 2)); return [Math.cos(a) * rr, Math.sin(a) * rr]; };
+              let q0 = pt(n - 1), q1 = pt(0);
+              ctx.moveTo((q0[0] + q1[0]) / 2, (q0[1] + q1[1]) / 2);
+              for (let j = 0; j < n; j++) { const A = pt(j), B = pt(j + 1); ctx.quadraticCurveTo(A[0] * 1.12, A[1] * 1.12, (A[0] + B[0]) / 2, (A[1] + B[1]) / 2); }
+            }
+            ctx.closePath();
+            ctx.fillStyle = p.fill || 'rgb(' + p.color + ')';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(40,24,30,0.55)';
+            ctx.lineWidth = 1.6 / Math.max(sx, sy);
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(255,255,255,0.35)';
+            ctx.beginPath();
+            ctx.ellipse(-s * 0.3, -s * 0.32, s * 0.24, s * 0.13, -0.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
             break;
           }
           case 'pixel': {

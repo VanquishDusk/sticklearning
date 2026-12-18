@@ -2236,6 +2236,32 @@
     });
   };
 
+  // GLYPH — AMBER SCREEN: an old amber monochrome monitor instead of a green one (root goes red)
+  D.glyph = (def) => skin({
+    skinName: 'AMBER SCREEN',
+    style: Object.assign({}, def.style, {
+      color: '#ffb53a', colorBack: '#b8741a', glowRGB: '255,181,58',
+      glyph: { col: '#ffb53a', dim: '#b8741a', rgb: '255,181,58', root: '#ff6a5a', rootD: '#a8352e', rootRGB: '255,106,90' },
+    }),
+    colors: { main: '#c98216', light: '#fff1d6', dark: '#2a1806' },
+    fx: ['120,64,10', '255,181,58', '255,228,170'],
+    fxFilter: null,
+  });
+
+  // PUTTY — GALAXY CLAY: deep purple, teal and pearl-white plasticine, rolled together like a nebula
+  D.putty = (def) => skin({
+    skinName: 'GALAXY CLAY',
+    style: Object.assign({}, def.style, {
+      color: '#5b3aa8', colorBack: '#4a2f8a', glowRGB: '120,220,210',
+      clay: {
+        torso: ['#5b3aa8', '#3fc6b8', '#f2eefc'], arm: ['#3fc6b8', '#f2eefc', '#5b3aa8'], leg: ['#5b3aa8', '#f2eefc', '#3fc6b8'],
+        skin: ['#f6bd94', '#fcd6b6', '#ee9f86'], hair: ['#2c2a6e', '#3fc6b8', '#8a6be0'], shoe: ['#f2eefc', '#3fc6b8', '#c9b8f5'], tie: ['#3fc6b8', '#a8f0e8'],
+      },
+    }),
+    colors: { main: '#5b3aa8', light: '#efe8ff', dark: '#1a1236' },
+    fx: ['44,30,100', '120,220,210', '236,230,255'],
+  });
+
   // DIGBY — UNDERTAKER: a black mourning coat and a tall top hat; the lantern burns ghost-green
   D.digby = (def) => {
     const base = tinted(def.decor, null, {

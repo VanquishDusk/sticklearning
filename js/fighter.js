@@ -72,6 +72,7 @@
       this.inv = 0; this.stun = 0; this.armor = 0; this.grav = 1;
       this.combo = 0; this.comboShow = 0; this.maxCombo = 0;
       this.dmgDealt = 0; this.abilitiesUsed = 0;
+      this.lowHp = 1; // the lowest this fighter's health has been this match (a fraction of max)
       this.ab = null; this.abI = -1; this.d = {};
       this.atk = null; this.atkI = 0; this.atkAir = false;
       this.buf = null;
@@ -139,6 +140,7 @@
     update0(dt) {
       this.pst = this.st;
       this.st += dt;
+      if (this.maxHp > 0 && this.hp / this.maxHp < this.lowHp) this.lowHp = Math.max(0, this.hp / this.maxHp);
       for (let i = 0; i < this.cds.length; i++) if (this.cds[i] > 0) this.cds[i] = Math.max(0, this.cds[i] - dt);
       this.dashCd -= dt;
       this.inv -= dt;

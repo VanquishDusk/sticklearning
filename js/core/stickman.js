@@ -517,7 +517,9 @@
       if (alpha <= 0.01) return;
       const blade = !!this.def.blade && this.bladeA > 0.1;
       if (o.sil) {
-        SL.drawSil(ctx, J, o.sil, st.width, alpha, blade);
+        // style.sil(ctx, pup, J, color, alpha): a body that isn't lines draws its own flat silhouette
+        if (st.sil) st.sil(ctx, this, J, o.sil, alpha);
+        else SL.drawSil(ctx, J, o.sil, st.width, alpha, blade);
         return;
       }
       const decor = this.def.decor || {};

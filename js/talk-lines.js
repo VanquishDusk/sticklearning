@@ -1090,6 +1090,48 @@
       GF: ['*CHEF sets the Heart on a silver plate and lifts the lid for the crowd.*', 'ORDER UP! The best thing I ever served.'],
     },
   };
+  F.glyph = {
+    temper: 'cool',
+    hello: ['> hello, {o}', '*GLYPH\'s cursor blinks twice. A greeting.*', 'Connection established, {o}.'],
+    taunt: ['> {o}: command not found', '*GLYPH types something, deletes it, and types it again.*', 'Your move. Take your time. I have a cursor.', 'Copy, paste. I\'ll beat you twice, {o}.'],
+    reply: ['> ok', '*One of GLYPH\'s characters flickers to a ? and back.*', 'Noted. Appended to the log.'],
+    hurt: ['> error', '*Three of GLYPH\'s characters scatter and crawl back into place.*', 'Ow. That was a whole line.'],
+    resolve: {
+      QF: ['> ./tournament --round 1', '*GLYPH clears the screen. Fresh page.*'],
+      SF: ['> half the bracket deleted. continue? [Y/n] Y'],
+      GF: ['Somebody left this cursor blinking. Now they\'ll see what it typed.', '*GLYPH saves their progress. Just in case.*'],
+    },
+    stakes: {
+      SF: ['If I win, I find out who typed me.'],
+      GF: ['If I win, my name goes on the Heart. In monospace.'],
+    },
+    win: {
+      QF: ['> exit 0', '*GLYPH\'s face turns into a (^_^) for one frame.*'],
+      SF: ['> 1 file remaining'],
+      GF: ['*GLYPH types THE END and, for once, doesn\'t delete it.*', '> champion.txt saved'],
+    },
+  };
+  F.putty = {
+    temper: 'soft',
+    hello: ['Hiya, {o}! Don\'t mind the fingerprints!', '*PUTTY squashes down and pops back up. That\'s hello.*', 'Ooh, a new face! Can I squish it?'],
+    taunt: ['You can flatten me, {o}. Everybody does! It never sticks!', '*PUTTY sticks her tongue out. It is also clay.*', 'Squish squish!', 'I\'ve been sat on by bigger than you!'],
+    reply: ['Oh, poo.', '*PUTTY\'s ponytail droops, then springs back up.*', 'Rude! But okay!'],
+    hurt: ['Squish!', '*PUTTY looks down at the dent in her tummy and smooths it out.*', 'Oof! That\'s going to leave a thumbprint.'],
+    resolve: {
+      QF: ['Okay, okay! Round one! Don\'t get flat!', '*PUTTY rolls her shoulders. One comes off a bit. She pushes it back on.*'],
+      SF: ['I\'m a bit more mixed up than this morning. That\'s fine!'],
+      GF: ['They\'ve squashed me all the way here. I\'m still standing.', '*PUTTY pats herself back into shape, very carefully, all over.*'],
+    },
+    stakes: {
+      SF: ['If I win, I get a proper shelf. Not a tub. A SHELF.'],
+      GF: ['If I win, I\'m going to sculpt the Heart a little friend.'],
+    },
+    win: {
+      QF: ['Ta-da!', '*PUTTY squashes flat and springs up as tall as she can go.*'],
+      SF: ['Squashed and back again!'],
+      GF: ['*PUTTY hugs the Heart so hard it leaves a perfect print of her in it.*', 'Look! I\'m still all in one piece! Mostly!'],
+    },
+  };
 
   // =====================================================================================
   // EVERY MATCHUP: how they open, and what comes up mid-fight
@@ -4681,5 +4723,302 @@
   P('chef', 'entropy',
     [['entropy', 'I scrambled your recipe.'], ['chef', 'Then I\'ll make scrambled eggs.']], null,
     [['entropy', 'Your order keeps coming out right.'], ['chef', 'That\'s what a kitchen is for. Keeping chaos on a plate.']], { entropy: 'enraged' });
+  P('glyph', 'flaris',
+    [['flaris', 'You\'re made of letters? I could burn you like a page!'], ['glyph', 'Paper burns. Pixels don\'t.']], { flaris: 'enraged' },
+    [['flaris', 'Why won\'t you CATCH FIRE?!'], ['glyph', '> fire: no such file or directory']], null);
+  P('glyph', 'cryonyx',
+    [['cryonyx', '...'], ['glyph', '> ...']], null,
+    [['cryonyx', '*Frost creeps over GLYPH\'s characters and locks them in place.*'], ['glyph', 'Frozen screen. Have you tried turning me off and on again?']], null);
+  P('glyph', 'volt',
+    [['volt', 'I\'m faster than any computer!'], ['glyph', 'Faster than my typing. Not my processing.']], null,
+    [['volt', 'Why aren\'t you FRIED?!'], ['glyph', 'Surge protector.']], { volt: 'enraged' });
+  P('glyph', 'grudu',
+    [['grudu', 'You have no roots.'], ['glyph', 'I have a root directory. Close enough.']], null,
+    [['grudu', 'You crumble like dry soil.'], ['glyph', 'And reload like a page.']], null);
+  P('glyph', 'echo',
+    [['echo', 'You make a sound when you move. Click, click.'], ['glyph', 'Keys. That\'s my heartbeat.']], null,
+    [['echo', 'Your rhythm is perfect. Too perfect.'], ['glyph', '> 120 wpm. Steady.']], { echo: 'focused' });
+  P('glyph', 'sikle',
+    [['sikle', 'Can a blade cut text?'], ['glyph', 'Cut, yes. Paste, too.']], null,
+    [['sikle', 'I cut you in half. You put yourself back.'], ['glyph', 'Undo. My favourite command.']], { sikle: 'rattled' });
+  P('glyph', 'rucket',
+    [['rucket', 'Forty weapons, and you\'re made of punctuation?'], ['glyph', 'Forty weapons. Zero backups.']], null,
+    [['rucket', 'My rockets went right through you!'], ['glyph', 'Whitespace. You aimed at the gaps.']], { rucket: 'enraged' });
+  P('glyph', 'orbit',
+    [['orbit', 'Do letters fall?'], ['glyph', 'Only when you scroll.']], null,
+    [['orbit', 'Your characters drift like stars.'], ['glyph', '> gravity.enabled = false']], { orbit: 'rattled' });
+  P('glyph', 'dimmi',
+    [['dimmi', 'Bet you a hundred I can guess your next move.'], ['glyph', 'I already typed it. Check the prompt.']], null,
+    [['dimmi', 'You never bluff!'], ['glyph', 'I can\'t. Everything I think ends up on screen.']], { dimmi: 'rattled' });
+  P('glyph', 'juko',
+    [['juko', '*Juko waves. SOVEREIGN squints at GLYPH, trying to read them.*'], ['glyph', 'Hello, both of you. Yes, I\'m readable.']], null,
+    [['juko', '*SOVEREIGN swipes and comes away with a handful of letters.*'], ['glyph', 'Hey! I need those vowels!']], null);
+  P('glyph', 'marrow',
+    [['marrow', 'No bones in you at all?'], ['glyph', 'Just a skeleton key.']], null,
+    [['marrow', 'How do I break something with no bones?!'], ['glyph', 'You don\'t. You get a syntax error.']], { marrow: 'enraged' });
+  P('glyph', 'shin',
+    [['shin', 'The empty hand.'], ['glyph', 'The empty line. Same idea.']], null,
+    [['shin', 'Nothing but plain moves... and yet.'], ['glyph', 'Plain text is underrated.']], { shin: 'focused' });
+  P('glyph', 'valkyan',
+    [['valkyan', 'A knight of letters? State thy name and house.'], ['glyph', 'GLYPH. House of Monospace.']], null,
+    [['valkyan', 'Thou didst appear BEHIND me! Dishonourable!'], ['glyph', 'mv is a perfectly honourable command.']], { valkyan: 'enraged' });
+  P('glyph', 'keni',
+    [['keni', 'Sand gets in everything.'], ['glyph', 'Not in a terminal. It\'s sealed.']], null,
+    [['keni', 'My sandstorm scrambled your face!'], ['glyph', '(@_@) is a valid face.']], null);
+  P('glyph', 'robyn',
+    [['robyn', 'Can I even hit something that thin?'], ['glyph', 'Aim for the o\'s. Bigger target.']], null,
+    [['robyn', 'My arrow went straight through your middle!'], ['glyph', 'It was a pipe character. Very narrow.']], null);
+  P('glyph', 'reva',
+    [['reva', 'My chainsaw cuts through anything!'], ['glyph', 'Through, yes. I just close back up.']], null,
+    [['reva', 'Why are there LETTERS in my chain?!'], ['glyph', 'Sorry. Can I have my semicolons back?']], { reva: 'rattled' });
+  P('glyph', 'maren',
+    [['maren', 'Does water short you out?'], ['glyph', 'I\'m text. You\'d just get a soggy page.']], null,
+    [['maren', 'Your letters are dripping!'], ['glyph', '> drying... 40%']], null);
+  P('glyph', 'null',
+    [['null', 'ERROR'], ['glyph', 'Oh. Hi, cousin.']], null,
+    [['null', 'You... compile?'], ['glyph', 'I\'m interpreted. We\'re different that way.']], { null: 'rattled' });
+  P('glyph', 'spindle',
+    [['spindle', 'My strings can move anything.'], ['glyph', 'Strings? I\'m made of them.']], null,
+    [['spindle', 'I tied you up and you just... retyped yourself.'], ['glyph', 'String manipulation. It\'s my whole thing.']], { spindle: 'rattled' });
+  P('glyph', 'hush',
+    [['hush', '*Hush mimes typing on a keyboard, very fast.*'], ['glyph', '> ...I see what you typed.']], null,
+    [['hush', '*Hush mimes pressing a huge DELETE key.*'], ['glyph', 'Hey. Not funny. A little funny.']], null);
+  P('glyph', 'solis',
+    [['solis', 'My light could wash out any screen.'], ['glyph', 'Brightness is just a setting.']], null,
+    [['solis', 'You glow green even in my sun.'], ['glyph', 'Screen glare. Squint harder.']], null);
+  P('glyph', 'zephra',
+    [['zephra', 'The wind will scatter you like leaves.'], ['glyph', 'Leaves don\'t have an undo.']], null,
+    [['zephra', 'I blew your letters all over the arena!'], ['glyph', 'And they all came home. Return key.']], { zephra: 'rattled' });
+  P('glyph', 'sumi',
+    [['sumi', 'Ink and letters. We\'re family.'], ['glyph', 'You write with a brush. I am the writing.']], null,
+    [['sumi', 'Your strokes are so... regular.'], ['glyph', 'Monospace. Every character the same width. Fair.']], { sumi: 'focused' });
+  P('glyph', 'somni',
+    [['somni', 'Do letters dream?'], ['glyph', 'Of a cursor that stops blinking. Sometimes.']], null,
+    [['somni', 'You flicker like a dream.'], ['glyph', 'Refresh rate. I promise I\'m real.']], null);
+  P('glyph', 'duko',
+    [['duko', 'One of us thinks you\'re a ghost. The other thinks you\'re a word.'], ['glyph', 'Both. Ones and zeroes. Your thing, isn\'t it?']], null,
+    [['duko', 'Half light, half dark. Like a screen.'], ['glyph', 'Exactly half and half. Respect.']], { duko: 'focused' });
+  P('glyph', 'bragg',
+    [['bragg', 'Write my name in BIG letters!'], ['glyph', '> echo bragg. There. Lowercase.']], { bragg: 'enraged' },
+    [['bragg', 'You spelled my name AT me?!'], ['glyph', 'You were the only one listening.']], null);
+  P('glyph', 'tempo',
+    [['tempo', 'Algebraic notation. Do you know it?'], ['glyph', 'e4. Your move.']], null,
+    [['tempo', 'You think in moves already typed.'], ['glyph', 'And you think in moves not yet played. We\'d make a good engine.']], { tempo: 'focused' });
+  P('glyph', 'giz',
+    [['giz', 'Knock knock!'], ['glyph', '> who\'s there?']], null,
+    [['giz', 'HA! You actually answered!'], ['glyph', 'Default response. Couldn\'t help it.']], null);
+  P('glyph', 'superior',
+    [['superior', 'I am beyond your little language.'], ['glyph', 'Nobody is beyond sudo.']], null,
+    [['superior', 'How did you get through my guard?!'], ['glyph', 'Root access. Your defences needed a password.']], { superior: 'enraged' });
+  P('glyph', 'nyx',
+    [['nyx', 'In the dark, your screen is the only light.'], ['glyph', 'Then you\'ll always know where I am. Fair warning.']], null,
+    [['nyx', 'Your glow ruins my shadows.'], ['glyph', 'Dark mode was invented for you.']], null);
+  P('glyph', 'rumble',
+    [['rumble', 'Thunder knocks the power out.'], ['glyph', 'I run on a battery of spite.']], null,
+    [['rumble', 'I blacked out the whole arena!'], ['glyph', '> still here. low battery, though.']], null);
+  P('glyph', 'fern',
+    [['fern', 'Are you... alive?'], ['glyph', 'Define alive. Then let me look it up.']], null,
+    [['fern', 'You\'re kind of gentle, for a robot.'], ['glyph', 'Not a robot. Just text. Text can be kind.']], { fern: 'focused' });
+  P('glyph', 'vesper',
+    [['vesper', 'I can hear your keys clicking from across the valley.'], ['glyph', 'Mechanical keyboard. Sorry.']], null,
+    [['vesper', 'Your chatter bounces off everything!'], ['glyph', 'That\'s just me thinking out loud.']], null);
+  P('glyph', 'techmaster',
+    [['techmaster', 'Finally, somebody who speaks my language!'], ['glyph', 'Your language is a mess. Mine is plain.']], null,
+    [['techmaster', 'I tried to hack you and it just said... hi?'], ['glyph', 'Easter egg. Took me ages.']], { techmaster: 'rattled' });
+  P('glyph', 'shutter',
+    [['shutter', 'Hold still! You keep changing!'], ['glyph', 'I\'m redrawn sixty times a second. Good luck.']], null,
+    [['shutter', 'In the photo you\'re just a block of letters.'], ['glyph', 'Accurate.']], null);
+  P('glyph', 'aster',
+    [['aster', 'You\'re kind of a constellation. Little points that make a shape.'], ['glyph', 'And you\'re ASCII art with stars.']], null,
+    [['aster', 'Connect the dots!'], ['glyph', 'Already connected. Slashes.']], null);
+  P('glyph', 'queenie',
+    [['queenie', 'Pick a card!'], ['glyph', '> ls sleeve. Seven of hearts.']], null,
+    [['queenie', 'You read my hand!'], ['glyph', 'You left it in plain text.']], { queenie: 'rattled' });
+  P('glyph', 'chroma',
+    [['chroma', 'Only ONE colour? How do you live?'], ['glyph', 'Green is enough. It\'s a good green.']], null,
+    [['chroma', 'Let me paint you!'], ['glyph', '256 colours, max. Ask nicely.']], null);
+  P('glyph', 'birert',
+    [['birert', '*BIRERT turns slowly. Every face of it catches the light.*'], ['glyph', 'Wow. Polygons. Fancy.']], null,
+    [['birert', '*For a moment BIRERT\'s wireframe flickers into view.*'], ['glyph', 'We\'re both just lines underneath, aren\'t we.']], null);
+  P('glyph', 'mio',
+    [['mio', 'Frame-perfect timing. Can you keep up?'], ['glyph', 'I am the frames.']], null,
+    [['mio', 'Your input lag is zero!'], ['glyph', 'No mouse. Keyboard only.']], { mio: 'focused' });
+  P('glyph', 'digby',
+    [['digby', 'I bury what\'s finished.'], ['glyph', 'I just delete it. Faster.']], null,
+    [['digby', 'Deleted things come back, you know.'], ['glyph', 'From the recycle bin. I know.']], null);
+  P('glyph', 'mano',
+    [['mano', '*Mano wiggles his gloved fingers in front of GLYPH\'s face.*'], ['glyph', '> what are you doing']], null,
+    [['mano', 'Your face! It went (O_O)!'], ['glyph', 'You poked me in the brackets.']], null);
+  P('glyph', 'piper',
+    [['piper', 'Pip wants to know if you taste like letters.'], ['glyph', 'Like alphabet soup. Don\'t.']], null,
+    [['piper', '*Pip hisses at a stray semicolon.*'], ['glyph', 'That one\'s mine. Give it back.']], null);
+  P('glyph', 'doodle',
+    [['doodle', 'You\'re a drawing too! Kinda!'], ['glyph', 'I\'m a drawing made of writing. You\'re writing made of drawing.']], null,
+    [['doodle', 'Can I draw on you?'], ['glyph', 'Only in green.']], null);
+  P('glyph', 'tetra',
+    [['tetra', 'Four elements! And you have... text.'], ['glyph', 'Twenty-six letters. Ten digits. I win on count.']], null,
+    [['tetra', 'My fire went right through your gaps!'], ['glyph', 'Whitespace. Very fireproof.']], null);
+  P('glyph', 'entropy',
+    [['entropy', 'I\'ll scramble your letters!'], ['glyph', 'Go ahead. I\'ve got spellcheck.']], null,
+    [['entropy', 'Why won\'t you STAY scrambled?!'], ['glyph', 'Autocorrect.']], { entropy: 'enraged' });
+  P('glyph', 'chef',
+    [['chef', 'Alphabet soup! My favourite.'], ['glyph', 'Please don\'t cook me.']], null,
+    [['chef', 'Your letters are perfectly diced!'], ['glyph', 'Monospace. Every piece the same size.']], null);
+  P('glyph', 'putty',
+    [['glyph', '> scanning... unknown format: clay'], ['putty', 'Hi! You\'re all pointy! Can I squish you?']], null,
+    [['glyph', 'You\'re running at twelve frames a second. I run at sixty.'], ['putty', 'And you\'re flat! We\'re even!']], null);
+  P('putty', 'flaris',
+    [['putty', 'Ooh, careful! Heat makes me all soft!'], ['flaris', 'Soft is easy to hit!']], null,
+    [['flaris', 'Why are you SHINIER?!'], ['putty', 'You baked me a little! Thanks! I\'m tougher now!']], { flaris: 'rattled' });
+  P('putty', 'cryonyx',
+    [['cryonyx', '...'], ['putty', 'Brr! I go all stiff in the cold!']], null,
+    [['putty', '*PUTTY tries to bend her frozen arm. It creaks.*'], ['cryonyx', '*Cryonyx very nearly smiles.*']], null);
+  P('putty', 'volt',
+    [['volt', 'You\'re just a lump!'], ['putty', 'A FAST lump! Sort of!']], null,
+    [['volt', 'The lightning doesn\'t even go through you!'], ['putty', 'Clay\'s an insulator, silly!']], { volt: 'enraged' });
+  P('putty', 'grudu',
+    [['grudu', 'You are made of earth. Like me.'], ['putty', 'Cousins! Squishy cousins!']], null,
+    [['grudu', 'You do not crumble.'], ['putty', 'I just squash! It\'s way more fun!']], { grudu: 'focused' });
+  P('putty', 'echo',
+    [['echo', 'You make the best sound when you get hit. SPLUT.'], ['putty', 'Is that a compliment?']], null,
+    [['echo', 'Do it again! The squish!'], ['putty', 'Only if you hit me nicely!']], null);
+  P('putty', 'sikle',
+    [['sikle', 'Blades cut clay.'], ['putty', 'And clay sticks back together! Watch!']], null,
+    [['sikle', 'I cut you in half.'], ['putty', 'And now there\'s a Lumpkin! You made a friend!']], { sikle: 'rattled' });
+  P('putty', 'rucket',
+    [['rucket', 'One rocket and you\'re a pancake.'], ['putty', 'I\'m great at pancakes!']], null,
+    [['rucket', 'You soaked up the blast?!'], ['putty', 'I\'ve got a dent shaped like a rocket now! Look!']], null);
+  P('putty', 'orbit',
+    [['orbit', 'Your shape keeps changing.'], ['putty', 'That\'s the best part!']], null,
+    [['orbit', 'Gravity squashes you.'], ['putty', 'Gravity\'s my oldest friend! We have a deal.']], null);
+  P('putty', 'dimmi',
+    [['dimmi', 'Bet you can\'t keep a straight face.'], ['putty', 'I can keep ANY face! Watch!']], null,
+    [['dimmi', 'You pulled a poker face out of clay!'], ['putty', 'Moulded it myself!']], { dimmi: 'rattled' });
+  P('putty', 'juko',
+    [['juko', '*SOVEREIGN pokes PUTTY very gently with one enormous finger.*'], ['putty', 'Hee! That tickles!']], null,
+    [['juko', '*SOVEREIGN looks at the fingerprint it left in her, worried.*'], ['putty', 'Don\'t worry, big guy, it smooths right out!']], null);
+  P('putty', 'marrow',
+    [['marrow', 'You have no bones. Unnatural.'], ['putty', 'You have no squish. Very sad.']], null,
+    [['marrow', 'I can\'t break you!'], ['putty', 'Nope! Unbreakable! Very bendable, though!']], { marrow: 'enraged' });
+  P('putty', 'shin',
+    [['shin', 'Be like water.'], ['putty', 'I\'m more like clay! It\'s like water, but thicker!']], null,
+    [['shin', 'You soak up every blow.'], ['putty', 'And then I give it back! Bonk!']], { shin: 'focused' });
+  P('putty', 'valkyan',
+    [['valkyan', 'Have at thee, small creature!'], ['putty', 'Small?! I can be any size! Hang on!']], null,
+    [['valkyan', 'My sword is STUCK in thee!'], ['putty', 'Finders keepers!']], { valkyan: 'rattled' });
+  P('putty', 'keni',
+    [['keni', 'Sand and clay. We\'re practically the same.'], ['putty', 'You\'re crumbly! I\'m squishy! Totally different!']], null,
+    [['keni', 'The sand sticks to you.'], ['putty', 'Now I\'m GRAINY! Ew!']], null);
+  P('putty', 'robyn',
+    [['robyn', 'Hold still! My arrows keep sticking in you.'], ['putty', 'I know! I\'m collecting them!']], null,
+    [['robyn', 'That\'s my last arrow!'], ['putty', 'You can have them back! They\'re a bit bent!']], null);
+  P('putty', 'reva',
+    [['reva', 'My chainsaw will make PUTTY confetti!'], ['putty', 'It\'ll just make two Puttys!']], null,
+    [['reva', 'It\'s CLOGGED! With CLAY!'], ['putty', 'Oops! Hold on, I need that bit!']], { reva: 'enraged' });
+  P('putty', 'maren',
+    [['maren', 'Does water make you mushy?'], ['putty', 'A little! Don\'t splash me too much!']], null,
+    [['maren', 'You\'re melting!'], ['putty', 'I\'m just a bit slippy! I\'ll firm up!']], null);
+  P('putty', 'null',
+    [['null', 'Texture not found.'], ['putty', 'I\'ve got plenty! Have some fingerprints!']], null,
+    [['null', 'Model not... consistent.'], ['putty', 'Handmade! Every frame\'s a bit different!']], { null: 'rattled' });
+  P('putty', 'spindle',
+    [['spindle', 'A puppet without strings.'], ['putty', 'A puppet with a wire inside! Shh, don\'t tell!']], null,
+    [['spindle', 'Your joints move all by themselves.'], ['putty', 'Stop motion! Somebody moves me twelve times a second!']], null);
+  P('putty', 'hush',
+    [['hush', '*Hush mimes rolling a ball of clay between both hands.*'], ['putty', 'Yes! Exactly that!']], null,
+    [['hush', '*Hush mimes getting squashed flat.*'], ['putty', 'Ha! You\'re really good at that!']], null);
+  P('putty', 'solis',
+    [['solis', 'In my heat, you would bake hard.'], ['putty', 'Like a pot! I\'d be a lovely pot!']], null,
+    [['solis', 'You\'re drying out.'], ['putty', 'Quick, somebody spray me!']], null);
+  P('putty', 'zephra',
+    [['zephra', 'The wind will knock you flat.'], ['putty', 'I\'m flat a lot! I don\'t mind!']], null,
+    [['zephra', 'You don\'t even blow away!'], ['putty', 'Clay\'s heavy! Ha!']], null);
+  P('putty', 'sumi',
+    [['sumi', 'Your colours are marbled, like ink floating on water.'], ['putty', 'That sounds so pretty!']], null,
+    [['sumi', 'May I paint you after?'], ['putty', 'Paint ON me! I\'ve got loads of room!']], { sumi: 'focused' });
+  P('putty', 'somni',
+    [['somni', 'I dreamed of a soft world.'], ['putty', 'Like a big bouncy castle?']], null,
+    [['somni', 'You\'re so... comfortable.'], ['putty', 'Don\'t fall asleep on me! You\'ll leave a dent!']], null);
+  P('putty', 'duko',
+    [['duko', 'You\'re three colours. We\'re only two.'], ['putty', 'Want some of mine? I can spare a bit of yellow!']], null,
+    [['duko', 'You\'re all mixed up.'], ['putty', 'Mixed up is my favourite colour!']], null);
+  P('putty', 'bragg',
+    [['bragg', 'Look at the SIZE of me!'], ['putty', 'I can be bigger! Watch! ...Okay, I need more clay.']], null,
+    [['bragg', 'You squashed flat under my weight!'], ['putty', 'And popped right back! Your turn!']], { bragg: 'enraged' });
+  P('putty', 'tempo',
+    [['tempo', 'A piece should keep its shape.'], ['putty', 'Boring!']], null,
+    [['tempo', 'You changed shape in the middle of a move. That\'s illegal.'], ['putty', 'Not in clay chess!']], { tempo: 'rattled' });
+  P('putty', 'giz',
+    [['giz', 'Squeaky toy! Squeaky toy!'], ['putty', 'I don\'t squeak! I SQUELCH!']], null,
+    [['giz', 'SQUELCH! Ha! Do it again!'], ['putty', 'You\'ll make me laugh myself out of shape!']], null);
+  P('putty', 'superior',
+    [['superior', 'Kneel before your superior.'], ['putty', 'I can kneel! I can also be a puddle!']], null,
+    [['superior', 'Stop being so... CHEERFUL!'], ['putty', 'Nope!']], { superior: 'enraged' });
+  P('putty', 'nyx',
+    [['nyx', 'You leave fingerprints on my shadows.'], ['putty', 'Sorry! I leave them on everything!']], null,
+    [['nyx', 'You never stop smiling.'], ['putty', 'It\'s carved on! I couldn\'t stop if I tried!']], null);
+  P('putty', 'rumble',
+    [['rumble', 'One thunderclap and you\'re flat.'], ['putty', 'Flat\'s fine! Flat is just me lying down!']], null,
+    [['rumble', 'You\'re still bouncing?!'], ['putty', 'Boing!']], { rumble: 'rattled' });
+  P('putty', 'fern',
+    [['fern', 'Can I plant a seed in you?'], ['putty', 'Ooh! I\'d be a flowerpot!']], null,
+    [['fern', 'You\'re so warm.'], ['putty', 'Somebody\'s always holding me! Hands are warm!']], null);
+  P('putty', 'vesper',
+    [['vesper', 'Something about you smells of crayons.'], ['putty', 'That\'s the art tub! I grew up in it!']], null,
+    [['vesper', 'You echo like a soft drum.'], ['putty', 'I\'m very drummable!']], null);
+  P('putty', 'techmaster',
+    [['techmaster', 'Analogue? In THIS century?'], ['putty', 'Handmade! Every single frame!']], null,
+    [['techmaster', 'How do you even render?!'], ['putty', 'Slowly! That\'s why it looks so good!']], null);
+  P('putty', 'shutter',
+    [['shutter', 'Hold still! I need twelve shots a second of you!'], ['putty', 'That\'s how I MOVE! Keep going!']], null,
+    [['shutter', 'You\'re a stop-motion film!'], ['putty', 'And you\'re the camera! We\'re a team!']], { shutter: 'focused' });
+  P('putty', 'aster',
+    [['aster', 'Hold still! You\'re wobbling!'], ['putty', 'That\'s just me breathing!']], null,
+    [['aster', 'You\'ve got my stardust stuck in you.'], ['putty', 'Now I\'m SPARKLY clay!']], null);
+  P('putty', 'queenie',
+    [['queenie', 'Pick a card!'], ['putty', 'Oops, it stuck to my hand!']], null,
+    [['queenie', 'My ace is pressed into your arm!'], ['putty', 'Like a tattoo! I love it!']], { queenie: 'rattled' });
+  P('putty', 'chroma',
+    [['chroma', 'Ooh, your colours! Swirly!'], ['putty', 'Yours are all in a line! How do you keep them apart?']], null,
+    [['chroma', 'You\'re muddying my rainbow!'], ['putty', 'That\'s what happens when you mix them!']], null);
+  P('putty', 'birert',
+    [['birert', '*BIRERT turns its polished grey head toward PUTTY.*'], ['putty', 'You\'re so smooth! Can I give you some fingerprints?']], null,
+    [['birert', '*There is a perfect clay handprint on BIRERT\'s chest.*'], ['putty', 'There! Now you\'re handmade too!']], null);
+  P('putty', 'mio',
+    [['mio', 'Your timing\'s off. Twelve frames a second?'], ['putty', 'It\'s called character!']], null,
+    [['mio', 'You land a beat late every time.'], ['putty', 'And hit just as hard!']], null);
+  P('putty', 'digby',
+    [['digby', 'Clay ends up in the ground, eventually.'], ['putty', 'Not me! I go back in the tub!']], null,
+    [['digby', 'You keep popping back up. Like a weed.'], ['putty', 'Like a flower!']], null);
+  P('putty', 'mano',
+    [['mano', '*Mano cracks his knuckles and grins.*'], ['putty', 'Hands! My favourite thing! They made me!']], null,
+    [['mano', 'My gloves are full of clay!'], ['putty', 'Now we match!']], { mano: 'rattled' });
+  P('putty', 'piper',
+    [['piper', 'Pip, stop licking her!'], ['putty', 'It\'s fine! I taste a bit like crayons!']], null,
+    [['piper', '*Pip has curled himself round PUTTY like a ring.*'], ['putty', 'Snake hug!']], null);
+  P('putty', 'doodle',
+    [['doodle', 'You\'re 3D! No fair!'], ['putty', 'Want to be clay? I can sculpt you!']], null,
+    [['doodle', 'My eraser can\'t rub you out!'], ['putty', 'Nope! I\'m made of stuff!']], { doodle: 'rattled' });
+  P('putty', 'tetra',
+    [['tetra', 'Earth, water, fire. That\'s just how you make pottery.'], ['putty', 'Don\'t you DARE fire me!']], null,
+    [['tetra', 'Just a little kiln? For fun?'], ['putty', 'NO KILNS!']], null);
+  P('putty', 'entropy',
+    [['entropy', 'I\'ll scramble your shape!'], ['putty', 'You can\'t! I\'m already scrambled!']], null,
+    [['entropy', 'You LIKE being messed up?!'], ['putty', 'It\'s my best look!']], { entropy: 'rattled' });
+  P('putty', 'chef',
+    [['chef', 'Dough! In my kitchen!'], ['putty', 'I\'m not dough! I\'m modelling clay! Don\'t eat me!']], null,
+    [['chef', 'You roll out beautifully.'], ['putty', 'Thank you! Please don\'t bake me!']], null);
+  P('glyph', 'kari',
+    [['kari','A chain is just links. Like a line of letters.'], ['glyph','Then we\'re both strings. Yours just bites.']], null,
+    [['kari','My hook went through your brackets!'], ['glyph','> parenthesis missing. reattaching.']], { kari: 'focused' });
+  P('glyph', 'ringo',
+    [['ringo','How many letters can you juggle?'], ['glyph','All twenty-six. Sorted.']], null,
+    [['ringo','You caught my rings!'], ['glyph','> o o o. They fit right in.']], { ringo: 'rattled' });
+  P('putty', 'kari',
+    [['kari','My chain is going to cut right through you.'], ['putty','Then I\'ll squish right back together!']], null,
+    [['kari','The hook is stuck in you!'], ['putty','Ooh, a souvenir!']], { kari: 'enraged' });
+  P('putty', 'ringo',
+    [['ringo','Can I juggle you?'], ['putty','Only if you roll me into a ball first!']], null,
+    [['ringo','You\'re leaving clay on all my rings!'], ['putty','Now they\'re sticky rings! Easier to catch!']], null);
   SL.TalkData = { fighters: F, pairs };
 })();

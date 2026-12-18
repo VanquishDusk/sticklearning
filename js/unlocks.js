@@ -16,7 +16,9 @@
         bet = the fighter the player backed before the bracket (null if they didn't bet);
         had = the ids already unlocked when the match ended;
         level = the PLAY-mode difficulty, you = the player's fighter (both null when watching),
-        chaos = a PLAY-mode CHAOS RUN, where the player is a different random fighter every match)
+        chaos = a PLAY-mode CHAOS RUN, where the player is a different random fighter every match,
+        mine = in PLAY mode, your own match: { ab: abilities used, ult: ultimate used, low: lowest health
+        fraction you fell to } (null for the CPU-vs-CPU matches)
      { type: 'tourney', champion, runnerUp, entrants, matches, bet, level, you, chaos }
    and the saved lifetime stats ({ tourneys, titles: {id: n}, wins: {id: n}, beats: {'a>b': n}, bets, betWins }).
 

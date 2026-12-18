@@ -527,10 +527,12 @@
         this.frozen = 0;
       }
       const inCombo = HIT[this.state] && this.state !== 'blockstun';
-      src.combo = inCombo ? src.combo + 1 : 1;
+      // noCombo: a light rapid-fire round. It flinches, but it isn't a blow of the string: it doesn't
+      // add to the combo (so it can't set off a BREAK) and isn't scaled down by one
+      if (!h.noCombo || !inCombo) src.combo = inCombo ? src.combo + 1 : 1;
       if (src.combo > src.maxCombo) src.maxCombo = src.combo;
       src.comboShow = 1.4;
-      const scale = Math.max(0.55, 1 - (src.combo - 1) * 0.05);
+      const scale = h.noCombo ? 1 : Math.max(0.55, 1 - (src.combo - 1) * 0.05);
       dmg = Math.max(1, Math.round(dmg * scale * (this.def.stats.toughness || 1) * (src.dmgMult || 1) * (this.takeMult || 1) * SL.moodK(src, 'dmg') * SL.moodK(this, 'take')));
       this.hp -= dmg;
       src.dmgDealt += dmg;
@@ -580,7 +582,7 @@
         const A = m.arena, nearWall = this.x < 70 || this.x > A.width - 70;
         if (nearWall && src.onGround && src.state !== 'ult' && Math.abs(kbx) > 0) src.vx = -U.sign(kbx) * Math.max(Math.abs(src.vx), Math.min(520, Math.abs(kbx) * 0.9 + 140));
         // combo breaker: a long ground string (not an ultimate) and they burst free
-        if (src.combo >= 10 && src.state !== 'ult' && !h.daze) {
+        if (src.combo >= 10 && src.state !== 'ult' && !h.daze && !h.noCombo) {
           this.stun = 0.08; this.inv = Math.max(this.inv, 0.7);
           this.vx = 0;
           src.vx = U.sign(src.x - this.x || -this.facing) * 620;

@@ -1,9 +1,11 @@
 /* =====================================================================
    RUCKET — The Walking Armory (guns)
    A bouncy, chaotic ranged shooter. Triple jump, springs off hard
-   landings, and pulls a different gun out of nowhere for every move:
-   dual pistols, a shotgun with a recoil that throws him across the
-   arena, rocket jumps, a minigun, and a Lucky Draw from the gun box.
+   landings, and pulls a different gun out of nowhere for every move.
+   His kit runs on LEAD: the rapid fire (Lead Rain, Gerald the minigun)
+   shoots no-flinch rounds that load up on the foe and can't be BROKEN
+   out of, and his heavy guns (the shotgun, rockets, the slug, the Lucky
+   Draw) cash every loaded round in at once.
    ===================================================================== */
 (function () {
   'use strict';
@@ -40,6 +42,7 @@
     cutin: P(0.1, -0.15, HALF, 0, 2.7, 0.4, 0.3, -0.3, -0.3, -0.2),
     charge: P(0.05, -0.2, 2.6, 1.6, 2.5, 1.6, 0.4, -0.5, -0.4, -0.3),
     dash: P(0.6, -0.4, -0.9, 0.5, -1.2, 0.5, 1.0, -1.5, -0.7, -0.5),
+    hop: P(0.25, 0.2, 0.8, 0.05, 0.7, 0.15, 1.1, -1.7, 0.35, -1.1),
     portrait: P(0.05, -0.05, 0.4, 2.1, 0.15, 2.3, 0.1, -0.05, -0.1, -0.05),
   };
 
@@ -86,7 +89,18 @@
         R(-3, -2, 5, 8);
         break;
       }
+      case 'harpoon':
+        R(-16, -8, 44, 7);
+        R(-8, -11, 10, 3, 'rgb(' + TEAL + ')');
+        R(-3, -2, 5, 8);
+        if (!fl) {
+          ctx.fillStyle = '#c9d2d8';
+          ctx.beginPath(); ctx.moveTo(44 * s, -4.5 * s); ctx.lineTo(30 * s, -12 * s); ctx.lineTo(33 * s, -4.5 * s); ctx.lineTo(30 * s, 3 * s); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 1.6 * s; ctx.stroke();
+        }
+        break;
       case 'grenade':
+      case 'sticky':
         ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(2 * s, -5 * s, 9 * s, 0, TAU); ctx.fill();
         ctx.fillStyle = '#5b7a3a'; ctx.beginPath(); ctx.arc(2 * s, -5 * s, 5 * s, 0, TAU); ctx.fill();
         R(8, -10, 22, 8);
@@ -218,16 +232,97 @@
     arsenal(ctx, s) { ICON('pistol', 0.016, -0.3, -0.2)(ctx, s); ICON('shotgun', 0.009, 0.1, -0.25)(ctx, s); ICON('rocket', 0.007, -0.05, 0.12)(ctx, s); ICON('minigun', 0.006, 0.18, 0.32)(ctx, s); },
   };
 
+  // ---------------- LEAD: the rapid-fire rounds load the foe up, the big guns cash it in ----------------
+  // Rapid fire (Lead Rain, Gerald) shoots Lead rounds: light hits that flinch but don't count toward
+  // the combo (noCombo), so a spray can never set off a BREAK and never stops halfway. Each one that
+  // lands loads a brass round onto the foe (shown over their head). His heavy shots (the shotgun, the rocket, the slug,
+  // the Lucky Draw guns) carry cash: true, and the first one to land fires every loaded round at once.
+  const LEAD_MAX = 12, LEAD_K = 3.25, LEAD_T = 4.5;
+  const leadOf = (o) => o._lead || (o._lead = { n: 0, t: 0, pop: 0, tick: 0 });
+  function addLead(o, n) {
+    const L = leadOf(o);
+    L.n = Math.min(LEAD_MAX, L.n + n);
+    L.t = LEAD_T;
+    L.pop = 1;
+  }
+  /** a Lead round landed: load the foe up */
+  function leadHit(p, o, res) {
+    if (res !== 'hit' || !o || o.state === 'ko') return;
+    addLead(o, p.lead || 1);
+    FX.sparks(p.x, p.y, 3, '255,214,80', undefined, 0, 320);
+  }
+  const LEAD_RND = { noCombo: true, stun: 0.16, kb: [50, -10], lead: 1, r: 9, life: 0.55, onHit: leadHit };
+  function leadRound(dmg, o) { return Object.assign({}, LEAD_RND, { dmg }, o || {}); }
+  /** the cash-in: called from the def's onDealHit when a cash: true blow lands */
+  function cashIn(f, o, m) {
+    const L = o._lead;
+    if (!L || L.n < 1) return;
+    const n = Math.round(L.n), extra = Math.round(n * LEAD_K * (f.dmgMult || 1) * SL.moodK(f, 'dmg'));
+    L.n = 0; L.t = 0;
+    o.hp -= extra;
+    f.dmgDealt += extra;
+    const hd = headOf(o), hx = hd.x, hy = hd.y - 40;
+    for (let i = 0; i < n; i++) casing(hx + U.rand(-30, 30), hy, U.rand(-260, 260), U.rand(-620, -300));
+    FX.ring(o.x, o.y - 70, { r0: 10, r1: 70 + n * 7, life: 0.3, color: '255,214,80', w: 6 });
+    FX.sparks(o.x, o.y - 70, 6 + n, '255,214,80', undefined, 0, 700);
+    FX.text(o.x, o.y - 205, n >= 6 ? 'PAYDAY ×' + n + '!' : '+' + n + ' LEAD', n >= 6 ? '#ffd23a' : '#ffffff', 26 + n * 1.5);
+    if (n >= 6) { m.cam.shake(6 + n * 0.5); Au().play('chime', 0.8); }
+    Au().play('clang', 0.35 + n * 0.04);
+  }
+  function headOf(o) {
+    const J = o.pup && o.pup.J;
+    return J && J.head ? J.head : { x: o.x, y: o.y - 150 };
+  }
+  /** the loaded rounds, drawn over every loaded fighter's head (one per match) */
+  class LeadBelt {
+    constructor(m) { this.kind = 'fx'; this.layer = 'front'; this.m = m; this.dead = false; this.t = 0; }
+    update(dt) {
+      this.t += dt;
+      for (const o of this.m.fighters) {
+        const L = o._lead;
+        if (!L || L.n <= 0) continue;
+        L.pop = Math.max(0, L.pop - dt * 6);
+        // left alone, the rounds fall off one by one
+        if (L.t > 0) L.t -= dt;
+        else if ((L.tick += dt) > 0.22) { L.tick = 0; L.n = Math.max(0, L.n - 1); casing(o.x, o.y - 190, U.rand(-80, 80), -200); }
+        if (o.state === 'ko') L.n = 0;
+      }
+    }
+    draw(ctx) {
+      for (const o of this.m.fighters) {
+        const L = o._lead;
+        if (!L || L.n < 1) continue;
+        const n = Math.round(L.n), hd = headOf(o), W = 9, x0 = hd.x - ((n - 1) * W) / 2, y0 = hd.y - 52 - L.pop * 6;
+        const hot = n >= 6, fade = L.t > 0 ? 1 : 0.55 + 0.45 * Math.sin(this.t * 20);
+        ctx.save();
+        ctx.globalAlpha = fade;
+        for (let i = 0; i < n; i++) {
+          const x = x0 + i * W, y = y0 + (hot ? Math.sin(this.t * 10 + i) * 1.5 : 0);
+          ctx.fillStyle = INK;
+          ctx.fillRect(x - 4, y - 9, 8, 18);
+          ctx.fillStyle = BRASS;
+          ctx.fillRect(x - 2.5, y - 1, 5, 8.5);
+          ctx.fillStyle = hot ? '#ff6a3a' : '#c9cdd2';
+          ctx.beginPath(); ctx.moveTo(x - 2.5, y - 1); ctx.lineTo(x, y - 7.5); ctx.lineTo(x + 2.5, y - 1); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+  }
+  function belt(m) { if (!m._leadBelt || m.ents.indexOf(m._leadBelt) < 0) m._leadBelt = m.addEnt(new LeadBelt(m)); }
+
   // ---------------- projectiles ----------------
+  /** a homing rocket. Its body is harmless: it bursts on contact and only the blast lands (one hit, cashes in) */
   function rocket(f, x, y, a) {
     const o = f.opp;
     return f.proj({
-      x, y, vx: Math.cos(a) * 820, vy: Math.sin(a) * 820, r: 14, life: 2.2, dmg: 6, stun: 0.2, element: 'gun', groundDie: true, homing: 1.4, target: o,
-      onUpdate(p) {
+      x, y, vx: Math.cos(a) * 820, vy: Math.sin(a) * 820, r: 14, life: 2.2, dmg: 0, element: 'gun', groundDie: true, homing: 1.4, target: o, harmless: true, clashable: false,
+      onUpdate(p, dt, m) {
         const sp = Math.hypot(p.vx, p.vy) || 1;
         if (sp < 1400) { p.vx *= 1.02; p.vy *= 1.02; }
         if (Math.random() < 0.8) FX.add({ type: 'smoke', x: p.x - (p.vx / sp) * 20, y: p.y - (p.vy / sp) * 20, vx: U.rand(-20, 20), vy: U.rand(-20, 20), drag: 2, life: 0.6, size: 8, size1: 22, color: '170,166,160', add: false, alpha: 0.5, layer: 0 });
         FX.add({ type: 'fire', x: p.x - (p.vx / sp) * 18, y: p.y - (p.vy / sp) * 18, life: 0.12, size: 12, size1: 3 });
+        if (m.phase === 'fight' && o.state !== 'ko') { const c = o.center(); if (Math.abs(c.x - p.x) < 40 && Math.abs(c.y - p.y) < 62) p.die(m, 'hit'); }
       },
       render(ctx, p) {
         ctx.save();
@@ -240,46 +335,97 @@
         ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(-20, -6); ctx.lineTo(-27, -11); ctx.lineTo(-20, 0); ctx.lineTo(-27, 11); ctx.lineTo(-20, 6); ctx.fill();
         ctx.restore();
       },
-      onDie(p, m) { boom(p.owner, m, p.x, Math.min(p.y, -20), 120, 42); },
+      onDie(p, m) { if (m.phase === 'fight') boom(p.owner, m, p.x, Math.min(p.y, -20), 115, 32, { cash: true }); },
     });
   }
-  function grenade(f, x, y, vx, vy, fuse) {
+  /** a sticky bomb: clings to whatever it touches first. On the foe it blows after a short fuse;
+      on the floor it sits as a mine until they come close (or it gets bored) */
+  function sticky(f, x, y, vx, vy) {
+    const o = f.opp;
     return f.proj({
-      x, y, vx, vy, r: 11, gravity: 1700, life: 3, fuse, dmg: 4, stun: 0.15, element: 'gun', groundDie: false, pierce: false, bounces: 0,
+      x, y, vx, vy, r: 11, gravity: 1500, life: 4.2, dmg: 0, element: 'gun', groundDie: false, harmless: true, clashable: false, stuck: null, fuse: 9, sx: 0, sy: 0,
       onUpdate(p, dt, m) {
-        if (p.y > -10 && p.vy > 0) { p.y = -10; p.vy = -Math.abs(p.vy) * 0.45; p.vx *= 0.6; p.bounces++; Au().play('clang', 0.25); }
-        if (p.x < 30 || p.x > m.arena.width - 30) p.vx = -p.vx;
-        if (p.t > p.fuse) p.die(m, 'fuse');
-      },
-      render(ctx, p) {
-        ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(p.x, p.y, 12, 0, TAU); ctx.fill();
-        ctx.fillStyle = '#5b7a3a'; ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, TAU); ctx.fill();
-        ctx.fillStyle = Math.sin(p.t * (10 + p.t * 30)) > 0 ? '#ff3b2f' : '#ffd23a';
-        ctx.beginPath(); ctx.arc(p.x, p.y - 12, 3.5, 0, TAU); ctx.fill();
-      },
-      onDie(p, m) { boom(p.owner, m, p.x, Math.min(p.y, -24), 95, 28); },
-    });
-  }
-  const BALL_COL = ['#ff6fb1', '#ffd23a', '#4ae3ff', '#8ee04a', '#ff8a3a'];
-  function ball(f, x, y, vx, vy, i) {
-    return f.proj({
-      x, y, vx, vy, r: 13, gravity: 1500, life: 3.4, dmg: 9, kb: [160, -260], stun: 0.25, element: 'gun', groundDie: false, col: BALL_COL[i % BALL_COL.length], clashable: false,
-      onUpdate(p, dt, m) {
-        if (p.y > -14 && p.vy > 0) { p.y = -14; p.vy = -Math.max(780, Math.abs(p.vy) * 0.95); Au().play('boing', 0.25); }
         const W = m.arena.width;
-        if ((p.x < 26 && p.vx < 0) || (p.x > W - 26 && p.vx > 0)) { p.vx = -p.vx; Au().play('boing', 0.2); }
+        p.fuse -= dt;
+        if (p.stuck === 'foe') {
+          if (o.state === 'ko') { p.die(m, 'fuse'); return; }
+          const c = o.center();
+          p.x = c.x + p.sx; p.y = c.y + p.sy; p.vx = p.vy = 0;
+        } else if (p.stuck === 'floor') {
+          p.vx = p.vy = 0; p.y = -9;
+          if (p.fuse > 0.22 && Math.abs(o.x - p.x) < 90 && o.y > -130 && o.state !== 'ko') { p.fuse = 0.22; Au().play('chime', 0.4); }
+        } else {
+          if ((p.x < 26 && p.vx < 0) || (p.x > W - 26 && p.vx > 0)) p.vx = -p.vx * 0.6;
+          const c = o.center();
+          if (m.phase === 'fight' && o.state !== 'ko' && o.inv <= 0 && Math.abs(c.x - p.x) < 34 && Math.abs(c.y - p.y) < 66) {
+            p.stuck = 'foe'; p.fuse = 0.85; p.gravity = 0;
+            p.sx = U.clamp(p.x - c.x, -14, 14); p.sy = U.clamp(p.y - c.y, -30, 20);
+            FX.text(c.x, c.y - 130, 'STUCK!', '#8ee04a', 30);
+            Au().play('thunk', 0.9);
+          } else if (p.y > -10 && p.vy > 0) {
+            p.stuck = 'floor'; p.fuse = 2.6; p.gravity = 0; p.y = -9;
+            FX.dust(p.x, 0, 3);
+            Au().play('thunk', 0.6);
+          }
+        }
+        if (p.fuse <= 0) p.die(m, 'fuse');
       },
       render(ctx, p) {
-        const sq = 1 + Math.max(0, (p.y + 30) / 30) * 0.25;
+        const blink = p.stuck ? Math.sin(p.t * (p.fuse < 0.5 ? 60 : 16)) > 0 : false;
         ctx.save();
         ctx.translate(p.x, p.y);
-        ctx.scale(sq, 1 / sq);
-        ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(0, 0, 15, 0, TAU); ctx.fill();
-        ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(0, 0, 12, 0, TAU); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(-4, -4, 4, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#8ee04a';
+        ctx.beginPath(); ctx.ellipse(0, 4, 14, 6, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(0, 0, 12, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#5b7a3a'; ctx.beginPath(); ctx.arc(0, 0, 8.5, 0, TAU); ctx.fill();
+        ctx.fillStyle = blink ? '#ff3b2f' : '#ffd23a';
+        ctx.beginPath(); ctx.arc(0, -12, 3.5, 0, TAU); ctx.fill();
         ctx.restore();
       },
-      onDie(p) { FX.sparks(p.x, p.y, 8, '255,255,255'); },
+      onDie(p, m) { if (m.phase === 'fight') boom(p.owner, m, p.x, Math.min(p.y, -24), 100, 22, { cash: true, kbDir: U.sign(o.x - p.owner.x) || p.owner.facing }); },
+    });
+  }
+  /** the harpoon: one hit, then the rope reels the foe in to point-blank range */
+  class Reel {
+    constructor(f, o, dir) { this.kind = 'fx'; this.layer = 'front'; this.f = f; this.o = o; this.dir = dir; this.t = 0; this.dead = false; }
+    update(dt, m) {
+      this.t += dt;
+      const f = this.f, o = this.o;
+      if (o.def.boss) { if (this.t > 0.3) this.dead = true; return; }
+      if (this.t > 0.42 || o.state === 'ko' || !o.isHit() || f.state === 'hurt' || f.state === 'launched') { this.dead = true; return; }
+      const tx = U.clamp(f.x + this.dir * 105, 40, m.arena.width - 40);
+      o.x = U.damp(o.x, tx, 13, dt);
+      o.vx = 0;
+      if (o.y < 0) o.y = U.damp(o.y, Math.max(o.y, -60), 8, dt);
+    }
+    draw(ctx) {
+      const f = this.f, J = f.pup.J, c = this.o.center(), k = 1 - Math.min(1, this.t / 0.42);
+      ctx.globalAlpha = 0.4 + 0.6 * k;
+      rope(ctx, J.hF.x, J.hF.y, c.x, c.y);
+      ctx.globalAlpha = 1;
+    }
+  }
+  function rope(ctx, x0, y0, x1, y1) {
+    ctx.lineCap = 'round';
+    for (const [w, c] of [[5, INK], [2.4, '#c99a5b']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
+  }
+  function harpoon(f, x, y, a) {
+    const dir = f.facing;
+    return f.proj({
+      x, y, vx: Math.cos(a) * 1500, vy: Math.sin(a) * 1500, r: 13, life: 0.6, dmg: 9, kb: [0, 0], stun: 0.8, element: 'gun', clashable: false, kbDir: dir,
+      onHit(p, o, res, m) { if (res === 'hit') { m.addEnt(new Reel(p.owner, o, dir)); Au().play('whoosh', 0.8); } },
+      render(ctx, p) {
+        const J = p.owner.pup.J;
+        rope(ctx, J.hF.x, J.hF.y, p.x, p.y);
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(Math.atan2(p.vy, p.vx));
+        ctx.fillStyle = INK; ctx.fillRect(-22, -2.5, 22, 5);
+        ctx.fillStyle = '#c9d2d8';
+        ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-2, -9); ctx.lineTo(2, 0); ctx.lineTo(-2, 9); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+        ctx.restore();
+      },
     });
   }
   /** a straight railgun beam (visual only; the damage is a hitbox) */
@@ -297,20 +443,28 @@
       ctx.globalAlpha = 1;
     }
   }
+  /** a shot that only lands if the foe sits in front of the muzzle: one hitbox on them, never several */
+  function inCone(f, mz, reach, spread) {
+    const o = f.opp, c = o.center(), dx = c.x - mz.x, dy = c.y - mz.y, d = Math.hypot(dx, dy);
+    if (d > reach) return null;
+    const off = Math.abs(U.wrapAngle(Math.atan2(dy, dx) - mz.a));
+    return off < spread + 45 / Math.max(d, 45) ? { c, d, dir: U.sign(dx) || f.facing } : null;
+  }
 
   // ---------------- abilities ----------------
-  const LUCKY = ['rail', 'grenade', 'bouncer', 'confetti'];
-  const LUCKY_NAME = { rail: 'RAILGUN!', grenade: 'GRENADE LAUNCHER!', bouncer: 'BOUNCY BALL GUN!', confetti: 'PARTY CANNON!' };
+  const LUCKY = ['rail', 'harpoon', 'sticky', 'confetti'];
+  const LUCKY_NAME = { rail: 'RAILGUN!', harpoon: 'HARPOON GUN!', sticky: 'STICKY LAUNCHER!', confetti: 'PARTY CANNON!' };
 
   const abilities = [
     {
-      id: 'tap', name: 'Double Tap', cd: 3,
-      desc: 'Spring into the air and empty both pistols at the foe, eight shots, hanging on the recoil.',
+      id: 'rain', name: 'Lead Rain', cd: 3,
+      desc: 'Spring up and empty both pistols: ten Lead rounds that load the foe up for his next big shot.',
       icon: ICONS.tap,
       ai: { range: [120, 900], w: 1.2 },
-      start(f) {
-        f.vx = -f.facing * 120;
-        f.vy = f.onGround ? -720 : -300;
+      start(f, m) {
+        belt(m);
+        f.vx = -f.facing * 140;
+        f.vy = f.onGround ? -720 : -320;
         f.onGround = false;
         f.grav = 0.6;
         f.d.n = 0;
@@ -318,34 +472,37 @@
       },
       update(f, t, dt) {
         f.face();
-        if (t > 0.18) f.grav = 0.12;
+        if (t > 0.16) f.grav = 0.1;
         f.pose(aimPose(f, K.shoot, true), 40);
         f.pup.fx.gun = 'pistol';
         f.pup.fx.gun2 = 'pistol';
-        if (t > 0.18 && f.d.n < 8 && t >= 0.18 + f.d.n * 0.07) {
+        if (t > 0.16 && f.d.n < 10 && t >= 0.16 + f.d.n * 0.055) {
           const hand = f.d.n % 2 ? 'B' : 'F';
           f.d.n++;
-          shoot(f, hand, 22, { dmg: 10 });
-          f.vy = Math.min(f.vy, 0) - 40;
+          shoot(f, hand, 22, leadRound(4));
+          f.vy = Math.min(f.vy, 0) - 30;
         }
-        if (t >= 0.82 || (f.onGround && t > 0.3)) { f.grav = 1; return true; }
+        if (t >= 0.8 || (f.onGround && t > 0.3)) { f.grav = 1; return true; }
       },
       cancel(f) { f.grav = 1; },
     },
     {
       id: 'boom', name: 'Boomstick', cd: 4.5,
-      desc: 'A point-blank shotgun blast: seven pellets and a recoil that throws him across the arena.',
+      desc: 'One shotgun blast that cashes in all the Lead: brutal up close, weaker far off. The recoil throws him clear.',
       icon: ICONS.boom,
-      ai: { range: [0, 320], w: 1.4 },
-      start(f) { f.vx = 0; f.pup.fx.gun = 'shotgun'; f.pup.fx.gun2 = null; Au().play('clang', 0.4); },
+      ai: { range: [0, 380], w: 1.4 },
+      start(f, m) { belt(m); f.vx = 0; f.pup.fx.gun = 'shotgun'; f.pup.fx.gun2 = null; Au().play('clang', 0.4); },
       update(f, t, dt, m) {
         f.pup.fx.gun = 'shotgun';
         f.pup.fx.gun2 = null;
-        if (t < 0.2) { f.pose(aimPose(f, K.shotgun, true), 30); return false; }
+        if (t < 0.2) { f.face(); f.pose(aimPose(f, K.shotgun, true), 30); if (!f.onGround) f.vy *= 0.8; return false; }
         if (f.at(0.2)) {
-          const mz = muzzle(f, 'F', 40);
-          for (let i = 0; i < 7; i++) bullet(f, mz.x, mz.y, mz.a + (i - 3) * 0.075 + U.rand(-0.02, 0.02), { dmg: 10, life: 0.3, kb: [300, -200], stun: 0.3, r: 12 });
-          f.hitbox({ ox: 70, oy: -70, hw: 60, hh: 46, life: 0.06, dmg: 18, kb: [520, -480], launch: true, clash: false });
+          const mz = muzzle(f, 'F', 40), hit = inCone(f, mz, 480, 0.32);
+          for (let i = 0; i < 7; i++) bullet(f, mz.x, mz.y, mz.a + (i - 3) * 0.075 + U.rand(-0.02, 0.02), { harmless: true, life: 0.28, r: 10 });
+          if (hit) {
+            const k = hit.d < 175 ? 0 : hit.d < 330 ? 1 : 2;
+            m.addHitbox({ owner: f, x: hit.c.x, y: hit.c.y, hw: 36, hh: 56, life: 0.05, dmg: [26, 17, 10][k], kb: [[560, -540], [400, -320], [240, -120]][k], launch: k < 2, heavy: k === 0, stun: 0.4, kbDir: hit.dir, element: 'gun', clash: false, cash: true });
+          }
           flash(mz.x, mz.y, mz.a, true);
           smoke(mz.x, mz.y, 6, 12);
           FX.sparks(mz.x, mz.y, 14, '255,214,80', mz.a, 0.5, 900);
@@ -365,22 +522,22 @@
       },
     },
     {
-      id: 'rjump', name: 'Rocket Jump', cd: 6.5,
-      desc: 'Blast the floor to launch himself sky-high, then fire a homing rocket down at the foe.',
+      id: 'rjump', name: 'Rocket Jump', cd: 6,
+      desc: 'Blast the floor to fly sky-high, then fire a homing rocket down at the foe. The blast cashes in the Lead.',
       icon: ICONS.rjump,
       ai: { range: [150, 1200], w: 1.0, ground: true },
       ground: true,
-      start(f) { f.vx = 0; f.pup.fx.gun = 'rocket'; f.pup.fx.gun2 = null; Au().play('clang', 0.4); },
+      start(f, m) { belt(m); f.vx = 0; f.pup.fx.gun = 'rocket'; f.pup.fx.gun2 = null; Au().play('clang', 0.4); },
       update(f, t, dt, m) {
         f.pup.fx.gun = 'rocket';
         f.pup.fx.gun2 = null;
         if (t < 0.16) { f.pose(K.downAim, 30); return false; }
         if (f.at(0.16)) {
-          boom(f, m, f.x + f.facing * 26, -14, 70, 16);
+          boom(f, m, f.x + f.facing * 26, -14, 70, 14);
           f.vy = -1550;
           f.vx = f.facing * 120;
           f.onGround = false;
-          f.inv = 0.2;
+          f.inv = 0.25;
           f.pup.fx.loaded = false;
           Au().play('rocket', 0.8);
         }
@@ -396,50 +553,69 @@
           smoke(f.pup.J.hF.x - Math.cos(mz.a) * 40, f.pup.J.hF.y - Math.sin(mz.a) * 40, 6, 10);
           f.vx = -Math.cos(mz.a) * 300;
           f.vy = -Math.sin(mz.a) * 300 - 100;
+          f.pup.fx.loaded = true;
           Au().play('rocket', 1);
         }
         if (t >= 0.95) { f.grav = 1; return true; }
         return false;
       },
-      cancel(f) { f.grav = 1; },
+      cancel(f) { f.grav = 1; f.pup.fx.loaded = false; },
     },
     {
-      id: 'mini', name: 'Bullet Hell', cd: 8,
-      desc: 'Spin up a minigun and hose the foe down. The recoil slowly pushes him back.',
+      id: 'gerald', name: 'Gerald', cd: 7.5,
+      desc: 'The minigun. He plants his feet (light hits can\'t stop him), sprays Lead, and ends with one big slug that cashes it in.',
       icon: ICONS.mini,
-      ai: { range: [150, 800], w: 0.9, ground: true, cond: (f, o, d, dy) => Math.abs(dy) < 200 },
+      ai: { range: [150, 820], w: 1.0, ground: true, cond: (f, o, d, dy) => Math.abs(dy) < 200 },
       ground: true,
-      start(f) { f.vx = 0; f.d.n = 0; f.pup.fx.gun = 'minigun'; f.pup.fx.gun2 = null; Au().play('charge', 0.35); },
+      start(f, m) { belt(m); f.vx = 0; f.d.n = 0; f.armor = 1; f.pup.fx.gun = 'minigun'; f.pup.fx.gun2 = null; Au().play('charge', 0.35); },
       update(f, t, dt, m) {
         f.pup.fx.gun = 'minigun';
         f.pup.fx.gun2 = null;
         f.face();
         f.pose(aimPose(f, K.minigun, true), 30);
-        if (t < 0.35) { if (Math.random() < 0.4) smoke(f.pup.J.hF.x + f.facing * 40, f.pup.J.hF.y, 1, 5); return false; }
-        if (t < 1.5) {
-          if (t >= 0.35 + f.d.n * 0.045) {
+        if (t < 0.32) { if (Math.random() < 0.4) smoke(f.pup.J.hF.x + f.facing * 40, f.pup.J.hF.y, 1, 5); return false; }
+        if (t < 1.3) {
+          if (t >= 0.32 + f.d.n * 0.05) {
             f.d.n++;
             const mz = muzzle(f, 'F', 50);
-            bullet(f, mz.x, mz.y + U.rand(-3, 3), mz.a + U.rand(-0.06, 0.06), { dmg: 5, stun: 0.18, kb: [70, -10] });
+            bullet(f, mz.x, mz.y + U.rand(-3, 3), mz.a + U.rand(-0.05, 0.05), leadRound(3));
             flash(mz.x, mz.y, mz.a, false);
             if (f.d.n % 2) casing(f.pup.J.hF.x, f.pup.J.hF.y, -f.facing * U.rand(80, 220), U.rand(-480, -260));
             Au().play('gun', 0.6);
           }
-          f.vx = -f.facing * 110;
+          f.vx = -f.facing * 90;
           m.cam.shake(2.5);
           return false;
         }
+        // ...and one for luck
+        if (f.at(1.42)) {
+          const mz = muzzle(f, 'F', 54);
+          bullet(f, mz.x, mz.y, mz.a, { dmg: 15, r: 14, life: 0.7, kb: [540, -440], launch: true, heavy: true, stun: 0.5, cash: true,
+            render(ctx, p) {
+              const sp = Math.hypot(p.vx, p.vy) || 1, L = Math.min(110, p.t * 1700) + 10, ux = p.vx / sp, uy = p.vy / sp;
+              ctx.lineCap = 'round';
+              for (const [w, c] of [[14, INK], [9, '#ffd23a'], [4, '#ffffff']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(p.x - ux * L, p.y - uy * L); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+            } });
+          flash(mz.x, mz.y, mz.a, true);
+          smoke(mz.x, mz.y, 5, 12);
+          m.cam.shake(8);
+          f.vx = -f.facing * 380;
+          f.armor = 0;
+          Au().play('shotgun', 1);
+        }
+        if (t < 1.42) { f.vx = 0; return false; }
         smoke(f.pup.J.hF.x + f.facing * 40, f.pup.J.hF.y, 1, 8);
-        f.vx = 0;
-        return t >= 1.75;
+        return t >= 1.72;
       },
+      cancel(f) { f.armor = 0; },
     },
     {
       id: 'lucky', name: 'Lucky Draw', cd: 5.5,
-      desc: 'Pull a random gun out of the gun box: railgun, grenade launcher, bouncy ball gun or party cannon.',
+      desc: 'A random gun from the gun box: railgun, harpoon gun (reels them in), sticky launcher or party cannon.',
       icon: ICONS.lucky,
       ai: { range: [100, 1000], w: 1.1 },
       start(f, m) {
+        belt(m);
         f.vx = 0;
         if (!f.onGround) { f.vy = 0; f.grav = 0.2; }
         let g = U.pick(LUCKY);
@@ -448,6 +624,7 @@
         f.d.gun = g;
         f.pup.fx.gun = null;
         f.pup.fx.gun2 = null;
+        f.pup.fx.loaded = false;
         const J = f.pup.J;
         FX.ring(J.head.x, J.head.y - 50, { r0: 6, r1: 60, life: 0.3, color: TEAL, w: 5 });
         smoke(J.head.x, J.head.y - 40, 5, 8);
@@ -461,13 +638,13 @@
         f.face();
         if (g === 'rail') {
           f.pose(aimPose(f, K.shotgun, true), 30);
-          f.pup.fx.loaded = t < 0.62;
-          if (t < 0.62) {
+          f.pup.fx.loaded = t < 0.6;
+          if (t < 0.6) {
             const mz = muzzle(f, 'F', 44);
             if (Math.random() < 0.6) FX.add({ type: 'line', x: mz.x + U.rand(-60, 60), y: mz.y + U.rand(-60, 60), rot: Math.random() * TAU, len: 20, life: 0.1, size: 2, color: '74,227,255', add: false });
             if (f.at(0.2)) Au().play('charge', 0.3);
           }
-          if (f.at(0.62)) {
+          if (f.at(0.6)) {
             const mz = muzzle(f, 'F', 44), W = m.arena.width;
             const dx = Math.cos(mz.a), dy = Math.sin(mz.a);
             let L = 1400;
@@ -477,7 +654,7 @@
             // a straight beam: hit the foe if their body is close to the line
             const c = o.center(), u = U.clamp((c.x - mz.x) * dx + (c.y - mz.y) * dy, 0, L);
             const px = mz.x + dx * u, py = mz.y + dy * u;
-            if (Math.hypot(c.x - px, c.y - py) < 70) m.addHitbox({ owner: f, x: c.x, y: c.y, hw: 30, hh: 50, life: 0.05, dmg: 44, kb: [520, -260], kbDir: U.sign(dx) || f.facing, guardBreak: true, heavy: true, element: 'gun', clash: false });
+            if (Math.hypot(c.x - px, c.y - py) < 70) m.addHitbox({ owner: f, x: c.x, y: c.y, hw: 30, hh: 50, life: 0.05, dmg: 36, kb: [520, -260], kbDir: U.sign(dx) || f.facing, guardBreak: true, heavy: true, element: 'gun', clash: false, cash: true });
             m.addEnt(new Beam(mz.x, mz.y, x1, y1, 22, 0.35));
             FX.sparks(x1, y1, 16, '74,227,255', undefined, 0, 700);
             flash(mz.x, mz.y, mz.a, true);
@@ -487,30 +664,32 @@
             Au().play('zap', 1.2);
             Au().play('shotgun', 0.8);
           }
-          if (t >= 0.95) { f.grav = 1; return true; }
-        } else if (g === 'grenade') {
+          if (t >= 0.92) { f.grav = 1; return true; }
+        } else if (g === 'harpoon') {
+          f.pose(aimPose(f, K.shotgun, true), 30);
+          if (f.at(0.3)) {
+            const mz = muzzle(f, 'F', 40);
+            harpoon(f, mz.x, mz.y, mz.a);
+            flash(mz.x, mz.y, mz.a, false);
+            f.pup.fx.loaded = true;
+            f.vx = -f.facing * 120;
+            Au().play('thunk', 1);
+          }
+          if (t >= 0.72) { f.grav = 1; return true; }
+        } else if (g === 'sticky') {
           f.pose(aimPose(f, K.shoot, false), 30);
-          for (let i = 0; i < 3; i++) if (f.at(0.22 + i * 0.13)) {
+          if (f.at(0.26)) {
             const mz = muzzle(f, 'F', 30), d = Math.abs(o.x - f.x);
-            const sp = U.clamp(d * 1.25, 380, 1100) * (0.8 + i * 0.18);
-            grenade(f, mz.x, mz.y, f.facing * sp, -620 - i * 80, 1.05 + i * 0.12);
+            sticky(f, mz.x, mz.y, f.facing * U.clamp(d * 1.15, 380, 1150), -560);
             flash(mz.x, mz.y, mz.a, false);
             Au().play('thunk', 0.9);
           }
-          if (t >= 0.75) { f.grav = 1; return true; }
-        } else if (g === 'bouncer') {
-          f.pose(aimPose(f, K.shoot, false), 30);
-          for (let i = 0; i < 5; i++) if (f.at(0.2 + i * 0.08)) {
-            const mz = muzzle(f, 'F', 30);
-            ball(f, mz.x, mz.y, f.facing * U.rand(520, 820), U.rand(-700, -200), i);
-            Au().play('boing', 0.6);
-          }
-          if (t >= 0.7) { f.grav = 1; return true; }
+          if (t >= 0.6) { f.grav = 1; return true; }
         } else {
           f.pose(aimPose(f, K.shotgun, true), 30);
           if (f.at(0.38)) {
             const mz = muzzle(f, 'F', 30);
-            f.hitbox({ ox: 130, oy: -70, hw: 120, hh: 70, life: 0.08, dmg: 30, kb: [720, -560], launch: true, kbDir: 'facing', clash: false });
+            f.hitbox({ ox: 130, oy: -70, hw: 120, hh: 70, life: 0.08, dmg: 28, kb: [720, -560], launch: true, kbDir: 'facing', clash: false, cash: true });
             for (let i = 0; i < 60; i++) {
               const a = mz.a + U.rand(-0.45, 0.45), sp = U.rand(300, 1100);
               FX.add({ type: 'petal', x: mz.x, y: mz.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, drag: 2.2, ay: 260, rot: Math.random() * 6, vr: U.rand(-10, 10), life: U.rand(1, 1.8), size: U.rand(4, 7), color: U.pick(['255,111,177', '255,210,58', '74,227,255', '142,224,74', '255,138,58']), add: false });
@@ -698,7 +877,11 @@
         d.fT = t;
         const mz = muzzle(f, 'F', 120), c2 = o.center();
         m.addEnt(new Beam(mz.x, mz.y, c2.x + dir * 900, c2.y, 90, 0.5, '255,214,80'));
-        m.ultFinish(c, 125, dir * 1050, -680);
+        // the big one fires every loaded round with it
+        const L = o._lead, ln = L ? Math.round(L.n) : 0;
+        if (L) { L.n = 0; L.t = 0; }
+        if (ln) FX.text(o.x, o.y - 220, 'PAYDAY ×' + ln + '!', '#ffd23a', 30 + ln * 1.5);
+        m.ultFinish(c, 125 + Math.round(ln * LEAD_K), dir * 1050, -680);
         m.impact(c2.x, c2.y, 0.14);
         m.flash('255,250,220', 0.9);
         FX.fireBurst(c2.x, c2.y, 30, 700, 1.6);
@@ -732,30 +915,36 @@
   };
 
   // ---------------- basic combo ----------------
+  // every step is ONE hit: point-blank it's the muzzle blow, further out the round carries on alone
+  function pointShot(f, hand, dmg) {
+    const o = f.opp, near = Math.abs(o.x - f.x) < 112 && Math.abs(o.y - f.y) < 150;
+    shoot(f, hand, 22, near ? { harmless: true } : { dmg, life: 0.34 });
+  }
   const combo = [
     {
       dur: 0.2, cancel: 0.1, lunge: 90,
       keys: [[0, K.idle], [0.05, K.shoot, U.ease.out], [0.2, K.shoot]],
       trail: 'handF', trailT: [0.02, 0.1],
-      hits: [{ t: 0.06, life: 0.05, ox: 48, oy: -78, hw: 42, hh: 16, dmg: 13, kb: [120, -20], stun: 0.28 }],
-      fx(f) { if (f.at(0.06)) shoot(f, 'F', 22, { dmg: 11 }); },
+      hits: [{ t: 0.06, life: 0.05, ox: 48, oy: -78, hw: 42, hh: 16, dmg: 13, kb: [120, -20], stun: 0.3 }],
+      fx(f) { if (f.at(0.06)) pointShot(f, 'F', 11); },
     },
     {
       dur: 0.22, cancel: 0.11, lunge: 90,
       keys: [[0, K.shoot], [0.05, K.shootB, U.ease.out], [0.22, K.shootB]],
       trail: 'handB', trailT: [0.02, 0.1],
-      hits: [{ t: 0.06, life: 0.05, ox: 48, oy: -78, hw: 42, hh: 16, dmg: 13, kb: [140, -20], stun: 0.3 }],
-      fx(f) { if (f.at(0.06)) shoot(f, 'B', 22, { dmg: 11 }); },
+      hits: [{ t: 0.06, life: 0.05, ox: 48, oy: -78, hw: 42, hh: 16, dmg: 13, kb: [140, -20], stun: 0.32 }],
+      fx(f) { if (f.at(0.06)) pointShot(f, 'B', 11); },
     },
     {
       dur: 0.5, cancel: 0.32, lunge: 60,
       keys: [[0, K.cock], [0.12, K.cock], [0.15, K.shotgun, U.ease.out], [0.3, K.recoil], [0.5, K.idle]],
-      hits: [{ t: 0.15, life: 0.06, ox: 66, oy: -72, hw: 60, hh: 44, dmg: 30, kb: [480, -520], launch: true, heavy: true }],
+      hits: [{ t: 0.15, life: 0.06, ox: 66, oy: -72, hw: 62, hh: 46, dmg: 26, kb: [480, -520], launch: true, heavy: true, cash: true }],
       fx(f, t) {
         f.pup.fx.gun = 'shotgun';
         f.pup.fx.gun2 = null;
         if (f.at(0.15)) {
           const mz = muzzle(f, 'F', 40);
+          for (let i = 0; i < 5; i++) bullet(f, mz.x, mz.y, mz.a + (i - 2) * 0.07, { harmless: true, life: 0.16, r: 8 });
           flash(mz.x, mz.y, mz.a, true);
           smoke(mz.x, mz.y, 4, 10);
           FX.sparks(mz.x, mz.y, 10, '255,214,80', mz.a, 0.4, 800);
@@ -766,16 +955,25 @@
       },
     },
   ];
+  // in the air: one shotgun blast down and forward, and the kick hops him up again (less each time)
   const air = {
-    dur: 0.42, cancel: 0.28, grav: 0.2,
-    keys: [[0, K.airShoot], [0.42, K.airShoot]],
-    hits: [{ t: 0.06, life: 0.06, ox: 10, oy: 20, hw: 40, hh: 40, dmg: 14, kb: [120, 200], stun: 0.3 }],
+    dur: 0.42, cancel: 0.26, grav: 0.35,
+    keys: [[0, K.cock], [0.06, K.hop, U.ease.out], [0.42, K.hop]],
+    hits: [{ t: 0.07, life: 0.06, ox: 46, oy: 10, hw: 58, hh: 52, dmg: 16, kb: [300, -260], stun: 0.35, heavy: true }],
     fx(f, t) {
-      // shooting straight down keeps him up in the air
-      for (const k of [0.06, 0.16, 0.26]) if (f.at(k)) {
-        shoot(f, 'F', 22, { dmg: 6 });
-        shoot(f, 'B', 22, { dmg: 6 });
-        f.vy = Math.min(f.vy, -260);
+      f.pup.fx.gun = 'shotgun';
+      f.pup.fx.gun2 = null;
+      if (f.at(0.07)) {
+        const mz = muzzle(f, 'F', 40);
+        for (let i = 0; i < 4; i++) bullet(f, mz.x, mz.y, mz.a + (i - 1.5) * 0.08, { harmless: true, life: 0.14, r: 8 });
+        flash(mz.x, mz.y, mz.a, true);
+        smoke(mz.x, mz.y, 3, 9);
+        const k = [1, 0.6, 0.3, 0][Math.min(3, f._hopN || 0)];
+        f._hopN = (f._hopN || 0) + 1;
+        f.vy = Math.min(f.vy, -620 * k);
+        f.vx = -f.facing * 160;
+        f.m.cam.shake(4);
+        Au().play('shotgun', 0.7);
       }
     },
   };
@@ -783,20 +981,27 @@
   const introKeys = [[0, K.flip], [0.4, K.flip], [0.6, PO.land, U.ease.out], [0.8, K.cock], [1.1, K.cutin, U.ease.out], [1.45, K.idle]];
 
   // ---------------- definition ----------------
-  // ---------------- CPU game plan: a gunslinger. Keep them at shooting range, and make them pay for every step closer ----------------
+  // ---------------- CPU game plan: load them up from range, then cash it all in ----------------
   function think(ai, f, o, c) {
     const r = Math.random(), dist = c.dist, dy = c.dy, dir = c.dir;
     const W = f.m.arena.width, cornered = f.x < 180 || f.x > W - 180;
+    const lead = o._lead ? o._lead.n : 0;
+    // a full belt on them: time to get paid
+    if (lead >= 6 && o.state !== 'down' && o.state !== 'getup') {
+      if (dist < 300 && Math.abs(dy) < 120 && ai.ok(1) && r < 0.8) { ai.press('ab', 1); return true; }
+      if (dist > 250 && f.onGround && ai.ok(2) && r < 0.5) { ai.press('ab', 2); return true; }
+      if (dist > 200 && ai.ok(4) && r < 0.5) { ai.press('ab', 4); return true; }
+    }
     // in his face: the boomstick, and the recoil carries him clear
-    if (dist < 150 && Math.abs(dy) < 90 && ai.ok(1) && r < 0.7) { ai.press('ab', 1); return true; }
+    if (dist < 150 && Math.abs(dy) < 90 && ai.ok(1) && r < 0.6) { ai.press('ab', 1); return true; }
     // cornered with them close: rocket jump out over their head
     if (cornered && dist < 230 && ai.ok(2) && r < 0.6) { ai.press('ab', 2); return true; }
-    // rushed with the boomstick down: spring up out of reach and empty both pistols on the way
-    if (dist < 220 && U.sign(o.vx) === -dir && Math.abs(o.vx) > 200 && ai.ok(0) && r < 0.5) { ai.press('ab', 0); return true; }
+    // rushed: spring up out of reach and rain Lead on the way
+    if (dist < 240 && U.sign(o.vx) === -dir && Math.abs(o.vx) > 200 && ai.ok(0) && r < 0.55) { ai.press('ab', 0); return true; }
     // too close and nothing ready: dash back out to range
     if (dist < 170 && !cornered && !o.isHit() && f.dashCd <= 0 && r < 0.45) { ai.mx = -dir; ai.moveT = 0.3; ai.press('dash'); return true; }
-    // sitting still behind a guard at range: hose it down
-    if (o.state === 'block' && dist > 250 && dist < 700 && Math.abs(dy) < 120 && ai.ok(3) && r < 0.6) { ai.press('ab', 3); return true; }
+    // at range with an empty belt: Gerald loads them up and pays it out himself
+    if (dist > 260 && dist < 760 && Math.abs(dy) < 140 && lead < 4 && ai.ok(3) && r < 0.35) { ai.press('ab', 3); return true; }
     return false;
   }
 
@@ -809,12 +1014,14 @@
     elementRGB: TEAL,
     ghostColor: 'rgb(24,169,153)',
     trailRGB: TEAL,
+    /** a cash: true blow fires every Lead round loaded on the foe */
+    onDealHit(f, o, h, dmg, m) { if (h.cash) cashIn(f, o, m); },
     bio: 'Nobody knows where he keeps them all. He has never walked anywhere in his life — only bounced — and he names every single gun. The minigun is called Gerald.',
     style: { color: '#18a999', colorBack: '#0f8478', glowRGB: TEAL, width: 6.0 },
     colors: { main: '#14998a', light: '#b8f2ea', dark: '#0a4f47' },
     stats: { hp: 1400, speed: 560, jump: 1200, jumps: 3 },
     dash: { speed: 1400, dur: 0.2, cd: 0.5, air: 1 },
-    ai: { range: [260, 640], abilityRate: 2.0, retreat: 0.6, dashRate: 1.0, poke: [160, 760], think },
+    ai: { range: [240, 620], abilityRate: 2.0, retreat: 0.55, dashRate: 1.0, poke: [160, 760], think },
     bouncy: true,
     bounce: 14,
     poses: { idle: K.idle, cutin: K.cutin, charge: K.charge, portrait: K.portrait, dash: K.dash, victory: K.victory, runArms: [1.2, 0.9, 1.0, 1.1] },
@@ -831,7 +1038,9 @@
     jumpFx(f) { Au().play('boing', 0.6); FX.ring(f.x, f.y - 5, { r0: 6, r1: 50, life: 0.25, color: TEAL, w: 4, flat: 0.35 }); },
     ambient(f) {
       // back to the trusty pistols when he isn't using anything bigger
-      if (f.state !== 'ability' && f.state !== 'ult' && !(f.state === 'attack' && f.atk === f.def.combo[2])) { f.pup.fx.gun = 'pistol'; f.pup.fx.gun2 = 'pistol'; f.pup.fx.loaded = false; }
+      if (f.state !== 'ability' && f.state !== 'ult' && !(f.state === 'attack' && (f.atk === f.def.combo[2] || f.atk === f.def.air))) { f.pup.fx.gun = 'pistol'; f.pup.fx.gun2 = 'pistol'; f.pup.fx.loaded = false; }
+      if (f.onGround) f._hopN = 0;
+      if (f.m.phase === 'fight') belt(f.m);
       // he never really stands still: a little hop in his idle
       if (f.state === 'idle' && f.onGround && f.m.phase === 'fight' && Math.random() < 0.012) { f.vy = -380; f.onGround = false; f.setState('air'); }
     },
@@ -850,5 +1059,5 @@
 
   SL.Roster = SL.Roster || [];
   SL.Roster.push(RUCKET);
-  SL.GunKit = { drawGun, gunShape, casing, flash, smoke };
+  SL.GunKit = { drawGun, gunShape, casing, flash, smoke, lead: leadOf };
 })();

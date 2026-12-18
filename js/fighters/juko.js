@@ -2,14 +2,18 @@
    JUKO — The Unbroken Will (spirit)
    A stoic stickman who never throws a punch himself. His spirit,
    SOVEREIGN, a towering stickman made of light, does the fighting.
-   It hits harder and faster than anything in the tournament, but:
-     - it is TETHERED: it can't stray more than a few steps from him,
-       and the farther it reaches, the weaker it hits;
-     - it is LINKED: when it is out in front of him it can be struck,
-       and whatever hurts SOVEREIGN hurts Juko;
-     - every big move has a TELL the whole arena can read: a wind-up,
-       a glowing reach marker, a clock face counting to twelve.
-   For one second at a time it can stop time itself... and it costs him.
+   Built for long combos:
+     - CHAIN: any blow that lands opens a chain. The next special
+       cancels straight into it (so do his string and a jump), and each
+       link adds to his damage until the chain drops;
+     - the string ends in a rising blow he can jump after, and in the
+       air SOVEREIGN strings three blows, the last a spike that bounces;
+     - Long Reach hooks a foe and reels them in; Sky Hammer spikes them
+       out of the air; Spirit Rush holds them up in a wall of fists;
+     - Stopped Time, chained from a hit, stops the world at once: for a
+       second and a half he can do anything, and it all lands together.
+   SOVEREIGN is still TETHERED (it can't stray far from him) and LINKED
+   (struck while it's out in front, the blow lands on Juko).
    ===================================================================== */
 (function () {
   'use strict';
@@ -21,10 +25,11 @@
   const SPIRIT_HEX = '#96beff';
 
   // the timings every opponent (and the CPU) can read
-  const RUSH_T = 0.28, RUSH_END = 1.0, RUSH_R = 190, RUSH_CREEP = 120; // wind-up, end of the barrage, reach of the wall of fists, how fast it creeps forward
-  const FINGER_T = 0.26, FINGER_R = 540;              // aim time, farthest the finger stretches
-  const GRAB_T = 0.26, GRAB_R = 300;                  // wind-up, farthest the hand can lunge
-  const STOP_T = 0.55, STOP_DUR = 1.2, STOP_WALK = 330, STOP_MAX = 14; // the clock, the stopped second, his walking pace, most blows
+  const RUSH_T = 0.1, RUSH_END = 0.62, RUSH_R = 190, RUSH_CREEP = 170; // wind-up, end of the barrage, reach of the wall of fists, how fast it creeps forward
+  const FINGER_T = 0.14, FINGER_R = 500;              // aim time, farthest the finger stretches
+  const HAMMER_T = 0.18, HAMMER_R = 380;              // wind-up, farthest from him the hammer can come down
+  const TETHER_R = 400;                                // SOVEREIGN can never stray farther than this from him
+  const STOP_T = 0.35, STOP_DUR = 1.3;                 // the clock (skipped when it's chained), the stopped time
 
   // ---------------- element ----------------
   SL.Elements.spirit = {
@@ -118,7 +123,7 @@
     if (s.a < 0.2) summonFx(f, s);
     s.hold = 0.3;
     // the tether: in a fight, it can never stray farther than this from him
-    s.tx = f.m && f.m.phase === 'fight' ? f.x + U.clamp(x - f.x, -GRAB_R - 20, GRAB_R + 20) : x;
+    s.tx = f.m && f.m.phase === 'fight' ? f.x + U.clamp(x - f.x, -TETHER_R, TETHER_R) : x;
     s.ty = y;
     s.front = front !== false;
     if (pose) s.pup.set(pose, k || 30);
@@ -218,69 +223,37 @@
   }
 
   // ---------------- tells: what the whole arena can see coming ----------------
-  /** a glowing patch on the floor out to the edge of SOVEREIGN's reach, with a wall of light at the edge */
-  function drawReach(ctx, f, r0, r1, k) {
-    if (k < 0.02) return;
-    const dir = f.facing, y = Math.min(0, f.y) + 2;
-    const x0 = f.x + dir * r0, x1 = f.x + dir * r1;
-    ctx.save();
-    ctx.globalAlpha = k;
-    ctx.fillStyle = 'rgba(' + SPIRIT + ',0.3)';
-    ctx.beginPath(); ctx.ellipse((x0 + x1) / 2, y, Math.abs(x1 - x0) / 2, 10, 0, 0, TAU); ctx.fill();
-    // chevrons sweeping out toward the edge
-    ctx.fillStyle = 'rgba(255,255,255,0.75)';
-    const span = Math.abs(x1 - x0), ph = ((f.m ? f.m.t : 0) * 2.2) % 1;
-    for (let i = 0; i < 3; i++) {
-      const q = ((i / 3 + ph) % 1), cx = x0 + dir * span * q;
-      ctx.globalAlpha = k * Math.sin(q * Math.PI);
-      ctx.beginPath(); ctx.moveTo(cx, y - 5); ctx.lineTo(cx + dir * 9, y); ctx.lineTo(cx, y + 5); ctx.lineTo(cx + dir * 4, y); ctx.closePath(); ctx.fill();
-    }
-    // the edge: as far as it goes, and no farther
-    const g = ctx.createLinearGradient(0, y - 170, 0, y);
-    g.addColorStop(0, 'rgba(' + SPIRIT + ',0)');
-    g.addColorStop(1, 'rgba(' + SPIRIT + ',0.55)');
-    ctx.globalAlpha = k;
-    ctx.fillStyle = g;
-    ctx.fillRect(x1 - (dir > 0 ? 6 : 0), y - 170, 6, 170);
-    ctx.lineCap = 'round';
-    for (const [w, c] of [[7, INK], [3.5, '#ffffff']]) {
-      ctx.strokeStyle = c; ctx.lineWidth = w;
-      ctx.beginPath(); ctx.moveTo(x1 - dir * 12, y - 14); ctx.lineTo(x1, y - 14); ctx.lineTo(x1, y + 8); ctx.lineTo(x1 - dir * 12, y + 8); ctx.stroke();
-    }
-    ctx.restore();
-  }
   /** a flickering sight line from SOVEREIGN's finger out to the end of its range */
   function drawAim(ctx, f, k) {
     const s = f.stand;
     if (!s || k < 0.02) return;
-    const J = s.pup.J, dir = f.facing, x0 = J.hF.x + dir * 6, y0 = J.hF.y, x1 = f.x + dir * FINGER_R;
-    if (U.sign(x1 - x0) !== dir) return;
+    const J = s.pup.J, dir = f.facing, x0 = J.hF.x + dir * 6, y0 = J.hF.y, a = f.d.aimA || 0, x1 = x0 + Math.cos(a) * dir * FINGER_R, y1 = y0 + Math.sin(a) * FINGER_R;
     ctx.save();
     ctx.globalAlpha = k * (0.55 + 0.45 * Math.sin((f.m ? f.m.t : 0) * 60));
     ctx.lineCap = 'round';
-    ctx.strokeStyle = INK; ctx.lineWidth = 4;
     ctx.setLineDash([10, 8]);
-    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y0); ctx.stroke();
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y0); ctx.stroke();
-    ctx.setLineDash([]);
-    // where it runs out
-    for (const [w, c] of [[6, INK], [3, SPIRIT_HEX]]) {
-      ctx.strokeStyle = c; ctx.lineWidth = w;
-      ctx.beginPath(); ctx.moveTo(x1, y0 - 16); ctx.lineTo(x1, y0 + 16); ctx.stroke();
-    }
+    for (const [w, c] of [[4, INK], [2, '#ffffff']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
+    ctx.restore();
+  }
+  /** a ring of light over the foe: where SOVEREIGN's fists are about to come down */
+  function drawMark(ctx, f, k) {
+    const o = f.opp;
+    if (!o || k < 0.02) return;
+    const c = o.center(), y = c.y - 120;
+    ctx.save();
+    ctx.globalAlpha = k;
+    for (const [w, col] of [[6, INK], [3, SPIRIT_HEX]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.ellipse(c.x, y, 44 * (1.4 - k * 0.4), 12, 0, 0, TAU); ctx.stroke(); }
     ctx.restore();
   }
   /** the clock face behind Juko: when its hand reaches twelve, time stops */
   function drawClock(ctx, f) {
-    const d = f.d, c = f.clock;
+    const c = f.clock;
     if (!c || c.a < 0.02) return;
     const J = f.pup.J, x = J.neck.x - f.facing * 6, y = J.neck.y + 10, R = 112;
     ctx.save();
     ctx.globalAlpha = c.a;
     ctx.fillStyle = 'rgba(' + SPIRIT + ',0.14)';
     ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill();
-    // the swept part of the face fills in as it winds up
     ctx.fillStyle = 'rgba(' + SPIRIT + ',0.22)';
     ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + c.k * TAU); ctx.closePath(); ctx.fill();
     ctx.lineCap = 'round';
@@ -290,14 +263,12 @@
       ctx.strokeStyle = INK; ctx.lineWidth = i % 3 ? 3 : 5;
       ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); ctx.lineTo(x + Math.cos(a) * (R - 4), y + Math.sin(a) * (R - 4)); ctx.stroke();
     }
-    // one hand, sweeping up toward twelve
     const ha = -Math.PI / 2 + c.k * TAU;
     for (const [w, col] of [[8, INK], [3.5, '#ffffff']]) {
       ctx.strokeStyle = col; ctx.lineWidth = w;
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(ha) * (R - 18), y + Math.sin(ha) * (R - 18)); ctx.stroke();
     }
     ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x, y, 7, 0, TAU); ctx.fill();
-    // cracked: someone broke his concentration
     if (c.broken) {
       ctx.strokeStyle = INK; ctx.lineWidth = 3;
       ctx.beginPath();
@@ -314,21 +285,97 @@
   function updateClock(f, dt) {
     const c = f.clock;
     if (!c) return;
-    const live = f.state === 'ability' && f.ab && f.ab.id === 'stop' && !c.broken && (f.d.charge > 0 || (f.m.timeStop && f.m.timeStop.f === f));
+    const live = (f.state === 'ability' && f.ab && f.ab.id === 'stop' && !c.broken && f.d.charge > 0) || (f.m.timeStop && f.m.timeStop.f === f && !c.broken);
     c.a = U.damp(c.a, live ? 1 : 0, live ? 14 : (c.broken ? 3 : 9), dt);
+    if (c.a > 0.5 && f.m.timeStop && f.m.timeStop.f === f) c.k = 1 - f.m.timeStop.t / f.m.timeStop.dur;
     if (!live && c.a < 0.02) f.clock = null;
   }
   function drawTells(ctx, f) {
     if (f.state !== 'ability' || !f.ab) return;
     const id = f.ab.id, t = f.st;
-    if (id === 'rush' && t < RUSH_END) drawReach(ctx, f, 30, RUSH_R, t < RUSH_T ? Math.min(1, t * 8) : 0.6);
-    else if (id === 'finger' && t < FINGER_T + 0.05) drawAim(ctx, f, t < 0.1 ? t * 10 : t < FINGER_T ? 1 : 1 - (t - FINGER_T) * 20);
-    else if (id === 'grab' && t < GRAB_T + 0.2) drawReach(ctx, f, 30, GRAB_R, t < GRAB_T ? Math.min(1, t * 8) : 1 - (t - GRAB_T) * 5);
+    if (id === 'finger' && t < FINGER_T + 0.05) drawAim(ctx, f, t < FINGER_T ? 1 : 1 - (t - FINGER_T) * 20);
+    else if (id === 'hammer' && t < HAMMER_T + 0.05) drawMark(ctx, f, Math.min(1, t / HAMMER_T));
   }
   /** a few drops of sweat flicked off his head */
   function sweat(f) {
     const J = f.pup.J;
     FX.add({ type: 'glow', x: J.head.x + U.rand(-8, 8), y: J.head.y - 6, vx: U.rand(-90, 90), vy: -U.rand(120, 200), ay: 900, life: 0.4, size: 4, size1: 2, color: '190,225,255' });
+  }
+
+  // ---------------- CHAIN 連: every blow that lands opens a chain ----------------
+  // While a special (or a blow of his string) is landing, the next ready special cancels straight into it,
+  // and so do his string (attack) and a jump. Each link adds 6% to everything he hits for (up to +30%),
+  // until the chain drops. In stopped time, every move chains.
+  const CHAIN_T = 0.9, CHAIN_K = 0.05, CHAIN_MAX = 5;
+  function chainOpen(f) {
+    const m = f.m, ts = m.timeStop && m.timeStop.f === f;
+    return ts || (f.d && f.d.landed);
+  }
+  /** jump out of a move that landed, straight after the foe */
+  function jumpCancel(f) {
+    const b = f.buf;
+    if (!b || b.a !== 'jump') return false;
+    f.buf = null;
+    if (f.state === 'ability' && f.ab && f.ab.cancel) f.ab.cancel(f, f.m);
+    f.armor = 0; f.grav = 1;
+    f.onGround = false; f.plat = null;
+    f.vy = -f.def.stats.jump * 0.95;
+    f.jumps = Math.max(0, (f.maxJumps || 2) - 1);
+    f.setState('air', true);
+    FX.ring(f.x, f.y, { r0: 6, r1: 46, life: 0.22, color: SPIRIT, w: 3, flat: 0.35 });
+    return true;
+  }
+  /** link: cancel the move he's in into the next one. Returns true if it did (the caller stops there) */
+  function chain(f, minT) {
+    if (!chainOpen(f) || f.st < (minT || 0.05)) return false;
+    const m = f.m;
+    if (!f.buf && f.ctrl && f.ctrl.L && f !== m.player) cpuChain(f);
+    const b = f.buf;
+    if (!b) return false;
+    if (b.a === 'jump') return jumpCancel(f);
+    if (b.a === 'ab' && (f.state !== 'ability' || b.i !== f.abI) && f.cds[b.i] <= 0 && f.abilityOK(b.i)) {
+      f.buf = null;
+      if (f.state === 'ability' && f.ab && f.ab.cancel) f.ab.cancel(f, m);
+      f.armor = 0; f.grav = 1;
+      link(f);
+      f.chained = true;
+      f.startAbility(b.i);
+      f.chained = false;
+      return true;
+    }
+    if (b.a === 'atk' && f.state === 'ability') {
+      f.buf = null;
+      if (f.ab && f.ab.cancel) f.ab.cancel(f, m);
+      f.armor = 0; f.grav = 1;
+      link(f);
+      f.setState(f.onGround ? 'idle' : 'air', true);
+      f.startAttack(0);
+      return true;
+    }
+    if (b.a === 'ult' && f.canUlt()) { f.buf = null; if (f.state === 'ability' && f.ab && f.ab.cancel) f.ab.cancel(f, m); m.startUlt(f); return true; }
+    return false;
+  }
+  function link(f) {
+    f.chainN = Math.min(CHAIN_MAX + 3, (f.chainN || 0) + 1);
+    f.chainT = CHAIN_T + 0.4;
+    const n = f.chainN;
+    if (!SL.Settings.get('hideCallouts')) FX.text(f.x, f.y - 205 - Math.min(n, 5) * 6, n + ' LINK' + (n > 1 ? 'S' : '') + '!', n >= 4 ? '#ffffff' : SPIRIT_HEX, 24 + Math.min(n, 6) * 2);
+    menace(f, f.x, f.y - 150, 1);
+    Au().play('whoosh', 0.5 + Math.min(n, 5) * 0.1);
+  }
+  /** the CPU's own links: the order that keeps a foe in the air longest */
+  function cpuChain(f) {
+    const o = f.opp, L = f.ctrl.L, id = f.state === 'ability' && f.ab ? f.ab.id : 'atk';
+    if (Math.random() > (L.abil || 0.7) * 0.5) return;
+    const ready = (i) => f.cds[i] <= 0 && f.abilityOK(i) && !(f.state === 'ability' && f.abI === i);
+    const air = !o.onGround, near = Math.abs(o.x - f.x) < 240;
+    let pick = -1;
+    if (id === 'finger') pick = ready(0) ? 0 : -2;
+    else if (id === 'rush') pick = air && ready(2) ? 2 : ready(4) && Math.random() < 0.3 ? 4 : -1;
+    else if (id === 'hammer') pick = near && ready(0) ? 0 : -2;
+    else if (id === 'guard') pick = ready(2) ? 2 : ready(0) ? 0 : -1;
+    if (pick >= 0) f.buf = { a: 'ab', i: pick, t: 0.1 };
+    else if (pick === -2 && near) f.buf = { a: 'atk', t: 0.1 };
   }
 
   // ---------------- the rush: a blur of spirit fists ----------------
@@ -396,6 +443,11 @@
       ctx.beginPath(); ctx.moveTo(-0.35 * s, 0.3 * s); ctx.lineTo(0.1 * s, -0.15 * s); ctx.stroke();
       for (const a of [-0.6, 0, 0.6]) { ctx.beginPath(); ctx.moveTo(0.1 * s, -0.15 * s); ctx.lineTo((0.1 + Math.cos(a - 0.8) * 0.25) * s, (-0.15 + Math.sin(a - 0.8) * 0.25) * s); ctx.stroke(); }
     },
+    hammer(ctx, s) {
+      ctx.lineWidth = 0.07 * s;
+      for (const x of [-0.13, 0.13]) { ctx.beginPath(); ctx.arc(x * s, -0.12 * s, 0.13 * s, 0, TAU); ctx.fill(); }
+      ctx.beginPath(); ctx.moveTo(0, 0.08 * s); ctx.lineTo(0, 0.42 * s); ctx.moveTo(-0.14 * s, 0.28 * s); ctx.lineTo(0, 0.42 * s); ctx.lineTo(0.14 * s, 0.28 * s); ctx.stroke();
+    },
     stop(ctx, s) {
       ctx.lineWidth = 0.07 * s;
       ctx.beginPath(); ctx.arc(0, 0, 0.36 * s, 0, TAU); ctx.stroke();
@@ -409,90 +461,81 @@
   };
 
   // ---------------- abilities ----------------
-  // when his CPU reaches for each one: a foe who is mid-swing will hit him out of a wind-up,
-  // and a foe on the floor or in the air is out of SOVEREIGN's line
   const busy = (o) => o.state === 'attack' || o.state === 'ability' || o.state === 'ult' || o.state === 'dash';
   const standing = (o) => o.onGround && o.state !== 'down' && o.state !== 'getup' && o.state !== 'launched';
-  // warn: the tell, for the CPU opponent. Until f.st reaches warn.t the move hasn't
-  // come out yet, and anyone within warn.range can see it coming: block, jump, run, or hit him first.
+  const inAir = (o) => !o.onGround && o.state !== 'down' && o.state !== 'getup';
   const abilities = [
     {
-      id: 'rush', name: 'Spirit Rush', cd: 3.5,
-      desc: 'SOVEREIGN draws back (blocking one blow), then fills the space ahead with punches as it creeps forward. Block, back off or stay past its glowing reach. If the last blows land it ends in an uppercut; if they miss, it is left wide open.',
+      id: 'rush', name: 'Spirit Rush', cd: 4,
+      desc: 'SOVEREIGN steps out and fills the space ahead with fists (they hold a foe in the air too), then a straight that launches. Light hits can\'t stop it. Chains.',
       icon: ICONS.rush,
-      // only at a foe standing on the floor (it can't reach anyone in the air), mostly after a jab lands
-      ai: { range: [0, 150], w: 1.3, cond: (f, o, d, dy) => standing(o) && Math.abs(dy) < 40 && (o.state === 'hurt' || o.state === 'blockstun' || ((o.state === 'idle' || o.state === 'land' || o.state === 'run') && d < 130)) },
-      warn: { t: RUSH_T, range: 270, block: true },
-      start(f) { f.vx = 0; f.d.n = 0; Au().play('charge', 0.35); },
-      cancel(f) { f.armor = 0; },
+      ai: { range: [0, 190], w: 1.3, cond: (f, o, d, dy) => Math.abs(dy) < 160 && (o.isHit() || d < 140) },
+      start(f) { f.vx = 0; f.d.n = 0; if (!f.onGround) { f.vy = Math.min(f.vy, 0) * 0.2; f.grav = 0.08; } stand(f).eye = 0.8; Au().play('charge', 0.3); },
+      cancel(f) { f.armor = 0; f.grav = 1; },
       update(f, t, dt, m) {
-        const d = f.d;
-        // the wind-up: fists drawn back, eyes flaring, the edge of its reach lit on the floor.
-        // SOVEREIGN shields him from the first blow that comes in (a second one, or a launcher, gets through)
-        if (t < RUSH_T) {
-          f.armor = d.guarded ? 0 : 1;
-          f.pose(K.summon, 20);
-          outFront(f, 60, -6, d.guarded ? S.guard : S.wind, 30);
-          if (f.at(0.02)) { stand(f).eye = 1; menace(f, f.x + f.facing * 70, f.y - 150, 2); }
-          return false;
-        }
-        f.pose(K.point, 20);
-        // the barrage: a wall of fists. It doesn't turn and it only creeps forward,
-        // but once it's coming out, a jab won't stop it (it can still be guarded, or left behind)
+        const d = f.d, o = f.opp, air = !f.onGround;
+        if (chain(f, 0.12)) return false;
+        f.pose(air ? K.air : K.point, 20);
+        if (t < RUSH_T) { outFront(f, 50, -6, S.wind, 40); f.armor = 1; return false; }
+        // the barrage: light blows that don't count toward the string (they can't set off a BREAK)
         if (t < RUSH_END) {
-          f.armor = 0.9;
-          const s = outFront(f, 80, -6, null);
+          f.armor = 1;
+          const s = outFront(f, 80, air ? 10 : -6, null);
           rushFrame(f, m, s.x + f.facing * 70, s.y - 85, 34);
-          if (t >= RUSH_T + d.n * 0.06) {
+          if (t >= RUSH_T + d.n * 0.055) {
             d.n++;
-            f.hitbox({ ox: 112, oy: -80, hw: 78, hh: 62, life: 0.05, dmg: 12, kb: [70, -20], stun: 0.26, clash: false, onHit(tg, res) { if (res === 'hit') d.conf = f.st; } });
+            f.hitbox({ ox: 112, oy: air ? -50 : -80, hw: 80, hh: 70, life: 0.05, dmg: 3, kb: air || !o.onGround ? [50, -330] : [50, -10], stun: 0.28, noCombo: true, clash: false, onHit(tg, res) { if (res === 'hit') d.conf = f.st; } });
             if (d.n % 2) Au().play('punch', 0.7);
           }
-          // the wall of fists creeps forward at a slow walk: you can still out-walk it, jump it, or leave its reach
-          const gap = Math.abs(f.opp.x - f.x);
-          if (gap > 110 && gap < RUSH_R + 120 && U.sign(f.opp.x - f.x) === f.facing) f.x += f.facing * Math.min(RUSH_CREEP * dt, gap - 110);
+          // the wall of fists creeps forward with him, so a foe it's holding stays in it
+          const gap = Math.abs(o.x - f.x);
+          if (gap > 100 && gap < RUSH_R + 80 && U.sign(o.x - f.x) === f.facing) f.x += f.facing * Math.min(RUSH_CREEP * dt, gap - 100);
+          if (air) f.vy = Math.min(f.vy, 40);
           m.cam.shake(1.5);
           return false;
         }
         f.armor = 0;
-        // the last blows landed: finish it
-        if (d.fin === undefined) d.fin = d.conf !== undefined && t - d.conf < 0.24 && f.opp.hp > 0;
-        if (d.fin) {
-          const s = outFront(f, 92, -6, S.upper, 40);
-          if (f.at(RUSH_END + 0.04)) {
-            f.hitbox({ ox: 110, oy: -90, hw: 85, hh: 70, life: 0.08, dmg: 52, kb: [520, -760], launch: true, heavy: true, clash: false });
-            FX.add({ type: 'star', x: s.x + f.facing * 70, y: s.y - 110, size: 50, life: 0.15, color: '255,255,255', rot: 0, add: false });
-            m.cam.shake(10);
-            Au().play('heavy', 1);
-          }
-          return t >= RUSH_END + 0.3;
+        // the straight: it always comes out, and launches
+        const s = outFront(f, 96, air ? 10 : -6, S.upper, 40);
+        if (f.at(RUSH_END)) {
+          f.hitbox({ ox: 120, oy: air ? -60 : -90, hw: 86, hh: 72, life: 0.08, dmg: 16, kb: [380, -820], launch: true, heavy: true, clash: false });
+          FX.add({ type: 'star', x: s.x + f.facing * 70, y: s.y - 110, size: 50, life: 0.15, color: '255,255,255', rot: 0, add: false });
+          m.cam.shake(9);
+          Au().play('heavy', 1);
         }
-        // they blocked it or got clear: SOVEREIGN overreaches, and both of them are wide open
-        outFront(f, 108, 6, S.spent, 12);
-        f.pose(K.lean, 10);
-        return t >= RUSH_END + 0.5;
+        // nothing landed at all: it hangs there, overreached, for a moment
+        if (d.conf === undefined && !d.landed && t > RUSH_END + 0.1) { outFront(f, 108, 6, S.spent, 12); f.pose(K.lean, 10); return t >= RUSH_END + 0.42; }
+        return t >= RUSH_END + 0.26;
       },
     },
     {
-      id: 'finger', name: 'Long Reach', cd: 4,
-      desc: 'SOVEREIGN takes aim (a sight line flickers out to the end of its range), then its finger shoots out like a spear. The farther it stretches from Juko, the weaker it hits. Jump it, or raise a guard.',
+      id: 'finger', name: 'Long Reach', cd: 3.5,
+      desc: 'SOVEREIGN\'s finger shoots out like a spear, hooks the foe, and reels them in to arm\'s length, reeling. Works in the air. Chains.',
       icon: ICONS.finger,
-      ai: { range: [170, FINGER_R], w: 1.5, cond: (f, o, d, dy) => standing(o) && Math.abs(dy) < 110 && !(busy(o) && d < 300) },
+      ai: { range: [190, FINGER_R - 20], w: 1.5, cond: (f, o, d, dy) => Math.abs(dy) < 200 && !(busy(o) && d < 280) },
       warn: { t: FINGER_T, range: FINGER_R + 60, block: true, jump: true },
-      start(f) { f.vx = 0; Au().play('charge', 0.25); },
+      start(f) {
+        f.vx = 0;
+        if (!f.onGround) { f.vy = 0; f.grav = 0.1; }
+        const o = f.opp, c = o.center(), dx = Math.abs(c.x - f.x) || 1, dy = c.y - (f.y - 90);
+        f.d.aimA = U.clamp(Math.atan2(dy, dx), -0.6, 0.6);
+        Au().play('charge', 0.25);
+      },
+      cancel(f) { f.grav = 1; },
       update(f, t, dt, m) {
+        if (chain(f, FINGER_T + 0.05)) return false;
         f.pose(K.point, 30);
-        const s = outFront(f, 50, -4, t < 0.1 ? S.wind : S.finger, 40);
-        if (f.at(0.1)) stand(f).eye = 0.7;
+        const s = outFront(f, 50, -4, t < 0.08 ? S.wind : S.finger, 40);
+        if (f.at(0.06)) stand(f).eye = 0.7;
         if (f.at(FINGER_T)) {
-          const J = s.pup.J, x0 = J.hF.x, y0 = J.hF.y, dir = f.facing, sp = 2000;
+          const J = s.pup.J, x0 = J.hF.x, y0 = J.hF.y, dir = f.facing, sp = 2300, a = f.d.aimA || 0, d = f.d;
           f.proj({
-            x: x0, y: y0, vx: dir * sp, vy: 0, r: 14, life: Math.max(0.05, (FINGER_R - Math.abs(x0 - f.x)) / sp), dmg: 40, kb: [380, -200], stun: 0.42, clashable: false, element: 'spirit', heavy: true,
-            // tethered: the farther it stretches from him, the weaker it hits
-            onUpdate(p) {
-              const k = U.clamp((Math.abs(p.x - f.x) - 150) / (FINGER_R - 150), 0, 1);
-              p.dmg = Math.round(40 - 16 * k);
-              p.kb = [380 - 170 * k, -200 + 80 * k];
+            x: x0, y: y0, vx: dir * Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 15, life: FINGER_R / sp, dmg: 13, kb: [0, 0], stun: 0.7, clashable: false, element: 'spirit',
+            onHit(p, o, res, m) {
+              if (res !== 'hit' || o.def.boss) return;
+              d.hooked = o;
+              m.addEnt(new Hook(f, o));
+              FX.text(o.x, o.y - 170, 'COME HERE.', '#dbe8ff', 28);
             },
             render(ctx, p) {
               const hx = s.pup.J.hF.x, hy = s.pup.J.hF.y;
@@ -504,38 +547,64 @@
           Au().play('whoosh', 1);
           Au().play('slash', 0.5);
         }
-        if (t > FINGER_T && t < FINGER_T + 0.24) out(f, s.tx, s.ty, S.finger, 40);
-        return t >= FINGER_T + 0.36;
+        return t >= FINGER_T + 0.3;
       },
     },
     {
-      id: 'catch', name: 'Catch', cd: 10,
-      desc: 'SOVEREIGN stands guard in front of him. It snatches projectiles out of the air and flicks them back, and answers a close blow with a counter-punch.',
+      id: 'hammer', name: 'Sky Hammer', cd: 5,
+      desc: 'SOVEREIGN appears over the foe and brings both fists down. In the air it spikes them so they bounce back up; on the floor it pops them up. Crushes a guard. Chains.',
+      icon: ICONS.hammer,
+      ai: { range: [0, HAMMER_R - 20], w: 1.2, cond: (f, o, d, dy) => inAir(o) || o.state === 'block' || o.state === 'blockstun' || o.isHit() },
+      warn: { t: HAMMER_T, range: HAMMER_R + 40, block: true },
+      start(f) { f.vx = 0; if (!f.onGround) { f.vy = Math.min(f.vy, 0) * 0.3; f.grav = 0.12; } Au().play('charge', 0.3); stand(f).eye = 1; },
+      cancel(f) { f.grav = 1; },
+      update(f, t, dt, m) {
+        const o = f.opp, d = f.d;
+        if (chain(f, HAMMER_T + 0.06)) return false;
+        f.pose(K.summon, 24);
+        // SOVEREIGN rises over the foe (as far as its tether lets it)
+        const c = o.center(), gx = f.x + U.clamp(c.x - f.x, -HAMMER_R, HAMMER_R);
+        if (t < HAMMER_T) { out(f, gx - f.facing * 20, Math.min(c.y - 70, f.y - 60), S.wind, 30); return false; }
+        if (f.at(HAMMER_T)) {
+          const airborne = !o.onGround;
+          d.air = airborne;
+          m.addHitbox({ owner: f, x: gx, y: c.y - 10, hw: 70, hh: 80, life: 0.07, dmg: airborne ? 16 : 13, kb: airborne ? [60, 1650] : [30, -640], launch: true, heavy: true, guardBreak: true, stun: 0.5, element: 'spirit', clash: false, kbDir: U.sign(o.x - f.x) || f.facing,
+            onHit(tg, res) { if (res === 'hit' && airborne) spiked(tg); } });
+          FX.add({ type: 'star', x: gx, y: c.y - 30, size: 56, life: 0.15, color: '255,255,255', rot: 0, add: false });
+          m.cam.shake(10);
+          Au().play('heavy', 1.1);
+        }
+        out(f, gx - f.facing * 10, Math.min(c.y - 40, f.y - 40), S.slam, 40);
+        return t >= HAMMER_T + 0.3;
+      },
+    },
+    {
+      id: 'guard', name: 'Stand Guard', cd: 6,
+      desc: 'SOVEREIGN crosses its arms in front of him: it catches shots and flicks them back, and answers a close blow with an uppercut that sends them straight up. Chains.',
       icon: ICONS.catch,
-      // (his CPU only raises it as a reaction: to a swing coming in, or a shot)
       ai: { stance: true, range: [0, 260], w: 0.35, cond: () => false },
       start(f) { f.vx = 0; f.d.open = true; Au().play('whoosh', 0.6); },
       update(f, t, dt, m) {
         const d = f.d;
+        if (chain(f, 0.12)) return false;
         f.pose(K.idle, 20);
         if (d.cT === undefined) {
           outFront(f, 34, -6, S.guard, 30);
-          if (t >= 0.7) d.open = false;
-          return t >= 0.85;
+          if (t >= 0.5) d.open = false;
+          return t >= 0.6;
         }
         const k = t - d.cT;
-        outFront(f, 80, -6, k < 0.15 ? S.punchA : S.float, 40);
-        return k >= 0.4;
+        outFront(f, 80, -6, k < 0.15 ? S.upper : S.float, 40);
+        return k >= 0.42;
       },
       onHitTaken(f, h, src, m) {
         const d = f.d;
         if (!d.open || d.cT !== undefined) return undefined;
         const s = stand(f);
         if (h.kind === 'proj') {
-          // caught between two fingers... and flicked straight back
           h.dead = true;
           const J = s.pup.J, dir = U.sign(src.x - f.x) || f.facing;
-          const dmg = Math.max(16, Math.round((h.dmg || 10) * 1.4));
+          const dmg = Math.max(14, Math.round((h.dmg || 10) * 1.3));
           s.pup.snap(S.finger);
           f.proj({
             x: J.hF.x, y: J.hF.y, vx: dir * 2000, vy: 0, r: 10, life: 0.7, dmg, kb: [420, -260], stun: 0.45, clashable: false, element: 'spirit',
@@ -550,103 +619,43 @@
           FX.ring(J.hF.x, J.hF.y, { r0: 30, r1: 4, life: 0.2, color: SPIRIT, w: 4 });
           Au().play('clang', 0.7);
           m.hitstop = Math.max(m.hitstop, 0.08);
+          d.cT = f.st; d.open = false;
           return null;
         }
-        // only a blow from close enough for SOVEREIGN to reach gets answered
         if (Math.abs(src.x - f.x) > RUSH_R) return undefined;
         d.cT = f.st;
         d.open = false;
-        f.inv = 0.5;
+        f.inv = 0.45;
         f.face();
-        f.hitbox({ ox: 100, oy: -85, hw: 70, hh: 60, life: 0.08, dmg: 44, kb: [620, -620], launch: true, unblockable: true, clash: false });
-        FX.add({ type: 'star', x: f.x + f.facing * 110, y: f.y - 90, size: 60, life: 0.15, color: '255,255,255', rot: 0, add: false });
+        // straight up, right in front of him: jump after them, or chain
+        f.hitbox({ ox: 90, oy: -85, hw: 70, hh: 70, life: 0.08, dmg: 24, kb: [90, -980], launch: true, unblockable: true, clash: false });
+        FX.add({ type: 'star', x: f.x + f.facing * 100, y: f.y - 90, size: 60, life: 0.15, color: '255,255,255', rot: 0, add: false });
         FX.text(f.x, f.y - 170, 'TOO SLOW.', '#dbe8ff', 34);
-        m.flash('220,235,255', 0.3);
-        m.hitstop = Math.max(m.hitstop, 0.12);
-        m.cam.shake(12);
+        m.flash('220,235,255', 0.25);
+        m.hitstop = Math.max(m.hitstop, 0.1);
+        m.cam.shake(10);
         Au().play('heavy', 1.1);
         return null;
       },
       cancel(f) { f.d.open = false; },
     },
     {
-      id: 'grab', name: 'Iron Grip', cd: 7,
-      desc: 'SOVEREIGN opens its hand and lunges as far as its tether allows (the floor lights up to show how far). It seizes the foe through a guard and slams them into the floor, but a miss leaves it stranded.',
-      icon: ICONS.grab,
-      ai: { gb: true, range: [60, GRAB_R - 10], w: 0.9, cond: (f, o, d, dy) => standing(o) && Math.abs(dy) < 120 && (o.state === 'block' || o.state === 'blockstun' || o.state === 'hurt') },
-      warn: { t: GRAB_T, range: GRAB_R + 50, jump: true },
-      start(f) { f.vx = 0; Au().play('charge', 0.3); },
-      update(f, t, dt, m) {
-        const o = f.opp, d = f.d;
-        if (t < GRAB_T) {
-          f.pose(K.summon, 24);
-          outFront(f, 36, -6, S.wind, 30);
-          if (f.at(0.02)) stand(f).eye = 1;
-          return false;
-        }
-        // the lunge, out to the end of its tether
-        if (t < GRAB_T + 0.14) {
-          if (d.reach === undefined) { d.reach = U.clamp(Math.abs(o.x - f.x) - 30, 80, GRAB_R - 40); Au().play('whoosh'); }
-          f.pose(K.point, 24);
-          out(f, f.x + f.facing * U.lerp(40, d.reach, (t - GRAB_T) / 0.14), f.y - 20, S.grab, 40);
-          return false;
-        }
-        if (f.at(GRAB_T + 0.14)) {
-          const hx = f.x + f.facing * (d.reach + 40);
-          m.addHitbox({ owner: f, x: hx, y: f.y - 66, hw: 44, hh: 66, life: 0.06, dmg: 14, kb: [0, -100], stun: 1.0, unblockable: true, element: 'spirit', clash: false, onHit(tg, res) { if (res === 'hit') d.held = true; } });
-        }
-        if (!d.held) {
-          if (t < GRAB_T + 0.22) return false;
-          // missed: stranded at the end of its tether
-          out(f, f.x + f.facing * d.reach, f.y - 6, S.spent, 12);
-          f.pose(K.lean, 10);
-          return t >= GRAB_T + 0.75;
-        }
-        // overhead and down
-        const s = stand(f);
-        if (d.liftT === undefined) d.liftT = t;
-        if (t < d.liftT + 0.4 && o.hp > 0 && (o.state === 'hurt' || o.state === 'launched')) {
-          const k = (t - d.liftT) / 0.4, ang = Math.PI * (0.1 + k * 0.85);
-          const cx = f.x, cy = f.y - 60;
-          o.x = cx + f.facing * Math.cos(ang) * 150;
-          o.y = Math.min(0, cy - Math.sin(ang) * 170 + 60);
-          o.vx = o.vy = 0;
-          o.onGround = false;
-          out(f, U.lerp(f.x, o.x, 0.6), f.y - 30, S.upper, 30);
-          return false;
-        }
-        if (!d.slam) {
-          d.slam = true;
-          d.slamT = t;
-          o.y = Math.min(o.y, -10);
-          out(f, s.x, s.y, S.slam, 40);
-          m.addHitbox({ owner: f, x: o.x, y: o.y - 50, hw: 60, hh: 70, life: 0.06, dmg: 52, kb: [160, 1100], heavy: true, unblockable: true, stun: 0.6, element: 'spirit', clash: false, kbDir: 'away' });
-          FX.decal(o.x, 0, 90, 'crack', 6);
-          FX.dust(o.x, 0, 14);
-          m.cam.shake(16);
-          Au().play('heavy', 1.3);
-        }
-        return t >= d.slamT + 0.25;
-      },
-    },
-    {
-      id: 'stop', name: 'Stopped Time', cd: 11,
-      desc: 'A clock swells behind Juko. Hit him before it strikes twelve, or get far away: then time stops for a second. Juko can only walk, and every blow SOVEREIGN lands hits at once when time resumes. A guard still holds, but gets crushed.',
+      id: 'stop', name: 'Stopped Time', cd: 15,
+      desc: 'A clock swells behind him (hit him before it strikes twelve to break it). Chained from a blow that lands, time stops at once. For a second and a half he is free: everything he lands hits all at once when time resumes.',
       icon: ICONS.stop,
-      ai: { setup: true, range: [150, 330], w: 0.8, ground: true, cond: (f, o) => standing(o) && !busy(o) },
-      warn: { t: STOP_T, range: 540, interrupt: true },
-      ground: true,
+      ai: { setup: true, range: [0, 300], w: 0.6, ground: false, cond: (f, o, d) => d < 260 && (o.isHit() || !busy(o)) },
+      warn: { t: STOP_T, range: 420, interrupt: true },
       start(f, m) {
         f.vx = 0;
-        f.d.n = 0;
-        f.d.charge = 0.001;
-        f.clock = { a: 0, k: 0, broken: false };
+        if (!f.onGround) { f.vy = 0; f.grav = 0.1; }
+        f.d.fast = !!f.chained;
+        f.d.charge = f.d.fast ? 0 : 0.001;
+        f.clock = { a: f.d.fast ? 1 : 0, k: f.d.fast ? 1 : 0, broken: false };
         Au().play('charge', 0.5);
       },
       update(f, t, dt, m) {
-        const o = f.opp, d = f.d, c = f.clock;
-        // the wind-up: the clock behind him counts up to twelve, and the colour drains out of the world
-        if (t < STOP_T) {
+        const d = f.d, c = f.clock;
+        if (!d.fast && t < STOP_T) {
           d.charge = Math.max(0.001, t / STOP_T);
           if (c) c.k = U.ease.inOut(d.charge);
           f.pose(K.pose3, 10);
@@ -654,59 +663,21 @@
           m.gradeT.sat = d.charge * 0.6;
           const tk = Math.floor(d.charge * 6);
           if (tk !== d.tk) { d.tk = tk; Au().play('tick', 0.7 + d.charge * 0.6); }
-          if (Math.random() < dt * 5) menace(f, f.x, f.y - 140, 1);
           return false;
         }
-        if (!d.ts) {
-          d.ts = true;
-          d.charge = 0;
-          if (c) c.k = 1;
-          stand(f).eye = 1;
-          m.startTimeStop(f, STOP_DUR);
-          menace(f, f.x, f.y - 140, 3);
-        }
-        const TS = m.timeStop;
-        if (TS && TS.f === f) {
-          const gap = Math.abs(o.x - f.x);
-          f.face();
-          if (gap > 150 && !d.n) {
-            // no running in stopped time: he walks, at his own pace
-            f.x += f.facing * Math.min(STOP_WALK * dt, gap - 140);
-            f.pose(Math.floor(t * 6) % 2 ? K.walkA : K.walkB, 16);
-            out(f, f.x - f.facing * 38, f.y - 26, S.float, 8, false);
-            if (Math.floor(t * 4) !== d.wk) { d.wk = Math.floor(t * 4); Au().play('tick', 1); }
-            if (Math.random() < dt * 4) menace(f, f.x, f.y - 140, 1);
-            return false;
-          }
-          if (d.n < STOP_MAX && gap < RUSH_R + 20) {
-            f.pose(K.point, 20);
-            outFront(f, 70, -6, null);
-            rushFrame(f, m, o.x - f.facing * 20, o.y - 75, 40);
-            if (d.t0 === undefined) d.t0 = TS.t;
-            if (TS.t >= d.t0 + d.n * 0.07) {
-              d.n++;
-              f.hitbox({ ox: gap, oy: -70, hw: 50, hh: 60, life: 0.04, dmg: 10, kb: [500, -400], clash: false });
-              if (d.n % 2) Au().play('punch', 0.6);
-            }
-            return false;
-          }
-          // done (or the foe drifted out of reach): he turns away and lets time run out
-          f.pose(K.turned, 8);
-          out(f, f.x - f.facing * 38, f.y - 26, S.float, 8, false);
-          return false;
-        }
-        // time flows again, and it costs him: a moment bent double, getting his breath back
-        if (d.end === undefined) d.end = t;
-        f.pose(K.winded, 8);
-        out(f, f.x - f.facing * 30, f.y - 20, S.float, 6, false);
-        if (Math.random() < dt * 9) sweat(f);
-        return t >= d.end + 0.55;
+        d.charge = 0;
+        if (c) c.k = 1;
+        stand(f).eye = 1;
+        m.startTimeStop(f, STOP_DUR);
+        menace(f, f.x, f.y - 140, 3);
+        FX.text(f.x, f.y - 230, 'TIME STOPS.', '#ffffff', 34);
+        f.grav = 1;
+        // and he's free: walk, string, chain anything
+        return true;
       },
       cancel(f, m) {
         const d = f.d;
-        if (m && m.timeStop && m.timeStop.f === f) m.endTimeStop();
-        else if (d && d.charge > 0 && m) {
-          // struck before the clock reached twelve: it cracks, and the colour comes flooding back
+        if (d && d.charge > 0 && m && !(m.timeStop && m.timeStop.f === f)) {
           m.gradeT.sat = 0;
           if (f.clock) {
             f.clock.broken = true;
@@ -717,9 +688,45 @@
           Au().play('shatter', 0.7);
         }
         if (d) d.charge = 0;
+        f.grav = 1;
       },
     },
   ];
+  /** spiked into the floor: they bounce back up, high enough to keep going */
+  function spiked(o) { if (o.def.boss) return; o.bounced = false; o._jkSpike = true; }
+  function spikeBounce(f) {
+    const o = f.opp;
+    if (!o || !o._jkSpike) return;
+    if (o.state !== 'launched') { o._jkSpike = false; return; }
+    if (o.bounced && o.vy < 0) {
+      o._jkSpike = false;
+      o.vy = -860; o.vx *= 0.4;
+      FX.ring(o.x, 0, { r0: 10, r1: 90, life: 0.25, color: SPIRIT, w: 5, flat: 0.35 });
+      FX.decal(o.x, 0, 60, 'crack', 4);
+    }
+  }
+  /** the finger's hook: reels the foe in to just in front of him */
+  class Hook {
+    constructor(f, o) { this.kind = 'fx'; this.layer = 'front'; this.f = f; this.o = o; this.t = 0; this.dead = false; }
+    update(dt, m) {
+      this.t += dt;
+      const f = this.f, o = this.o;
+      if (this.t > 0.3 || o.state === 'ko' || !o.isHit() || f.state === 'hurt' || f.state === 'launched') { this.dead = true; return; }
+      const dir = U.sign(o.x - f.x) || f.facing, tx = U.clamp(f.x + dir * 95, 40, m.arena.width - 40);
+      o.x = U.damp(o.x, tx, 16, dt);
+      o.vx = 0;
+      // in the air, it reels them level with him
+      if (!o.onGround) { o.y = U.damp(o.y, Math.min(-10, f.y), 10, dt); o.vy = Math.min(o.vy, 60); }
+    }
+    draw(ctx) {
+      const s = this.f.stand, c = this.o.center(), k = 1 - this.t / 0.3;
+      if (!s) return;
+      const J = s.pup.J;
+      ctx.save(); ctx.lineCap = 'round'; ctx.globalAlpha = k;
+      for (const [w, col] of [[9, INK], [5.5, SPIRIT_HEX]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(J.hF.x, J.hF.y); ctx.lineTo(c.x, c.y); ctx.stroke(); }
+      ctx.restore();
+    }
+  }
 
   // ---------------- ultimate: Sovereign Hour ----------------
   const ultimate = {
@@ -804,50 +811,76 @@
     },
   };
 
-  // ---------------- basic combo (the spirit's fists) ----------------
+  // ---------------- basic string (the spirit's fists) ----------------
   /** SOVEREIGN's fist leaves a smear of light while it is moving */
   const standTrail = (f, on) => { const s = stand(f); s.pup.trailOn = on || null; };
-  const standHit = (pose, dx, hand) => function (f, t) {
-    if (t < 0.18) outFront(f, dx || 66, -6, pose, 60);
+  /** every blow of the string: the spirit hits, and once it lands, any special (or a jump) cancels it */
+  const standHit = (pose, dx, hand, until) => function (f, t) {
+    if (t < (until || 0.18)) outFront(f, dx || 66, -6, pose, 60);
     standTrail(f, t > 0.01 && t < 0.12 ? hand || 'handF' : null);
     if (f.at(0.04)) { Au().play('punch', 0.9); FX.add({ type: 'line', x: f.x + f.facing * 90, y: f.y - 95, rot: f.facing > 0 ? Math.PI : 0, len: 50, life: 0.1, size: 3, color: SPIRIT, add: false }); }
+    if (t < f.atk.dur - 0.02 && f.d.landed && f.buf && f.buf.a !== 'atk' && chain(f, 0.07)) f.atkAir = false;
   };
   const combo = [
     {
-      dur: 0.26, cancel: 0.12, lunge: 60,
-      keys: [[0, K.idle], [0.06, K.point, U.ease.out], [0.26, K.idle]],
-      hits: [{ t: 0.05, life: 0.06, ox: 82, oy: -82, hw: 64, hh: 46, dmg: 27, kb: [180, -30], stun: 0.3 }],
+      dur: 0.22, cancel: 0.1, lunge: 70,
+      keys: [[0, K.idle], [0.05, K.point, U.ease.out], [0.22, K.idle]],
+      hits: [{ t: 0.05, life: 0.06, ox: 84, oy: -82, hw: 66, hh: 48, dmg: 11, kb: [140, -30], stun: 0.34 }],
       fx: standHit(S.punchA),
     },
     {
-      dur: 0.28, cancel: 0.13, lunge: 60,
-      keys: [[0, K.point], [0.06, K.lean, U.ease.out], [0.28, K.idle]],
-      hits: [{ t: 0.05, life: 0.06, ox: 86, oy: -80, hw: 64, hh: 48, dmg: 29, kb: [220, -40], stun: 0.32 }],
+      dur: 0.22, cancel: 0.1, lunge: 70,
+      keys: [[0, K.point], [0.05, K.lean, U.ease.out], [0.22, K.idle]],
+      hits: [{ t: 0.05, life: 0.06, ox: 88, oy: -80, hw: 66, hh: 50, dmg: 12, kb: [150, -30], stun: 0.36 }],
       fx: standHit(S.punchB, 72, 'handB'),
     },
     {
-      dur: 0.55, cancel: 0.38, lunge: 80,
-      keys: [[0, K.lean], [0.1, K.point], [0.55, K.idle]],
-      hits: [
-        { t: 0.05, life: 0.22, multi: 0.055, ox: 88, oy: -82, hw: 68, hh: 54, dmg: 8, kb: [60, -20], stun: 0.3 },
-        { t: 0.32, life: 0.07, ox: 92, oy: -88, hw: 70, hh: 64, dmg: 36, kb: [460, -620], launch: true, heavy: true },
-      ],
+      dur: 0.3, cancel: 0.15, lunge: 80,
+      keys: [[0, K.lean], [0.06, K.point], [0.3, K.idle]],
+      hits: [{ t: 0.07, life: 0.06, ox: 94, oy: -84, hw: 70, hh: 54, dmg: 14, kb: [200, -40], stun: 0.4 }],
+      fx: standHit(S.punchDn, 80),
+    },
+    {
+      // the rising blow: up close and straight up, so he can jump right after them
+      dur: 0.42, cancel: 0.2, lunge: 60,
+      keys: [[0, K.lean], [0.08, K.summon], [0.42, K.idle]],
+      hits: [{ t: 0.08, life: 0.07, ox: 84, oy: -92, hw: 70, hh: 66, dmg: 17, kb: [110, -960], launch: true, heavy: true }],
       fx(f, t) {
-        if (t < 0.3) { const s = outFront(f, 76, -6, null); rushFrame(f, f.m, s.x + f.facing * 70, s.y - 85, 26); if (Math.floor(t / 0.055) !== f.d.pc) { f.d.pc = Math.floor(t / 0.055); Au().play('punch', 0.6); } }
-        else if (t < 0.5) outFront(f, 84, -6, S.upper, 50);
-        standTrail(f, t > 0.27 && t < 0.42 ? 'handF' : null);
-        if (f.at(0.32)) Au().play('heavy', 0.9);
+        if (t < 0.32) outFront(f, 70, -6, t < 0.06 ? S.wind : S.upper, 50);
+        standTrail(f, t > 0.05 && t < 0.2 ? 'handF' : null);
+        if (f.at(0.08)) Au().play('heavy', 0.9);
+        if (t > 0.1 && t < 0.4 && f.d.landed && chain(f, 0.1)) f.atkAir = false;
       },
     },
   ];
+  // in the air: up to three blows in a row. The first two keep the foe up with him, the third spikes them down
+  const AIR_HIT = { t: 0.06, life: 0.07, ox: 64, oy: -20, hw: 70, hh: 64, dmg: 10, kb: [50, -520], stun: 0.4,
+    onHit(tg, res, h) {
+      const f = h.owner;
+      if (res !== 'hit' || !f || (f._airN || 0) < 2 || tg.def.boss) return;
+      // the third: straight down, and they bounce
+      tg.vy = 1500; tg.vx = f.facing * 140; spiked(tg);
+      FX.add({ type: 'star', x: tg.x, y: tg.y - 60, size: 44, life: 0.14, color: '255,255,255', rot: 0, add: false });
+      f.m.cam.shake(7);
+    },
+  };
   const air = {
-    dur: 0.4, cancel: 0.28, grav: 0.4,
-    keys: [[0, K.air], [0.4, K.air]],
-    hits: [{ t: 0.08, life: 0.1, ox: 50, oy: 10, hw: 60, hh: 55, dmg: 26, kb: [200, 500], stun: 0.35 }],
+    dur: 0.36, cancel: 0.16, grav: 0.3,
+    keys: [[0, K.air], [0.36, K.air]],
+    hits: [AIR_HIT],
     fx(f, t) {
-      if (t < 0.3) out(f, f.x + f.facing * 40, f.y + 20, S.slam, 50);
-      standTrail(f, t > 0.02 && t < 0.16 ? 'handF' : null);
-      if (f.at(0.06)) Au().play('punch', 1);
+      const n = f._airN || 0;
+      if (t < 0.26) out(f, f.x + f.facing * 46, f.y + (n >= 2 ? 10 : -10), n >= 2 ? S.slam : n % 2 ? S.punchB : S.punchA, 50);
+      standTrail(f, t > 0.02 && t < 0.14 ? (n % 2 ? 'handB' : 'handF') : null);
+      if (f.at(0.05)) Au().play(n >= 2 ? 'heavy' : 'punch', 1);
+      // he drifts after them, and hangs while the string lands
+      const o = f.opp, gap = (o.x - f.x) * f.facing;
+      if (gap > 70) f.vx = f.facing * Math.min(260, (gap - 70) * 8);
+      if (f.d.landed) f.vy = Math.min(f.vy, 30);
+      if (t >= 0.14 && t < 0.33 && f.d.landed) {
+        if (f.buf && f.buf.a === 'atk' && n < 2) { f.buf = null; f._airN = n + 1; f.startAttack(0); return; }
+        if (f.buf && f.buf.a !== 'atk' && chain(f, 0.1)) { f.atkAir = false; return; }
+      }
     },
   };
 
@@ -863,23 +896,31 @@
     elementRGB: SPIRIT,
     ghostColor: 'rgb(150,190,255)',
     trailRGB: SPIRIT,
-    bio: 'Says almost nothing. Never throws a punch himself. Behind him floats SOVEREIGN, a giant made of light: monstrously strong and fast, and it will put itself between Juko and a blow. But it can\'t stray more than a few steps from him, and whatever hurts it hurts him. For one second at a time, it can make the whole world hold still.',
+    bio: 'Says almost nothing. Never throws a punch himself. Behind him floats SOVEREIGN, a giant made of light that never stops once it starts: every blow it lands rolls straight into the next. It can\'t stray more than a few steps from him, and whatever hurts it hurts him. For a second and a half at a time, it can make the whole world hold still.',
     style: { color: '#2b3a73', colorBack: '#1d2752', glowRGB: SPIRIT, width: 6.2 },
     colors: { main: '#3a4fa0', light: '#cfdcff', dark: '#1d2752' },
-    stats: { hp: 1420, speed: 480, jump: 1000, toughness: 0.88 },
-    dash: { speed: 1250, dur: 0.2, cd: 0.6, air: 1 },
+    stats: { hp: 1380, speed: 540, jump: 1080, toughness: 0.95 },
+    dash: { speed: 1300, dur: 0.2, cd: 0.45, air: 1 },
     ai: {
-      range: [80, 190], abilityRate: 0.6, retreat: 0.15, counter: 2, antiProj: 2,
-      // SOVEREIGN's fists reach farther than anyone's: he jabs from where they can't jab back
-      poke: [90, 165], dashRate: 1.2,
-      // a jab that lands is the cue: it cancels straight into the rush (they're already reeling)
+      range: [80, 200], abilityRate: 1.0, retreat: 0.15, counter: 3, antiProj: 3,
+      poke: [90, 175], dashRate: 1.2,
+      // a string that lands is the cue: it cancels straight into the rush
       ender: 0, enderRate: 0.85,
       think(ai, f, o, I) {
         const ready = (i) => f.cds[i] <= 0 && f.abilityOK(i);
-        // a raised guard: SOVEREIGN's hand goes straight through it
-        if ((o.state === 'block' || o.state === 'blockstun') && I.dist > 60 && I.dist < GRAB_R - 30 && Math.abs(I.dy) < 100 && ready(3) && Math.random() < 0.45) { ai.press('ab', 3); return true; }
-        // reeling right in front of him: a rush they can't answer
-        if (o.state === 'hurt' && o.onGround && I.dist < 150 && ready(0) && Math.random() < 0.6) { ai.press('ab', 0); return true; }
+        // stopped time: walk up and empty the string into them
+        if (f.m.timeStop && f.m.timeStop.f === f) {
+          if (I.dist < 150) { ai.melee(1.2); return true; }
+          ai.mx = I.dir; ai.moveT = 0.2; return true;
+        }
+        // in the air within reach: bring the hammer down
+        if (!o.onGround && o.state === 'launched' && I.dist < HAMMER_R - 40 && ready(2) && Math.random() < 0.5) { ai.press('ab', 2); return true; }
+        // a raised guard: the hammer crushes it
+        if ((o.state === 'block' || o.state === 'blockstun') && I.dist < HAMMER_R - 60 && ready(2) && Math.random() < 0.4) { ai.press('ab', 2); return true; }
+        // at mid range: hook them and reel them in
+        if (I.dist > 200 && I.dist < FINGER_R - 40 && Math.abs(I.dy) < 180 && ready(1) && Math.random() < 0.35) { ai.press('ab', 1); return true; }
+        // reeling right in front of him: the rush
+        if (o.isHit() && o.state !== 'down' && I.dist < 170 && ready(0) && Math.random() < 0.55) { ai.press('ab', 0); return true; }
         return false;
       },
     },
@@ -920,17 +961,14 @@
       const s = f.stand;
       return s && s.ext && f.state === 'ability' ? { x: s.x, y: s.y - 68, hw: 24, hh: 58 } : null;
     },
+    /** a blow that lands opens the chain */
+    onDealHit(f, o, h, dmg, m) {
+      if ((f.state === 'ability' || f.state === 'attack') && f.d) f.d.landed = true;
+      f.chainT = CHAIN_T;
+    },
     onHurt(f, src, h, dmg, m) {
-      // SOVEREIGN takes a blow meant for him during the rush wind-up
-      if (f.state === 'ability' && f.ab && f.ab.id === 'rush' && f.st < RUSH_T && !f.d.guarded && !h.launch) {
-        f.d.guarded = true;
-        const s = stand(f);
-        s.pup.snap(S.guard);
-        FX.ring(s.x, s.y - 80, { r0: 20, r1: 70, life: 0.2, color: SPIRIT, w: 5 });
-        FX.text(f.x, f.y - 235, 'GUARD', SPIRIT_HEX, 28);
-        Au().play('clang', 0.6);
-        return;
-      }
+      // hit: the chain drops
+      f.chainN = 0; f.chainT = 0;
       if (!f.hitAlt) return;
       // the feedback: a crack of light down the tether, and Juko doubles over from a blow he never took
       const s = stand(f), SJ = s.pup.J, J = f.pup.J;
@@ -956,6 +994,12 @@
     ambient(f, dt) {
       updateStand(f, dt);
       updateClock(f, dt);
+      // the chain: each link adds to his damage, until it drops
+      if (f.chainT > 0) f.chainT -= dt;
+      if ((f.chainT || 0) <= 0 && f.state !== 'ability' && f.state !== 'attack') f.chainN = 0;
+      f.dmgMult = 1 + CHAIN_K * Math.min(CHAIN_MAX, f.chainN || 0);
+      if (f.state !== 'attack') f._airN = 0;
+      spikeBounce(f);
       if ((f.state === 'intro' || f.state === 'victory') && Math.random() < dt * 4) menace(f, f.x, f.y - 140, 1);
       // the slow walk toward the foe
       if (f.state === 'run' && f.m.phase === 'fight' && f.opp && U.sign(f.opp.x - f.x) === U.sign(f.vx) && f.distTo() > 320 && Math.random() < dt * 1.6) menace(f, f.x, f.y - 140, 1);

@@ -72,23 +72,54 @@
       const D = this.data(); D.hard = D.hard || {};
       const first = !D.hard[id];
       D.hard[id] = (D.hard[id] || 0) + 1;
+      // a skin earned on Hard goes on straight away too
+      const ex = (this.extra[id] || []).find((x) => x.hard);
+      if (first && ex) { D.pick = D.pick || {}; D.pick[id] = ex.key; }
       this.save(D);
       return first;
     },
+    /** extra skins beyond the champion one: extra[id] = [{ key, name, hard: earned by a Hard win, design(def) }] */
+    extra: {},
+    /** an extra skin earned on Hard for this stickman, if they have one: { key, name, ... } */
+    hardSkin(id) { return (this.extra[id] || []).find((x) => x.hard) || null; },
+    /** every look this stickman can wear right now: 'classic', 'champ', then the extras earned */
+    looks(id) {
+      const out = ['classic'];
+      if (this.has(id)) out.push('champ');
+      for (const x of this.extra[id] || []) if (x.hard ? this.hard(id) : this.has(id)) out.push(x.key);
+      return out;
+    },
+    /** the look they wear now */
+    current(id) {
+      const D = this.data(), L = this.looks(id), p = D.pick && D.pick[id];
+      if (p && L.indexOf(p) >= 0) return p;
+      return D.won[id] && D.on[id] ? 'champ' : 'classic';
+    },
     hardCount() { return Object.keys(this.data().hard || {}).length; },
-    on(id) { const D = this.data(); return !!D.won[id] && !!D.on[id]; },
-    toggle(id) { const D = this.data(); if (!D.won[id]) return false; D.on[id] = !D.on[id]; this.save(D); return D.on[id]; },
+    on(id) { return this.current(id) !== 'classic'; },
+    /** K on the select screen: the next look along (classic → champion → the extras → classic) */
+    toggle(id) {
+      const D = this.data(); if (!D.won[id]) return false;
+      const L = this.looks(id), next = L[(L.indexOf(this.current(id)) + 1) % L.length];
+      D.pick = D.pick || {}; D.pick[id] = next;
+      D.on[id] = next !== 'classic';
+      this.save(D);
+      return next !== 'classic';
+    },
     /** the champion version of a fighter: same moves, a new look. A hand-made design (skin-designs.js) if
         they have one, otherwise every colour swung round the wheel */
-    skinned(def) {
-      if (cache.has(def.id)) return cache.get(def.id);
-      const design = this.designs && this.designs[def.id];
+    skinned(def, key) {
+      key = key || 'champ';
+      const ck = def.id + ':' + key;
+      if (cache.has(ck)) return cache.get(ck);
+      const ex = key !== 'champ' && (this.extra[def.id] || []).find((x) => x.key === key);
+      const design = ex ? ex.design : this.designs && this.designs[def.id];
       let d;
       if (design) {
         const o = design(def);
         d = Object.assign({}, def, o, {
           style: Object.assign({}, def.style, o.style), colors: Object.assign({}, def.colors, o.colors),
-          decor: o.decor || def.decor, skin: 'champ', base: def,
+          decor: o.decor || def.decor, skin: 'champ', skinKey: key, base: def,
         });
         if (o.fx) {
           d.fxPal = o.fx;
@@ -105,7 +136,7 @@
           elementRGB: shift(def.elementRGB), trailRGB: def.trailRGB ? shift(def.trailRGB) : def.trailRGB, ghostColor: shift(def.ghostColor),
         });
       }
-      cache.set(def.id, d);
+      cache.set(ck, d);
       return d;
     },
     /** a skin's effect colours: design.fx = [dark, mid, light] ('r,g,b'). c() recolours any colour string to match:
@@ -157,9 +188,15 @@
       return T ? T.filter : null;
     },
     /** the skin's name, for the select screen */
-    nameOf(def) { const ds = this.designs && this.designs[def.id]; return ds ? ds(def).skinName : 'CHAMPION'; },
+    nameOf(def, key) {
+      key = key || this.current(def.id);
+      if (key === 'classic') return 'CLASSIC';
+      const ex = key !== 'champ' && (this.extra[def.id] || []).find((x) => x.key === key);
+      if (ex) return ex.name;
+      const ds = this.designs && this.designs[def.id]; return ds ? ds(def).skinName : 'CHAMPION';
+    },
     /** what the player actually fights as */
-    forPlay(def) { return this.on(def.id) ? this.skinned(def) : def; },
+    forPlay(def) { const k = this.current(def.id); return k === 'classic' ? def : this.skinned(def, k); },
     /** the mark of completion: a gold rosette with a tick */
     mark(ctx, x, y, r) {
       ctx.save();

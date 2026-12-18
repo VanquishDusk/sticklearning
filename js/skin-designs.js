@@ -2312,4 +2312,146 @@
       },
     }),
   });
+  // =====================================================================
+  // TECHMASTER — LEGACY (earned by winning a HARD tournament as him): the old him, before the remote and the
+  // vaporwave. A body of pure neon purple light, a hollow ring of a head with a dark visor and one white eye,
+  // an antenna, a hologram screen of notes floating behind him, a little floating square, and an orb of light
+  // in his hand where the remote would be
+  // =====================================================================
+  const LG = { body: '#bd4dff', back: '#a93fee', core: '#de96ff', glow: '190,70,255', dark: '#22102f' };
+  /** the stick lines of a part of the body (world space) */
+  function lgPath(ctx, J, which) {
+    ctx.beginPath();
+    if (which === 'back') {
+      ctx.moveTo(J.sh.x, J.sh.y); ctx.lineTo(J.eB.x, J.eB.y); ctx.lineTo(J.hB.x, J.hB.y);
+      ctx.moveTo(J.hip.x, J.hip.y); ctx.lineTo(J.kB.x, J.kB.y); ctx.lineTo(J.fB.x, J.fB.y);
+    } else if (which === 'mid') {
+      ctx.moveTo(J.neck.x, J.neck.y); ctx.lineTo(J.hip.x, J.hip.y); ctx.lineTo(J.kF.x, J.kF.y); ctx.lineTo(J.fF.x, J.fF.y);
+    } else if (which === 'arm') {
+      ctx.moveTo(J.sh.x, J.sh.y); ctx.lineTo(J.eF.x, J.eF.y); ctx.lineTo(J.hF.x, J.hF.y);
+    } else {
+      lgPath(ctx, J, 'back'); ctx.moveTo(J.neck.x, J.neck.y); ctx.lineTo(J.hip.x, J.hip.y); ctx.lineTo(J.kF.x, J.kF.y); ctx.lineTo(J.fF.x, J.fF.y);
+      ctx.moveTo(J.sh.x, J.sh.y); ctx.lineTo(J.eF.x, J.eF.y); ctx.lineTo(J.hF.x, J.hF.y);
+    }
+  }
+  /** a neon outline: soft wide glow, then the line, then a hot core */
+  function lgNeon(ctx, draw, w, a, s) {
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const [ww, al] of [[w + 13 * s, 0.07], [w + 8 * s, 0.12], [w + 4 * s, 0.2]]) { ctx.globalAlpha = a * al; ctx.strokeStyle = 'rgb(' + LG.glow + ')'; ctx.lineWidth = ww; draw(); ctx.stroke(); }
+    ctx.globalAlpha = a; ctx.strokeStyle = LG.body; ctx.lineWidth = w; draw(); ctx.stroke();
+    ctx.strokeStyle = LG.core; ctx.lineWidth = Math.max(1, w * 0.36); draw(); ctx.stroke();
+  }
+  /** the hot core down the middle of the body's own lines */
+  function lgCore(ctx, pup, J, alpha, which) {
+    if (pup.flash > 0) return;
+    ctx.save(); ctx.globalAlpha = alpha; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = LG.core; ctx.lineWidth = pup.style.width * J.s * 0.26;
+    lgPath(ctx, J, which); ctx.stroke();
+    if (which === 'mid') {
+      // the head ring's core, and the little white light on his chest
+      const R = SL.SK.head * J.s - pup.style.hollow * J.s / 2;
+      ctx.lineWidth = Math.max(1, pup.style.hollow * J.s * 0.3);
+      ctx.beginPath(); ctx.arc(J.head.x, J.head.y, R, 0, TAU); ctx.stroke();
+      const x = J.neck.x + (J.hip.x - J.neck.x) * 0.62, y = J.neck.y + (J.hip.y - J.neck.y) * 0.62;
+      ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.arc(x, y, 3.4 * J.s, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 1.9 * J.s, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+  /** a hologram screen of notes, floating behind his head */
+  function lgPanel(ctx, pup, J, alpha) {
+    const s = J.s, R = SL.SK.head * s, f = J.facing, t = T(pup), bob = Math.sin(t * 1.6) * 1.6 * s;
+    const cx = J.head.x - f * R * 2.75, cy = J.head.y + R * 1.05 + bob, w = R * 1.75, h = R * 2.5;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.globalAlpha = alpha * 0.16; ctx.fillStyle = 'rgb(' + LG.glow + ')'; ctx.fillRect(-w / 2, -h / 2, w, h);
+    lgNeon(ctx, () => { ctx.beginPath(); ctx.rect(-w / 2, -h / 2, w, h); }, 1.6 * s, alpha * 0.95, s * 0.5);
+    // lines of text, typing themselves out
+    const rows = 4;
+    for (let i = 0; i < rows; i++) {
+      const y = -h / 2 + h * (0.2 + i * 0.2), full = i === 3 ? 0.62 : 0.42, k = U2.clamp(((t * 0.7 + i * 0.13) % 1.6) * 2 - i * 0.12, 0.15, 1);
+      const x0 = -w / 2 + w * 0.17, x1 = x0 + w * full * k;
+      lgNeon(ctx, () => { ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); }, 1.5 * s, alpha * 0.9, s * 0.35);
+    }
+    ctx.restore();
+  }
+  /** a little square floating out in front of him, turning slowly */
+  function lgSquare(ctx, pup, J, alpha) {
+    const s = J.s, R = SL.SK.head * s, f = J.facing, t = T(pup);
+    const cx = J.head.x + f * R * 2.85, cy = J.head.y + Math.sin(t * 2.1 + 1) * 2.4 * s, a = 0.12 * f + Math.sin(t * 0.9) * 0.18, h = R * 0.36;
+    ctx.save();
+    ctx.translate(cx, cy); ctx.rotate(a);
+    ctx.globalAlpha = alpha * 0.14; ctx.fillStyle = 'rgb(' + LG.glow + ')'; ctx.fillRect(-h, -h, h * 2, h * 2);
+    lgNeon(ctx, () => { ctx.beginPath(); ctx.rect(-h, -h, h * 2, h * 2); }, 1.6 * s, alpha, s * 0.45);
+    ctx.restore();
+  }
+  /** an orb of light in his front hand (it flares when a move goes off) */
+  function lgOrb(ctx, pup, J, alpha) {
+    const s = J.s, h = J.hF, lit = Math.min(1, (pup.fx.lit || 0) + (pup.fx.glitch || 0) * 0.5), t = T(pup);
+    const r = (5.2 + 0.6 * Math.sin(t * 6) + lit * 3) * s;
+    ctx.save(); ctx.globalAlpha = alpha;
+    const g = ctx.createRadialGradient(h.x, h.y, 0, h.x, h.y, r * 2.6);
+    g.addColorStop(0, 'rgba(255,240,255,0.95)'); g.addColorStop(0.25, 'rgba(236,140,255,0.8)'); g.addColorStop(0.6, 'rgba(' + LG.glow + ',0.28)'); g.addColorStop(1, 'rgba(' + LG.glow + ',0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h.x, h.y, r * 2.6, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(h.x, h.y, r * 0.48, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  /** the visor (dark glass, a neon rim, one white eye) and the antenna */
+  function lgHead(ctx, pup, J, alpha) {
+    const flash = pup.flash > 0, eg = pup.eyeGlow || 1;
+    ctx.save(); ctx.globalAlpha = alpha;
+    inHead(ctx, J, (s) => {
+      const R = SL.SK.head * s;
+      // the antenna, up and back off the top of the ring, a ball of light on the end
+      const a0 = Math.PI / 2 + 0.62, bx = Math.cos(a0) * R, by = Math.sin(a0) * R, tx = Math.cos(a0 - 0.12) * R * 1.95, ty = Math.sin(a0 - 0.12) * R * 1.95;
+      lgNeon(ctx, () => { ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tx, ty); }, 1.9 * s, alpha, s * 0.5);
+      ctx.globalAlpha = alpha * 0.25; ctx.fillStyle = 'rgb(' + LG.glow + ')'; ctx.beginPath(); ctx.arc(tx, ty, R * 0.5, 0, TAU); ctx.fill();
+      ctx.globalAlpha = alpha; ctx.fillStyle = flash ? '#ffffff' : LG.body; ctx.beginPath(); ctx.arc(tx, ty, R * 0.3, 0, TAU); ctx.fill();
+      ctx.fillStyle = LG.core; ctx.beginPath(); ctx.arc(tx, ty, R * 0.14, 0, TAU); ctx.fill();
+      // the visor: a dark rounded bar across the front of the ring
+      const x0 = -R * 0.1, x1 = R * 1.12, y0 = -R * 0.4, y1 = R * 0.3, rr = (y1 - y0) / 2;
+      const bar = () => { ctx.beginPath(); ctx.moveTo(x0 + rr, y0); ctx.lineTo(x1 - rr, y0); ctx.arc(x1 - rr, (y0 + y1) / 2, rr, -Math.PI / 2, Math.PI / 2); ctx.lineTo(x0 + rr, y1); ctx.arc(x0 + rr, (y0 + y1) / 2, rr, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); };
+      ctx.fillStyle = LG.dark; bar(); ctx.fill();
+      ctx.strokeStyle = LG.body; ctx.lineWidth = 1.2 * s; bar(); ctx.stroke();
+      ctx.globalAlpha = alpha * 0.2; ctx.strokeStyle = 'rgb(' + LG.glow + ')'; ctx.lineWidth = 3.6 * s; bar(); ctx.stroke();
+      // one eye: a short white dash, brighter when the ultimate is ready
+      ctx.globalAlpha = alpha;
+      const ey = (y0 + y1) / 2, ex0 = R * 0.38, ex1 = R * (eg > 1 ? 0.86 : 0.76);
+      ctx.lineCap = 'round';
+      if (eg > 1) { ctx.globalAlpha = alpha * 0.4; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.6 * s; ctx.beginPath(); ctx.moveTo(ex0, ey); ctx.lineTo(ex1, ey); ctx.stroke(); ctx.globalAlpha = alpha; }
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.1 * s; ctx.beginPath(); ctx.moveTo(ex0, ey); ctx.lineTo(ex1, ey); ctx.stroke();
+    });
+    ctx.restore();
+  }
+  SL.Skins.extra.techmaster = [{
+    key: 'legacy', name: 'LEGACY', hard: true,
+    design: (def) => {
+      const TK = SL.TechKit;
+      return {
+        skinName: 'LEGACY',
+        fx: ['70,14,110', '196,92,255', '246,214,255'],
+        style: Object.assign({}, def.style, { color: LG.body, colorBack: LG.back, glowRGB: LG.glow, width: 6.4, hollow: 3.9, outline: 0, rim: null }),
+        colors: { main: '#b34cf5', light: '#f2dcff', dark: '#2a0f45' },
+        decor: {
+          back(ctx, pup, J, alpha) {
+            if (TK && TK.aberr) { ctx.save(); TK.aberr(ctx, pup, J, alpha); ctx.restore(); }
+            ctx.save();
+            lgPanel(ctx, pup, J, alpha);
+            // the glow the whole body throws off, under the lines
+            const s = J.s, w = pup.style.width * s;
+            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            for (const [ww, al] of [[w + 18 * s, 0.07], [w + 11 * s, 0.12], [w + 5 * s, 0.22]]) {
+              ctx.globalAlpha = alpha * al; ctx.strokeStyle = 'rgb(' + LG.glow + ')'; ctx.lineWidth = ww;
+              lgPath(ctx, J, 'all'); ctx.stroke();
+              ctx.beginPath(); ctx.arc(J.head.x, J.head.y, SL.SK.head * s - 1.6 * s, 0, TAU); ctx.stroke();
+            }
+            ctx.restore();
+          },
+          mid(ctx, pup, J, alpha) { lgCore(ctx, pup, J, alpha, 'back'); },
+          hair(ctx, pup, J, alpha) { lgCore(ctx, pup, J, alpha, 'mid'); lgHead(ctx, pup, J, alpha); },
+          front(ctx, pup, J, alpha) { lgCore(ctx, pup, J, alpha, 'arm'); lgOrb(ctx, pup, J, alpha); lgSquare(ctx, pup, J, alpha); },
+        },
+      };
+    },
+  }];
 })();

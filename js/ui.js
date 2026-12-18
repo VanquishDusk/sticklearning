@@ -205,7 +205,7 @@
     ctx.fill();
     ctx.clip();
     if (!UI._pp) UI._pp = new Map();
-    const key = def.id + (def.skin || '') + (flip ? 'L' : 'R');
+    const key = def.id + (def.skin || '') + (def.skinKey || '') + (flip ? 'L' : 'R');
     let p = UI._pp.get(key);
     if (!p) {
       p = new SL.Puppet(def, 2.6);

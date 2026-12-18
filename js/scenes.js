@@ -1343,6 +1343,9 @@
         UI.slant(ctx, sr.x, sr.y, sr.w, sr.h, 8, on ? SL.Skins.GOLD : '#fff', has ? INK : '#b9b4ab', 2);
         ctx.font = '700 15px ' + UI.FONT2; ctx.fillStyle = has ? INK : '#9a958c';
         ctx.fillText(has ? (on ? '[K] SKIN: ' + SL.Skins.nameOf(d) : '[K] SKIN: CLASSIC') : 'WIN ON NORMAL+ FOR A SKIN', px, sr.y + 23);
+        // a second skin waiting for a Hard win
+        const hs = SL.Skins.hardSkin(d.id);
+        if (hs && !SL.Skins.hard(d.id)) { ctx.font = '700 12px ' + UI.FONT2; ctx.fillStyle = '#9a958c'; ctx.fillText('WIN ON HARD FOR ' + hs.name, px, sr.y + sr.h + 16); }
         if (has) SL.Skins.mark(ctx, px + 150, 216, 16);
         if (SL.Skins.hard(d.id)) SL.Skins.hardMark(ctx, px + 186, 216, 15);
       } else if (this.isChaos()) {
@@ -1663,7 +1666,8 @@
       const pop = U.ease.outBack(U.clamp((t - 0.5) / 0.4, 0, 1));
       if (this.won && P.level === 'hard') {
         ctx.fillStyle = '#d8342c'; ctx.font = '800 17px ' + UI.FONT2;
-        ctx.fillText(P.firstHard ? 'HARD CLEAR! ' + base.name + ' gets the red star and a gold frame.' : base.name + ' already has the hard-clear star.', 380, 376);
+        const hs = SL.Skins.hardSkin(base.id);
+        ctx.fillText(P.firstHard ? (hs ? 'HARD CLEAR! The red star, a gold frame and the ' + hs.name + ' skin.' : 'HARD CLEAR! ' + base.name + ' gets the red star and a gold frame.') : base.name + ' already has the hard-clear star.', 380, 376);
         SL.Skins.mark(ctx, 350, 418, 26 * pop + 0.01); SL.Skins.hardMark(ctx, 412, 418, 24 * U.ease.outBack(U.clamp((t - 0.8) / 0.4, 0, 1)) + 0.01);
       } else if (this.won && P.level !== 'easy') SL.Skins.mark(ctx, 380, 410, 26 * pop + 0.01);
       if (t > 1) {

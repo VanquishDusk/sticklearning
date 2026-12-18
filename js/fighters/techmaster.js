@@ -440,16 +440,19 @@
     return ok.length ? ok[(Math.random() * ok.length) | 0] : -1;
   }
   /** his own look, holding a copy of their props */
-  function holoDef(od) {
-    const D = Object.create(TECHMASTER);
+  function holoDef(od, me) {
+    me = me || TECHMASTER;
+    const D = Object.create(me), MD = me.decor || {};
     const OD = od.decor || {};
     const safe = (fn) => fn && function (ctx, pup, J, a) { ctx.save(); try { fn(ctx, pup, J, a * 0.9); } catch (e) { /* that prop didn't come with it */ } ctx.restore(); };
     const back = safe(OD.back);
-    D.decor = { back: back ? (ctx, pup, J, a) => { aberr(ctx, pup, J, a); back(ctx, pup, J, a); } : aberr, hair: visor, mid: safe(OD.mid), weapon: safe(OD.weapon), front: safe(OD.front) || remoteF };
+    // (his own look, whichever skin he's in, holding their props)
+    const myBack = MD.back || aberr;
+    D.decor = { back: back ? (ctx, pup, J, a) => { myBack(ctx, pup, J, a); back(ctx, pup, J, a); } : myBack, hair: MD.hair || visor, mid: safe(OD.mid), weapon: safe(OD.weapon), front: safe(OD.front) || MD.front || remoteF };
     return D;
   }
   function endPlay(f) {
-    f.pup.def = TECHMASTER;
+    f.pup.def = f.def;
     f.pup.fx.glitch = 0;
     if (f.tmDL) f.tmDL.phase = 'over';
   }
@@ -632,7 +635,7 @@
               f.d = { chained: true, aiTried: true };
               // it hits as hard as it does when they use it
               D.mult = o.dmgMult > 0 ? o.dmgMult : 1;
-              f.pup.def = holoDef(o.def);
+              f.pup.def = holoDef(o.def, f.def);
               f.pup.fx.glitch = 0.5;
               m.callout(f, S.name);
               if (!SL.Settings.get('hideCallouts')) FX.text(f.x, f.y - 230, 'HIJACKED!', PINK, 32);
@@ -964,7 +967,7 @@
       // ACCESS fades a bar at a time if he leaves them alone
       if (o && o.tmAccess > 0) { o.tmAccessT -= dt; if (o.tmAccessT <= 0) { o.tmAccess--; o.tmAccessT = ACCESS_T * 0.5; } }
       // never left holding a copy of their props once the move is over
-      if (f.pup.def !== TECHMASTER && (f.state !== 'ability' || f.ab !== abilities[HIJACK])) endPlay(f);
+      if (f.pup.def !== f.def && (f.state !== 'ability' || f.ab !== abilities[HIJACK])) endPlay(f);
       if (f.state !== 'ability' && f.state !== 'attack' && f.state !== 'ult' && f.pup.fx.glitch > 0) f.pup.fx.glitch = Math.max(0, f.pup.fx.glitch - dt * 3);
       if (f.state !== 'ability' && f.state !== 'attack') f.pup.fx.lit = 0;
     },

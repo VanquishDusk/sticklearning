@@ -12,7 +12,7 @@
   const TAU = Math.PI * 2;
 
   // ---------------- HEAT ----------------
-  const BLAZE_T = 7;
+  const BLAZE_T = 8;
   /** overall damage scale, for balancing */
   const KIT = 1.0;
   /** stoke his fire; a full gauge sets him BLAZING */
@@ -68,6 +68,7 @@
     upper: P(0.1, -0.45, 2.95, 0.1, 0.0, 1.6, 0.7, -0.8, -0.4, -0.3),
     heroLand: P(0.55, 0.15, 0.25, 0.05, -0.9, 0.9, 1.35, -2.05, -0.15, -1.55),
     portrait: P(0.08, -0.05, 0.35, 2.3, 0.15, 2.3, 0.1, -0.05, -0.1, -0.05),
+    sweep: P(0.55, -0.25, 1.3, 1.2, -0.7, 0.7, 1.55, -0.1, -0.55, -2.0),
     walk: null,
   };
 
@@ -262,26 +263,30 @@
       ctx.moveTo(0.08 * s, 0.07 * s); ctx.lineTo(-0.45 * s, -0.45 * s); ctx.lineTo(0.33 * s, 0.08 * s);
       ctx.fill();
     },
-    fist(ctx, s) {
-      // a fist with a fireball coming off it
-      ctx.fillRect(-0.48 * s, -0.16 * s, 0.34 * s, 0.32 * s);
-      ctx.beginPath(); ctx.arc(0.22 * s, 0, 0.2 * s, 0, TAU); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(0.1 * s, -0.17 * s); ctx.lineTo(-0.1 * s, 0); ctx.lineTo(0.1 * s, 0.17 * s); ctx.fill();
-    },
     rise(ctx, s) {
       flame(ctx, 0, 0.45 * s, 0.22 * s, 0.6 * s);
       ctx.beginPath(); ctx.moveTo(0, -0.5 * s); ctx.lineTo(0.22 * s, -0.22 * s); ctx.lineTo(-0.22 * s, -0.22 * s); ctx.fill();
       ctx.fillRect(-0.06 * s, -0.25 * s, 0.12 * s, 0.3 * s);
     },
-    step(ctx, s) {
-      flame(ctx, -0.22 * s, 0.32 * s, 0.14 * s, 0.4 * s);
-      flame(ctx, 0.2 * s, 0.1 * s, 0.14 * s, 0.4 * s);
-      ctx.fillRect(-0.48 * s, 0.38 * s, 0.96 * s, 0.07 * s);
-    },
     slam(ctx, s) {
       ctx.beginPath(); ctx.moveTo(0, 0.3 * s); ctx.lineTo(0.26 * s, -0.02 * s); ctx.lineTo(-0.26 * s, -0.02 * s); ctx.fill();
       ctx.fillRect(-0.07 * s, -0.48 * s, 0.14 * s, 0.48 * s);
       ctx.fillRect(-0.48 * s, 0.38 * s, 0.96 * s, 0.07 * s);
+    },
+    wave(ctx, s) {
+      // a wall of flame rolling right
+      flame(ctx, -0.22 * s, 0.4 * s, 0.2 * s, 0.55 * s);
+      flame(ctx, 0.05 * s, 0.4 * s, 0.24 * s, 0.75 * s);
+      flame(ctx, 0.32 * s, 0.4 * s, 0.2 * s, 0.6 * s);
+      ctx.fillRect(-0.48 * s, 0.38 * s, 0.96 * s, 0.07 * s);
+    },
+    flurry(ctx, s) {
+      // three fists in a row, rushing in
+      for (let i = 0; i < 3; i++) {
+        const x = (-0.3 + i * 0.3) * s, y = (i - 1) * 0.22 * s;
+        ctx.beginPath(); ctx.arc(x, y, 0.13 * s, 0, TAU); ctx.fill();
+        ctx.fillRect(x - 0.3 * s, y - 0.04 * s, 0.22 * s, 0.08 * s);
+      }
     },
     phoenix(ctx, s) {
       ctx.beginPath();
@@ -298,7 +303,6 @@
   };
 
   // ---------------- abilities ----------------
-  const fistKeys = [[0, K.jab0], [0.07, K.ember1, U.ease.out], [0.2, K.ember1], [0.3, K.idle]];
 
   /** a foe he can get his hands on */
   function grabbable(o, m) {
@@ -317,66 +321,76 @@
     return res;
   }
 
-  /** Flame Step's mark: a burning brand on the foe that goes off a moment later */
-  class Brand {
-    constructor(f, o, big) { this.f = f; this.o = o; this.big = big; this.t = 0; this.kind = 'fx'; this.layer = 'front'; this.dead = false; }
-    update(dt, m) {
-      this.t += dt;
-      const o = this.o;
-      if (o.state === 'ko' || m.phase !== 'fight') { this.dead = true; return; }
-      if (Math.random() < dt * 40) FX.flame(o.x + U.rand(-12, 12), o.y - U.rand(40, 90), 0.8, 0, -60);
-      if (this.t >= 0.55) {
-        this.dead = true;
-        const x = o.x, y = o.y - 60, dir = U.sign(o.x - this.f.x) || this.f.facing;
-        m.addHitbox({ owner: this.f, x, y, hw: this.big ? 95 : 70, hh: this.big ? 90 : 70, life: 0.07, dmg: this.big ? 38 : 30, kb: [380, -720], kbDir: dir, launch: true, burn: 2.4, heavy: true, element: 'fire', clash: false });
-        FX.fireBurst(x, y, this.big ? 46 : 30, this.big ? 520 : 400, 1.2);
-        FX.ring(x, y, { r0: 10, r1: this.big ? 170 : 120, life: 0.3, color: '255,170,60', w: 7 });
-        FX.light(x, y, 260, '255,120,40', 0.5);
-        m.cam.shake(10);
-        Au().play('boom', 0.7); Au().play('fire');
-      }
-    }
-    draw(ctx) {
-      const o = this.o, k = this.t / 0.55, x = o.x, y = o.y - 64;
-      // a burning ring that tightens, with a pulse as it's about to go
-      ctx.save();
-      ctx.strokeStyle = '#e8481a'; ctx.lineWidth = 5;
-      ctx.globalAlpha = 0.6 + 0.4 * Math.sin(this.t * 40);
-      ctx.beginPath(); ctx.arc(x, y, 60 - 34 * k, 0, TAU); ctx.stroke();
-      ctx.fillStyle = '#ffe878'; ctx.globalAlpha = 0.9;
-      flame(ctx, x, y + 10, 12, 30 + 10 * k);
-      ctx.restore();
-    }
+  /** Flame Wave: a wall of fire rolling along the floor. It can't be ducked, only jumped */
+  function flameWave(f, m, big) {
+    const dir = f.facing, H = big ? 150 : 104, sp = big ? 1050 : 930;
+    let lastFire = f.x;
+    return f.proj({
+      x: f.x + dir * 60, y: -H * 0.42, vx: dir * sp, vy: 0, r: big ? 66 : 50, life: big ? 1.05 : 0.9, groundDie: false, clashable: true,
+      dmg: big ? 30 : 24, kb: [360, -520], kbDir: dir, launch: true, stun: 0.42, burn: big ? 2.6 : 2, element: 'fire', H, big,
+      onUpdate(p, dt) {
+        const k = Math.min(1, p.t / 0.1) * Math.min(1, (p.life - p.t) / 0.15);
+        p.k = k;
+        for (let i = 0; i < 3; i++) FX.add({ type: 'fire', x: p.x + U.rand(-30, 30), y: -U.rand(4, p.H * k), vx: -p.vx * 0.15 + U.rand(-40, 40), vy: U.rand(-260, -120), ay: -100, life: U.rand(0.18, 0.32), size: U.rand(14, 26) * (p.big ? 1.3 : 1), size1: 3 });
+        if (Math.random() < 0.5) FX.add({ type: 'ember', x: p.x, y: -U.rand(10, p.H), vx: U.rand(-60, 60), vy: U.rand(-200, -60), life: 0.5, size: 2.5, color: '255,170,60' });
+        if (p.big && Math.abs(p.x - lastFire) > 130) { lastFire = p.x; groundFire(m, f, p.x, 0, 1.8); }
+      },
+      render(ctx, p) {
+        const k = p.k === undefined ? 0 : p.k, H = p.H * k, dir = U.sign(p.vx) || 1, w = p.big ? 70 : 54;
+        if (H < 2) return;
+        const cols = ['#e8481a', '#ff9a1f', '#ffe878'];
+        for (let L = 0; L < 3; L++) {
+          const sc = 1 - L * 0.28, hh = H * sc, ww = w * sc;
+          ctx.fillStyle = cols[L];
+          ctx.beginPath();
+          ctx.moveTo(p.x - dir * ww * 1.6, 0);
+          // a leaning wall: tall at the front, licking back along the floor
+          for (let i = 0; i <= 7; i++) {
+            const u = i / 7, x = p.x - dir * ww * 1.6 + dir * u * ww * 2.4;
+            const h = hh * (0.25 + 0.75 * Math.pow(u, 0.7)) * (0.82 + 0.18 * Math.sin(p.t * 30 + i * 1.9 + L));
+            ctx.lineTo(x - dir * 5 * sc, -h);
+            ctx.lineTo(x + dir * 5 * sc, -h * 0.6);
+          }
+          ctx.lineTo(p.x + dir * ww * 0.8, 0);
+          ctx.closePath();
+          ctx.fill();
+        }
+      },
+      onDie(p, mm) { FX.fireBurst(p.x, -40, 12, 220, 0.8); },
+    });
+  }
+
+  /** Blaze Rush: the flurry once the rush connects */
+  function rushPunch(f, m, i, n, big) {
+    const last = i === n - 1, J = f.pup.J;
+    f.hitbox({ ox: last ? 50 : 56, oy: last ? -100 : -74, hw: last ? 50 : 44, hh: last ? 60 : 34, life: 0.06, dmg: last ? (big ? 30 : 24) : 6, kb: last ? [260, big ? -1050 : -900] : [30, -10], launch: last, heavy: last, stun: last ? 0.5 : 0.36, burn: last ? 2.2 : 0.6, clash: false });
+    FX.fireBurst(J.hF.x + f.facing * 26, J.hF.y, last ? 22 : 6, last ? 340 : 200, last ? 1 : 0.6);
+    Au().play(last ? 'boom' : 'hit', last ? 0.5 : 0.35);
+    if (last) { FX.ring(f.x + f.facing * 50, f.y - 120, { r0: 10, r1: 110, life: 0.25, color: '255,170,60', w: 6 }); m.cam.shake(9); if (big) m.addEnt(Object.assign(new Pillar(f, f.opp.x, f.x, 0, 22), { t: 0.5 })); }
   }
 
   const abilities = [
     {
-      id: 'fist', name: 'Fire Fist', cd: 2.4,
-      desc: 'A quick straight punch that throws a fireball off his knuckles. Fast to throw and fast to recover. Works in the air. BLAZING: a huge fireball that explodes.',
-      icon: ICONS.fist,
-      ai: { range: [220, 1100], w: 1.2, poke: true },
-      start(f) {
-        f.d.ex = ex(f);
-        f.vx *= 0.3;
-        if (!f.onGround) { f.vy = Math.min(f.vy, 0) * 0.2; f.grav = 0.2; }
-      },
+      id: 'wave', name: 'Flame Wave', cd: 3.0,
+      desc: 'A low sweeping kick that sends a wall of fire rolling along the floor at the foe. It can\'t be ducked, only jumped, and it knocks them up. BLAZING: a towering wave that leaves the floor burning behind it.',
+      icon: ICONS.wave,
+      ai: { range: [160, 950], w: 1.2, ground: true, cond: (f, o, d, dy) => dy > -150 },
+      ground: true,
+      start(f) { f.d.ex = ex(f); f.vx *= 0.2; f.face(); Au().play('charge', 0.25); },
       update(f, t, dt, m) {
-        f.keys(fistKeys, t);
-        if (t < 0.07) fistFlames(f, 'F', 2);
-        if (f.at(0.08)) {
-          const o = f.opp, J = f.pup.J;
-          let a = Math.atan2(o.y - 62 - (f.y - 76), Math.abs(o.x - f.x) + 1);
-          a = U.clamp(a, -0.35, 0.35);
-          const big = f.d.ex;
-          fireball(f, J.hF.x + f.facing * 14, f.y - 76, f.facing * Math.cos(a) * (big ? 1000 : 1300), Math.sin(a) * (big ? 1000 : 1300), big ? { r: 28, scale: 2.1, dmg: 30, boom: true } : { r: 14, dmg: 24 });
-          Au().play('fireball');
-          FX.fireBurst(J.hF.x, J.hF.y, big ? 18 : 10, 220, 0.7);
-          m.cam.shake(big ? 6 : 3);
-          f.vx = -f.facing * 90;
+        f.vx = U.damp(f.vx, 0, 14, dt);
+        f.pose(t < 0.08 ? PO.crouch : K.sweep, t < 0.08 ? 40 : 70);
+        if (t < 0.1) { const J = f.pup.J; FX.flame(J.fF.x, J.fF.y, 1, 0, -40); }
+        if (f.at(0.1)) {
+          flameWave(f, m, f.d.ex);
+          f.hitbox({ ox: 60, oy: -18, hw: 56, hh: 20, life: 0.08, dmg: 10, kb: [120, -260], stun: 0.32, burn: 1, clash: false });
+          FX.fireBurst(f.x + f.facing * 60, -10, f.d.ex ? 26 : 16, 300, 0.9);
+          FX.dust(f.x + f.facing * 40, 0, 8);
+          Au().play('fire'); Au().play('whoosh', 0.6);
+          m.cam.shake(f.d.ex ? 7 : 4);
         }
-        if (t >= 0.3) { f.grav = 1; return true; }
+        return t >= 0.32;
       },
-      cancel(f) { f.grav = 1; },
     },
     {
       id: 'rise', name: 'Rising Phoenix', cd: 4.2,
@@ -416,54 +430,53 @@
       cancel(f) { f.grav = 1; },
     },
     {
-      id: 'step', name: 'Flame Step', cd: 4.5,
-      desc: 'An untouchable burst of flame carries him through the foe and brands them. The brand explodes a moment later. BLAZING: through and back again.',
-      icon: ICONS.step,
-      ai: { range: [60, 480], w: 1.1, cond: (f, o, d, dy) => Math.abs(dy) < 120 },
-      start(f) {
-        f.d.ex = ex(f);
-        f.d.leg = 0;
-        f.d.side = U.sign(f.opp.x - f.x) || f.facing;
-        f.d.branded = false;
-        f.vx = 0;
-      },
+      id: 'rush', name: 'Blaze Rush', cd: 4.0,
+      desc: 'He charges in fist first, and if it lands he doesn\'t stop: a flurry of burning punches and a rising uppercut that sends them flying. He shrugs off a jab while charging. BLAZING: a longer flurry, and a column of fire under them at the end.',
+      icon: ICONS.flurry,
+      ai: { range: [0, 420], w: 1.2, cond: (f, o, d, dy) => Math.abs(dy) < 110 },
+      start(f) { f.d.ex = ex(f); f.d.on = false; f.d.n = f.d.ex ? 8 : 6; f.d.i = 0; f.face(); f.vx = 0; Au().play('charge', 0.3); },
       update(f, t, dt, m) {
-        const d = f.d, o = f.opp, legs = d.ex ? 2 : 1, L = 0.24, lt = t - 0.06 - d.leg * (L + 0.06);
-        if (t < 0.06) { f.pose(K.rushA, 40); fistFlames(f, 'F', 1); return false; }
-        if (d.leg >= legs) {
-          f.pose(K.idle, 20);
-          f.vx = U.damp(f.vx, 0, 14, dt);
-          if (t >= d.endT) { f.passThrough = false; f.grav = 1; return true; }
+        const d = f.d, o = f.opp;
+        if (!d.on) {
+          if (t < 0.07) { f.pose(K.rushA, 40); fistFlames(f, 'F', 2); return false; }
+          if (t < 0.36) {
+            f.armor = 1;
+            f.pose(K.rushB, 50);
+            f.vx = f.facing * 1350;
+            if (!d.hb) {
+              d.hb = true;
+              f.hitbox({ ox: 48, oy: -76, hw: 42, hh: 40, life: 0.29, dmg: 10, kb: [40, -10], stun: 0.45, burn: 0.8, clash: false, onHit: (tg, res) => { if (res === 'hit' && o.hp > 0) { d.on = true; d.t0 = t; m.clearHitboxes(f); } else if (res === 'block') d.blocked = true; } });
+              Au().play('whoosh'); FX.fireBurst(f.x, f.y - 60, 10, 220, 0.7);
+            }
+            for (let i = 0; i < 2; i++) FX.add({ type: 'fire', x: f.x + U.rand(-20, 20), y: f.y - U.rand(30, 100), vx: -f.facing * U.rand(150, 350), vy: -40, ay: -150, life: 0.25, size: U.rand(12, 20), size1: 3 });
+            if (d.blocked) { f.armor = 0; f.vx = -f.facing * 280; d.miss = t; }
+            if (!d.blocked) return false;
+          }
+          // stopped short or blocked: a beat to recover
+          f.armor = 0;
+          f.pose(K.idle, 14);
+          f.vx = U.damp(f.vx, 0, 12, dt);
+          return t >= (d.miss ? d.miss + 0.32 : 0.62);
+        }
+        f.armor = 0;
+        const h = t - d.t0, step = 0.075, k = Math.floor(h / step);
+        f.vx = U.damp(f.vx, Math.abs(o.x - f.x) > 70 ? f.facing * 160 : 0, 14, dt);
+        if (d.i < d.n - 1) {
+          f.pose(k % 2 ? K.cross1 : K.jab1, 80);
+          f.pup.trailOn = k % 2 ? 'handB' : 'handF';
+          if (k >= d.i) { rushPunch(f, m, d.i, d.n, d.ex); d.i++; }
           return false;
         }
-        if (lt < 0) { f.vx = 0; return false; }
-        if (lt < dt * 1.01 || !d.going) {
-          d.going = true;
-          f.facing = U.sign(o.x - f.x) || f.facing;
-          d.side = U.sign(o.x - f.x) || f.facing;
-          f.inv = Math.max(f.inv, L + 0.05);
-          f.passThrough = true;
-          f.ghost(0.3);
-          Au().play('whoosh'); Au().play('fire', 0.6);
-          FX.fireBurst(f.x, f.y - 60, 14, 260, 0.8);
+        if (d.i === d.n - 1) {
+          if (h < (d.n - 1) * step + 0.06) { f.pose(PO.crouch, 40); return false; }
+          rushPunch(f, m, d.i, d.n, d.ex); d.i++; d.up = h;
+          f.vy = -620; f.onGround = false; f.plat = null;
         }
-        f.grav = 0; f.vy = 0;
-        f.vx = f.facing * 1700;
-        f.pose(K.rushB, 50);
-        for (let i = 0; i < 3; i++) FX.add({ type: 'fire', x: f.x + U.rand(-20, 20), y: f.y - U.rand(20, 110), vx: -f.facing * U.rand(150, 400), vy: U.rand(-120, -20), ay: -150, life: U.rand(0.2, 0.4), size: U.rand(12, 22), size1: 3 });
-        // passed through them: brand them
-        if (U.sign(o.x - f.x) !== d.side && Math.abs(o.y - f.y) < 140 && o.inv <= 0 && o.state !== 'ko' && !d.brandedLeg) {
-          d.brandedLeg = true;
-          if (!d.branded) { d.branded = true; m.addEnt(new Brand(f, o, d.ex)); FX.text(o.x, o.y - 170, 'BRANDED', '#ff9a1f', 26); Au().play('fire'); }
-        }
-        if (lt >= L) {
-          d.leg++; d.going = false; d.brandedLeg = false;
-          f.vx = f.facing * 300;
-          if (d.leg >= legs) { d.endT = t + 0.18; f.face(); }
-        }
-        return false;
+        f.pose(K.upper, 40);
+        f.pup.trailOn = 'handF';
+        return h - d.up >= 0.36;
       },
-      cancel(f) { f.passThrough = false; f.grav = 1; },
+      cancel(f) { f.armor = 0; },
     },
     {
       id: 'slam', name: 'Volcano Slam', cd: 6.5,
@@ -1024,20 +1037,20 @@
     if (!o.onGround && dy < -40 && dy > -260 && dist < 170 && ai.ok(1) && r < 0.7) { ai.press('ab', 1); return true; }
     // a guard: grab them off it
     if (guarding && dist < 190 && Math.abs(dy) < 80 && f.onGround && ai.ok(3) && r < 0.65) { ai.press('ab', 3); return true; }
-    // a whiff or a shot from mid-range: step through it and brand them, or come down on them
-    if (open && dist > 90 && dist < 470 && Math.abs(dy) < 120 && ai.ok(2) && r < 0.6) { ai.press('ab', 2); return true; }
+    // a whiff from mid-range: rush them down, or come down on them
+    if (open && dist < 420 && Math.abs(dy) < 110 && ai.ok(2) && r < 0.6) { ai.press('ab', 2); return true; }
     if (open && dist > 160 && dist < 700 && ai.ok(4) && r < 0.5) { ai.press('ab', 4); return true; }
     // BLAZING: spend it
     if (hot) {
       if (dist < 200 && f.onGround && Math.abs(dy) < 80 && ai.ok(3) && r < 0.45) { ai.press('ab', 3); return true; }
-      if (dist > 220 && Math.abs(dy) < 200 && ai.ok(0) && r < 0.5) { ai.press('ab', 0); return true; }
+      if (dist > 200 && dy > -150 && f.onGround && ai.ok(0) && r < 0.5) { ai.press('ab', 0); return true; }
       if (dist > 150 && dist < 700 && ai.ok(4) && r < 0.4) { ai.press('ab', 4); return true; }
-      if (dist > 80 && dist < 470 && Math.abs(dy) < 120 && ai.ok(2) && r < 0.35) { ai.press('ab', 2); return true; }
+      if (dist < 420 && Math.abs(dy) < 110 && ai.ok(2) && r < 0.4) { ai.press('ab', 2); return true; }
     }
     // nearly full: stay in and keep swinging to finish the gauge
     if ((f.heat || 0) > 70 && !hot && dist > 140 && dist < 420 && Math.abs(dy) < 100 && r < 0.35) { ai.mx = c.dir; ai.moveT = 0.25; if (f.dashCd <= 0 && r < 0.15) ai.press('dash'); return true; }
-    // keeping away from him: fire fists to make them move, a drop kick to close it
-    if (dist > 300 && dist < 1000 && Math.abs(dy) < 180 && ai.ok(0) && r < 0.45) { ai.press('ab', 0); return true; }
+    // keeping away from him: a flame wave to make them jump, a drop kick to close it
+    if (dist > 260 && dist < 950 && dy > -150 && f.onGround && ai.ok(0) && r < 0.45) { ai.press('ab', 0); return true; }
     if (dist > 260 && dist < 700 && ai.ok(4) && r < 0.3) { ai.press('ab', 4); return true; }
     return false;
   }
@@ -1054,7 +1067,7 @@
     bio: 'A hot-blooded brawler from Ember Village whose fists burn hotter than the volcano he grew up beside. The longer a fight goes, the hotter he gets, until he catches fire altogether. He fights for the people back home, and for the roar of a crowd.',
     style: { color: '#f26a1b', colorBack: '#d4540f', glowRGB: '242,106,27', width: 6.2 },
     colors: { main: '#f26a1b', light: '#ffd9a8', dark: '#9a3a0c' },
-    stats: { hp: 1150, speed: 500, jump: 1060 },
+    stats: { hp: 1150, speed: 570, jump: 1080 },
     dash: { speed: 1450, dur: 0.18, cd: 0.45, air: 1 },
     ai: { range: [50, 240], abilityRate: 1.2, retreat: 0.1, dashRate: 1.4, aa: 1, think },
     bounce: 7,
@@ -1070,7 +1083,7 @@
     // HEAT: landing hits stokes it, taking them a little (he fights better angry)
     onDealHit(f, o, h, dmg) {
       if (h.dk && f.state === 'ability') f.d.kicked = true;
-      addHeat(f, 3 + dmg * 0.22);
+      addHeat(f, 4 + dmg * 0.26);
       if (f.blaze > 0 && o.state !== 'ko') { o.burn = Math.max(o.burn, 1.6); o.burnTick = Math.min(o.burnTick, 0.25); }
     },
     onHurt(f, src, h, dmg) { addHeat(f, dmg * 0.08); },

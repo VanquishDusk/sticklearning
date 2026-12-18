@@ -6,7 +6,8 @@
   const LEVELS = {
     easy: { react: 0.42, block: 0.12, dodge: 0.1, aggr: 0.5, combo: 0.45, ult: 0.5, abil: 0.55, read: 0.25 },
     normal: { react: 0.25, block: 0.3, dodge: 0.25, aggr: 0.7, combo: 0.75, ult: 0.8, abil: 0.75, read: 0.55 },
-    hard: { react: 0.13, block: 0.48, dodge: 0.38, aggr: 0.88, combo: 0.95, ult: 1, abil: 0.9, read: 0.85 },
+    // tough but fair: quick and sharp, but it leaves gaps, drops the odd combo and doesn't punish every slip
+    hard: { react: 0.18, block: 0.38, dodge: 0.28, aggr: 0.8, combo: 0.85, ult: 0.9, abil: 0.82, read: 0.62 },
     // spectator matches: flashy, aggressive, lots of abilities, and they read the fight well
     showcase: { react: 0.16, block: 0.34, dodge: 0.42, aggr: 0.95, combo: 0.9, ult: 1, abil: 1, read: 0.9 },
   };

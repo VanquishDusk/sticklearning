@@ -680,7 +680,7 @@ How a taunt lands depends on who hears it: hot-heads (Flaris, Volt, Rucket, Keni
 
 ## The arena
 
-Every fight happens on **The Plane**: a paper world with one black line for the ground, so the fighters and their powers are what you see. Pale monoliths, slabs and posts sit on three parallax layers behind the fight, and the floor has faint perspective lines, so the stage has depth without getting busy. (Big sound attacks make the ground line itself ripple like a waveform.)
+Every fight happens on **The Plane**: a paper world with one black line for the ground, so the fighters and their powers are what you see. Pale monoliths, slabs and posts sit on three parallax layers behind the fight, and the floor has faint perspective lines, so the stage has depth without getting busy. (Big sound attacks make the ground line itself ripple like a waveform.) The Plane dresses for the occasion: the **Grand Final** is fought at sunset, with a huge setting sun, turning god rays, burning braziers on the posts, embers rising and the edges of the screen darkened. Playing on **Hard**, every arena turns a rose-and-lavender dusk with birds crossing it, and a Hard **Grand Final** is fought under a blood moon, among black spires, with ash on the wind and red lightning far off. Its finale is different too: the world bleeds red while the final blow plays out, crimson-and-gold letterbox bars close in, and instead of 終 a red slash splits the screen and the fight ends on a gold **極** and **NO MERCY**.
 
 ### Stage terrain
 

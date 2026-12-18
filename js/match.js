@@ -57,6 +57,10 @@
       // long fights: double health, and the Grand Final is a four-times-health war
       this.final = !!(o.final || o.label === 'GRAND FINAL');
       this.hpMult = this.final ? 4 : 2;
+      // the stage dresses for the occasion: hard mode and the Grand Final each have their own look
+      this.look = SL.Arenas.lookFor ? SL.Arenas.lookFor(this) : 'base';
+      this.hardLook = this.look === 'hard' || this.look === 'hardFinal';
+      if (this.as) this.as.look = this.look;
       for (const f of this.fighters) f.maxHp = f.hp = f.hpGhost = f.def.stats.hp * this.hpMult;
       this.timerRate = 1 / (this.hpMult * 1.25);
       /** boss battles (bosses.js): one side is a boss, with its own health, no clock, no kill animation */
@@ -615,11 +619,27 @@
       const k = this.kill;
       if (!k) return;
       const bars = k.done ? Math.max(0, k.bars * (1 - Math.max(0, k.after - 1.6) / 0.6)) : k.bars;
+      const hardEpic = k.epic && this.hardLook;
+      // hard mode's finale: the world bleeds red while the last blow plays out
+      if (hardEpic && !k.done) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.globalAlpha = Math.min(0.42, k.t * 0.6);
+        ctx.fillStyle = '#ff5a4a';
+        ctx.fillRect(0, 0, 1280, 720);
+        ctx.restore();
+      }
       if (bars > 0.01) {
-        ctx.fillStyle = INK;
+        ctx.fillStyle = hardEpic ? '#1a0508' : INK;
         ctx.fillRect(0, 0, 1280, 86 * bars);
         ctx.fillRect(0, 720 - 86 * bars, 1280, 86 * bars);
+        if (hardEpic) {
+          ctx.fillStyle = '#e0b85a';
+          ctx.fillRect(0, 86 * bars - 3, 1280, 3);
+          ctx.fillRect(0, 720 - 86 * bars, 1280, 3);
+        }
       }
+      if (hardEpic && k.done && k.after < 2.6) { this.drawHardFinale(ctx, k); return; }
       // the Grand Final ends on one character: 終 (the end)
       if (k.epic && k.done && k.after < 2.4) {
         const a = Math.min(1, k.after * 4) * Math.min(1, (2.4 - k.after) * 2.5);
@@ -643,6 +663,53 @@
         ctx.fillText('FINAL BLOW', 0, 170);
         ctx.restore();
       }
+    }
+    /** hard mode's Grand Final ends differently: a red slash splits the screen, then 極 (the limit), in gold */
+    drawHardFinale(ctx, k) {
+      const t = k.after;
+      const a = Math.min(1, t * 4) * Math.min(1, (2.6 - t) * 2.5);
+      ctx.save();
+      // the slash: a crimson cut across the screen that opens, then fades
+      const sl = U.clamp(t / 0.18, 0, 1), op = Math.max(0, 1 - Math.max(0, t - 0.3) / 1.2);
+      ctx.translate(640, 360); ctx.rotate(-0.32);
+      ctx.globalAlpha = op;
+      ctx.fillStyle = '#c4161e';
+      ctx.fillRect(-900, -16 * sl * (1 + t), 1800 * sl, 32 * sl * (1 + t));
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(-900, -2, 1800 * sl, 4);
+      ctx.restore();
+      ctx.save();
+      ctx.globalAlpha = a;
+      // rays of red light behind the character
+      ctx.translate(640, 330);
+      ctx.save();
+      ctx.rotate(t * 0.4);
+      for (let i = 0; i < 18; i++) {
+        ctx.fillStyle = i % 2 ? 'rgba(196,22,30,0.5)' : 'rgba(26,5,8,0.55)';
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 900, (i / 18) * Math.PI * 2, ((i + 1) / 18) * Math.PI * 2); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+      const sc = 1 + Math.max(0, 0.3 - t) * 2.5;
+      ctx.scale(sc, sc);
+      ctx.textAlign = 'center';
+      ctx.lineJoin = 'round';
+      ctx.font = '900 250px "Noto Sans JP", sans-serif';
+      ctx.lineWidth = 22;
+      ctx.strokeStyle = '#1a0508';
+      ctx.strokeText('極', 0, 76);
+      const g = ctx.createLinearGradient(0, -110, 0, 90);
+      g.addColorStop(0, '#fff2b8'); g.addColorStop(0.5, '#e0b85a'); g.addColorStop(1, '#a8642a');
+      ctx.fillStyle = g;
+      ctx.fillText('極', 0, 76);
+      ctx.font = 'italic 62px ' + UI.FONT;
+      ctx.lineWidth = 10;
+      ctx.strokeText('NO MERCY', 0, 176);
+      ctx.fillStyle = '#ff3b3b';
+      ctx.fillText('NO MERCY', 0, 176);
+      ctx.font = '700 20px ' + UI.FONT2;
+      ctx.fillStyle = '#f4dca0';
+      ctx.fillText('HARD MODE · ' + k.f.def.name + ' TAKES THE CROWN', 0, 214);
+      ctx.restore();
     }
     timeUp() {
       if (this.phase !== 'fight') return;

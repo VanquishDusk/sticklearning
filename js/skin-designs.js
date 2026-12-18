@@ -2454,4 +2454,15 @@
       };
     },
   }];
+
+  // BRINGER — RED SIGHT: teal from head to foot, no halo: a ring of red light burns behind his head
+  // instead, and his crosshair turns red to match (his own decor reads the colours from def.BR)
+  D.bringer = (def) => skin({
+    skinName: 'RED SIGHT',
+    style: Object.assign({}, def.style, { color: '#17b3a3', colorBack: '#0e877b', glowRGB: '31,214,194', rim: '#0a4a43', rimW: 1.5 }),
+    colors: { main: '#12a093', light: '#d8fff9', dark: '#062e29' },
+    BR: { c: '#1fd6c2', l: '#b8fff5', d: '#0b6e64', rgb: '31,214,194', lrgb: '184,255,245', face: '#ff2a3a', faceRGB: '255,42,58', faceDot: '#ffd0d4', halo: false, ring: '#ff2a3a', ringRGB: '255,42,58' },
+    fx: ['6,64,58', '31,214,194', '200,255,248'],
+    fxFilter: null,
+  });
 })();

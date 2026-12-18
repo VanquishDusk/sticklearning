@@ -80,7 +80,7 @@
     }
   }
 
-  const KILLS = (SL.Kills = {});
+  const KILLS = (SL.Kills = SL.Kills || {});
 
   // =====================================================================
   // FLARIS — burn

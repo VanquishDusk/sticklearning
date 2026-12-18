@@ -17,6 +17,7 @@
         had = the ids already unlocked when the match ended;
         level = the PLAY-mode difficulty, you = the player's fighter (both null when watching),
         chaos = a PLAY-mode CHAOS RUN, where the player is a different random fighter every match,
+        last = a PLAY-mode LAST STAND, where the player's health carries over from match to match,
         mine = in PLAY mode, your own match: { ab: abilities used, ult: ultimate used, low: lowest health
         fraction you fell to } (null for the CPU-vs-CPU matches)
      { type: 'tourney', champion, runnerUp, entrants, matches, bet, level, you, chaos }
@@ -199,7 +200,7 @@
   /** in PLAY mode: who the player is (you), at what level, and whether it's a CHAOS RUN */
   function playInfo(T) {
     const P = T.play;
-    if (!P) return { level: null, you: null, chaos: false };
-    return { level: P.level || null, you: id(P.you && (P.you.base || P.you)), chaos: !!P.chaos };
+    if (!P) return { level: null, you: null, chaos: false, last: false };
+    return { level: P.level || null, you: id(P.you && (P.you.base || P.you)), chaos: !!P.chaos, last: !!P.last };
   }
 })();

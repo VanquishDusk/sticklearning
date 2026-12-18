@@ -711,7 +711,7 @@
         ctx.font = '700 14px ' + UI.FONT2;
         ctx.textAlign = 'right';
         ctx.fillStyle = '#8e897f';
-        ctx.fillText('PLAY MODE · ' + T.play.level.toUpperCase() + ' CPUs' + (T.play.chaos ? ' · CHAOS RUN' : ''), 1250, 77);
+        ctx.fillText('PLAY MODE · ' + T.play.level.toUpperCase() + ' CPUs' + (T.play.chaos ? ' · CHAOS RUN' : '') + (T.play.last ? ' · LAST STAND (' + Math.round(T.play.hp * 100) + '% HEALTH)' : ''), 1250, 77);
       } else if (!SL.Unlocks.clean(T)) {
         // a match was skipped: the run can't earn unlocks any more
         SL.drawCancel(ctx, 1240, 72, 13);
@@ -1202,6 +1202,9 @@
       this.cols = this.n > 45 ? 10 : 9;
       this.fightRect = { x: 1000, y: 628, w: 240, h: 58 };
       this.trainRect = { x: 760, y: 634, w: 210, h: 46 };
+      // LAST STAND: health carries over from fight to fight
+      this.last = !!P.last;
+      this.lastRect = { x: 760, y: 588, w: 210, h: 38 };
       this.show = null;
       this.pick();
       FX.reset();
@@ -1238,15 +1241,15 @@
       if (!d) d = U.pick(this.list);
       if (this.boss) { Au().play('select'); Au().play('clash'); SL.Bosses.fight(this.boss, d); return; }
       if (this.isChaos()) {
-        savePlayPrefs({ id: null, chaos: true, level: this.level });
+        savePlayPrefs({ id: null, chaos: true, level: this.level, last: this.last });
         Au().play('select'); Au().play('clash');
-        Flow.play(null, this.level, { chaos: true });
+        Flow.play(null, this.level, { chaos: true, last: this.last });
         return;
       }
-      savePlayPrefs({ id: this.sel < this.list.length ? d.id : null, level: this.level });
+      savePlayPrefs({ id: this.sel < this.list.length ? d.id : null, level: this.level, last: this.last });
       Au().play('select');
       Au().play('clash');
-      Flow.play(d, this.level);
+      Flow.play(d, this.level, { last: this.last });
     }
     /** training: the fighter you're on against a dummy, no timer, no KO */
     train() {
@@ -1272,6 +1275,7 @@
         if (d && SL.Skins.has(d.id)) { SL.Skins.toggle(d.id); this.pick(); Au().play('select'); } else Au().play('back');
       }
       if (I.keyPressed('KeyR') && !this.boss) { this.train(); return; }
+      if (I.keyPressed('KeyL') && !this.boss) { this.last = !this.last; Au().play(this.last ? 'clang' : 'ui'); }
       if (I.keyPressed('Tab') && !this.boss) { const L = SL.Play.LEVELS; this.level = L[(L.indexOf(this.level) + 1) % L.length]; Au().play('ui'); }
       if (I.mouse.moved) {
         for (let i = 0; i < this.n; i++) if (UI.inRect(I.mouse.x, I.mouse.y, this.rect(i)) && i !== this.sel) { this.sel = i; this.pick(); Au().play('ui', 0.5); }
@@ -1281,6 +1285,7 @@
         if (!this.boss) SL.Play.LEVELS.forEach((lv, k) => { if (UI.inRect(I.mouse.x, I.mouse.y, this.levelRect(k))) { I.mouse.clicked = false; this.level = lv; Au().play('ui'); } });
         if (UI.inRect(I.mouse.x, I.mouse.y, this.fightRect)) { I.mouse.clicked = false; this.start(); return; }
         if (!this.boss && UI.inRect(I.mouse.x, I.mouse.y, this.trainRect)) { I.mouse.clicked = false; this.train(); return; }
+        if (!this.boss && UI.inRect(I.mouse.x, I.mouse.y, this.lastRect)) { I.mouse.clicked = false; this.last = !this.last; Au().play(this.last ? 'clang' : 'ui'); }
       }
       if (this.t > 0.2 && I.hit('confirm')) this.start();
     }
@@ -1440,6 +1445,16 @@
       ctx.textAlign = 'left';
       ctx.fillStyle = '#77726a';
       ctx.fillText(LEVEL_SUB[this.level], 556, 563);
+      // LAST STAND
+      const lr = this.lastRect, on = this.last;
+      UI.slant(ctx, lr.x, lr.y, lr.w, lr.h, 10, on ? '#c4161e' : '#fff', INK, on ? 3 : 2);
+      ctx.font = 'italic 20px ' + UI.FONT; ctx.textAlign = 'center'; ctx.fillStyle = on ? '#fff' : INK;
+      ctx.fillText('[L] LAST STAND: ' + (on ? 'ON' : 'OFF'), lr.x + lr.w / 2, lr.y + 26);
+      if (on) {
+        ctx.font = '600 12px ' + UI.FONT2; ctx.fillStyle = '#c4161e';
+        const BR = SL.Roster.find((x) => x.id === 'bringer');
+        ctx.fillText(BR && SL.Unlocks.isLocked(BR) ? 'no healing between fights · something blue waits at the end' : 'your health carries over · a little comes back after each win', lr.x + lr.w / 2, lr.y - 6);
+      }
       // training
       const tr = this.trainRect;
       UI.slant(ctx, tr.x, tr.y, tr.w, tr.h, 12, '#fff', this.keys ? INK : '#b9b4ab', 2.5);
@@ -1712,11 +1727,11 @@
     },
     /** PLAY: you're one of the eight. Unlocks and endings are earned just like in a watched tournament */
     play(def, level, o) {
-      const chaos = !!(o && o.chaos);
+      const chaos = !!(o && o.chaos), last = !!(o && o.last);
       // CHAOS RUN: you're a stand-in in the bracket, and a different random fighter in every match
       def = chaos ? chaosYou() : SL.Skins.forPlay(def);
       const T = new SL.Tournament({ you: def });
-      T.play = { you: def, level: level || 'normal', chaos, rolls: [] };
+      T.play = { you: def, level: level || 'normal', chaos, rolls: [], last, hp: 1 };
       // you count as your own pledge, so the pledge unlocks (win it as Cryonyx for NYX...) can be earned by playing
       T.bet = chaos ? null : def;
       // Easy CPUs don't count: no unlocks, endings or skins
@@ -1763,11 +1778,19 @@
         }
         me = m.chaosDef;
       }
-      // the match is played by `me`, but the bracket (and the unlocks) only know `you`
-      const back = (r) => (!T.play.chaos ? r : Object.assign({}, r, { winner: r.winner === me ? you : r.winner, loser: r.loser === me ? you : r.loser }));
-      const vs = new Versus(me, foe, label, arena, () => go(new Battle({
-        a: me, b: foe, arena, label, mode: 'tournament', tour: T, player: 0,
+      // LAST STAND: while BRINGER is still locked away, he is the one waiting in the Grand Final
+      let them = foe;
+      if (T.play.last && m.r === T.R - 1) {
+        const BR = SL.Roster.find((d) => d.id === 'bringer');
+        if (BR && SL.Unlocks.isLocked(BR) && foe !== BR && (me.base || me) !== BR) them = BR;
+      }
+      // the match is played by `me` against `them`, but the bracket (and the unlocks) only know `you` and `foe`
+      const swap = (x) => (x === me ? you : x === them ? foe : x);
+      const back = (r) => (me === you && them === foe ? r : Object.assign({}, r, { winner: swap(r.winner), loser: swap(r.loser) }));
+      const vs = new Versus(me, them, label, arena, () => go(new Battle({
+        a: me, b: them, arena, label, mode: 'tournament', tour: T, player: 0,
         levels: [lvl, lvl],
+        hpK: T.play.last ? [T.play.hp, 1] : null,
         canRetry: !m.retried,
         onEnd(r0) {
           const r = back(r0);
@@ -1776,6 +1799,8 @@
           else if (r.action === 'skip') { T.simulate(m); go(new Bracket(T, m)); }
           else {
             T.record(m, r.winner, { hp: r.match ? Math.round(r.match.winner.hp) : 0 });
+            // LAST STAND: what you finish on is what you start the next one with (plus a little back)
+            if (T.play.last && r.winner === you && r0.match) { const w = r0.match.fighters[0]; T.play.hp = Math.min(1, w.hp / w.maxHp + 0.25); }
             Flow.matchDone(T, m, r);
             Flow.reveal(SL.Unlocks.takeFresh(T), () => go(new Bracket(T, m)));
           }

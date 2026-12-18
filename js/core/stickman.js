@@ -572,8 +572,9 @@
         ctx.moveTo(J.neck.x, J.neck.y); ctx.lineTo(J.hip.x, J.hip.y);
         ctx.lineTo(J.kF.x, J.kF.y); ctx.lineTo(J.fF.x, J.fF.y);
       }, col);
-      // head
-      if (st.hollow) {
+      // head (noHead: torn off, see BRINGER's kill)
+      if (o.noHead) { /* nothing above the neck */ }
+      else if (st.hollow) {
         // a hollow head (style.hollow = ring thickness): just the rim, and you can see straight through it
         const hw = st.hollow * s, e = (ow - w) / 2, rr = SK.head * s - hw / 2;
         ctx.strokeStyle = INK; ctx.lineWidth = hw + 2 * e;
@@ -591,7 +592,7 @@
         ctx.arc(J.head.x, J.head.y, SK.head * s, 0, Math.PI * 2);
         ctx.fill();
       }
-      if (decor.hair && !o.noDecor) decor.hair(ctx, this, J, alpha);
+      if (decor.hair && !o.noDecor && !o.noHead) decor.hair(ctx, this, J, alpha);
       if (this.def.trailRGB) {
         this.trailA.draw(ctx, this.def.trailRGB);
         this.trailB.draw(ctx, this.def.trailRGB);

@@ -76,7 +76,7 @@
         color: o.color || '255,255,255', alpha: o.alpha === undefined ? 1 : o.alpha,
         type: o.type || 'glow', add: o.add === undefined ? true : o.add,
         rot: o.rot || 0, vr: o.vr || 0, layer: o.layer === undefined ? 1 : o.layer,
-        floor: o.floor, fill: o.fill, seed: Math.random() * 100, len: o.len || 1,
+        floor: o.floor, fill: o.fill, edge: o.edge, seed: Math.random() * 100, len: o.len || 1,
         ch: o.ch, flat: 0,
       };
       // a champion skin's colours: whatever the skinned fighter spawns is recoloured to match
@@ -84,6 +84,7 @@
       if (T) {
         p.color = T.c(p.color);
         if (p.fill) p.fill = T.c(p.fill);
+        if (p.edge) p.edge = T.c(p.edge);
         if (p.type === 'fire') p.ramp = T.fire;
         else if (p.type === 'frost') p.ramp = T.frost;
       }
@@ -257,7 +258,7 @@
             ctx.closePath();
             ctx.fillStyle = p.fill || '#bfe3fb';
             ctx.fill();
-            ctx.strokeStyle = '#3d8fd4';
+            ctx.strokeStyle = p.edge || '#3d8fd4';
             ctx.lineWidth = 1.2;
             ctx.stroke();
             break;

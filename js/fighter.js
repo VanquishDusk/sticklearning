@@ -972,7 +972,7 @@
     if (a <= 0.01) return;
     const cx = kv.cx !== undefined ? kv.cx : f.x, cy = kv.cy !== undefined ? kv.cy : f.y - 58;
     const body = () => {
-      pup.draw(ctx, { alpha: a });
+      pup.draw(ctx, { alpha: a, noHead: !!kv.headless });
       if (kv.sil && kv.silA > 0) pup.draw(ctx, { sil: kv.sil, alpha: a * Math.min(1, kv.silA) });
     };
     ctx.save();

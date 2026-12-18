@@ -1111,6 +1111,27 @@
       GF: ['*ENGINEER holds the Heart up to the light and squints at it like a part that needs replacing.*', 'Didn\'t build it. Did win it. Close enough.'],
     },
   };
+  F.bringer = {
+    temper: 'dread',
+    hello: ['*BRINGER\'s crosshair turns, slowly, until it is pointing at {o}.*', '{o}.', '*The halo over BRINGER\'s head brightens, once. Something hums.*'],
+    taunt: ['Get up. I\'m not finished.', '*BRINGER flexes one hand. Blue light runs between the knuckles.*', 'You\'re already in the sights, {o}.', '*BRINGER waits. He has all the time in the world. You don\'t.*'],
+    reply: ['...', '*The crosshair on BRINGER\'s face tightens.*', 'Noted.'],
+    hurt: ['*BRINGER looks at the hit. Then at {o}.*', 'Hm.', '*A crack of blue light where the blow landed. It seals over.*'],
+    resolve: {
+      QF: ['*BRINGER rolls his neck. Something in it clicks like a rifle bolt.*', 'Begin.'],
+      SF: ['Two left.', '*The halo spins a little faster.*'],
+      GF: ['This is where it ends. For one of us.', '*BRINGER\'s crosshair locks. It has never once missed.*'],
+    },
+    stakes: {
+      SF: ['I don\'t want the Heart. I want the last fight.'],
+      GF: ['When I win, nobody else has to fight here again. Ever.'],
+    },
+    win: {
+      QF: ['Next.', '*BRINGER flicks his hand clean and walks off without looking back.*'],
+      SF: ['*BRINGER\'s halo dims, then lights again. One more.*'],
+      GF: ['*BRINGER stands in the middle of the arena until the crowd goes quiet. Then he leaves the Heart where it is.*', 'It\'s over.'],
+    },
+  };
   F.glyph = {
     temper: 'cool',
     hello: ['> hello, {o}', '*GLYPH\'s cursor blinks twice. A greeting.*', 'Connection established, {o}.'],
@@ -5194,5 +5215,39 @@
   P('engineer', 'zephra',
     [['zephra', 'You build machines? I build kites!'], ['engineer', 'A kite\'s just a machine that\'s good at falling.']], null,
     [['zephra', 'Your machine can\'t fly!'], ['engineer', 'Neither can you. You just haven\'t landed yet.']], null);
+  // BRINGER: he says very little, and everybody else says too much
+  P('bringer', 'juko',
+    [['juko', 'A ring over your head and nothing behind your eyes.'], ['bringer', 'And a ghost behind you. We both brought help.']], null,
+    [['juko', 'SOVEREIGN does not like you.'], ['bringer', 'Good.']], null);
+  P('bringer', 'valkyan',
+    [['valkyan', 'You wear a halo you did not earn.'], ['bringer', 'It came with the crater.']], { valkyan: 'enraged' },
+    [['valkyan', 'Kneel, and I may yet show mercy.'], ['bringer', '*BRINGER\'s crosshair settles on her wings.*']], { valkyan: 'rattled' });
+  P('bringer', 'marrow',
+    [['marrow', 'Your posture is impeccable. Your bones must be beautiful.'], ['bringer', 'You\'ll never see them.']], null,
+    [['marrow', 'I could take you apart and put you back properly.'], ['bringer', 'I take people apart. I don\'t put them back.']], { marrow: 'rattled' });
+  P('bringer', 'shin',
+    [['shin', '*SHIN bows.*'], ['bringer', '*BRINGER does not.*']], { shin: 'focused' },
+    [['shin', 'You waste nothing. Neither do I.'], ['bringer', 'Then this will be short.']], null);
+  P('bringer', 'superior',
+    [['superior', 'Another one who thinks he\'s the strongest in the room?'], ['bringer', 'I don\'t think about it.']], { superior: 'enraged' },
+    [['superior', 'NOBODY hits me like that!'], ['bringer', 'Somebody just did.']], { superior: 'enraged' });
+  P('bringer', 'techmaster',
+    [['techmaster', 'Cute HUD. Who\'s your designer?'], ['bringer', 'Nobody you\'d want to meet.']], null,
+    [['techmaster', 'I\'m hacking your targeting. Aaany second now.'], ['bringer', '*The crosshair doesn\'t flicker.*']], { techmaster: 'rattled' });
+  P('bringer', 'digby',
+    [['digby', 'I\'ll have a hole ready for you, big man.'], ['bringer', 'Dig two.']], { digby: 'rattled' },
+    [['digby', 'You\'re very good for business.'], ['bringer', 'I know.']], null);
+  P('bringer', 'flaris',
+    [['flaris', 'Blue fire? That\'s not even real fire!'], ['bringer', 'It\'s hotter than yours.']], { flaris: 'enraged' },
+    [['flaris', 'Say something! Anything!'], ['bringer', 'No.']], { flaris: 'enraged' });
+  P('bringer', 'mio',
+    [['mio', 'Mister, your hat is floating.'], ['bringer', '...It\'s not a hat.']], null,
+    [['mio', 'Can I touch the halo?'], ['bringer', 'No. It would burn you.']], null);
+  P('bringer', 'owner',
+    [['owner', 'Ooh, a laser pointer! Do you do parties?'], ['bringer', 'Hold still.']], null,
+    [['owner', 'You can\'t lock on to a cartoon, pal!'], ['bringer', '*The crosshair finds CARTOON anyway.*']], { owner: 'rattled' });
+  P('bringer', 'null',
+    [['null', 'Y0U AR3 N0T 1N TH3 F1L3S.'], ['bringer', 'Neither are the people I\'ve fought.']], { null: 'rattled' },
+    [['null', '3RR0R: T4RG3T L0CK3D 0N M3?'], ['bringer', 'Yes.']], null);
   SL.TalkData = { fighters: F, pairs };
 })();

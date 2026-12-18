@@ -62,6 +62,8 @@
       this.hardLook = this.look === 'hard' || this.look === 'hardFinal';
       if (this.as) this.as.look = this.look;
       for (const f of this.fighters) f.maxHp = f.hp = f.hpGhost = f.def.stats.hp * this.hpMult;
+      // LAST STAND: a side can start the fight already hurt (o.hpK: the fraction of health each side starts on)
+      if (o.hpK) this.fighters.forEach((f, i) => { const k = o.hpK[i]; if (typeof k === 'number' && k < 1) f.hp = f.hpGhost = Math.max(1, Math.round(f.maxHp * k)); });
       this.timerRate = 1 / (this.hpMult * 1.25);
       /** boss battles (bosses.js): one side is a boss, with its own health, no clock, no kill animation */
       this.boss = this.fighters.find((f) => f.def.boss) || null;

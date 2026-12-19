@@ -541,9 +541,9 @@ The Grand Final finale is shown in letterbox and ends on a big **終 FINAL BLOW*
 - **Settings** has five toggles (saved in the browser): hide the **ability icons and cooldowns** under the health bars, the **move names** that pop up over fighters' heads, the **CLASH!** text, turn **fight dialogue** off, and turn **stage terrain** off (see below).
 - **Fighters** shows how the tournament works plus each stickman's bio, abilities and ultimate.
 
-### Play mode (computer only)
+### Play mode
 
-**PLAY** on the title screen lets you fight as a stickman yourself, on the keyboard. It's switched off on phones and tablets.
+**PLAY** on the title screen lets you fight as a stickman yourself, on the keyboard or, on a phone or tablet, with **touch controls** (best in landscape). Put your left thumb down anywhere on the left half of the screen and it becomes a thumbstick: push left or right to move, pull down to guard, flick up to jump (flick again for a double jump). On the right: a big **HIT** button (keep tapping for the combo), **JUMP** and **DASH** beside it, an arc of your fighter's ability icons (each one shows its cooldown) and the **ultimate** button above them. Several fingers work at once (hold the stick and tap HIT). The pause button stays where it is, and the pause screen shows the touch layout. Bosses work the same way.
 
 1. Pick any fighter you've unlocked (or **RANDOM**, or **CHAOS**) and how good the CPUs are: **EASY**, **NORMAL** or **HARD** (Tab cycles it). The pick is remembered. **CHAOS** (乱, after RANDOM) is a **CHAOS RUN**: you're the **YOU?!** in the bracket, and before each of your matches you're rolled into a different random fighter (never the one you just were, never a mirror; a TRY AGAIN keeps the roll). Win the whole thing and the result card lists who you were. A CHAOS RUN can unlock fighters like any other, but it earns no skin, star or ending. **LAST STAND** (press **L**, or click the button under the CPU level; works with CHAOS too): **no healing between fights**. You start each match on the health you finished the last one with, plus a quarter back, and the bracket shows how much you're carrying. Something blue is waiting at the end of it.
 2. You're dropped into a normal 8-fighter tournament as one of the eight. The bracket tags you with a red **YOU** chip and the corner pill tracks how you're doing.

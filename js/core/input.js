@@ -65,18 +65,31 @@
         self.touchMode = true;
         self.anyKey = true;
         if (SL.Audio) SL.Audio.init();
-        const t = e.changedTouches[0];
-        if (!t) return;
-        const p = SL.Game.toVirtual(t.clientX, t.clientY);
-        self.mouse.x = p.x;
-        self.mouse.y = p.y;
-        self.mouse.clicked = true;
-        self.mouse.moved = true;
+        // every finger is its own touch: the fight controls (js/touch.js) take the ones on them, the rest are taps
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          const p = SL.Game.toVirtual(t.clientX, t.clientY);
+          if (SL.Touch && SL.Touch.start(t.identifier, p)) continue;
+          self.mouse.x = p.x;
+          self.mouse.y = p.y;
+          self.mouse.clicked = true;
+          self.mouse.moved = true;
+        }
       };
-      const stop = function (e) { e.preventDefault(); };
+      const tmove = function (e) {
+        e.preventDefault();
+        if (!SL.Touch) return;
+        for (let i = 0; i < e.changedTouches.length; i++) { const t = e.changedTouches[i]; SL.Touch.move(t.identifier, SL.Game.toVirtual(t.clientX, t.clientY)); }
+      };
+      const tend = function (e) {
+        e.preventDefault();
+        if (!SL.Touch) return;
+        for (let i = 0; i < e.changedTouches.length; i++) SL.Touch.end(e.changedTouches[i].identifier);
+      };
       canvas.addEventListener('touchstart', tstart, { passive: false });
-      canvas.addEventListener('touchmove', stop, { passive: false });
-      canvas.addEventListener('touchend', stop, { passive: false });
+      canvas.addEventListener('touchmove', tmove, { passive: false });
+      canvas.addEventListener('touchend', tend, { passive: false });
+      canvas.addEventListener('touchcancel', tend, { passive: false });
     },
 
     key(code) { return !!this.down[code]; },

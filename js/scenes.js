@@ -188,7 +188,7 @@
       const keys = SL.Play.hasKeyboard();
       this.menu = new UI.Menu([
         { label: 'START TOURNAMENT', sub: Math.min(r.length, SL.TOURNEY_SIZE || 8) + ' of ' + r.length + ' fighters · drawn at random', id: 'tour' },
-        { label: 'PLAY', sub: keys ? 'Pick a stickman and fight on the keyboard' : 'Needs a keyboard · computer only', id: 'play', disabled: !keys },
+        { label: 'PLAY', sub: SL.Play.isTouch() ? 'Pick a stickman and fight · touch controls' : 'Pick a stickman and fight on the keyboard', id: 'play', disabled: !keys },
         { label: 'BOSSES', sub: keys ? bossSub() : 'Needs a keyboard · computer only', id: 'bosses', disabled: !keys },
         { label: 'FIGHTERS', sub: 'Bios, abilities & ultimates' + (nLock ? ' · ' + nLock + ' locked' : ''), id: 'fighters' },
         { label: 'ENDINGS', sub: n + ' / ' + total + ' unlocked', id: 'gallery' },

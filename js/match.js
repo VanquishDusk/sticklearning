@@ -1108,7 +1108,8 @@
       if (this.cut) this.drawCutIn(ctx);
       if (this.phase !== 'result' && !this.cut && !finale) { this.cam.screen(ctx); this.talk.draw(ctx); }
       this.drawAnns(ctx);
-      if (!this.paused) this.drawKeysHint(ctx);
+      if (!this.paused && !SL.Input.touchMode) this.drawKeysHint(ctx);
+      if (SL.Touch && SL.Touch.on() && this.phase !== 'intro') { this.cam.screen(ctx); SL.Touch.draw(ctx, this); }
       if ((this.phase === 'fight' || this.phase === 'ult') && !this.paused) this.drawPauseBtn(ctx);
       if (this.training && !this.paused) {
         ctx.font = '700 15px ' + UI.FONT2; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(28,27,31,0.6)';
@@ -1235,7 +1236,9 @@
       if (this.boss) Art.text(ctx, 'VS', tx, ty + 13, { size: 36, color: INK });
       else Art.text(ctx, String(secs), tx, ty + 15, { size: 42, color: secs <= 10 ? '#d9362b' : INK });
       if (this.o.label) Art.text(ctx, this.o.label, tx, ty + 56, { size: 18, font: UI.FONT2, weight: '700', color: INK, stroke: '#fff', sw: 4 });
-      if (!SL.Settings.get('hideIcons')) for (let i = 0; i < 2; i++) if (!this.fighters[i].def.boss) this.drawAbilities(ctx, this.fighters[i], i);
+      // with the touch controls up, the buttons show the cooldowns (and sit where these rows go)
+      const touch = this.player && SL.Touch && SL.Input.touchMode;
+      if (!SL.Settings.get('hideIcons') && !touch) for (let i = 0; i < 2; i++) if (!this.fighters[i].def.boss) this.drawAbilities(ctx, this.fighters[i], i);
       // combo counters
       for (let i = 0; i < 2; i++) {
         const f = this.fighters[i];

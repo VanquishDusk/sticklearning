@@ -44,13 +44,26 @@
       this.f = f;
       this.human = true;
       SL.Input.q.length = 0;
+      if (SL.Touch) SL.Touch.reset();
     }
     update() {
       const f = this.f, In = f.in, q = SL.Input.q, now = performance.now();
-      In.mx = (held(KEYS.right) ? 1 : 0) - (held(KEYS.left) ? 1 : 0);
-      In.down = held(KEYS.down);
+      const Tc = SL.Touch && SL.Touch.on() ? SL.Touch : null;
+      In.mx = (held(KEYS.right) ? 1 : 0) - (held(KEYS.left) ? 1 : 0) || (Tc ? Tc.mx : 0);
+      In.down = held(KEYS.down) || !!(Tc && Tc.down);
       // fliers: hold up to climb high and stay there; let go to come back down to fighting height
-      if (f.def.fly) f.hoverY = held(KEYS.up) ? -220 : f.def.fly.y;
+      if (f.def.fly) f.hoverY = held(KEYS.up) || (Tc && Tc.up) ? -220 : f.def.fly.y;
+      // the touch buttons: one press per frame, oldest first, like the keys
+      if (Tc) {
+        const tq = Tc.q;
+        while (tq.length) {
+          const e = tq.shift();
+          if (now - e.t > FRESH) continue;
+          if (e.a === 'ab') { if (e.i < f.cds.length) { In.ab = e.i; return; } continue; }
+          In[e.a] = true;
+          return;
+        }
+      } else if (SL.Touch) SL.Touch.q.length = 0;
       // one press per frame, oldest first: two keys hit together both go through, a frame apart
       while (q.length) {
         const e = q.shift();
@@ -67,15 +80,17 @@
     }
   }
 
-  /** this machine has a keyboard to play with (a phone or a tablet doesn't) */
-  function hasKeyboard() {
-    if (SL.Input.touchMode) return false;
-    try { if (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches) return false; } catch (e) { /* */ }
-    return true;
+  /** play mode works everywhere now: a keyboard, or the touch controls (js/touch.js) on a phone or tablet */
+  function hasKeyboard() { return true; }
+  /** a phone or tablet (no keyboard to speak of) */
+  function isTouch() {
+    if (SL.Input.touchMode) return true;
+    try { return !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches); } catch (e) { return false; }
   }
 
   /** the controls card: the keys on the left, and (given a fighter) what each of their move keys does */
   function drawControls(ctx, cx, top, def) {
+    if (SL.Input.touchMode && SL.Touch) { SL.Touch.drawCard(ctx, cx, top, def); return; }
     const UI = SL.UI, INK = SL.INK, w = 900, h = 246, x = cx - w / 2;
     UI.slant(ctx, x, top, w, h, 14, 'rgba(255,255,255,0.96)', INK, 2.5);
     UI.title(ctx, 'CONTROLS', x + 34, top + 38, 30, { align: 'left', outer: false });
@@ -102,5 +117,5 @@
   }
 
   SL.PlayerController = PlayerController;
-  SL.Play = { KEYS, LABEL, ROWS, hasKeyboard, drawControls, LEVELS: ['easy', 'normal', 'hard'] };
+  SL.Play = { KEYS, LABEL, ROWS, hasKeyboard, isTouch, drawControls, LEVELS: ['easy', 'normal', 'hard'] };
 })();

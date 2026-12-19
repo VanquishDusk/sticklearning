@@ -12,22 +12,23 @@
   const at = (deg, r) => ({ x: AX + Math.cos((deg * Math.PI) / 180) * r, y: AY + Math.sin((deg * Math.PI) / 180) * r });
   function buttons(f) {
     const B = [
-      Object.assign({ id: 'attack', r: 58, label: 'HIT' }, at(0, 0)),
-      Object.assign({ id: 'jump', r: 40, label: 'JUMP' }, at(180, 122)),
-      Object.assign({ id: 'dash', r: 35, label: 'DASH' }, at(236, 118)),
+      Object.assign({ id: 'attack', r: 58, label: 'J', sub: 'HIT' }, at(0, 0)),
+      Object.assign({ id: 'jump', r: 40, label: 'W', sub: 'JUMP' }, at(180, 122)),
+      Object.assign({ id: 'dash', r: 35, label: 'K', sub: 'DASH' }, at(236, 118)),
     ];
     const n = f ? f.cds.length : 5;
     for (let i = 0; i < n; i++) {
       const a = n > 1 ? 200 + (88 * i) / (n - 1) : 245;
-      B.push(Object.assign({ id: 'ab', i, r: 31 }, at(a, 186)));
+      B.push(Object.assign({ id: 'ab', i, r: 31, label: SL.Play.LABEL.ab[i] }, at(a, 186)));
     }
-    B.push({ id: 'ult', r: 34, x: 1222, y: 338 });
+    B.push({ id: 'ult', r: 34, x: 1222, y: 338, label: SL.Play.LABEL.ult, sub: 'ULT' });
     return B;
   }
 
   const T = (SL.Touch = {
     stick: null, // { id, x0, y0, x, y, flicked }
     held: Object.create(null), // touch id -> button
+    anim: Object.create(null), // button key -> { down, up } times
     q: [],
     mx: 0, down: false, up: false,
 
@@ -52,7 +53,7 @@
       const b = this.hit(p, m.player);
       if (b) {
         this.held[id] = b;
-        b.t = performance.now();
+        this.anim[b.id + (b.i || 0)] = { down: performance.now(), up: 0 };
         this.press(b.id, b.i);
         return true;
       }
@@ -75,6 +76,8 @@
     },
     end(id) {
       if (this.stick && this.stick.id === id) { this.stick = null; this.read(); }
+      const b = this.held[id];
+      if (b) { const a = this.anim[b.id + (b.i || 0)]; if (a) a.up = performance.now(); }
       delete this.held[id];
     },
     reset() { this.stick = null; this.held = Object.create(null); this.q.length = 0; this.read(); },
@@ -126,19 +129,34 @@
         if (b.id === 'ult' && ready) col = f.def.colors.main;
         ctx.save();
         ctx.translate(b.x, b.y);
-        const k = pushed ? 0.9 : 1;
+        const an = this.anim[b.id + (b.i || 0)];
+        let k = 1, ring = -1;
+        if (an) {
+          const sd = (now - an.down) / 1000, su = an.up ? (now - an.up) / 1000 : -1;
+          if (pushed) k = 1 - 0.14 * Math.min(1, sd / 0.05);
+          else if (su >= 0 && su < 0.3) k = 1 + 0.1 * Math.sin((su / 0.3) * Math.PI) * (1 - su / 0.3) - 0.14 * Math.max(0, 1 - su / 0.05);
+          if (sd < 0.28) ring = sd / 0.28;
+        }
+        if (ring >= 0) {
+          ctx.save();
+          ctx.globalAlpha = 0.6 * (1 - ring);
+          ctx.strokeStyle = f.def.colors.main; ctx.lineWidth = 4 * (1 - ring) + 1;
+          ctx.beginPath(); ctx.arc(0, 0, b.r * (1 + 0.45 * U.ease.out(ring)), 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
         ctx.scale(k, k);
         ctx.globalAlpha = ready ? (pushed ? 0.95 : 0.7) : 0.42;
         ctx.fillStyle = col; ctx.strokeStyle = SL.INK; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(0, 0, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        if (ab && ab.icon) {
-          ctx.fillStyle = ctx.strokeStyle = b.id === 'ult' && ready ? '#fff' : ready ? f.def.colors.main : '#8e897f';
-          ab.icon(ctx, b.r * 1.15);
-        } else if (b.label) {
-          ctx.fillStyle = b.id === 'attack' ? '#fff' : SL.INK;
-          ctx.font = 'italic ' + (b.id === 'attack' ? 30 : 18) + 'px ' + SL.UI.FONT;
+        if (b.label) {
+          // the keyboard key it stands for, big, with what it does underneath
+          const lit = b.id === 'attack' || (b.id === 'ult' && ready);
+          ctx.fillStyle = lit ? '#fff' : ready ? SL.INK : '#8e897f';
+          ctx.font = 'italic ' + Math.round(b.r * (b.sub ? 0.85 : 1.05)) + 'px ' + SL.UI.FONT;
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(b.label, 0, 2);
+          ctx.fillText(b.label, 0, b.sub ? -4 : 2);
+          if (b.sub) { ctx.font = '700 ' + Math.max(10, Math.round(b.r * 0.28)) + 'px ' + SL.UI.FONT2; ctx.fillText(b.sub, 0, b.r * 0.52); }
+          ctx.textBaseline = 'alphabetic';
         }
         if (b.id === 'ab' && cd > 0) {
           const ab0 = f.def.abilities[b.i];
@@ -154,7 +172,6 @@
         ctx.restore();
       }
       ctx.restore();
-      void now;
     },
   });
 
@@ -168,10 +185,10 @@
       ['  push ◀ ▶', 'move'],
       ['  pull ▼', 'guard (hold)  ·  ▼ + JUMP drops off a platform'],
       ['  flick ▲', 'jump (flick again in the air for a double jump)'],
-      ['HIT', 'attack (keep tapping for the combo)'],
-      ['JUMP · DASH', 'the round buttons beside HIT'],
-      ['ARC OF ICONS', (def ? def.name + '\'s abilities' : 'abilities') + ', with their cooldowns'],
-      ['TOP BUTTON', (def ? def.ultimate.name : 'ultimate') + ' (at 50% health or lower)'],
+      ['J  (HIT)', 'attack (keep tapping for the combo)'],
+      ['W · K', 'jump and dash, the round buttons beside J'],
+      ['Y U I O P', (def ? def.name + '\'s abilities' : 'abilities') + ', with their cooldowns (the arc)'],
+      ['L  (ULT)', (def ? def.ultimate.name : 'ultimate') + ' (the top button, at 50% health or lower)'],
     ];
     ctx.textBaseline = 'alphabetic';
     rows.forEach((r, i) => {

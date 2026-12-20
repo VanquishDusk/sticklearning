@@ -28,6 +28,7 @@
       window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 200));
       this.resize();
       SL.Input.init(this.canvas);
+      if (SL.UI && SL.UI.Full) SL.UI.Full.bind(this.canvas);
       this.scene = new SL.Scenes.Title();
       const loading = document.getElementById('loading');
       if (loading) loading.style.display = 'none';

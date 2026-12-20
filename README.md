@@ -456,6 +456,7 @@ To run it locally, open `index.html` in a browser, or run any static server in t
 | Ability 5 | **Cobalt Rush**: walks into the foe throwing cobalt fists too fast to count, then a hammer of an uppercut that launches. *EXECUTE*: twice as many blows, and none of them can be guarded |
 | **Ultimate** | **Cobalt Judgement 蒼滅**: his halo lifts off his head and swells into a giant ring over the foe. He walks in and beats them senseless while a crosshair closes on them, holds them up by the throat (*LOCKED.*), steps back, and a pillar of cobalt light comes down out of the halo while a beam from his face burns straight through them |
 | Finishers | **Kill**: he blinks in, lifts the foe off the floor by the head, and pulls until it comes off. Blood fountains out of the neck as the body drops, and he holds the head up to his crosshair and crushes it in his fist. **Grand Final**: he holds them up by the throat and beats them until there's only a skull left looking back at him, throws them down, his halo rises, *LOCKED.*, and three blue beams burn them away to nothing |
+| Ending | **It Rained**: he stands in a pool of blood with nobody near him, until the sky opens and the fighters who lost start falling out of it, crying all the way down. He doesn't move his feet. He turns and swings, and each one bursts into blood over him, until the red reaches the horizon |
 
 | | **MIXUP**, Anyone At All 混 *(unlockable)* |
 |---|---|
@@ -468,6 +469,7 @@ To run it locally, open `index.html` in a browser, or run any static server in t
 | Ability 5 | **Encore** (sample: FLARIS): a rising uppercut of fire that **burns** and launches, and carries him up after the foe, ready for whatever's next |
 | **Ultimate** | **All of Us 皆**: he comes apart into the four he borrows from. KARI's chain catches the foe, CRYONYX freezes them in the air, VOLT goes straight through the ice, FLARIS sends them up in flames, then all four fall back into him, the ∞ over him swells to fill the screen, and the last blow is his |
 | Finishers | **Kill**: he erases the foe: they break into slices and static and the pieces stream into his hand. **Grand Final**: the same, slower, flickering through his four borrowed faces as he does it |
+| Ending | **Plus One**: he's still standing in the static, flickering through faces that aren't his, until a clearing opens at his feet and a garden grows out of the noise. A flower grows up to meet his hand, and in close-up the ∞ on his face lies down flat into a dash, then stands back up as a **+** |
 | Skin | **NEGATIVE**: the photograph the other way out: a white body with a black rim, a black ∞ and a black light round him |
 
 **The Mix, in practice**: a ground string, **Encore** to launch, jump and air attack, **Jump Cut** behind them in the air, **Short Circuit** back through them: five different moves, ∞, and every special is ready again. Or from across the stage: **Hook & Line** drags them in, **Cold Open** freezes them, **Short Circuit** shatters the ice.
@@ -555,6 +557,7 @@ The Grand Final finale is shown in letterbox and ends on a big **終 FINAL BLOW*
 - The champion's ending plays after the Grand Final and is saved to the **Endings** gallery. Not every champion is a good one, and nobody's pre-fight chatter will warn you which.
 - **Settings** has five toggles (saved in the browser): hide the **ability icons and cooldowns** under the health bars, the **move names** that pop up over fighters' heads, the **CLASH!** text, turn **fight dialogue** off, and turn **stage terrain** off (see below).
 - **Fighters** shows how the tournament works plus each stickman's bio, abilities and ultimate.
+- **Fullscreen**: the **FULLSCREEN** button in the top corner of the title screen (next to the speaker) takes the game fullscreen; press it again (or Esc) to come back. On a phone it also locks the screen sideways where the browser allows it. Browsers that can't go fullscreen (Safari on iPhone) don't show the button.
 
 ### Play mode
 

@@ -171,6 +171,8 @@
     constructor() {
       this.t = 0;
       this.ready = !!SL.Game.started;
+      this.showFull = true; // the FULLSCREEN button (js/ui.js) answers presses on this screen
+      this.fullT = 0;
       this.arena = SL.Arenas.get('plane');
       this.as = this.arena.init ? this.arena.init({}) : {};
       this.as.hype = 0.4;
@@ -208,6 +210,7 @@
       this.t += dt;
       const I = In();
       UI.muteClick();
+      this.fullT = Math.max(0, this.fullT - dt);
       this.cam.x = 1400 + Math.sin(this.t * 0.08) * 500;
       this.cam.update(dt);
       if (this.arena.ambient) this.arena.ambient(dt, this.cam, this.as);
@@ -345,6 +348,7 @@
       ctx.fillStyle = '#77726a';
       const nl = SL.Unlocks.locked().length;
       ctx.fillText(R.length + ' fighters · ' + (nl ? nl + ' still to unlock' : 'more coming soon'), 640, 708);
+      UI.Full.draw(ctx, t, Math.sin(Math.min(1, this.fullT / 0.25) * Math.PI));
       UI.drawMute(ctx);
     }
   }

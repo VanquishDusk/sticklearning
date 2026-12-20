@@ -196,6 +196,76 @@
     return false;
   };
 
+  /** FULLSCREEN: a button on the title screen, next to the speaker.
+      It's toggled straight from the pointer event (browsers only allow fullscreen inside one),
+      so the scene just draws it. Hidden where the page can't go fullscreen (iPhone Safari). */
+  const FS_R = { x: 1030, y: 12, w: 194, h: 32 };
+  const D = document, DE = D.documentElement;
+  UI.Full = {
+    rect: FS_R,
+    ok() { return !!(D.fullscreenEnabled || D.webkitFullscreenEnabled) && !!(DE.requestFullscreen || DE.webkitRequestFullscreen); },
+    on() { return !!(D.fullscreenElement || D.webkitFullscreenElement); },
+    toggle() {
+      try {
+        if (UI.Full.on()) {
+          const p = D.exitFullscreen ? D.exitFullscreen() : D.webkitExitFullscreen && D.webkitExitFullscreen();
+          if (p && p.catch) p.catch(function () {});
+        } else {
+          const p = DE.requestFullscreen ? DE.requestFullscreen({ navigationUI: 'hide' }) : DE.webkitRequestFullscreen();
+          if (p && p.then) p.then(function () { try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(function () {}); } catch (e) { /* not on desktops */ } }).catch(function () {});
+        }
+      } catch (e) { /* the browser said no */ }
+      if (SL.Audio) SL.Audio.play('select');
+    },
+    /** canvas listener: a press on the button (only while a scene shows it) */
+    bind(canvas) {
+      const self = this;
+      const press = function (e) {
+        const sc = SL.Game.scene;
+        if (!sc || !sc.showFull || !self.ok()) return;
+        const p = SL.Game.toVirtual(e.clientX, e.clientY);
+        if (!UI.inRect(p.x, p.y, FS_R)) return;
+        self.toggle();
+        sc.fullT = 0.25;
+        // the press is the button's alone: nothing else on the screen hears it
+        SL.Input.mouse.clicked = false;
+      };
+      canvas.addEventListener('pointerup', press);
+      D.addEventListener('fullscreenchange', function () { setTimeout(function () { SL.Game.resize(); }, 60); });
+      D.addEventListener('webkitfullscreenchange', function () { setTimeout(function () { SL.Game.resize(); }, 60); });
+    },
+    draw(ctx, t, pressK) {
+      if (!this.ok()) return;
+      const r = FS_R, on = this.on(), I = SL.Input;
+      const hov = !I.touchMode && UI.inRect(I.mouse.x, I.mouse.y, r);
+      const s = 1 - (pressK || 0) * 0.35;
+      ctx.save();
+      ctx.translate(r.x + r.w / 2, r.y + r.h / 2);
+      ctx.scale(s, s);
+      ctx.translate(-r.w / 2, -r.h / 2);
+      ctx.fillStyle = hov ? '#fff' : 'rgba(255,255,255,0.8)';
+      ctx.fillRect(0, 0, r.w, r.h);
+      if (hov) { ctx.strokeStyle = SL.INK; ctx.lineWidth = 2; ctx.strokeRect(1, 1, r.w - 2, r.h - 2); }
+      // four corner brackets: out when you can go big, in when you already are
+      ctx.strokeStyle = SL.INK;
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'square';
+      ctx.font = '700 17px ' + UI.FONT2;
+      const label = on ? 'EXIT FULLSCREEN' : 'FULLSCREEN', lx = (r.w - ctx.measureText(label).width - 30) / 2;
+      const cx = lx + 10, cy = 16, a = 8, b = 4, k = on ? -1 : 1;
+      ctx.beginPath();
+      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        const ox = cx + sx * (on ? b : a), oy = cy + sy * (on ? b : a);
+        ctx.moveTo(ox - sx * 5 * k, oy); ctx.lineTo(ox, oy); ctx.lineTo(ox, oy - sy * 5 * k);
+      }
+      ctx.stroke();
+      ctx.textAlign = 'left';
+      ctx.fillStyle = SL.INK;
+      ctx.fillText(label, lx + 30, 22);
+      ctx.restore();
+    },
+  };
+
   /** draw a fighter's head bust (portrait) */
   UI.portrait = function (ctx, def, x, y, r, t, flip) {
     ctx.save();

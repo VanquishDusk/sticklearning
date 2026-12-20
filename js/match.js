@@ -40,6 +40,9 @@
   }
   SL.keyCap = keyCap;
 
+  /** the name a fighter goes by on screen (MIXUP stays MIXUP, whoever he's being) */
+  SL.nameOf = (f) => (f.hudName ? f.hudName + (f.origDef && f.def !== f.origDef ? ' · ' + f.def.name : '') : f.def.name);
+
   class Match {
     /**
      * o: { a: def, b: def, arena: id, levels: [lvl,lvl], label, mode, onEnd(res), player? }
@@ -131,6 +134,8 @@
       this.shop = null;
       if (this.boss) { for (const f of this.shopQ) f.def.workshop.instant(f, this); this.shopQ.length = 0; }
       if (this.shopQ.length) this.nextShop();
+      // THE MIXUP: a foe who breaks into someone else at half health, or MIXUP himself
+      if (o.mix && SL.Mixup) SL.Mixup.install(this, o.mix);
       Au().playMusic('battle');
     }
 
@@ -510,7 +515,9 @@
       this.winTalk = this.talk.prepWin(this.winner);
       // the winner finishes them off with their own kill animation (a fatal one in the Grand Final)
       const KD = SL.Kills && SL.Kills[this.winner.def.id];
-      const kd = KD && !this.boss && (this.final ? KD.finale : KD.kill);
+      // MIXUP doesn't get finished off: he goes his own way (everyone at once, then nothing)
+      const own = this.loser.mixup && SL.Mixup && SL.Mixup.death;
+      const kd = own || (KD && !this.boss && (this.final ? KD.finale : KD.kill));
       if (kd && this.winner.hp > 0 && this.winner.state !== 'ko') { this.startKill(kd); return; }
       this.koHit();
       this.koAnnounce();
@@ -728,6 +735,7 @@
       this.announce('TIME!', { size: 160, life: 2 });
       Au().play('taiko');
       Au().stopMusic(1.5);
+      if (loser.mixup && SL.Mixup && this.winner.hp > 0) this.startKill(SL.Mixup.death);
     }
 
     // ---------------- main update ----------------
@@ -848,6 +856,7 @@
       if (this.lock) { this.updateLock(dt); this.updateEnts(dt); return; }
       if (TS) { TS.t += dt; if (TS.t >= TS.dur) this.endTimeStop(); }
       for (const f of this.fighters) { if (this.timeStop && f !== this.timeStop.f) continue; f.update(dt); }
+      if (this.mixer) this.mixer.update(dt);
       this.separate();
       this.updateEnts(dt);
       this.updateHitboxes(dt);
@@ -888,7 +897,7 @@
       if (this.winTalk && this.pt > wlAt && !this.winSaid) { this.winSaid = true; this.talk.sayWin(); }
       if (this.pt > 2.0 + late && !this.winAnn) {
         this.winAnn = true;
-        this.announce(w.def.name + ' WINS!', { size: 96, life: this.winTalk ? 2.6 + this.winTalk : 2.6, y: this.winTalk ? 620 : 250, grad: [[0, '#ffffff'], [0.5, w.def.colors.light], [1, w.def.colors.main]] });
+        this.announce(SL.nameOf(w) + ' WINS!', { size: 96, life: this.winTalk ? 2.6 + this.winTalk : 2.6, y: this.winTalk ? 620 : 250, grad: [[0, '#ffffff'], [0.5, w.def.colors.light], [1, w.def.colors.main]] });
       }
       if (this.pt > Math.max(4.2 + late, this.winTalk ? wlAt + this.winTalk + 0.35 : 0)) this.enterResult();
     }
@@ -918,7 +927,7 @@
     finish(action) {
       if (this.ended) return;
       this.ended = true;
-      if (this.o.onEnd) this.o.onEnd({ winner: this.winner ? this.winner.def : null, loser: this.loser ? this.loser.def : null, action, match: this });
+      if (this.o.onEnd) this.o.onEnd({ winner: this.winner ? this.winner.origDef || this.winner.def : null, loser: this.loser ? this.loser.origDef || this.loser.def : null, action, match: this });
     }
     /** tournament matches: an unlock whose moment just happened is handed out now, with a banner */
     updateUnlocks(dt) {
@@ -1294,9 +1303,10 @@
         SL.Skins.hardMark(ctx, px + (L ? 34 : -34), 92, 11);
       }
       // name
-      Art.text(ctx, f.def.name, L ? bx + 4 : bx + bw - 4, by + bh + 32, { size: 30, align: L ? 'left' : 'right', italic: true, color: INK, stroke: '#fff', sw: 5 });
+      const fname = SL.nameOf(f);
+      Art.text(ctx, fname, L ? bx + 4 : bx + bw - 4, by + bh + 32, { size: 30, align: L ? 'left' : 'right', italic: true, color: INK, stroke: '#fff', sw: 5 });
       ctx.font = 'italic 30px ' + UI.FONT;
-      const nw = ctx.measureText(f.def.name).width;
+      const nw = ctx.measureText(fname).width;
       // ultimate indicator
       const ix = L ? bx + nw + 22 : bx + bw - nw - 22, iy = by + bh + 22;
       const ready = f.ultUnlocked(), used = f.ultUsed;
@@ -1549,7 +1559,7 @@
       const x = 990 + (1 - k) * 200;
       const pl = this.player;
       Art.text(ctx, pl ? (w === pl ? 'YOU WIN!' : 'YOU LOSE') : 'WINNER', x, 120, { size: 34, font: UI.FONT2, weight: '700', color: pl && w !== pl ? '#d9362b' : '#8e897f' });
-      UI.title(ctx, w.def.name, x, 210, 92, { color: w.def.colors.main });
+      UI.title(ctx, w.hudName || w.def.name, x, 210, 92, { color: w.def.colors.main });
       Art.text(ctx, w.def.title, x, 250, { size: 24, font: UI.FONT2, weight: '700', color: INK });
       const stats = [
         ['MAX COMBO', w.maxCombo + ' HITS'],

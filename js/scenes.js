@@ -189,7 +189,7 @@
       this.menu = new UI.Menu([
         { label: 'START TOURNAMENT', sub: Math.min(r.length, SL.TOURNEY_SIZE || 8) + ' of ' + r.length + ' fighters · drawn at random', id: 'tour' },
         { label: 'PLAY', sub: SL.Play.isTouch() ? 'Pick a stickman and fight · touch controls' : 'Pick a stickman and fight on the keyboard', id: 'play', disabled: !keys },
-        { label: 'MISSIONS', sub: keys ? 'Bosses · Chaos Run · Last Stand' : 'Needs a keyboard · computer only', id: 'missions', disabled: !keys },
+        { label: 'MISSIONS', sub: keys ? 'Bosses · Chaos Run · Last Stand · The Mixup' : 'Needs a keyboard · computer only', id: 'missions', disabled: !keys },
         { label: 'FIGHTERS', sub: 'Bios, abilities & ultimates' + (nLock ? ' · ' + nLock + ' locked' : ''), id: 'fighters' },
         { label: 'ENDINGS', sub: n + ' / ' + total + ' unlocked', id: 'gallery' },
         { label: 'SETTINGS', sub: 'Show or hide HUD icons & battle text', id: 'settings' },
@@ -711,7 +711,7 @@
         ctx.font = '700 14px ' + UI.FONT2;
         ctx.textAlign = 'right';
         ctx.fillStyle = '#8e897f';
-        ctx.fillText('PLAY MODE · ' + T.play.level.toUpperCase() + ' CPUs' + (T.play.chaos ? ' · CHAOS RUN' : '') + (T.play.last ? ' · LAST STAND (' + Math.round(T.play.hp * 100) + '% HEALTH)' : ''), 1250, 77);
+        ctx.fillText('PLAY MODE · ' + T.play.level.toUpperCase() + ' CPUs' + (T.play.chaos ? ' · CHAOS RUN' : '') + (T.play.last ? ' · LAST STAND (' + Math.round(T.play.hp * 100) + '% HEALTH)' : '') + (T.play.mix ? ' · THE MIXUP' : ''), 1250, 77);
       } else if (!SL.Unlocks.clean(T)) {
         // a match was skipped: the run can't earn unlocks any more
         SL.drawCancel(ctx, 1240, 72, 13);
@@ -1195,6 +1195,7 @@
       this.boss = (o && o.boss) || null;
       this.chaos = !this.boss && !!(o && o.chaos);
       this.lastMode = !this.boss && !this.chaos && !!(o && o.last);
+      this.mixMode = !this.boss && !this.chaos && !this.lastMode && !!(o && o.mix);
       this.list = this.boss ? SL.Bosses.fighters() : SL.Unlocks.available();
       const P = playPrefs();
       const last = this.list.findIndex((d) => d.id === P.id);
@@ -1254,7 +1255,7 @@
       savePlayPrefs(Object.assign(playPrefs(), { id: this.sel < this.list.length ? d.id : null, level: this.level }));
       Au().play('select');
       Au().play('clash');
-      Flow.play(d, this.level, { last: this.last });
+      Flow.play(d, this.level, { last: this.last, mix: this.mixMode });
     }
     /** training: the fighter you're on against a dummy, no timer, no KO */
     train() {
@@ -1269,7 +1270,7 @@
       UI.muteClick();
       if (this.show) this.show.update(dt, 1080, 470, -1, null);
       FX.update(dt);
-      if (backPressed(this.backRect)) { Au().play('back'); go(this.boss ? new BossSelect() : this.chaos ? new Missions('chaos') : this.lastMode ? new Missions('last') : new Title()); return; }
+      if (backPressed(this.backRect)) { Au().play('back'); go(this.boss ? new BossSelect() : this.chaos ? new Missions('chaos') : this.lastMode ? new Missions('last') : this.mixMode ? new Missions('mix') : new Title()); return; }
       if (I.hit('mLeft')) this.move('l');
       if (I.hit('mRight')) this.move('r');
       if (I.hit('mUp')) this.move('u');
@@ -1300,6 +1301,7 @@
       if (this.boss) header(ctx, 'PICK YOUR CHALLENGER', 'only fighters you\'ve won a champion skin with can face ' + this.boss.name);
       else if (this.chaos) header(ctx, 'CHAOS RUN', 'no fighter to pick: the dice pick for you, every match · just choose how good the CPUs are');
       else if (this.lastMode) header(ctx, 'LAST STAND', 'no healing between fights · win it all on whatever you have left');
+      else if (this.mixMode) header(ctx, 'THE MIXUP', 'nobody stays who they are · at half health every foe becomes someone else');
       else header(ctx, 'PICK YOUR FIGHTER', 'win a tournament on Normal or Hard: unlocks, their ending, a champion skin and a mark of completion');
       if (this.chaos) this.drawChaosPanel(ctx, t);
       // the grid
@@ -1488,6 +1490,15 @@
         const BR = SL.Roster.find((x) => x.id === 'bringer');
         ctx.fillText(BR && SL.Unlocks.isLocked(BR) ? 'no healing between fights · something blue waits at the end' : 'your health carries over · a little comes back after each win', lr.x + lr.w / 2, lr.y - 6);
       }
+      // THE MIXUP: a black banner with the sign on it
+      if (this.mixMode) {
+        UI.slant(ctx, lr.x, lr.y, lr.w, lr.h, 10, '#1c1b1f', INK, 3);
+        ctx.font = 'italic 20px ' + UI.FONT; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
+        ctx.fillText('THE MIXUP', lr.x + lr.w / 2 + 14, lr.y + 26);
+        if (SL.Mixup) SL.Mixup.inf(ctx, lr.x + 40, lr.y + lr.h / 2, 13, 3, 0, '#ffffff', false);
+        ctx.font = '600 12px ' + UI.FONT2; ctx.fillStyle = '#4a4a55';
+        ctx.fillText(SL.Mixup && SL.Mixup.beaten() ? 'foes change at half health · MIXUP waits at the end' : 'foes change at half health · something waits at the end', lr.x + lr.w / 2, lr.y - 6);
+      }
       // training
       if (this.chaos) return;
       const tr = this.trainRect;
@@ -1665,17 +1676,19 @@
         { id: 'bosses', name: 'BOSSES', kanji: '鬼', col: '#7a5cff', title: 'ONE LIFE · NO CLOCK', blurb: 'One wakes for every ' + ((SL.Bosses && SL.Bosses.STEP) || 5) + ' champion skins you hold. Take in a fighter you\'ve won a skin with and put it back to sleep.' },
         { id: 'chaos', name: 'CHAOS RUN', kanji: '乱', col: '#e8384f', title: 'WHO ARE YOU THIS TIME?', blurb: 'A whole tournament, and you\'re a different random fighter in every match. You find out who you are at the VS screen. No endings, no skins.' },
         { id: 'last', name: 'LAST STAND', kanji: '背', col: '#2f7bff', title: 'NO HEALING', blurb: 'Pick a fighter and win the whole bracket on whatever health you have left. A little comes back after each win, and the bracket shows what you\'re carrying.' },
+        { id: 'mix', name: 'THE MIXUP', kanji: '混', col: '#3a3a44', title: 'NOBODY STAYS WHO THEY ARE', blurb: 'Pick a fighter and win the bracket, but nobody stays who they are: at half health every foe breaks into static and comes back as someone else. And at the very end, someone is waiting who could be anyone.' },
       ];
       this.sel = Math.max(0, this.cards.findIndex((c) => c.id === sel));
       this.roll = SL.Unlocks.available();
       FX.reset();
       Au().playMusic('menu');
     }
-    rect(i) { const w = 360, g = 30, n = this.cards.length, x0 = 640 - (n * w + (n - 1) * g) / 2; return { x: x0 + i * (w + g), y: 128, w, h: 380 }; }
+    rect(i) { const w = 286, g = 18, n = this.cards.length, x0 = 640 - (n * w + (n - 1) * g) / 2; return { x: x0 + i * (w + g), y: 128, w, h: 380 }; }
     /** the line under each card: how far along you are, or a hint of what's waiting */
     tag(c) {
       const find = (id) => SL.Roster.find((x) => x.id === id);
       if (c.id === 'bosses') return { text: bossSub(), hot: false };
+      if (c.id === 'mix') return SL.Mixup && SL.Mixup.beaten() ? { text: 'MIXUP: BEATEN. for now', hot: false } : { text: 'something at the end could be anyone', hot: true };
       if (c.id === 'chaos') { const E = find('entropy'); return E && SL.Unlocks.isLocked(E) ? { text: 'something is listening to the noise on HARD...', hot: true } : { text: 'ENTROPY heard you', hot: false }; }
       const BR = find('bringer');
       return BR && SL.Unlocks.isLocked(BR) ? { text: 'something blue waits at the end', hot: true } : { text: 'BRINGER answered the call', hot: false };
@@ -1686,6 +1699,7 @@
       Au().play('select');
       if (c.id === 'bosses') go(new BossSelect());
       else if (c.id === 'chaos') go(new PlaySelect({ chaos: true }));
+      else if (c.id === 'mix') go(new PlaySelect({ mix: true }));
       else go(new PlaySelect({ last: true }));
     }
     update(dt) {
@@ -1705,7 +1719,7 @@
     art(ctx, c, cx, cy, t, on) {
       if (c.id === 'bosses') {
         const B = SL.Bosses, b = B && (B.list.filter((x) => B.open(x)).pop() || B.list[0]);
-        if (b) b.preview(ctx, cx, cy - 24, 0.46, t, !B.open(b));
+        if (b) b.preview(ctx, cx, cy - 24, 0.4, t, !B.open(b));
       } else if (c.id === 'chaos') {
         // a slot machine of fighters behind a glyph that won't hold still
         const R = this.roll, k = Math.floor(t * (on ? 9 : 3));
@@ -1718,12 +1732,23 @@
         if (R.length) for (const j of [-1, 1, 0]) {
           const d = R[(k + j * 7 + R.length * 3) % R.length];
           ctx.globalAlpha = j ? 0.4 : 1;
-          UI.portrait(ctx, SL.Skins.forPlay(d), cx + j * 96, cy + 10 + Math.abs(j) * 14, j ? 30 : 46, t, false);
+          UI.portrait(ctx, SL.Skins.forPlay(d), cx + j * 80, cy + 10 + Math.abs(j) * 14, j ? 28 : 44, t, false);
         }
         ctx.globalAlpha = 1;
+      } else if (c.id === 'mix') {
+        // him, mostly: now and then someone else, and the static round the edges
+        const MX = SL.Mixup && SL.Mixup.def, R = this.roll, k = Math.floor(t * 9);
+        const other = R.length && (k * 7919) % 5 === 0 ? R[(k * 31) % R.length] : null;
+        if (SL.Mixup) SL.Mixup.inf(ctx, cx, cy + 4, 110, 10, 0, 'rgba(28,27,31,0.08)', false);
+        if (MX) UI.portrait(ctx, other || MX, cx, cy + 6, 62, t, false);
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, cy + 6, 64, 0, Math.PI * 2); ctx.clip();
+        if (SL.Mixup) SL.Mixup.drawNoise(ctx, cx - 64, cy - 58, 128, 128, other ? 0.55 : on ? 0.12 : 0.06);
+        ctx.restore();
+        if (SL.Mixup) SL.Mixup.inf(ctx, cx, cy - 86, 18, 4, 0, '#ffffff', true, 0.9);
       } else {
         // a heart monitor running out
-        const w = 250, x0 = cx - w / 2, y0 = cy + 30, life = 1 - ((t * 0.18) % 1) * 0.85;
+        const w = 210, x0 = cx - w / 2, y0 = cy + 30, life = 1 - ((t * 0.18) % 1) * 0.85;
         ctx.save();
         ctx.font = '900 150px ' + UI.JP; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(28,27,31,0.08)';
         ctx.fillText('背', cx, cy + 70);
@@ -1747,7 +1772,7 @@
     draw(ctx) {
       const t = this.t, cur = this.cards[this.sel];
       Scenes.bg(ctx, t, { c0: cur.col, c1: cur.col });
-      header(ctx, 'MISSIONS', 'the bosses, a CHAOS RUN, a LAST STAND · each one hides something');
+      header(ctx, 'MISSIONS', 'the bosses, a CHAOS RUN, a LAST STAND, THE MIXUP · each one hides something');
       this.cards.forEach((c, i) => {
         const r = this.rect(i), on = i === this.sel, lift = on ? -6 : 0, y = r.y + lift;
         UI.slant(ctx, r.x + 6, y + 6, r.w, r.h, 14, on ? c.col : 'rgba(28,27,31,0.15)');
@@ -1757,12 +1782,14 @@
         ctx.beginPath(); ctx.rect(r.x + 14, y + 20, r.w - 28, 222); ctx.clip();
         this.art(ctx, c, r.x + r.w / 2, y + 120, t + i, on);
         ctx.restore();
-        UI.title(ctx, c.name, r.x + r.w / 2, y + 286, 38, { color: on ? c.col : INK });
+        UI.title(ctx, c.name, r.x + r.w / 2, y + 286, 36, { color: on ? c.col : INK });
         ctx.font = '700 15px ' + UI.FONT2; ctx.textAlign = 'center'; ctx.fillStyle = '#77726a';
         ctx.fillText(c.title, r.x + r.w / 2, y + 310);
         const g = this.tag(c);
         UI.slant(ctx, r.x + 24, y + 326, r.w - 48, 36, 8, on ? INK : '#fff', INK, 2);
-        ctx.font = '700 ' + (g.text.length > 40 ? 12 : 14) + 'px ' + UI.FONT2;
+        let fs = 14;
+        ctx.font = '700 ' + fs + 'px ' + UI.FONT2;
+        while (fs > 9 && ctx.measureText(g.text).width > r.w - 64) { fs--; ctx.font = '700 ' + fs + 'px ' + UI.FONT2; }
         ctx.fillStyle = on ? (g.hot ? '#ff6b6b' : '#fff') : g.hot ? '#c4161e' : INK;
         ctx.fillText(g.text, r.x + r.w / 2, y + 349);
       });
@@ -1883,11 +1910,11 @@
     },
     /** PLAY: you're one of the eight. Unlocks and endings are earned just like in a watched tournament */
     play(def, level, o) {
-      const chaos = !!(o && o.chaos), last = !!(o && o.last);
+      const chaos = !!(o && o.chaos), last = !!(o && o.last), mix = !chaos && !!(o && o.mix);
       // CHAOS RUN: you're a stand-in in the bracket, and a different random fighter in every match
       def = chaos ? chaosYou() : SL.Skins.forPlay(def);
       const T = new SL.Tournament({ you: def });
-      T.play = { you: def, level: level || 'normal', chaos, rolls: [], last, hp: 1 };
+      T.play = { you: def, level: level || 'normal', chaos, rolls: [], last, hp: 1, mix };
       // you count as your own pledge, so the pledge unlocks (win it as Cryonyx for NYX...) can be earned by playing
       T.bet = chaos ? null : def;
       // Easy CPUs don't count: no unlocks, endings or skins
@@ -1940,6 +1967,10 @@
         const BR = SL.Roster.find((d) => d.id === 'bringer');
         if (BR && SL.Unlocks.isLocked(BR) && foe !== BR && (me.base || me) !== BR) them = BR;
       }
+      // THE MIXUP: whoever the bracket says, it's MIXUP waiting in the Grand Final
+      const MX = SL.Mixup && SL.Mixup.def;
+      if (T.play.mix && MX && m.r === T.R - 1) them = MX;
+      const mix = T.play.mix && MX ? (them === MX ? 'boss' : 'twist') : null;
       // the match is played by `me` against `them`, but the bracket (and the unlocks) only know `you` and `foe`
       const swap = (x) => (x === me ? you : x === them ? foe : x);
       const back = (r) => (me === you && them === foe ? r : Object.assign({}, r, { winner: swap(r.winner), loser: swap(r.loser) }));
@@ -1947,6 +1978,7 @@
         a: me, b: them, arena, label, mode: 'tournament', tour: T, player: 0,
         levels: [lvl, lvl],
         hpK: T.play.last ? [T.play.hp, 1] : null,
+        mix,
         canRetry: !m.retried,
         onEnd(r0) {
           const r = back(r0);
@@ -1955,6 +1987,7 @@
           else if (r.action === 'skip') { T.simulate(m); go(new Bracket(T, m)); }
           else {
             T.record(m, r.winner, { hp: r.match ? Math.round(r.match.winner.hp) : 0 });
+            if (mix === 'boss' && r0.winner === me) SL.Mixup.markBeaten();
             // LAST STAND: what you finish on is what you start the next one with (plus a little back)
             if (T.play.last && r.winner === you && r0.match) { const w = r0.match.fighters[0]; T.play.hp = Math.min(1, w.hp / w.maxHp + 0.25); }
             Flow.matchDone(T, m, r);

@@ -1688,7 +1688,11 @@
     tag(c) {
       const find = (id) => SL.Roster.find((x) => x.id === id);
       if (c.id === 'bosses') return { text: bossSub(), hot: false };
-      if (c.id === 'mix') return SL.Mixup && SL.Mixup.beaten() ? { text: 'MIXUP: BEATEN. for now', hot: false } : { text: 'something at the end could be anyone', hot: true };
+      if (c.id === 'mix') {
+        const MP = SL.Mixup && SL.Mixup.play;
+        if (MP && !SL.Unlocks.isLocked(MP)) return { text: 'MIXUP came with you', hot: false };
+        return SL.Mixup && SL.Mixup.beaten() ? { text: 'MIXUP: BEATEN. for now', hot: false } : { text: 'beat what waits at the end: it joins you', hot: true };
+      }
       if (c.id === 'chaos') { const E = find('entropy'); return E && SL.Unlocks.isLocked(E) ? { text: 'something is listening to the noise on HARD...', hot: true } : { text: 'ENTROPY heard you', hot: false }; }
       const BR = find('bringer');
       return BR && SL.Unlocks.isLocked(BR) ? { text: 'something blue waits at the end', hot: true } : { text: 'BRINGER answered the call', hot: false };

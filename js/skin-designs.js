@@ -2465,4 +2465,15 @@
     fx: ['6,64,58', '31,214,194', '200,255,248'],
     fxFilter: null,
   });
+
+  // MIXUP — NEGATIVE: the photograph the other way out: a white body with a black rim, a black ∞ for a
+  // face and a black light round him (his own decor reads the colours from def.MXC)
+  D.mixup = (def) => skin({
+    skinName: 'NEGATIVE',
+    style: Object.assign({}, def.style, { color: '#ededf1', colorBack: '#c9c9d1', glowRGB: '20,20,26', rim: '#0e0e12', rimW: 1.6 }),
+    colors: { main: '#e4e4ea', light: '#ffffff', dark: '#0e0e12' },
+    MXC: { face: '#0e0e12', glow: '#101014', glowRGB: '20,20,26', haze: '#ffffff', fill: '#0e0e12', ink: '#ffffff' },
+    ghostColor: 'rgb(16,16,20)',
+    fxFilter: null,
+  });
 })();

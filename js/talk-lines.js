@@ -1132,6 +1132,27 @@
       GF: ['*BRINGER stands in the middle of the arena until the crowd goes quiet. Then he leaves the Heart where it is.*', 'It\'s over.'],
     },
   };
+  F.mixup = {
+    temper: 'dread',
+    hello: ['*MIXUP says "{o}" in {o}\'s own voice.*', 'Hello, {o}. I\'ve been you, you know. Just for a second.', '*The ∞ on MIXUP\'s face turns over, slowly, like an hourglass.*'],
+    taunt: ['I\'ve been you. You weren\'t that hard.', '*MIXUP does your stance back at you. Better.*', 'Which one of us is the real {o}? Take your time.', '*For one frame MIXUP is somebody else. Then he isn\'t.*'],
+    reply: ['*MIXUP says it back to you, word for word, in your voice.*', '...', 'Somebody said that to me once. Different face.'],
+    hurt: ['*MIXUP flickers. For a moment he\'s Volt, then nobody.*', 'Ow. Whose was that?', '*Static where the blow landed. It settles.*'],
+    resolve: {
+      QF: ['*MIXUP tries on four faces, one after another, and puts his own back on.*', 'Let\'s mix it up.'],
+      SF: ['Two to go. Two more people I could be.'],
+      GF: ['*The ∞ on MIXUP\'s face closes into one unbroken line.*', 'Everyone I\'ve borrowed from is watching. Let\'s give them something.'],
+    },
+    stakes: {
+      SF: ['If I win, I find out who I am when I\'m not anybody else.'],
+      GF: ['If I win, I keep the face I\'ve got. That\'s all I want. One face.'],
+    },
+    win: {
+      QF: ['*MIXUP gives back the four bodies he borrowed, one, two, three, four, and walks off as himself.*', 'Thanks for the loan.'],
+      SF: ['*MIXUP looks at his own hand for a long time. It stays his.*'],
+      GF: ['*MIXUP holds up the Heart. For a second it shows him every face he\'s ever worn. Then just one.*', 'Huh. So that\'s what I look like.'],
+    },
+  };
   F.glyph = {
     temper: 'cool',
     hello: ['> hello, {o}', '*GLYPH\'s cursor blinks twice. A greeting.*', 'Connection established, {o}.'],
@@ -5215,6 +5236,31 @@
   P('engineer', 'zephra',
     [['zephra', 'You build machines? I build kites!'], ['engineer', 'A kite\'s just a machine that\'s good at falling.']], null,
     [['zephra', 'Your machine can\'t fly!'], ['engineer', 'Neither can you. You just haven\'t landed yet.']], null);
+  // MIXUP: he's worn every one of their faces, and the four he borrows from know it
+  P('mixup', 'volt',
+    [['volt', 'Hey! That\'s MY lightning! You can\'t just borrow lightning!'], ['mixup', '*MIXUP answers in Volt\'s voice, only faster.* Can, did, will!']], { volt: 'enraged' },
+    [['volt', 'Give it BACK!'], ['mixup', 'Every time. Right after I hit you with it.']], { volt: 'enraged' });
+  P('mixup', 'cryonyx',
+    [['cryonyx', 'You wore my cold. You wore it badly.'], ['mixup', 'It fit fine. It was just very quiet in there.']], { cryonyx: 'focused' },
+    [['cryonyx', 'Ice does not belong to you.'], ['mixup', 'Nothing does. That\'s rather the point of me.']], null);
+  P('mixup', 'kari',
+    [['kari', 'You threw MY sickle at me last time.'], ['mixup', 'And I brought it back. Mostly.']], { kari: 'enraged' },
+    [['kari', 'Find your own weapon!'], ['mixup', 'I\'m looking. You keep leaving yours lying about.']], null);
+  P('mixup', 'flaris',
+    [['flaris', 'So you\'re the copycat who sets people on fire with MY fire?!'], ['mixup', '*For one frame MIXUP has Flaris\'s hair. It\'s on fire.*']], { flaris: 'enraged' },
+    [['flaris', 'At least make it a GOOD impression!'], ['mixup', 'It was an encore. Those are always better.']], { flaris: 'enraged' });
+  P('mixup', 'bringer',
+    [['bringer', 'You\'re nobody.'], ['mixup', 'Exactly. You can\'t lock on to nobody.']], null,
+    [['bringer', 'Stop changing.'], ['mixup', 'You first.']], { bringer: 'focused' });
+  P('mixup', 'null',
+    [['null', 'Y0U AR3 AN 1NF1N1T3 L00P.'], ['mixup', 'And you\'re a missing file. We\'d get on.']], null,
+    [['null', 'WH1CH 0N3 1S Y0U?'], ['mixup', 'Ask me again in a second.']], { null: 'rattled' });
+  P('mixup', 'mio',
+    [['mio', 'Can you be me? Do me! Do me!'], ['mixup', '*For one frame there are two Mios. One of them has an ∞ for a face.*']], null,
+    [['mio', 'LATER says you\'re weird.'], ['mixup', 'LATER does what you did a second ago. I do what everyone did, ever.']], null);
+  P('mixup', 'techmaster',
+    [['techmaster', 'Nice static. Real old-school. Love that for you.'], ['mixup', 'You\'re the third person who\'s said that today. You said it best.']], null,
+    [['techmaster', 'I could hijack whatever channel you\'re on.'], ['mixup', 'Which one? I\'m on all of them.']], { techmaster: 'rattled' });
   // BRINGER: he says very little, and everybody else says too much
   P('bringer', 'juko',
     [['juko', 'A ring over your head and nothing behind your eyes.'], ['bringer', 'And a ghost behind you. We both brought help.']], null,

@@ -53,9 +53,7 @@
       this.m = m;
       this.on = !SL.Settings.get('hideTalk');
       this.stage = m.final ? 'GF' : m.o.label === 'SEMIFINAL' ? 'SF' : 'QF';
-      const [a, b] = m.fighters;
-      const ids = [a.def.id, b.def.id].sort();
-      this.pair = DATA().pairs[ids[0] + '|' + ids[1]] || null;
+      this.pair = this.pairOf();
       this.q = [];
       this.cur = null;
       this.wait = 0;
@@ -69,12 +67,25 @@
       this.pops = [];
       for (const f of m.fighters) { f.mood = null; f.tk = { st: f.state, resolved: false, hurt: 0 }; }
     }
+    /** the scripted exchange for whoever is fighting right now */
+    pairOf() {
+      const [a, b] = this.m.fighters;
+      const ids = [a.def.id, b.def.id].sort();
+      return DATA().pairs[ids[0] + '|' + ids[1]] || null;
+    }
+    /** someone turned into someone else mid-fight (THE MIXUP): the old pair's script no longer has anyone to say it */
+    recast() {
+      this.q.length = 0;
+      this.pair = this.pairOf();
+      if (this.pair) this.midDone = false;
+    }
     fighterById(id) { return this.m.fighters.find(function (f) { return f.def.id === id; }) || null; }
     /** queue an exchange: items are { f, text, mood: [[fighter, id], ...] } */
     say(items) { for (const it of items) if (it && it.f && it.text) this.q.push(it); }
-    line(f, text, moods) { return text ? { f, text: this.fill(text, f), mood: moods || null } : null; }
+    line(f, text, moods) { return text && f ? { f, text: this.fill(text, f), mood: moods || null } : null; }
     fill(s, f) {
       const o = this.m.opp(f);
+      if (!o) return s;
       return s.replace(/\{o\}/g, nameOf(o.def)).replace(/\{me\}/g, nameOf(f.def));
     }
     busy() { return !!this.cur || this.q.length > 0; }

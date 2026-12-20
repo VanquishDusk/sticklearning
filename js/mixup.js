@@ -564,6 +564,8 @@
     Au().play('mxstatic', 1);
     say(f.x, f.y - 210, def === MX ? 'MIXUP' : def.name, def === MX ? '#ffffff' : def.colors.light || '#fff', 30);
     f.mxMarkT = 3;
+    // the fight's dialogue was written for who they were
+    if (m.talk && m.talk.recast) m.talk.recast();
   }
 
   /** runs a MIXUP match: 'twist' (the foe breaks into someone else at half health) or 'boss' (MIXUP himself) */

@@ -189,7 +189,7 @@
       this.menu = new UI.Menu([
         { label: 'START TOURNAMENT', sub: Math.min(r.length, SL.TOURNEY_SIZE || 8) + ' of ' + r.length + ' fighters · drawn at random', id: 'tour' },
         { label: 'PLAY', sub: SL.Play.isTouch() ? 'Pick a stickman and fight · touch controls' : 'Pick a stickman and fight on the keyboard', id: 'play', disabled: !keys },
-        { label: 'BOSSES', sub: keys ? bossSub() : 'Needs a keyboard · computer only', id: 'bosses', disabled: !keys },
+        { label: 'MISSIONS', sub: keys ? 'Bosses · Chaos Run · Last Stand' : 'Needs a keyboard · computer only', id: 'missions', disabled: !keys },
         { label: 'FIGHTERS', sub: 'Bios, abilities & ultimates' + (nLock ? ' · ' + nLock + ' locked' : ''), id: 'fighters' },
         { label: 'ENDINGS', sub: n + ' / ' + total + ' unlocked', id: 'gallery' },
         { label: 'SETTINGS', sub: 'Show or hide HUD icons & battle text', id: 'settings' },
@@ -237,7 +237,7 @@
       if (!it) return;
       if (it.id === 'tour') Flow.tournament();
       else if (it.id === 'play') go(new PlaySelect());
-      else if (it.id === 'bosses') go(new BossSelect());
+      else if (it.id === 'missions') go(new Missions());
       else if (it.id === 'fighters') go(new Fighters());
       else if (it.id === 'gallery') go(new Gallery());
       else if (it.id === 'settings') go(new Settings());
@@ -1132,7 +1132,7 @@
       wrap(ctx, SL.Unlocks.hint(d), 76, 400, 700, 23);
       ctx.font = '600 15px ' + UI.FONT2;
       ctx.fillStyle = '#77726a';
-      wrap(ctx, d.unlock && d.unlock.boss ? 'This one is earned in a boss battle: BOSSES on the title screen, with any fighter you\'ve won a champion skin with.' : 'It has to happen in a tournament where you watch every match: skipping any match forfeits that tournament\'s unlocks.', 60, 480, 760, 19);
+      wrap(ctx, d.unlock && d.unlock.boss ? 'This one is earned in a boss battle: MISSIONS → BOSSES on the title screen, with any fighter you\'ve won a champion skin with.' : 'It has to happen in a tournament where you watch every match: skipping any match forfeits that tournament\'s unlocks.', 60, 480, 760, 19);
     }
     drawFighter(ctx, d, show) {
       const t = this.t;
@@ -1188,31 +1188,35 @@
   const LEVEL_SUB = { easy: 'slow to react, rarely guards', normal: 'a fair fight', hard: 'reads you and punishes' };
 
   class PlaySelect {
-    /** o.boss: picking who takes on a boss (only fighters you've won a champion skin with) */
+    /** o.boss: picking who takes on a boss (only fighters you've won a champion skin with)
+        o.chaos: a CHAOS RUN (no fighter to pick, just the CPU level); o.last: a LAST STAND (from MISSIONS) */
     constructor(o) {
       this.t = 0;
       this.boss = (o && o.boss) || null;
+      this.chaos = !this.boss && !!(o && o.chaos);
+      this.lastMode = !this.boss && !this.chaos && !!(o && o.last);
       this.list = this.boss ? SL.Bosses.fighters() : SL.Unlocks.available();
       const P = playPrefs();
       const last = this.list.findIndex((d) => d.id === P.id);
-      // index into list; list.length = the RANDOM tile, list.length + 1 = CHAOS RUN
-      this.sel = last >= 0 ? last : P.chaos && !this.boss ? this.list.length + 1 : 0;
+      // index into list; list.length = the RANDOM tile
+      this.sel = last >= 0 ? last : 0;
       this.level = SL.Play.LEVELS.indexOf(P.level) >= 0 ? P.level : 'normal';
       this.keys = SL.Play.hasKeyboard();
       this.cols = this.n > 45 ? 10 : 9;
       this.fightRect = { x: 1000, y: 628, w: 240, h: 58 };
       this.trainRect = { x: 760, y: 634, w: 210, h: 46 };
       // LAST STAND: health carries over from fight to fight
-      this.last = !!P.last;
+      // forced on in a LAST STAND; a CHAOS RUN can take it on too ([L])
+      this.last = this.lastMode || (this.chaos && !!P.chaosLast);
       this.lastRect = { x: 760, y: 588, w: 210, h: 38 };
       this.show = null;
       this.pick();
       FX.reset();
       Au().playMusic('menu');
     }
-    get n() { return this.list.length + (this.boss ? 1 : 2); }
-    /** the CHAOS RUN tile: a different random fighter every match */
-    isChaos() { return !this.boss && this.sel === this.list.length + 1; }
+    get n() { return this.chaos ? 0 : this.list.length + 1; }
+    /** a CHAOS RUN: a different random fighter every match */
+    isChaos() { return this.chaos; }
     rect(i) {
       // the tiles shrink to fit once the roster outgrows five rows
       const cols = this.cols, rows = Math.ceil(this.n / cols), g = 6;
@@ -1221,13 +1225,14 @@
       return { x: 40 + c * (w + g), y: 116 + r * (h + g), w, h };
     }
     levelRect(k) { return { x: 160 + k * 128, y: 536, w: 120, h: 44 }; }
-    def() { return this.sel < this.list.length ? this.list[this.sel] : null; }
+    def() { return !this.chaos && this.sel < this.list.length ? this.list[this.sel] : null; }
     pick() {
       const d = this.def();
       this.show = d ? new Showcase(SL.Skins.forPlay(d), 2.2) : null;
     }
     move(d) {
       const n = this.n, c = this.cols;
+      if (!n) return;
       let i = this.sel;
       if (d === 'l') i = (i + n - 1) % n;
       else if (d === 'r') i = (i + 1) % n;
@@ -1241,19 +1246,19 @@
       if (!d) d = U.pick(this.list);
       if (this.boss) { Au().play('select'); Au().play('clash'); SL.Bosses.fight(this.boss, d); return; }
       if (this.isChaos()) {
-        savePlayPrefs({ id: null, chaos: true, level: this.level, last: this.last });
+        savePlayPrefs(Object.assign(playPrefs(), { level: this.level, chaosLast: this.last }));
         Au().play('select'); Au().play('clash');
         Flow.play(null, this.level, { chaos: true, last: this.last });
         return;
       }
-      savePlayPrefs({ id: this.sel < this.list.length ? d.id : null, level: this.level, last: this.last });
+      savePlayPrefs(Object.assign(playPrefs(), { id: this.sel < this.list.length ? d.id : null, level: this.level }));
       Au().play('select');
       Au().play('clash');
       Flow.play(d, this.level, { last: this.last });
     }
     /** training: the fighter you're on against a dummy, no timer, no KO */
     train() {
-      if (!this.keys || this.boss) { Au().play('back'); return; }
+      if (!this.keys || this.boss || this.chaos) { Au().play('back'); return; }
       const d = this.def() || U.pick(this.list);
       Au().play('select');
       Flow.training(d);
@@ -1264,7 +1269,7 @@
       UI.muteClick();
       if (this.show) this.show.update(dt, 1080, 470, -1, null);
       FX.update(dt);
-      if (backPressed(this.backRect)) { Au().play('back'); go(this.boss ? new BossSelect() : new Title()); return; }
+      if (backPressed(this.backRect)) { Au().play('back'); go(this.boss ? new BossSelect() : this.chaos ? new Missions('chaos') : this.lastMode ? new Missions('last') : new Title()); return; }
       if (I.hit('mLeft')) this.move('l');
       if (I.hit('mRight')) this.move('r');
       if (I.hit('mUp')) this.move('u');
@@ -1275,7 +1280,7 @@
         if (d && SL.Skins.has(d.id)) { SL.Skins.toggle(d.id); this.pick(); Au().play('select'); } else Au().play('back');
       }
       if (I.keyPressed('KeyR') && !this.boss) { this.train(); return; }
-      if (I.keyPressed('KeyL') && !this.boss) { this.last = !this.last; Au().play(this.last ? 'clang' : 'ui'); }
+      if (I.keyPressed('KeyL') && this.chaos) { this.last = !this.last; Au().play(this.last ? 'clang' : 'ui'); }
       if (I.keyPressed('Tab') && !this.boss) { const L = SL.Play.LEVELS; this.level = L[(L.indexOf(this.level) + 1) % L.length]; Au().play('ui'); }
       if (I.mouse.moved) {
         for (let i = 0; i < this.n; i++) if (UI.inRect(I.mouse.x, I.mouse.y, this.rect(i)) && i !== this.sel) { this.sel = i; this.pick(); Au().play('ui', 0.5); }
@@ -1284,8 +1289,8 @@
         for (let i = 0; i < this.n; i++) if (UI.inRect(I.mouse.x, I.mouse.y, this.rect(i))) { I.mouse.clicked = false; if (i !== this.sel) { this.sel = i; this.pick(); Au().play('ui'); } else this.start(); return; }
         if (!this.boss) SL.Play.LEVELS.forEach((lv, k) => { if (UI.inRect(I.mouse.x, I.mouse.y, this.levelRect(k))) { I.mouse.clicked = false; this.level = lv; Au().play('ui'); } });
         if (UI.inRect(I.mouse.x, I.mouse.y, this.fightRect)) { I.mouse.clicked = false; this.start(); return; }
-        if (!this.boss && UI.inRect(I.mouse.x, I.mouse.y, this.trainRect)) { I.mouse.clicked = false; this.train(); return; }
-        if (!this.boss && UI.inRect(I.mouse.x, I.mouse.y, this.lastRect)) { I.mouse.clicked = false; this.last = !this.last; Au().play(this.last ? 'clang' : 'ui'); }
+        if (!this.boss && !this.chaos && UI.inRect(I.mouse.x, I.mouse.y, this.trainRect)) { I.mouse.clicked = false; this.train(); return; }
+        if (this.chaos && UI.inRect(I.mouse.x, I.mouse.y, this.lastRect)) { I.mouse.clicked = false; this.last = !this.last; Au().play(this.last ? 'clang' : 'ui'); }
       }
       if (this.t > 0.2 && I.hit('confirm')) this.start();
     }
@@ -1293,7 +1298,10 @@
       const t = this.t, d = this.def();
       Scenes.bg(ctx, t, d ? { c0: d.colors.main, c1: d.colors.main } : {});
       if (this.boss) header(ctx, 'PICK YOUR CHALLENGER', 'only fighters you\'ve won a champion skin with can face ' + this.boss.name);
+      else if (this.chaos) header(ctx, 'CHAOS RUN', 'no fighter to pick: the dice pick for you, every match · just choose how good the CPUs are');
+      else if (this.lastMode) header(ctx, 'LAST STAND', 'no healing between fights · win it all on whatever you have left');
       else header(ctx, 'PICK YOUR FIGHTER', 'win a tournament on Normal or Hard: unlocks, their ending, a champion skin and a mark of completion');
+      if (this.chaos) this.drawChaosPanel(ctx, t);
       // the grid
       for (let i = 0; i < this.n; i++) {
         const r = this.rect(i), on = i === this.sel, f = this.list[i];
@@ -1310,17 +1318,6 @@
           ctx.textAlign = 'center';
           ctx.fillStyle = on ? '#fff' : INK;
           ctx.fillText(f.name, r.x + r.w / 2, ny);
-        } else if (i === this.list.length + 1) {
-          // CHAOS RUN: the glyph won't hold still
-          const cx = r.x + r.w / 2, cy = r.y + lift + 54 * k, j = Math.sin(t * 23) > 0.6 ? 3 : 0;
-          ctx.font = '900 ' + Math.round(44 * k) + 'px ' + UI.JP;
-          ctx.globalAlpha = 0.8;
-          ctx.fillStyle = '#e8384f'; ctx.fillText('乱', cx - 2 - j, cy);
-          ctx.fillStyle = '#2bc7d9'; ctx.fillText('乱', cx + 2 + j, cy + 1);
-          ctx.globalAlpha = 1;
-          ctx.fillStyle = on ? '#fff' : INK; ctx.fillText('乱', cx, cy);
-          ctx.font = 'italic ' + Math.round(15 * Math.min(1, k + 0.08)) + 'px ' + UI.FONT;
-          ctx.fillText('CHAOS', cx, ny);
         } else {
           UI.title(ctx, '?', r.x + r.w / 2, r.y + lift + 58 * k, 48 * k, { color: on ? '#fff' : INK, outer: false });
           ctx.font = 'italic ' + Math.round(15 * Math.min(1, k + 0.08)) + 'px ' + UI.FONT;
@@ -1411,6 +1408,40 @@
       this.backRect = backHint(ctx);
       UI.drawMute(ctx);
     }
+    /** a CHAOS RUN has no grid: the dice, rolling through the whole roster */
+    drawChaosPanel(ctx, t) {
+      const x = 40, y = 120, w = 880, h = 392, R = this.list;
+      UI.slant(ctx, x, y, w, h, 14, '#fff', INK, 2.5);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x + 8, y + 8, w - 16, h - 16); ctx.clip();
+      const k = Math.floor(t * 8);
+      // three reels of fighters, each spinning at its own pace
+      for (let row = 0; row < 3; row++) {
+        const sp = [70, -95, 120][row], off = ((t * sp) % 110 + 110) % 110;
+        for (let c = -1; c < 9; c++) {
+          const d = R.length ? R[((c + row * 5 + Math.floor(t * sp / 110) * (sp > 0 ? -1 : 1)) % R.length + R.length * 9) % R.length] : null;
+          if (!d) continue;
+          ctx.globalAlpha = 0.28;
+          UI.portrait(ctx, SL.Skins.forPlay(d), x + 60 + c * 110 + off, y + 72 + row * 124, 34, t, false);
+        }
+      }
+      ctx.globalAlpha = 1;
+      const j = Math.sin(t * 23) > 0.6 ? 6 : 0, cx = x + w / 2, cy = y + h / 2 + 80;
+      ctx.font = '900 300px ' + UI.JP; ctx.textAlign = 'center';
+      ctx.globalAlpha = 0.75;
+      ctx.fillStyle = '#e8384f'; ctx.fillText('乱', cx - 7 - j, cy);
+      ctx.fillStyle = '#2bc7d9'; ctx.fillText('乱', cx + 7 + j, cy + 3);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = INK; ctx.fillText('乱', cx, cy + 1);
+      // who you'd be, if it rolled right now
+      if (R.length) {
+        const d = R[k % R.length];
+        ctx.font = 'italic 26px ' + UI.FONT; ctx.fillStyle = '#fff';
+        ctx.lineWidth = 6; ctx.strokeStyle = INK;
+        ctx.strokeText('YOU ARE... ' + d.name + '?', cx, y + h - 24); ctx.fillText('YOU ARE... ' + d.name + '?', cx, y + h - 24);
+      }
+      ctx.restore();
+    }
     /** boss mode: who you're about to face, where the CPU levels usually go */
     drawBossBits(ctx, t) {
       const b = this.boss;
@@ -1445,17 +1476,20 @@
       ctx.textAlign = 'left';
       ctx.fillStyle = '#77726a';
       ctx.fillText(LEVEL_SUB[this.level], 556, 563);
-      // LAST STAND
+      // LAST STAND: always on in its own mission, a switch in a CHAOS RUN, not here otherwise
       const lr = this.lastRect, on = this.last;
-      UI.slant(ctx, lr.x, lr.y, lr.w, lr.h, 10, on ? '#c4161e' : '#fff', INK, on ? 3 : 2);
-      ctx.font = 'italic 20px ' + UI.FONT; ctx.textAlign = 'center'; ctx.fillStyle = on ? '#fff' : INK;
-      ctx.fillText('[L] LAST STAND: ' + (on ? 'ON' : 'OFF'), lr.x + lr.w / 2, lr.y + 26);
+      if (this.chaos || this.lastMode) {
+        UI.slant(ctx, lr.x, lr.y, lr.w, lr.h, 10, on ? '#c4161e' : '#fff', INK, on ? 3 : 2);
+        ctx.font = 'italic 20px ' + UI.FONT; ctx.textAlign = 'center'; ctx.fillStyle = on ? '#fff' : INK;
+        ctx.fillText(this.chaos ? '[L] LAST STAND: ' + (on ? 'ON' : 'OFF') : 'LAST STAND', lr.x + lr.w / 2, lr.y + 26);
+      }
       if (on) {
         ctx.font = '600 12px ' + UI.FONT2; ctx.fillStyle = '#c4161e';
         const BR = SL.Roster.find((x) => x.id === 'bringer');
         ctx.fillText(BR && SL.Unlocks.isLocked(BR) ? 'no healing between fights · something blue waits at the end' : 'your health carries over · a little comes back after each win', lr.x + lr.w / 2, lr.y - 6);
       }
       // training
+      if (this.chaos) return;
       const tr = this.trainRect;
       UI.slant(ctx, tr.x, tr.y, tr.w, tr.h, 12, '#fff', this.keys ? INK : '#b9b4ab', 2.5);
       UI.title(ctx, '[R] TRAINING', tr.x + tr.w / 2, tr.y + 32, 24, { outer: false });
@@ -1507,7 +1541,7 @@
       const I = In();
       UI.muteClick();
       FX.update(dt);
-      if (backPressed(this.backRect)) { Au().play('back'); go(new Title()); return; }
+      if (backPressed(this.backRect)) { Au().play('back'); go(new Missions('bosses')); return; }
       const n = this.cards.length;
       if (I.hit('mLeft')) { this.sel = (this.sel + n - 1) % n; Au().play('ui', 0.5); }
       if (I.hit('mRight')) { this.sel = (this.sel + 1) % n; Au().play('ui', 0.5); }
@@ -1621,6 +1655,128 @@
     if (line) ctx.fillText(line, x, yy);
   }
   Scenes.BossSelect = BossSelect;
+
+  /** MISSIONS: the special ways to play: the bosses, a CHAOS RUN and a LAST STAND */
+  class Missions {
+    constructor(sel) {
+      this.t = 0;
+      this.keys = SL.Play.hasKeyboard();
+      this.cards = [
+        { id: 'bosses', name: 'BOSSES', kanji: '鬼', col: '#7a5cff', title: 'ONE LIFE · NO CLOCK', blurb: 'One wakes for every ' + ((SL.Bosses && SL.Bosses.STEP) || 5) + ' champion skins you hold. Take in a fighter you\'ve won a skin with and put it back to sleep.' },
+        { id: 'chaos', name: 'CHAOS RUN', kanji: '乱', col: '#e8384f', title: 'WHO ARE YOU THIS TIME?', blurb: 'A whole tournament, and you\'re a different random fighter in every match. You find out who you are at the VS screen. No endings, no skins.' },
+        { id: 'last', name: 'LAST STAND', kanji: '背', col: '#2f7bff', title: 'NO HEALING', blurb: 'Pick a fighter and win the whole bracket on whatever health you have left. A little comes back after each win, and the bracket shows what you\'re carrying.' },
+      ];
+      this.sel = Math.max(0, this.cards.findIndex((c) => c.id === sel));
+      this.roll = SL.Unlocks.available();
+      FX.reset();
+      Au().playMusic('menu');
+    }
+    rect(i) { const w = 360, g = 30, n = this.cards.length, x0 = 640 - (n * w + (n - 1) * g) / 2; return { x: x0 + i * (w + g), y: 128, w, h: 380 }; }
+    /** the line under each card: how far along you are, or a hint of what's waiting */
+    tag(c) {
+      const find = (id) => SL.Roster.find((x) => x.id === id);
+      if (c.id === 'bosses') return { text: bossSub(), hot: false };
+      if (c.id === 'chaos') { const E = find('entropy'); return E && SL.Unlocks.isLocked(E) ? { text: 'something is listening to the noise on HARD...', hot: true } : { text: 'ENTROPY heard you', hot: false }; }
+      const BR = find('bringer');
+      return BR && SL.Unlocks.isLocked(BR) ? { text: 'something blue waits at the end', hot: true } : { text: 'BRINGER answered the call', hot: false };
+    }
+    go() {
+      const c = this.cards[this.sel];
+      if (!this.keys) { Au().play('back'); return; }
+      Au().play('select');
+      if (c.id === 'bosses') go(new BossSelect());
+      else if (c.id === 'chaos') go(new PlaySelect({ chaos: true }));
+      else go(new PlaySelect({ last: true }));
+    }
+    update(dt) {
+      this.t += dt;
+      const I = In();
+      UI.muteClick();
+      FX.update(dt);
+      if (backPressed(this.backRect)) { Au().play('back'); go(new Title()); return; }
+      const n = this.cards.length;
+      if (I.hit('mLeft')) { this.sel = (this.sel + n - 1) % n; Au().play('ui', 0.5); }
+      if (I.hit('mRight')) { this.sel = (this.sel + 1) % n; Au().play('ui', 0.5); }
+      if (I.mouse.moved) for (let i = 0; i < n; i++) if (UI.inRect(I.mouse.x, I.mouse.y, this.rect(i)) && i !== this.sel) { this.sel = i; Au().play('ui', 0.5); }
+      if (I.mouse.clicked) for (let i = 0; i < n; i++) if (UI.inRect(I.mouse.x, I.mouse.y, this.rect(i))) { I.mouse.clicked = false; if (i === this.sel) this.go(); else { this.sel = i; Au().play('ui'); } return; }
+      if (this.t > 0.2 && I.hit('confirm')) this.go();
+    }
+    /** each card's picture */
+    art(ctx, c, cx, cy, t, on) {
+      if (c.id === 'bosses') {
+        const B = SL.Bosses, b = B && (B.list.filter((x) => B.open(x)).pop() || B.list[0]);
+        if (b) b.preview(ctx, cx, cy - 24, 0.46, t, !B.open(b));
+      } else if (c.id === 'chaos') {
+        // a slot machine of fighters behind a glyph that won't hold still
+        const R = this.roll, k = Math.floor(t * (on ? 9 : 3));
+        const jj = Math.sin(t * 23) > 0.6 ? 5 : 0;
+        ctx.font = '900 170px ' + UI.JP; ctx.textAlign = 'center';
+        ctx.globalAlpha = 0.22;
+        ctx.fillStyle = '#e8384f'; ctx.fillText('乱', cx - 6 - jj, cy + 66);
+        ctx.fillStyle = '#2bc7d9'; ctx.fillText('乱', cx + 6 + jj, cy + 68);
+        ctx.globalAlpha = 1;
+        if (R.length) for (const j of [-1, 1, 0]) {
+          const d = R[(k + j * 7 + R.length * 3) % R.length];
+          ctx.globalAlpha = j ? 0.4 : 1;
+          UI.portrait(ctx, SL.Skins.forPlay(d), cx + j * 96, cy + 10 + Math.abs(j) * 14, j ? 30 : 46, t, false);
+        }
+        ctx.globalAlpha = 1;
+      } else {
+        // a heart monitor running out
+        const w = 250, x0 = cx - w / 2, y0 = cy + 30, life = 1 - ((t * 0.18) % 1) * 0.85;
+        ctx.save();
+        ctx.font = '900 150px ' + UI.JP; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(28,27,31,0.08)';
+        ctx.fillText('背', cx, cy + 70);
+        ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.fillStyle = '#fff';
+        ctx.fillRect(x0, y0, w, 22); ctx.strokeRect(x0, y0, w, 22);
+        ctx.fillStyle = life > 0.35 ? '#2f7bff' : '#c4161e';
+        ctx.fillRect(x0 + 4, y0 + 4, (w - 8) * life, 14);
+        ctx.beginPath();
+        const ph = (t * 1.2) % 1;
+        for (let s = 0; s <= 60; s++) {
+          const u = s / 60, px = x0 + u * w, du = u - ph;
+          const beat = Math.abs(du) < 0.05 ? Math.sin(du / 0.05 * Math.PI * 2) * 40 * life : 0;
+          s ? ctx.lineTo(px, y0 - 40 - beat) : ctx.moveTo(px, y0 - 40 - beat);
+        }
+        ctx.strokeStyle = '#2f7bff'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.font = '800 14px ' + UI.FONT2; ctx.fillStyle = INK;
+        ctx.fillText(Math.round(life * 100) + '% CARRIED', cx, y0 + 46);
+        ctx.restore();
+      }
+    }
+    draw(ctx) {
+      const t = this.t, cur = this.cards[this.sel];
+      Scenes.bg(ctx, t, { c0: cur.col, c1: cur.col });
+      header(ctx, 'MISSIONS', 'the bosses, a CHAOS RUN, a LAST STAND · each one hides something');
+      this.cards.forEach((c, i) => {
+        const r = this.rect(i), on = i === this.sel, lift = on ? -6 : 0, y = r.y + lift;
+        UI.slant(ctx, r.x + 6, y + 6, r.w, r.h, 14, on ? c.col : 'rgba(28,27,31,0.15)');
+        UI.slant(ctx, r.x, y, r.w, r.h, 14, '#fff', INK, on ? 4 : 2.5);
+        ctx.fillStyle = c.col; ctx.fillRect(r.x + 24, y + 12, r.w - 48, 5);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(r.x + 14, y + 20, r.w - 28, 222); ctx.clip();
+        this.art(ctx, c, r.x + r.w / 2, y + 120, t + i, on);
+        ctx.restore();
+        UI.title(ctx, c.name, r.x + r.w / 2, y + 286, 38, { color: on ? c.col : INK });
+        ctx.font = '700 15px ' + UI.FONT2; ctx.textAlign = 'center'; ctx.fillStyle = '#77726a';
+        ctx.fillText(c.title, r.x + r.w / 2, y + 310);
+        const g = this.tag(c);
+        UI.slant(ctx, r.x + 24, y + 326, r.w - 48, 36, 8, on ? INK : '#fff', INK, 2);
+        ctx.font = '700 ' + (g.text.length > 40 ? 12 : 14) + 'px ' + UI.FONT2;
+        ctx.fillStyle = on ? (g.hot ? '#ff6b6b' : '#fff') : g.hot ? '#c4161e' : INK;
+        ctx.fillText(g.text, r.x + r.w / 2, y + 349);
+      });
+      ctx.font = '600 16px ' + UI.FONT2; ctx.textAlign = 'center'; ctx.fillStyle = INK;
+      wrapText(ctx, cur.blurb, 640, 586, 1000, 22);
+      ctx.font = '700 14px ' + UI.FONT2; ctx.fillStyle = '#77726a';
+      ctx.fillText(SL.Input.touchMode ? 'TAP A CARD TWICE TO START' : '← →  PICK   ·   ENTER  START', 640, 660);
+      FX.draw(ctx, 0);
+      FX.draw(ctx, 1);
+      this.backRect = backHint(ctx);
+      UI.drawMute(ctx);
+    }
+  }
+  Scenes.Missions = Missions;
 
   /** a play-mode tournament is over: who won it (no ending, nothing unlocked) */
   class PlayResult {

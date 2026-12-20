@@ -997,7 +997,7 @@
     trailRGB: '170,120,255',
     bio: 'He was the static between channels, the hiss under every broadcast of every tournament, the bit of noise nobody could filter out. Then somebody won a whole bracket as nobody in particular, a different fighter every round, and the noise liked it so much it got up and walked.',
     unlock: {
-      hint: 'Win a CHAOS RUN on HARD in play mode: pick the CHAOS tile, and you are a different random fighter in every match.',
+      hint: 'Win a CHAOS RUN on HARD (MISSIONS on the title menu): you are a different random fighter in every match.',
       tease: 'Somewhere in the static, something is waiting for a winner who is nobody in particular...',
       when: (ev) => ev.type === 'tourney' && ev.level === 'hard' && !!ev.chaos && ev.champion === ev.you,
     },

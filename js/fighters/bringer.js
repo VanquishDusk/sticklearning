@@ -957,7 +957,7 @@
     BR: PAL,
     bio: 'Nobody knows where he came from. He was found standing in the crater a falling star of cobalt left in the hills, with a ring of blue light over his head that has never gone out and a crosshair where his face should be. He doesn\'t fight for the Heart and he doesn\'t talk about why he fights. They call him the Bringer because of what he brings to every fight he walks into: the end of it.',
     unlock: {
-      hint: 'Win a LAST STAND play-mode tournament on Normal or Hard ([L] on the fighter select screen: no healing between fights).',
+      hint: 'Win a LAST STAND on Normal or Hard (MISSIONS on the title menu: no healing between fights).',
       tease: 'Something blue is waiting at the end of the bracket. It only shows itself to someone who comes the whole way without resting...',
       when: (ev) => ev.type === 'tourney' && !!ev.last && !ev.chaos && !!ev.you && ev.champion === ev.you && (ev.level === 'normal' || ev.level === 'hard'),
     },

@@ -2568,63 +2568,63 @@
     },
   };
   // =====================================================================
-  // SOLIS — high noon
+  // SOLIS — lunch
   // =====================================================================
-  /** a column of light straight down out of the sky onto x */
-  function noonColumn(ctx, V, x, w, a, t) {
-    if (a <= 0.01) return;
-    ctx.save();
-    ctx.globalAlpha = a * 0.35;
-    ctx.fillStyle = '#ffe9a0';
-    ctx.fillRect(x - w * 1.6, V.y0 - 20, w * 3.2, -V.y0 + 20);
-    ctx.globalAlpha = a;
-    ctx.fillStyle = SL.INK; ctx.fillRect(x - w / 2 - 3, V.y0 - 20, w + 6, -V.y0 + 20);
-    ctx.fillStyle = '#ffc93a'; ctx.fillRect(x - w / 2, V.y0 - 20, w, -V.y0 + 20);
-    const cw = w * (0.45 + 0.08 * Math.sin(t * 40));
-    ctx.fillStyle = '#fff7d8'; ctx.fillRect(x - cw / 2, V.y0 - 20, cw, -V.y0 + 20);
-    ctx.beginPath(); ctx.ellipse(x, -2, w * 1.1, 14, 0, 0, TAU); ctx.fill();
+  /** whoever it is, down to the bones. dark: how charred */
+  function drawBones(ctx, pup, alpha, dark) {
+    const J = pup.J, BK = SL.BoneKit, s = J.s; ctx.save(); ctx.globalAlpha = alpha;
+    for (const [a, b, w] of [[J.hip, J.kB, 4.6], [J.kB, J.fB, 4], [J.sh, J.eB, 4], [J.eB, J.hB, 3.6], [J.neck, J.hip, 4.4], [J.hip, J.kF, 4.6], [J.kF, J.fF, 4], [J.sh, J.eF, 4], [J.eF, J.hF, 3.6]]) BK.drawBone(ctx, a.x, a.y, b.x, b.y, w * s, alpha);
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 3; i++) { const x = U.lerp(J.neck.x, J.hip.x, 0.2 + i * 0.17), y = U.lerp(J.neck.y, J.hip.y, 0.2 + i * 0.17), w = (10 - i * 1.6) * s; for (const [c, l] of [[SL.INK, 5], ['#f4ecd8', 2.6]]) { ctx.strokeStyle = c; ctx.lineWidth = l * s; ctx.beginPath(); ctx.moveTo(x - J.fw.x * w, y - J.fw.y * w); ctx.quadraticCurveTo(x, y - 4 * s, x + J.fw.x * w, y + J.fw.y * w + 2 * s); ctx.stroke(); } }
+    ctx.globalAlpha = alpha; BK.drawSkull(ctx, J.head.x, J.head.y, 12.5 * s, 0);
     ctx.restore();
+    if (dark > 0) for (const q of [J.head, J.hF, J.fB]) if (Math.random() < 0.05 * dark) FX.add({ type: 'smoke', x: q.x, y: q.y, vx: U.rand(-14, 14), vy: -U.rand(30, 80), life: 0.8, size: 4, size1: 13, color: '70,60,56', add: false, alpha: 0.6 });
   }
   KILLS.solis = {
+    // the sun has them for lunch
     kill: {
       update(k, dt, m) {
         const f = k.f, o = k.o, K = f.def.K, d = k.d, SK = SL.SolisKit;
         if (at(k, 0.01)) {
-          faceVictim(k);
-          d.a = 0; d.x = o.x;
-          o.blind = 2;
-          m.addEnt(new Prop((ctx, p, mm) => noonColumn(ctx, mm.cam.view(), d.x, 90, d.a, p.t), (p) => { if (k.done && d.a < 0.02) p.dead = true; }, 'front'));
-          Au().play('charge', 0.8);
+          faceVictim(k); const C = Object.assign({}, SK.HOURS[1]);
+          Object.assign(d, { S: { x: U.clamp(o.x + k.sd * 30, 200, m.arena.width - 200), y: -345 }, a: 0, r: 44, C, spin: 0, beat: 0, rope: { tx: o.x }, bones: 0, burp: 0 });
+          m.addEnt(new Prop((ctx) => {
+            if (d.a < 0.01) return; const r = d.r * (1 + d.beat * 0.16), S = d.S;
+            ctx.save(); ctx.globalAlpha = d.a * 0.22; ctx.fillStyle = '#ffcf5a'; ctx.beginPath(); ctx.arc(S.x, S.y, r * 2.2, 0, TAU); ctx.fill(); ctx.restore();
+            SK.drawSun(ctx, S.x, S.y, r, d.spin, d.a, 14, C);
+          }, (p, q) => { d.spin += q * (d.full ? 4 : 0.7); d.beat = U.damp(d.beat, 0, 7, q); if (k.done) { d.a = U.damp(d.a, 0, 8, q); if (d.a < 0.02) p.dead = true; } }, 'back'));
+          // whoever's in there shows through; and then what comes out
+          m.addEnt(new Prop((ctx) => {
+            if (d.full) { const r = d.r * (1 + d.beat * 0.16), S = d.S; ctx.save(); ctx.globalAlpha = 0.62; ctx.fillStyle = C.sun; ctx.beginPath(); ctx.arc(S.x, S.y, r, 0, TAU); ctx.fill(); ctx.restore(); }
+            if (d.bones > 0) drawBones(ctx, o.pup, d.bones, 1);
+          }, (p) => { if (k.done) p.dead = true; }, 'front'));
+          Au().play('bell', 0.8);
         }
-        // he raises a palm to the sky
-        if (k.t < 0.45) {
-          victim(k, dt, m, PO.hurt);
-          winner(k, dt, m, K.point, 12);
-          if (Math.random() < dt * 20) SK.glint(f.pup.J.hF.x + U.rand(-8, 8), f.pup.J.hF.y + U.rand(-8, 8), 14);
-          focus(m, (f.x + o.x) / 2, -120, 1.35, 3);
-          return false;
+        // he calls it up
+        if (k.t < 0.6) { d.a = U.damp(d.a, 1, 9, dt); d.S.y = U.lerp(-240, -345, U.ease.out(span(k, 0, 0.5))); victim(k, dt, m, PO.hurt); winner(k, dt, m, K.call, 12); focus(m, (f.x + o.x) / 2, -170, 1.05, 3); return false; }
+        // it ropes them
+        if (at(k, 0.6)) { d.rope.tx = o.x; d.loop = m.addEnt(new SK.Loop(f, d.S, d.rope, d.C)); d.rope.struck = true; Au().play('whoosh', 1); Au().play('fire', 0.7); }
+        if (at(k, 0.78)) { d.rope.grab = o; m.cam.shake(8); Au().play('zap', 0.7); SK.burst(o.x, o.y - 60, 90, 8); d.y0 = o.y; d.x0 = o.x; }
+        if (k.t < 1.15) { o.vx = o.vy = 0; if (d.rope.grab) { o.kv.shake = 0.7; o.y = U.damp(o.y, -26, 8, dt); o.onGround = false; } o.pup.set(k.t > 0.9 ? ARMS_UP : PO.hurt, 14); winner(k, dt, m, k.t < 0.8 ? K.call : K.haulA, 14); focus(m, (f.x + o.x) / 2, -170, 1.1, 3); return false; }
+        // up they go, and in
+        if (k.t < 1.65) { const u = U.ease.in(span(k, 1.15, 1.6)); o.x = U.lerp(d.x0, d.S.x, u); o.y = U.lerp(-26, d.S.y + 58, u); o.pup.set(k.t % 0.2 < 0.1 ? ARMS_UP : WRITHE, 20); winner(k, dt, m, K.haulB, 20); focus(m, (f.x + o.x) / 2, -220, 1.0, 4); return false; }
+        if (at(k, 1.65)) { d.full = true; d.rope.loopOff = true; d.beat = 1; m.cam.shake(12); m.flash('255,230,160', 0.25); Au().play('boom', 0.7); SK.burst(d.S.x, d.S.y, 170, 14); }
+        // three gulps, and each one there's less of them
+        if (k.t < 3.0) {
+          o.x = d.S.x + Math.sin(k.t * 50) * 3; o.y = d.S.y + 58; o.kv.shake = 0; o.pup.set(k.t % 0.24 < 0.12 ? WRITHE : ARMS_UP, 22); o.kv.sil = SL.INK; o.kv.silA = span(k, 1.65, 2.0);
+          for (const q of [1.95, 2.3, 2.65]) if (at(k, q)) { d.beat = 1; d.r += 10; m.cam.shake(7); Au().play('fire', 0.9); Au().play('bell', 0.5); FX.fireBurst(d.S.x, d.S.y, 9, 460, 1.2); }
+          if (k.t > 2.3) { o.kv.alpha = 1 - span(k, 2.3, 2.6); d.bones = span(k, 2.3, 2.6); }
+          if (Math.random() < dt * 40) { const a = Math.random() * TAU; FX.add({ type: 'fire', x: d.S.x + Math.cos(a) * d.r, y: d.S.y + Math.sin(a) * d.r, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160 - 60, life: 0.4, size: 16, size1: 3 }); }
+          winner(k, dt, m, k.t < 2.5 ? K.heave : K.flare, 8); focus(m, U.lerp(f.x, d.S.x, 0.6), -250, 1.05, 3); return false;
         }
-        // noon comes straight down on them
-        if (at(k, 0.45)) { d.x = o.x; m.flash('255,250,220', 0.7); m.cam.shake(12); Au().play('boom', 0.8); Au().play('fire', 0.8); SK.burst(o.x, -20, 160, 14); }
-        if (k.t < 1.5) {
-          d.a = U.damp(d.a, 1, 14, dt);
-          o.kv.sil = '#fff6d0'; o.kv.silA = span(k, 0.45, 1.1);
-          o.vx = o.vy = 0; o.onGround = false; o.y = U.damp(o.y, -40, 3, dt);
-          o.pup.set(ARMS_UP, 6);
-          if (Math.random() < dt * 30) { const q = bodyPts(o, 1)[0]; FX.add({ type: 'mote', x: q.x, y: q.y, vx: U.rand(-30, 30), vy: -U.rand(120, 260), life: 0.7, size: 3, rot: Math.random() * 6, vr: 8, color: '255,236,160', add: false }); }
-          winner(k, dt, m, K.pull, 10);
-          focus(m, o.x, -150, 1.2, 3);
-          return false;
-        }
-        // the light lifts; they drop, scorched
-        d.a = U.damp(d.a, 0, 6, dt);
-        if (at(k, 1.5)) { o.kv.sil = SL.INK; o.kv.silA = 0.85; ash(bodyPts(o, 14), 0, '80,60,40'); FX.decal(o.x, 0, 110, 'scorch', 10); }
-        o.kv.silA = Math.max(0, 0.85 - span(k, 1.6, 2.4) * 0.5);
-        victim(k, dt, m, PO.down, 10);
-        if (at(k, 1.9)) Au().play('chime', 0.5);
-        winner(k, dt, m, k.t < 1.9 ? K.pull : K.bow, 8);
-        focus(m, (f.x + o.x) / 2, -110, 1.3, 3);
-        return k.t >= 2.8;
+        o.kv.alpha = 0; d.r = U.damp(d.r, 44, 6, dt);
+        // pah
+        if (at(k, 3.0)) { d.full = false; d.beat = -1.2; o.x = d.S.x; o.y = d.S.y + 70; o.vy = 200; o.vx = 0; o.onGround = false; Au().play('pop', 1); Au().play('whoosh', 0.6); for (let i = 0; i < 9; i++) FX.add({ type: 'smoke', x: d.S.x + U.rand(-20, 20), y: d.S.y + 40, vx: U.rand(-90, 90), vy: U.rand(40, 200), drag: 2, life: 0.9, size: 9, size1: 26, color: '90,74,66', add: false, alpha: 0.7 }); }
+        if (!d.pile && k.t < 4.05) { fall(o, dt, m); if (o.y >= 0 && !d.land) { d.land = true; Au().play('crunch', 0.6); FX.dust(o.x, 0, 8); m.cam.shake(6); } o.pup.set(d.land ? KNEEL : ARMS_UP, d.land ? 16 : 10); if (d.land && k.t > 3.65) { o.pup.set(PO.hurt, 5); o.x += Math.sin(k.t * 70) * 0.7; } winner(k, dt, m, K.stance, 8); focus(m, (f.x + o.x) / 2, -130, 1.3, 4); return false; }
+        if (!d.pile) { d.pile = true; d.bones = 0; o.kv.hide = true; m.addEnt(bonePile(o.x, 11)); ash([{ x: o.x, y: -60 }, { x: o.x, y: -30 }, { x: o.x, y: -90 }], 0, '90,74,66'); Au().play('crumble', 0.8); Au().play('crunch', 0.5); }
+        if (at(k, 4.6)) { d.beat = 1; Au().play('chime', 0.5); }
+        winner(k, dt, m, k.t < 4.5 ? K.stance : K.bow, 8); focus(m, (f.x + o.x) / 2, -120, 1.3, 3);
+        return k.t >= 5.4;
       },
     },
     finale: {

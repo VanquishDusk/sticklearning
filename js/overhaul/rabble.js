@@ -187,6 +187,35 @@
     ctx.save(); ctx.lineCap = 'butt'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 6.4 * s; ctx.beginPath(); ctx.moveTo(x - Math.cos(a) * 1.8 * s, y - Math.sin(a) * 1.8 * s); ctx.lineTo(x + Math.cos(a) * 1.2 * s, y + Math.sin(a) * 1.2 * s); ctx.stroke(); ctx.restore();
   }
 
+  /** the boss's overcoat, worn over the shoulders and never on the arms: fur collar, gold lining, and everybody in the mob's colour on the hem */
+  function overcoat(ctx, pup, J) {
+    const s = J.s, f = J.facing, t = pup.t, n = J.neck, v = U.clamp((pup.vx || 0) / 500, -1, 1), at = (u, r) => { const w = Math.sin(t * 2.6 + u * 3 + r * 2) * 3 * r; return [n.x - f * (2 + u * (10 + r * 21) + w * u) * s - v * r * 24 * s, n.y + (r * (72 - u * 8) - 3 + Math.abs(v) * r * u * -12) * s]; };
+    const p = [at(-0.35, 0)]; for (let i = 0; i <= 5; i++) p.push(at(-0.35, i / 5)); for (let i = 0; i <= 5; i++) p.push(at(-0.35 + i * 0.27, 1 + (i % 2) * 0.03)); for (let i = 5; i >= 0; i--) p.push(at(1, i / 5));
+    ctx.save(); ctx.lineJoin = 'round'; ctx.beginPath(); p.forEach((q) => ctx.lineTo(q[0], q[1])); ctx.closePath(); ctx.strokeStyle = INK; ctx.lineWidth = 4.6 * s; ctx.stroke(); ctx.fillStyle = '#4a1626'; ctx.fill(); ctx.clip();
+    ctx.strokeStyle = 'rgba(232,189,74,0.55)'; ctx.lineWidth = 1 * s; for (let i = 0; i < 6; i++) { ctx.beginPath(); for (let j = 0; j <= 5; j++) ctx.lineTo(...at(-0.2 + i * 0.22, j / 5)); ctx.stroke(); }
+    ctx.strokeStyle = '#e8bd4a'; ctx.lineWidth = 6 * s; ctx.beginPath(); for (let i = 0; i <= 5; i++) ctx.lineTo(...at(-0.35 + i * 0.27, 1)); ctx.stroke(); ctx.restore();
+  }
+  function furCollar(ctx, pup, J) {
+    const s = J.s, f = J.facing, n = J.neck, P = []; for (let i = 0; i < 8; i++) { const a = -0.25 + i / 7 * 3.5; P.push([n.x + Math.cos(a) * 12.5 * s * f, n.y + (3 + Math.sin(a) * 6.5) * s, (5.4 + (i % 2)) * s]); }
+    ctx.fillStyle = INK; for (const q of P) { ctx.beginPath(); ctx.arc(q[0], q[1], q[2] + 1.8 * s, 0, TAU); ctx.fill(); } ctx.fillStyle = '#d9cdb8'; for (const q of P) { ctx.beginPath(); ctx.arc(q[0], q[1], q[2], 0, TAU); ctx.fill(); }
+    ctx.strokeStyle = '#a5967c'; ctx.lineWidth = 1.2 * s; ctx.lineCap = 'round'; ctx.beginPath(); P.forEach((q, i) => { for (const d of [-2, 1.4]) { ctx.moveTo(q[0] + d * s, q[1] - 2 * s); ctx.lineTo(q[0] + (d + (i % 2 ? 1 : -1)) * s, q[1] + 2 * s); } }); ctx.stroke();
+  }
+  /** a gold skull of a mask, with a grin; and a watch chain with six charms on it, one for each of them */
+  function goldMask(ctx, pup, J) {
+    headFrame(ctx, J, (r, s) => {
+      const hot = pup.trailOn; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-r * 0.15, -r * 0.55); ctx.lineTo(r * 1.02, -r * 0.5); ctx.quadraticCurveTo(r * 1.14, r * 0.1, r * 0.92, r * 0.36); ctx.lineTo(r * 0.8, r * 0.98); ctx.lineTo(r * 0.12, r * 1.04); ctx.lineTo(-r * 0.08, r * 0.42); ctx.quadraticCurveTo(-r * 0.36, r * 0.05, -r * 0.15, -r * 0.55); ctx.closePath(); ink(ctx, 3.2 * s); ctx.stroke(); ctx.fillStyle = '#e8bd4a'; ctx.fill();
+      ctx.fillStyle = '#fff0b4'; ctx.beginPath(); ctx.moveTo(r * 0.05, -r * 0.4); ctx.lineTo(r * 0.36, -r * 0.4); ctx.lineTo(r * 0.02, r * 0.3); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = INK; for (const [x, w] of [[0.26, 0.25], [0.82, 0.2]]) { ctx.beginPath(); ctx.ellipse(r * x, -r * 0.02, r * w, r * 0.27, 0.12, 0, TAU); ctx.fill(); } ctx.beginPath(); ctx.moveTo(r * 0.52, r * 0.42); ctx.lineTo(r * 0.68, r * 0.42); ctx.lineTo(r * 0.6, r * 0.24); ctx.closePath(); ctx.fill();
+      ctx.fillRect(r * 0.12, r * 0.54, r * 0.72, r * 0.34); ctx.fillStyle = '#fff8e6'; for (let i = 0; i < 4; i++) ctx.fillRect(r * (0.15 + i * 0.17), r * 0.58, r * 0.13, r * 0.26);
+      ctx.fillStyle = hot ? '#ffffff' : '#ff4a5a'; for (const x of [0.32, 0.86]) { ctx.beginPath(); ctx.arc(r * x, 0, (hot ? 2.2 : 1.5) * s, 0, TAU); ctx.fill(); }
+    });
+  }
+  function charms(ctx, pup, J, B) {
+    const s = J.s, f = J.facing, a = { x: J.neck.x + f * 6 * s, y: J.neck.y + 9 * s }, b = { x: J.hip.x + f * 5 * s, y: J.hip.y - 5 * s }, m = { x: (a.x + b.x) / 2 + f * (15 + Math.sin(pup.t * 4) * 2) * s, y: (a.y + b.y) / 2 + 9 * s }, go = () => { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(m.x, m.y, b.x, b.y); ctx.stroke(); };
+    ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 3.8 * s; go(); ctx.strokeStyle = '#e8bd4a'; ctx.lineWidth = 1.9 * s; ctx.setLineDash([2.4 * s, 1.4 * s]); go(); ctx.setLineDash([]);
+    ['punk', 'dasher', 'slinger', 'guard', 'bomber', 'brute'].forEach((k, i) => { const u = 0.14 + i * 0.145, v = 1 - u, x = v * v * a.x + 2 * v * u * m.x + u * u * b.x, y = v * v * a.y + 2 * v * u * m.y + u * u * b.y + 3 * s; ctx.beginPath(); ctx.arc(x, y, 2.3 * s, 0, TAU); ctx.lineWidth = 2.2 * s; ctx.strokeStyle = INK; ctx.stroke(); ctx.fillStyle = B.col[k][2]; ctx.fill(); }); ctx.restore();
+  }
+
   /** one of the mob's own kit. me: RABBLE taking their turn (keeps the red headband, tails and all) */
   function decorFor(kind, me) {
     const D = {
@@ -199,7 +228,7 @@
       },
       hair(ctx, pup, J, a) {
         const B = pal(pup); ctx.globalAlpha = a;
-        if (B.suit) { if (me) band(ctx, pup, J, B, true); fedora(ctx, J, B, B.col[kind][2]); } else {
+        if (B.suit) { if (me) { band(ctx, pup, J, B, true); if (!(pup.flash > 0)) goldMask(ctx, pup, J); } fedora(ctx, J, B, B.col[kind][2]); } else {
           if (me || kind === 'punk') band(ctx, pup, J, B, me);
           if (kind === 'slinger') cap(ctx, J, B, me ? 0.12 : 0);
         }
@@ -227,20 +256,20 @@
       const B = pal(pup), s = J.s, f = J.facing; ctx.globalAlpha = a;
       const mx = (J.neck.x + J.hip.x) / 2, my = (J.neck.y + J.hip.y) / 2, r = Math.atan2(J.hip.x - J.neck.x, J.hip.y - J.neck.y);
       shieldShape(ctx, mx - f * 9 * s, my + 1 * s, s * 0.66, -f, B, -r + f * 0.2, 3);
-      scarf(ctx, pup, J, B, 0.95);
+      if (B.suit) overcoat(ctx, pup, J); else scarf(ctx, pup, J, B, 0.95);
       fist(ctx, J, J.hB, J.eB, B.iron[1], 0.8);
       ctx.globalAlpha = 1;
     },
     hair(ctx, pup, J, a) {
       const B = pal(pup); ctx.globalAlpha = a;
-      band(ctx, pup, J, B, true);
+      band(ctx, pup, J, B, true); if (B.suit && !(pup.flash > 0)) goldMask(ctx, pup, J);
       if (B.suit) fedora(ctx, J, B, B.band, 0.16); else cap(ctx, J, B, 0.2);
       ctx.globalAlpha = 1;
     },
     weapon(ctx, pup, J, a) {
       const B = pal(pup), s = J.s, f = J.facing; ctx.globalAlpha = a;
       if (B.suit && !(pup.flash > 0)) suitFront(ctx, pup, J, B, B.band); else if (!(pup.flash > 0)) stitches(ctx, J);
-      collar(ctx, J, B);
+      if (B.suit) { charms(ctx, pup, J, B); furCollar(ctx, pup, J); } else collar(ctx, J, B);
       const w = Math.sin(pup.t * 5) * 1.2 * s;
       bombAt(ctx, J.hip.x - f * 6 * s + w, J.hip.y + 5 * s, 6.6 * s, f, B, 0.03);
       ctx.globalAlpha = 1;

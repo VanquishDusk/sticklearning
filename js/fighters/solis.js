@@ -499,7 +499,7 @@
   const abilities = [
     {
       id: 'ray', name: 'Sunray', cd: 4.4,
-      desc: 'Calls a ray straight out of the sun, through the foe. DAWN: flat across the whole stage, burning again and again. NOON: one great pillar that drops on a marked spot and launches. DUSK: red light from behind them that shoves them back to him. NIGHT: light bursts up through the floor under them.',
+      desc: 'A ray straight out of the sun, through the foe. DAWN: flat across the stage, burning again and again. NOON: one great pillar on a marked spot. DUSK: red light from behind them, shoving them to him. NIGHT: light bursts up through the floor.',
       icon: ICONS.ray,
       warn: { t: 0.24, range: 1200, block: true, jump: true },
       ai: { range: [110, 900], w: 1.0, cond: (f, o) => !DOWN(o) },
@@ -533,7 +533,7 @@
     },
     {
       id: 'dogs', name: 'Sun Dogs', cd: 6.5,
-      desc: 'Whistles, and two hounds of light come out of the sun. DAWN: they race along the floor, one after the other. NOON: they leap down out of the sky. DUSK: the first gets the foe by the leg and FETCHES them back to him, the second tosses them up. NIGHT: they dig, and come up underneath.',
+      desc: 'Two hounds of light run out of the sun. DAWN: along the floor, one after the other. NOON: leaping down out of the sky. DUSK: the first FETCHES the foe back to him, the second tosses them. NIGHT: they dig, and come up underneath.',
       icon: ICONS.dogs,
       ai: { range: [130, 760], w: 1.05, cond: (f, o) => !DOWN(o) },
       start(f) { const S = hour(f, ['Morning Hounds', 'Falling Hounds', 'Fetch', 'Buried Hounds']); f.vx *= 0.3; f.face(); if (!f.onGround) { f.vy = -120; f.grav = 0.4; } S.puff = 1; f.d.n = 0; Au().play('chime', 0.5); },
@@ -548,7 +548,7 @@
     },
     {
       id: 'follow', name: 'Follow the Sun', cd: 5.6,
-      desc: 'He goes where the sun goes. DAWN: a rising palm that carries him up after the foe. NOON: vanishes into the light and drops heel-first out of the sky on top of them. DUSK: a long slide under them, out the other side, that leaves them staring into the sun. NIGHT: heaves the sun up out of the floor under them, and it\'s morning.',
+      desc: 'He goes where the sun goes. DAWN: a rising palm, up after the foe. NOON: vanishes, and drops heel-first out of the sky. DUSK: a long slide under them and out the other side. NIGHT: heaves the sun up out of the floor under them.',
       icon: ICONS.follow,
       ai: { range: [0, 420], w: 1.25, cond: (f, o, d, dy) => { const p = dayOf(f).ph; return !DOWN(o) && (p === NOON || p === NIGHT ? true : d < (p === DUSK ? 260 : 130) && dy > -200); } },
       start(f, m) { const S = hour(f, ['Sunrise', 'Zenith', 'Sundown', 'Daybreak']); f.face(); f.vx *= 0.2; f.d.tx = f.opp.x; if (S.ph === NIGHT) { m.addEnt(new Mark(f, f.d, 74)); if (!f.onGround) { f.vy = -100; f.grav = 0.3; } } S.puff = 1; Au().play('charge', 0.4); },
@@ -623,7 +623,7 @@
     },
     {
       id: 'into', name: 'Into the Sun', cd: 11,
-      desc: 'A loop of plasma whips out of the sun, ropes the foe and hauls them INSIDE it to cook, then it spits them out. DAWN: skimming back across the floor to him. NOON: straight down out of the sky. DUSK: over to him in a high arc. NIGHT: dragged to the glowing floor, then blown up out of it.',
+      desc: 'A loop of plasma ropes the foe and hauls them INSIDE the sun to cook, then it spits them out. DAWN: skimming back to him. NOON: straight down. DUSK: over to him in a high arc. NIGHT: up out of the glowing floor.',
       icon: ICONS.into,
       warn: { t: 0.38, range: 1000, block: true, jump: true },
       ai: { range: [80, 820], w: 0.95, cond: (f, o) => !DOWN(o) },
@@ -788,7 +788,7 @@
     ghostColor: 'rgb(255,190,70)',
     trailRGB: GOLD,
     solar: true,
-    bio: 'Keeper of the Dawn Gong on the highest peak in the east. He has rung it every morning of his life, and he\'s fairly sure that\'s why the sun comes up. It has started following him around. Loud, kind, impossible to stay cross with, and very, very bright.',
+    bio: 'Keeper of the Dawn Gong on the highest peak in the east. He has rung it every morning of his life, and he\'s fairly sure that\'s why the sun comes up. Now it follows him around. Each special moves it on an hour (DAWN, NOON, DUSK, NIGHT), and changes with it.',
     style: { color: BODY, colorBack: BODY_B, glowRGB: GOLD, width: 6.2 },
     colors: { main: '#f2b33a', light: '#fff4cc', dark: '#8a5a10' },
     stats: { hp: 1420, speed: 510, jump: 1000, toughness: 0.88 },

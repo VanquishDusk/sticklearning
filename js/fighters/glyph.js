@@ -242,11 +242,15 @@
     fx.cells = cells;
     let [col, dim] = colOf(pup);
     if (pup.flash > 0) col = dim = '#ffffff';
+    // a skin can shade the body in instead of drawing it in lines
+    const sg = pup.style.glyph || {};
+    if (sg.solid) { sg.solid(ctx, pup, J, alpha, fx); return; }
     ctx.globalAlpha = alpha;
     drawCells(ctx, cells, s, col, dim, pup.t, fx.glitch === undefined ? 0.028 : fx.glitch);
   }
   /** a flat one-colour silhouette (cut-ins, impact frames, locked fighters): the same characters, no glow */
   function sil(ctx, pup, J, color, alpha) {
+    if (pup.style.glyph && pup.style.glyph.solid) { SL.drawSil(ctx, J, color, 13, alpha, false); return; }
     const cells = raster(J, FACE.idle, '()');
     ctx.globalAlpha = alpha;
     drawCells(ctx, cells, J.s || 1, color, color, 0, 0, true);
@@ -255,7 +259,7 @@
   /** root: a # prompt over the head */
   function front(ctx, pup, J, alpha) {
     const fx = pup.fx;
-    if (!fx.root || fx.hide) return;
+    if (!fx.root || fx.hide || (pup.style.glyph && pup.style.glyph.solid)) return;
     const s = J.s || 1, [col] = colOf(pup);
     ctx.globalAlpha = alpha * (0.75 + 0.25 * Math.sin((pup.t || 0) * 8));
     glyphAt(ctx, '#', J.head.x, J.head.y - 26 * s, 20 * s, col, 0);

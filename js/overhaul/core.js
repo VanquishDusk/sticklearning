@@ -11,19 +11,18 @@
   const STATE = new WeakMap();
   function fresh() {
     return {
-      // the RUSH meter: three bars of 100. od: seconds of OVERDRIVE left
-      meter: 100, od: 0, rushQ: 0, burstCd: 0,
-      // the air string: which blow is next, and whether the last one landed
-      air: 0, hold: 0, floatT: 0, floatV: 0, got: null,
-      // as the one being juggled: how often they've been sent back up, picked up off the floor, and a spike on its way down
-      sent: 0, otg: {}, spiked: false,
+      // the RUSH meter: three bars of 100
+      meter: 100, rushQ: 0, burstCd: 0,
+      // how long the attack button has been down
+      hold: 0,
+      // as the one being juggled: how often they've been sent back up, and picked up off the floor
+      sent: 0, otg: {},
       // guard timing, the dodge, and the free hit both of them earn
-      down: false, gap: 9, parryT: 0, dodged: false, witch: 0, counter: 0, counterK: 1,
+      down: false, gap: 9, parryT: 0, dodged: false, counter: 0, counterK: 1,
       // style
       pts: 0, rank: 0, tags: [], peak: 0, sum: 0, time: 0, shown: 0, pop: 0, log: [],
       dealt: 0, dealtT: 0, parries: 0, dodges: 0,
-      // a CPU playing out a launcher string
-      auto: 0, cpuT: 0, bursts: 0,
+      bursts: 0,
     };
   }
 
@@ -62,7 +61,7 @@
     before: [],
     /** (m, dt): every running frame of a match */
     tick: [],
-    /** (what, f, data): something worth a word happened ('parry' | 'dodge' | 'launch' | 'spike' | 'dive' ...) */
+    /** (what, f, data): something worth a word happened ('parry' | 'dodge' | 'dive' ...) */
     news: [],
     tell(what, f, data) { for (const fn of OV.news) fn(what, f, data || {}); },
     /** (ctx, m): drawn over the world, under the HUD, and with the HUD */
@@ -96,16 +95,7 @@
     if (!OV.live(this.m)) { up0.call(this, dt); return; }
     const S = OV.st(this);
     for (const fn of OV.before) fn(this, S, dt);
-    up0.call(this, dt * OV.pace(this));
-  };
-  /** how fast time runs for this fighter: a perfect dodge slows everybody but you */
-  OV.pace = function (f) {
-    const P = f.m.player;
-    return f !== P && f.m.phase === 'fight' && OV.st(P).witch > 0 ? 0.28 : 1;
-  };
-  const pr0 = SL.Projectile.prototype.update;
-  SL.Projectile.prototype.update = function (dt, m) {
-    pr0.call(this, OV.live(m) && this.owner && this.owner.m ? dt * OV.pace(this.owner) : dt, m);
+    up0.call(this, dt);
   };
 
   // ---------------- a match's frame ----------------

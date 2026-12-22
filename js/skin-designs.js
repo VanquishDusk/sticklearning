@@ -2236,15 +2236,126 @@
     });
   };
 
-  // GLYPH — AMBER SCREEN: an old amber monochrome monitor instead of a green one (root goes red)
+  // =====================================================================
+  // GLYPH — FULL RENDER: the other half of ASCII art. Not lines any more but a solid body, lit from one side and shaded
+  // with the characters themselves, from the thinnest (.) to the fullest (@), with a doughnut turning over their head
+  // =====================================================================
+  const RAMP = ' .,:;=+*o#%@', RN = RAMP.length;
+  /** the colour of each step of the ramp, from the shadow side to the light */
+  const LIT = ['#33206e', '#4a2796', '#6a2fb4', '#9336c0', '#c03fbb', '#e24fa6', '#f5698c', '#ff8a72', '#ffab62', '#ffcc66', '#ffe898', '#fffbe2'];
+  const LITR = ['#0b2a4a', '#0d3d68', '#105a8c', '#127bb0', '#169ccb', '#22bde0', '#41d8ec', '#70eaf2', '#9ff5f3', '#c6fbf3', '#e4fff8', '#ffffff'];
+  const CELL_W = 3.7, CELL_H = 5.1, TILE = 32, TALL = Math.round(TILE * CELL_H / CELL_W);
+  /** what's behind each character: the same colour, a few steps further into the shade */
+  const under = (cols, i) => cols[Math.max(0, Math.round(i * 0.8 - 1.2))];
+  /** every character of the ramp in every colour, drawn once and stamped from then on */
+  const SHEETS = new Map();
+  function sheet(cols, key) {
+    let c = SHEETS.get(key);
+    if (c) return c;
+    c = document.createElement('canvas'); c.width = TILE * RN; c.height = TALL;
+    const x = c.getContext('2d'); x.font = '900 46px "Courier New", Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 2.4;
+    for (let i = 0; i < RN; i++) {
+      x.save(); x.beginPath(); x.rect(i * TILE, 0, TILE, TALL); x.clip();
+      x.fillStyle = under(cols, i); x.fillRect(i * TILE, 0, TILE, TALL);
+      x.fillStyle = x.strokeStyle = cols[Math.min(RN - 1, i + 2)]; const y = TALL * (RAMP[i] === '*' ? 0.62 : 0.5);
+      x.fillText(RAMP[i], TILE * (i + 0.5), y); x.strokeText(RAMP[i], TILE * (i + 0.5), y); x.restore();
+    }
+    SHEETS.set(key, c);
+    return c;
+  }
+  function solid(ctx, pup, J, alpha, fx) {
+    const s = J.s, cw = CELL_W * s, ch = CELL_H * s, t = T(pup), hot = pup.flash > 0, cols = fx.root ? LITR : LIT, sh = sheet(hot ? LIT.map(() => '#ffffff') : cols, hot ? 'w' : fx.root ? 'r' : 'n');
+    // the lamp goes slowly round them, always from above
+    const la = Math.sin(t * 0.8) * 1.15, lx = Math.sin(la) * 0.72, ly = -0.55, lz = Math.sqrt(Math.max(0.05, 1 - lx * lx - ly * ly));
+    const P = (n, a, b, r1, r2, dim) => ({ a: J[a], b: J[b], r1: r1 * s, r2: r2 * s, dim });
+    const parts = [
+      P(0, 'sh', 'eB', 4.6, 4.2, 0.62), P(0, 'eB', 'hB', 4.2, 5.2, 0.62), P(0, 'hip', 'kB', 5.4, 4.8, 0.62), P(0, 'kB', 'fB', 4.8, 5.4, 0.62),
+      P(0, 'neck', 'hip', 6.6, 5.6, 1), P(0, 'hip', 'kF', 5.6, 5, 1), P(0, 'kF', 'fF', 5, 5.6, 1), P(0, 'sh', 'eF', 4.8, 4.4, 1), P(0, 'eF', 'hF', 4.4, 5.8, 1),
+      { a: J.head, b: J.head, r1: 13 * s, r2: 13 * s, dim: 1, head: 1 },
+    ];
+    let lo = Infinity, hi = -Infinity;
+    for (const p of parts) { lo = Math.min(lo, p.a.y - p.r1, p.b.y - p.r2); hi = Math.max(hi, p.a.y + p.r1, p.b.y + p.r2); }
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    // booting up: they're printed from the top
+    if (fx.reveal !== undefined && fx.reveal < 1) { ctx.beginPath(); ctx.rect(J.hip.x - 300 * s, lo - 60 * s, 600 * s, 60 * s + (hi - lo) * fx.reveal); ctx.clip(); }
+    // the shape they fill, dark, with an ink edge: the characters sit on this
+    const hull = (p, e, c) => { ctx.strokeStyle = ctx.fillStyle = c; ctx.lineCap = 'round'; ctx.beginPath(); if (p.head) { ctx.arc(p.a.x, p.a.y, p.r1 + e, 0, TAU); ctx.fill(); } else { ctx.lineWidth = (p.r1 + p.r2) + e * 2; ctx.moveTo(p.a.x, p.a.y); ctx.lineTo(p.b.x, p.b.y); ctx.stroke(); } };
+    const night = hot ? '#ffd9ef' : cols[1];
+    scarf(ctx, pup, J, s, cols, night, t);
+    const grid = new Map(), put = (i, j, l) => grid.set(i * 8192 + j, l);
+    for (const group of [parts.slice(0, 4), parts.slice(4, 7), parts.slice(7, 9), parts.slice(9)]) {
+      for (const p of group) hull(p, 2.2 * s, INK);
+      for (const p of group) hull(p, 0, night);
+      for (const p of group) {
+        const dx = p.b.x - p.a.x, dy = p.b.y - p.a.y, L2 = dx * dx + dy * dy, R = Math.max(p.r1, p.r2);
+        for (let i = Math.floor((Math.min(p.a.x, p.b.x) - R) / cw); i <= (Math.max(p.a.x, p.b.x) + R) / cw; i++) for (let j = Math.floor((Math.min(p.a.y, p.b.y) - R) / ch); j <= (Math.max(p.a.y, p.b.y) + R) / ch; j++) {
+          const x = (i + 0.5) * cw, y = (j + 0.5) * ch, k = L2 ? Math.max(0, Math.min(1, ((x - p.a.x) * dx + (y - p.a.y) * dy) / L2)) : 0, r = p.r1 + (p.r2 - p.r1) * k;
+          const nx = (x - p.a.x - dx * k) / r, ny = (y - p.a.y - dy * k) / r, d = nx * nx + ny * ny;
+          if (d > 1) continue;
+          const nz = Math.sqrt(1 - d), lam = Math.max(0, nx * lx + ny * ly + nz * lz);
+          put(i, j, (0.1 + 0.68 * lam + 0.32 * Math.pow(lam, 9)) * p.dim);
+        }
+      }
+    }
+    const tick = Math.floor(t * 9), gl = fx.glitch || 0;
+    const stamp = (i, j, l) => {
+      let n = Math.max(1, Math.min(RN - 1, Math.floor(l * RN)));
+      if (gl && Math.abs(Math.sin(i * 127.1 + j * 311.7 + tick * 74.7) * 43758.5453) % 1 < gl) n = RN - 1 - n || 1;
+      ctx.drawImage(sh, n * TILE + 0.5, 0.5, TILE - 1, TALL - 1, i * cw, j * ch, cw * 1.04, ch * 1.04);
+    };
+    for (const [k, l] of grid) { const j = ((k % 8192) + 8192 + 4096) % 8192 - 4096; stamp((k - j) / 8192, j, l); }
+    // the face: two cursors for eyes, wide, shut or crossed out like the emoticon would have them
+    const f = fx.face || 'o_o', dir = J.facing || 1, hx = J.head.x + dir * 3.4 * s, hy = J.head.y + 0.5 * s;
+    ctx.lineJoin = 'round'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 ' + (13 * s).toFixed(1) + 'px "Courier New", Consolas, "Liberation Mono", monospace';
+    for (const e of [-1, 1]) {
+      const c = f[e < 0 ? 0 : 2], x = hx + e * 4.6 * s;
+      if (c === 'o' || c === '0' || c === 'O' || c === '.') { const h = c === '.' ? 4 : c === 'O' ? 10 : 8; ctx.fillStyle = INK; ctx.fillRect(x - 3.1 * s, hy - (h / 2 + 1.3) * s, 6.2 * s, (h + 2.6) * s); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 1.8 * s, hy - h / 2 * s, 3.6 * s, h * s); }
+      else { ctx.strokeStyle = INK; ctx.lineWidth = 4 * s; ctx.strokeText(c, x, hy); ctx.fillStyle = '#ffffff'; ctx.fillText(c, x, hy); }
+    }
+    donut(ctx, J.head.x - dir * 1.5 * s, J.head.y - 27 * s + Math.sin(t * 2.2) * 1.6 * s, s, t, sh, night);
+    ctx.restore();
+  }
+  /** the doughnut every ASCII renderer starts with, turning over their head like a crown */
+  function donut(ctx, x0, y0, s, t, sh, night) {
+    const cw = CELL_W * 0.62 * s, ch = CELL_H * 0.62 * s, A = 0.45 + Math.sin(t * 1.1) * 0.4, B = t * 1.5, cA = Math.cos(A), sA = Math.sin(A), cB = Math.cos(B), sB = Math.sin(B), Z = new Map();
+    for (let v = 0; v < 56; v++) {
+      const cv = Math.cos(v / 56 * TAU), sv = Math.sin(v / 56 * TAU);
+      for (let u = 0; u < 14; u++) {
+        const cu = Math.cos(u / 14 * TAU), su = Math.sin(u / 14 * TAU), q = 11 + 3.9 * cu;
+        // round the ring, tipped forward by A, then rolled by B
+        const X = q * cv, Y = q * sv * cA - 3.9 * su * sA, D = q * sv * sA + 3.9 * su * cA, px = X * Math.cos(sB * 0.5) - Y * Math.sin(sB * 0.5), py = X * Math.sin(sB * 0.5) + Y * Math.cos(sB * 0.5);
+        const ny = cu * sv * cA - su * sA, nz = cu * sv * sA + su * cA, nx = cu * cv, l = Math.max(0, nx * 0.45 * cB - ny * 0.6 + nz * 0.6);
+        const i = Math.round(px * s / cw), j = Math.round(py * s / ch), k = i * 64 + j, w = Z.get(k);
+        if (!w || w.D < D) Z.set(k, { i, j, D, l });
+      }
+    }
+    for (const [e, c] of [[1.9 * s, INK], [0, night]]) { ctx.fillStyle = c; for (const w of Z.values()) ctx.fillRect(x0 + (w.i - 0.5) * cw - e, y0 + (w.j - 0.5) * ch - e, cw + e * 2 + 0.3, ch + e * 2 + 0.3); }
+    for (const w of Z.values()) { const n = Math.max(2, Math.min(RN - 1, Math.floor((0.16 + 0.86 * w.l) * RN))); ctx.drawImage(sh, n * TILE + 0.5, 0.5, TILE - 1, TALL - 1, x0 + (w.i - 0.5) * cw, y0 + (w.j - 0.5) * ch, cw * 1.04, ch * 1.04); }
+  }
+  /** a scarf with a line of text running down it */
+  const YARN = 'hello world! ';
+  function scarf(ctx, pup, J, s, cols, night, t) {
+    const dir = J.facing || 1, G = pup.fx, dt = Math.min(0.1, Math.max(0, t - (G.scT || 0))); G.scT = t;
+    if (G.scX === undefined || Math.abs(J.neck.x - G.scX) > 220 * s) { G.scX = J.neck.x; G.scY = J.neck.y; }
+    G.scX += (J.neck.x - G.scX) * Math.min(1, dt * 7); G.scY += (J.neck.y - G.scY) * Math.min(1, dt * 7);
+    const vx = Math.max(-46, Math.min(46, (G.scX - J.neck.x) / s)), vy = Math.max(-34, Math.min(34, (G.scY - J.neck.y) / s)), N = 11, pts = [];
+    for (let i = 0; i <= N; i++) { const k = i / N; pts.push([J.neck.x + (-dir * (4 + 34 * k) + vx * k) * s, J.neck.y + (1 + 15 * k * k + vy * k + Math.sin(t * 5 - i * 0.75) * 4.2 * k) * s]); }
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const [w, c] of [[13.4, INK], [9.4, cols[3]]]) { ctx.strokeStyle = c; ctx.lineWidth = w * s; ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); }
+    ctx.font = '900 ' + (9 * s).toFixed(1) + 'px "Courier New", Consolas, "Liberation Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    // the text reads left to right whichever way it's blowing
+    const off = Math.floor(t * 6), flip = pts[N][0] < pts[0][0];
+    for (let i = 1; i <= N; i++) { const q = flip ? N - i : i, a = pts[i]; ctx.fillStyle = cols[8 + Math.round((1 - i / N) * 3)]; ctx.fillText(YARN[(q + off) % YARN.length], a[0], a[1]); }
+  }
   D.glyph = (def) => skin({
-    skinName: 'AMBER SCREEN',
+    skinName: 'FULL RENDER',
     style: Object.assign({}, def.style, {
-      color: '#ffb53a', colorBack: '#b8741a', glowRGB: '255,181,58',
-      glyph: { col: '#ffb53a', dim: '#b8741a', rgb: '255,181,58', root: '#ff6a5a', rootD: '#a8352e', rootRGB: '255,106,90' },
+      color: '#e24fa6', colorBack: '#6a2fb4', glowRGB: '255,138,114',
+      glyph: { col: '#ff8fb0', dim: '#9336c0', rgb: '255,122,150', root: '#70eaf2', rootD: '#127bb0', rootRGB: '112,234,242', solid },
     }),
-    colors: { main: '#c98216', light: '#fff1d6', dark: '#2a1806' },
-    fx: ['120,64,10', '255,181,58', '255,228,170'],
+    colors: { main: '#b0359c', light: '#ffe3ee', dark: '#1a1040' },
+    fx: ['74,39,150', '255,122,150', '255,204,102'],
     fxFilter: null,
   });
 

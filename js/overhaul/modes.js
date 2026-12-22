@@ -254,7 +254,7 @@
       if (e.rival) this.m.spill(e, e.giant ? 0.22 : 0.1, 60);
       else if (e.grunt === 'brute') this.m.spill(e, 0.07, 30);
       else { const r = Math.random(); if (r < 0.1) this.m.spill(e, 0.035, 0); else if (r < 0.2) this.m.spill(e, 0, 16); }
-      if (!this.left() && !this.done) { this.m.slow(0.28, 0.75); this.m.cam.zoomPunch(0.1); }
+      if (!this.left() && !this.done) this.m.cam.zoomPunch(0.1);
     }
     update(dt) {
       const m = this.m, q = m.player;
@@ -338,7 +338,7 @@
       if (!OV.has(q, 'life')) return false;
       m.deck.life--;
       q.interrupt(); q.hp = Math.round(q.maxHp * 0.5); q.spin = 0; q.grav = 1; q.koGround = false; q.onGround = q.y >= -1; q.toFree(); q.inv = 2.2;
-      FX.ring(q.x, q.y - 56, { r0: 20, r1: 420, life: 0.55, color: '54,177,96', w: 18 }); m.flash('255,255,255', 0.8); m.hitstop = 0.18; m.cam.shake(16); m.slow(0.4, 0.5);
+      FX.ring(q.x, q.y - 56, { r0: 20, r1: 420, life: 0.55, color: '54,177,96', w: 18 }); m.flash('255,255,255', 0.8); m.hitstop = 0.18; m.cam.shake(16);
       for (const e of m.foes()) if (Math.abs(e.x - q.x) < 420) e.takeHit({ dmg: 40, kb: [640, -520], launch: true, heavy: true, stun: 0.6, spin: 8, unblockable: true, blast: true, passive: true, x: q.x, element: q.def.element }, q, e.x, e.y - 60);
       FX.text(q.x, q.y - 170, 'EXTRA LIFE!', '#2c9b52', 40); Au().play('jackpot', 0.8); Au().play('boom', 0.8);
       return true;

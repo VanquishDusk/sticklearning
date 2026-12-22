@@ -47,7 +47,6 @@
     arc(c) { bolt(c, GOLD, 0, 0, 0.95); disc(c, -28, 18, 7, '#fff'); disc(c, 28, -20, 7, '#fff'); disc(c, 26, 22, 7, '#fff'); },
     shade(c) { c.globalAlpha = 0.35; man(c, -14, 32, 62, INK, true); c.globalAlpha = 1; man(c, 10, 32, 66, INK, true); },
     mirror(c) { shield(c, '#fff', 0.72); c.lineWidth = 4; for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU + 0.39; line(c, Math.cos(a) * 30, Math.sin(a) * 30, Math.cos(a) * 40, Math.sin(a) * 40); c.stroke(); } line(c, -8, 8, 8, -10); c.stroke(); },
-    slowly(c) { shape(c, PALE, -20, -32, 20, -32, 4, 0, 20, 32, -20, 32, -4, 0); shape(c, GOLD, -14, 30, 14, 30, 0, 10); shape(c, GOLD, -10, -18, 10, -18, 0, -2); },
     fire(c) { c.beginPath(); c.moveTo(-22, 30); c.quadraticCurveTo(-32, 2, -10, -12); c.quadraticCurveTo(-8, 0, 0, 0); c.quadraticCurveTo(-6, -22, 10, -36); c.quadraticCurveTo(8, -14, 22, -4); c.quadraticCurveTo(34, 12, 22, 30); c.closePath(); c.fillStyle = '#f26a1b'; c.fill(); c.stroke(); c.beginPath(); c.moveTo(-9, 30); c.quadraticCurveTo(-14, 14, 1, 6); c.quadraticCurveTo(15, 16, 10, 30); c.closePath(); c.fillStyle = '#ffe07a'; c.fill(); },
     cold(c) { c.strokeStyle = BLUE; c.lineWidth = 6; for (let i = 0; i < 3; i++) { c.save(); c.rotate((i / 3) * Math.PI); line(c, 0, -34, 0, 34); c.stroke(); for (const s of [-1, 1]) { line(c, -10, s * 30, 0, s * 19, 10, s * 30); c.stroke(); } c.restore(); } },
     thorns(c) { star(c, 0, 0, 9, 36, 20, '#7a8a4f'); disc(c, 0, 0, 10, '#fff'); },
@@ -56,7 +55,6 @@
     pins(c) { c.beginPath(); c.moveTo(8, 32); c.quadraticCurveTo(-2, 6, 12, -10); c.quadraticCurveTo(4, -32, 17, -34); c.quadraticCurveTo(30, -32, 23, -10); c.quadraticCurveTo(36, 6, 27, 32); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.stroke(); c.fillStyle = RED; c.fillRect(10.5, -13, 14, 5); disc(c, -15, 14, 18, INK); c.fillStyle = '#fff'; for (const q of [[-20, 6], [-11, 5], [-16, 14]]) { c.beginPath(); c.arc(q[0], q[1], 2.6, 0, TAU); c.fill(); } },
     rocket(c) { c.save(); c.rotate(0.7); c.beginPath(); c.moveTo(0, -38); c.quadraticCurveTo(18, -16, 12, 18); c.lineTo(-12, 18); c.quadraticCurveTo(-18, -16, 0, -38); c.fillStyle = '#fff'; c.fill(); c.stroke(); disc(c, 0, -8, 6, BLUE); shape(c, RED, -12, 4, -24, 22, -11, 18); shape(c, RED, 12, 4, 24, 22, 11, 18); shape(c, GOLD, -7, 20, 7, 20, 0, 37); c.restore(); },
     life(c) { heart(c, 0, 2, 1.45, GREEN); c.font = 'italic 34px ' + SL.UI.FONT; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText('+1', -1, 9); },
-    over(c) { c.beginPath(); c.arc(0, 14, 32, Math.PI, 0); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.stroke(); c.beginPath(); c.moveTo(0, 14); c.arc(0, 14, 30, -0.9, 0); c.closePath(); c.fillStyle = RED; c.fill(); c.lineWidth = 5; line(c, 0, 14, 20, -7); c.stroke(); disc(c, 0, 14, 5, INK); },
     twice(c) { shape(c, PALE, -30, -26, 8, -30, 14, 20, -24, 24); shape(c, '#fff', -8, -18, 28, -14, 24, 34, -13, 30); c.font = 'italic 30px ' + SL.UI.FONT; c.textAlign = 'center'; c.fillStyle = RED; c.fillText('×2', 7, 19); },
     giant(c) { man(c, 8, 34, 84, INK, true); man(c, -26, 34, 26, RED, false); },
     rage(c) { disc(c, 0, 0, 32, RED); c.lineWidth = 6; line(c, -21, -13, -5, -4); c.stroke(); line(c, 21, -13, 5, -4); c.stroke(); c.fillStyle = '#fff'; for (const s of [-1, 1]) { c.beginPath(); c.arc(s * 12, 2, 5, 0, TAU); c.fill(); } c.lineWidth = 4; line(c, -14, 19, -7, 13, 0, 19, 7, 13, 14, 19); c.stroke(); },
@@ -79,11 +77,10 @@
     ['springs', 'SPRINGS', 'common', 'One more jump in the air, and all of them higher.', 3],
     ['ender', 'LAST LAUGH', 'common', '+40% damage to anyone below a third of their health.', 4],
     ['pocket', 'DEEP POCKETS', 'common', 'Start every floor with one more bar of RUSH.', 3],
-    ['quake', 'AFTERSHOCK', 'rare', 'Dives, spikes and smashes send waves along the floor.', 4],
+    ['quake', 'AFTERSHOCK', 'rare', 'Dives and smashes send waves along the floor.', 4],
     ['arc', 'CHAIN SPARK', 'rare', 'Every 5th hit jumps to the foes around it.', 4],
-    ['shade', 'SHADOW', 'rare', 'Your shadow repeats every launcher, spike, smash and dash strike.', 3],
+    ['shade', 'SHADOW', 'rare', 'Your shadow repeats every smash and dash strike.', 3],
     ['mirror', 'MIRROR', 'rare', 'A parry blasts everyone near you.', 3],
-    ['slowly', 'LONG SECOND', 'rare', 'A perfect dodge slows time for much longer.', 3],
     ['fire', 'HOT FEET', 'rare', 'Your dashes leave fire behind.', 4],
     ['cold', 'COLD SNAP', 'rare', 'A full smash freezes everyone it hits.', 3],
     ['thorns', 'THORNS', 'rare', 'Whoever hits you gets most of it back.', 4],
@@ -92,7 +89,6 @@
     ['pins', 'BOWLER', 'rare', 'Bodies you send flying hit twice as hard.', 4],
     ['rocket', 'RUNNING START', 'rare', 'The first blow after a RUSH hits 60% harder.', 4],
     ['life', 'EXTRA LIFE', 'epic', 'The next time you\'d go down, you get back up.', 2],
-    ['over', 'OVERCLOCK', 'epic', 'OVERDRIVE lasts 60% longer and hits harder.', 3],
     ['twice', 'DOUBLE TAP', 'epic', 'One ability in three costs no cooldown at all.', 2],
     ['giant', 'GROWTH', 'epic', 'You\'re 20% bigger, and so is everything you do.', 2],
     ['rage', 'RED MIST', 'epic', 'The lower your health, the harder you hit. Up to +80%.', 2],
@@ -140,7 +136,7 @@
   // ---- numbers ----
   OV.might.push((f, S) => {
     if (!f.m.deck) return 1;
-    return (1 + 0.15 * n(f, 'heavy')) * (1 + 0.2 * n(f, 'giant')) * (S.od > 0 ? 1 + 0.12 * n(f, 'over') : 1) * (1 + 0.8 * n(f, 'rage') * Math.max(0, 1 - f.hp / f.maxHp));
+    return (1 + 0.15 * n(f, 'heavy')) * (1 + 0.2 * n(f, 'giant')) * (1 + 0.8 * n(f, 'rage') * Math.max(0, 1 - f.hp / f.maxHp));
   });
   OV.power.push((src, tg, h, m) => {
     if (!m.deck) return 1;
@@ -148,10 +144,9 @@
     if (src !== m.player) return 1;
     return (tg.hp < tg.maxHp / 3 ? 1 + 0.4 * n(src, 'ender') : 1) * (h.ov === 'bowl' ? 1 + n(src, 'pins') : 1);
   });
-  const gk0 = OV.gainK, cost0 = OV.cost, od0 = OV.odTime;
+  const gk0 = OV.gainK, cost0 = OV.cost;
   OV.gainK = (f) => gk0(f) * (1 + 0.4 * n(f, 'battery'));
   OV.cost = (f) => cost0(f) * (n(f, 'half') ? 0.5 : 1);
-  OV.odTime = (f) => od0(f) * (1 + 0.6 * n(f, 'over'));
   const sm0 = F.speedMul;
   F.speedMul = function () { return sm0.call(this) * (1 + 0.12 * n(this, 'feet')); };
   const dj0 = F.doJump;
@@ -286,22 +281,21 @@
       ctx.save(); ctx.translate(-this.dir * 26 * Math.max(0, 1 - this.t / 0.2), 0); SL.drawSil(ctx, this.J, INK, 7, a, !!this.f.def.blade); ctx.restore();
     }
   }
-  const SHADED = { launcher: 1, spike: 1, smash: 1, dash: 1 };
+  const SHADED = { smash: 1, dash: 1 };
   OV.news.push(function (what, f, d) {
     const m = f.m;
     if (!m || !m.deck || f !== m.player) return;
     const S = OV.st(f);
     if (SHADED[what] && n(f, 'shade') && d.h && !d.h.shaded && !d.h.passive) { d.h.shaded = true; m.addEnt(new Shade(f, d.h, n(f, 'shade'))); }
-    if (what === 'slam' || (what === 'swing' && d.c > 0.6) || what === 'slammed') {
+    if (what === 'slam' || (what === 'swing' && d.c > 0.6)) {
       const k = n(f, 'quake');
-      if (k) for (const s of what === 'swing' ? [f.facing] : [-1, 1]) OV.groundWave(f, s, { x: (d.tg || f).x + s * 60, dmg: 16 + 12 * k, pierce: true, passive: true, blast: true, unblockable: true, ov: 'quake', col: f.def.colors.main });
+      if (k) for (const s of what === 'swing' ? [f.facing] : [-1, 1]) OV.groundWave(f, s, { x: f.x + s * 60, dmg: 16 + 12 * k, pierce: true, passive: true, blast: true, unblockable: true, ov: 'quake', col: f.def.colors.main });
     }
     if (what === 'parry' && n(f, 'mirror')) {
       const k = n(f, 'mirror'), R = 230 + 40 * k;
       FX.ring(f.x, f.y - 56, { r0: 30, r1: R * 1.2, life: 0.36, color: OV.rgb(f), w: 14 }); m.cam.shake(12); Au().play('sonic', 0.8);
       for (const e of m.foes()) if (Math.hypot(e.x - f.x, e.y - f.y) < R) e.takeHit(extra({ dmg: 30 * k + 10, kb: [560, -430], launch: true, heavy: true, stun: 0.6, spin: 7, x: f.x, ov: 'mirror', element: f.def.element }), f, e.x, e.y - 60);
     }
-    if (what === 'dodge' && n(f, 'slowly')) S.witch *= 1 + 0.9 * n(f, 'slowly');
     if (what === 'rush' && n(f, 'rocket')) { S.counter = 1.5; S.counterK = Math.max(S.counterK || 1, 1 + 0.6 * n(f, 'rocket')); }
     if (what === 'ko' && n(f, 'pop') && d.e) m.addEnt(new Fuse(f, d.e, n(f, 'pop')));
   });

@@ -1,12 +1,10 @@
 /* Stick Legends — OVERHAUL, part 2: the moves every stickman gets on top of their own.
 
-   S + J            launcher. J again (or jump) and you go up after them
-   J  J  J          in the air: a three-blow string, and the third one spikes them into the floor
    S + J            in the air: a dive that craters where it lands
    J during a dash  dash strike
    hold J           a charged smash: let go to swing
    tap S            just as a blow lands: parry
-   dash             just as a blow lands: time slows down for everybody but you
+   dash             just as a blow lands: perfect dodge, and your next blow is a big one
 
    Every one of them is played in the fighter's own style (fists, feet or the weapon they carry) and hits as hard as they do. */
 (function () {
@@ -18,37 +16,26 @@
   const F = SL.Fighter.prototype;
   const E = U.ease;
 
-  // JUKO strings his own blows together in the air already
-  const OWN_AIR = { juko: 1 };
-  // CPU fighters whose own strings end in something better
-  const OWN_END = { juko: 1, bigsword: 1 };
-
   // ---------------- the poses: one set for fists, one for feet, one for a weapon ----------------
   const TUCK = P(0.35, -0.15, 0.9, 1.4, 0.4, 1.6, 1.5, -2.1, 0.9, -2.1);
   const POSE = {
     fist: {
-      low: P(0.55, -0.3, -0.55, 1.0, 0.7, 1.6, 1.3, -2.1, -0.45, -1.6), up: P(-0.24, -0.35, 3.05, 0.08, -0.7, 1.3, 1.05, -1.7, -0.12, -0.05), after: P(-0.3, -0.4, 3.2, 0.3, -0.6, 1.1, 0.6, -0.9, -0.2, -0.1),
-      over: P(-0.5, -0.3, 3.1, 0.45, 2.9, 0.55, 0.9, -1.6, 0.3, -1.5), down: P(0.95, 0.1, 0.7, 0.0, 0.55, 0.1, 0.8, -1.7, -0.4, -1.2),
       dive: P(0.1, -0.25, 3.05, 0.0, -0.4, 1.0, 0.15, -0.5, -0.35, -1.4, 2.55), crater: P(0.95, 0.0, 0.45, 0.05, -1.3, 0.5, 1.45, -2.15, -0.55, -1.5),
       lead: P(0.55, -0.4, -1.0, 1.8, 0.7, 1.5, 1.0, -1.5, -0.7, -0.5), strike: P(0.62, -0.5, 1.62, 0.0, -1.1, 1.1, 1.15, -1.2, -1.0, -0.1),
       cock: P(-0.32, 0.12, -1.25, 1.95, 0.9, 1.4, 0.75, -1.0, -0.65, -0.35), smash: P(0.6, -0.4, 1.6, 0.0, -1.35, 0.9, 1.1, -1.0, -0.95, -0.12),
-      trail: 'handF', two: 'hands',
+      trail: 'handF',
     },
     foot: {
-      low: P(0.45, -0.2, 0.9, 1.3, -0.3, 1.2, 1.2, -2.1, -0.2, -1.4), up: P(-0.75, 0.35, 0.3, 0.9, -1.0, 0.6, 2.75, -0.04, -0.16, -0.1), after: P(-0.5, 0.25, 0.4, 1.0, -0.8, 0.7, 1.9, -1.0, -0.2, -0.15),
-      over: TUCK, down: P(0.55, 0.0, -0.8, 0.6, -1.1, 0.5, 0.85, -0.04, -0.2, -1.7, Math.PI * 2),
       dive: P(0.3, -0.2, 2.2, 0.5, -1.3, 0.6, 0.3, -0.03, 1.25, -2.15), crater: P(0.4, -0.1, 1.5, 0.4, -1.45, 0.4, 1.35, -2.1, -0.25, -1.9),
       lead: P(0.3, -0.1, 0.8, 1.4, -0.4, 1.4, 1.6, -2.2, -0.3, -0.9), strike: P(-0.62, 0.42, 0.2, 1.1, -0.95, 0.8, 1.7, -0.03, 0.6, -2.1),
       cock: P(0.3, 0.0, 0.9, 1.4, 0.7, 1.5, -0.7, -1.3, 0.35, -0.6), smash: P(-0.6, 0.35, 0.2, 1.1, -1.0, 0.8, 1.68, -0.03, -0.2, -0.12),
-      trail: 'footF', two: 'footF',
+      trail: 'footF',
     },
     arm: {
-      low: P(0.5, -0.2, -0.95, 0.15, 0.7, 1.3, 1.15, -1.9, -0.45, -1.3), up: P(-0.18, -0.3, 2.55, 0.08, -0.6, 0.9, 0.9, -1.3, -0.3, -0.1), after: P(-0.28, -0.3, 2.95, 0.25, -0.5, 0.9, 0.6, -0.9, -0.3, -0.1),
-      over: P(-0.45, -0.3, 3.4, 0.2, 1.2, 1.2, 0.9, -1.6, 0.2, -1.4), down: P(0.8, 0.05, 0.45, 0.05, -0.7, 0.7, 0.9, -1.5, -0.4, -1.1),
       dive: P(0.6, 0.05, 0.35, 0.05, 0.15, 0.5, 1.15, -2.05, 0.2, -1.7), crater: P(0.75, 0.0, 0.5, 0.08, -0.95, 0.6, 1.4, -2.1, -0.4, -1.6),
       lead: P(0.55, -0.35, -1.25, 0.1, 0.6, 1.3, 1.1, -1.3, -0.8, -0.3), strike: P(0.5, -0.35, 1.9, 0.05, -1.1, 0.6, 1.15, -1.1, -0.95, -0.1),
       cock: P(-0.4, 0.1, 3.5, 0.35, 1.5, 0.9, 0.65, -0.9, -0.6, -0.3), smash: P(0.75, -0.1, 0.95, 0.05, -1.0, 0.7, 1.2, -1.2, -0.9, -0.12),
-      trail: 'handF', two: 'handF',
+      trail: 'handF',
     },
   };
 
@@ -68,67 +55,13 @@
     const S = Object.assign({}, POSE[style]);
     // fighters who draw their own swings don't get a smear on top; a real blade smears along its edge
     const plain = !C.some((c) => c.trail), smear = (t) => (plain ? null : def.blade ? 'blade' : t);
-    const tr = smear(S.trail), tr2 = smear(S.two);
+    const tr = smear(S.trail);
     if (style === 'arm' && def.blade) {
       // point it straight at the floor on the way down
       for (const n of ['dive', 'crater']) { S[n] = S[n].slice(); S[n][13] = 0.04 - S[n][2] - S[n][3] - def.blade.ang; }
     }
     const idle = (def.poses && def.poses.idle) || PO.idle;
     const K = { style, k, S };
-
-    K.launcher = {
-      ov: 'launcher', dur: 0.46, cancel: 0.24, fric: 7, lunge: 170,
-      keys: [[0, S.low], [0.05, S.low], [0.12, S.up, E.out], [0.26, S.after], [0.46, idle]],
-      trail: tr, trailT: [0.05, 0.2],
-      hits: [hit(0.09, 0.11, 50, -78, 54, 86, D(17), [70, -1010], { launch: true, heavy: true, spin: 5, ov: 'launcher' })],
-      fx(f, t) {
-        if (f.at(0.05)) { FX.dust(f.x, f.y, 5); FX.ring(f.x + f.facing * 26, f.y - 4, { r0: 8, r1: 60, life: 0.22, color: OV.rgb(f), w: 4, flat: 0.28 }); }
-        if (f.at(0.09)) { Au().play('whoosh', 0.9); rise(f); }
-        const g = OV.st(f).got;
-        // it landed: J goes up after them, and so does jump
-        if (g && t > 0.13 && f.buf && (f.buf.a === 'atk' || f.buf.a === 'jump')) chase(f, g, f.buf.a === 'atk');
-      },
-    };
-
-    // up after them: a leap that ends right beside whoever just got launched
-    K.chase = {
-      ov: 'chase', dur: 0.34, cancel: 9, grav: 0,
-      keys: [[0, PO.jump], [0.06, TUCK], [0.16, PO.fall], [0.34, PO.fall]],
-      hits: [],
-      fx(f, t, dt) {
-        const d = f.d, o = d.o, T = 0.15;
-        f.ghost(0.06);
-        if (!o || o.hp <= 0) { f.grav = 1; f.toFree(); return; }
-        if (t < T) {
-          const left = Math.max(dt, T - t);
-          f.facing = U.sign(o.x - f.x) || f.facing;
-          f.vx = U.clamp((o.x + o.vx * left * 0.5 - f.facing * 54 - f.x) / left, -1700, 1700);
-          f.vy = U.clamp((Math.min(-24, o.y + o.vy * left * 0.5 + 12) - f.y) / left, -1900, 900);
-          return;
-        }
-        f.vx *= 0.25; f.vy = Math.min(f.vy, -60); f.grav = 0.3;
-        if (d.go) f.startAttack(0); else f.toFree();
-      },
-    };
-
-    // the first blow in the air is their own; those who only throw things from up there borrow their jab
-    const inAir = (c) => {
-      const hs = c.hits.length ? c.hits.map((h) => Object.assign({}, h, { kb: [70, -260], launch: false, heavy: false })) : [hit(0.07, 0.08, 52, -72, 48, 40, D(14), [70, -260])];
-      return Object.assign({}, c, { ov: 'air', lunge: 0, grav: 0.4, cancel: Math.min(c.cancel, 0.2), dur: Math.max(0.3, Math.min(c.dur, 0.42)), hits: hs });
-    };
-    K.airJab = inAir(C[0]);
-    K.air2 = inAir(C[1] || C[0]);
-    K.ownAir = def.air.hits.length > 0;
-
-    K.spike = {
-      ov: 'spike', dur: 0.46, cancel: 0.24, grav: 0.35,
-      keys: style === 'foot'
-        ? [[0, S.over], [0.1, turned(S.over, 4.6)], [0.14, S.down, E.out], [0.32, S.down], [0.46, turned(PO.fall, Math.PI * 2)]]
-        : [[0, S.over], [0.08, S.over], [0.13, S.down, E.out], [0.3, S.down], [0.46, PO.fall]],
-      trail: tr2, trailT: [0.05, 0.22],
-      hits: [hit(0.11, 0.1, 44, -48, 58, 74, D(24), [170, -300], { launch: true, heavy: true, spin: 9, ov: 'spike' })],
-      fx(f) { if (f.at(0.02)) SL.AtkFX.windup(f); if (f.at(0.11)) Au().play('whoosh', 1); },
-    };
 
     K.dive = {
       ov: 'dive', dur: 1.6, cancel: 9, fric: 0.001,
@@ -212,7 +145,7 @@
     return K;
   }
   const CHARGE = 0.8;
-  function turned(p, r) { const q = p.slice(); q[10] = r; return q; }
+
 
   // ---------------- starting them ----------------
   /** play an attack of our own */
@@ -223,64 +156,21 @@
     f.face();
     f.grav = 1; f.armor = 0; f.pup.trailOn = null;
     f.setState('attack', true);
-    const S = OV.st(f);
-    S.got = null; S.floatT = 0;
     if (A.lunge) f.vx = f.facing * A.lunge;
     if (air) { f.vy = Math.min(f.vy, 120) * 0.35; f.grav = A.grav === undefined ? 0.45 : A.grav; }
     Au().play('swing');
   }
   OV.begin = begin;
-  function chase(f, o, go) {
-    f.buf = null;
-    if (f.m.crowd) f.m.target = o;
-    f.onGround = false; f.plat = null;
-    begin(f, kit(f.def).chase, true);
-    f.d.o = o; f.d.go = go;
-    f.y -= 3; f.vy = -500;
-    OV.st(f).air = 0;
-    FX.dust(f.x, f.y, 6);
-    FX.ring(f.x, f.y - 6, { r0: 10, r1: 74, life: 0.24, color: OV.rgb(f), w: 4, flat: 0.3 });
-    Au().play('jump');
-    OV.tell('chase', f);
-  }
   function dive(f) { begin(f, kit(f.def).dive, false); OV.tell('dive', f); }
-  /** a gust of the fighter's own element going up with the blow */
-  function rise(f) {
-    const el = SL.Elements[f.def.element], x = f.x + f.facing * 52;
-    if (el && el.hit) el.hit(x, f.y - 60, 0.5);
-    for (let i = 0; i < 4; i++) FX.add({ type: 'line', x: x + U.rand(-24, 24), y: f.y - U.rand(10, 60), vy: -U.rand(500, 900), drag: 3, rot: -Math.PI / 2, len: U.rand(30, 60), life: 0.2, size: 3, color: OV.rgb(f), add: false });
-  }
-
-  /** the new moves are yours; a CPU only borrows them for the length of a launcher string */
-  function can(f) { return OV.human(f) || (OV.live(f.m) && OV.st(f).auto > 0); }
   /** properly in the air (a flyer cruising at fighting height counts as on their feet) */
   function high(f) { return !f.onGround && (!f.hovering() || f.y < f.def.fly.y - 70); }
   const near = (f, o, r) => Math.abs(o.x - f.x) < r && Math.abs(o.y - f.y) < r;
 
   const sa0 = F.startAttack;
   F.startAttack = function (i) {
-    const f = this;
-    if (!can(f)) { if (!cpuEnder(f, i)) sa0.call(f, i); return; }
-    const S = OV.st(f), K = kit(f.def), o = f.opp;
-    if (high(f)) {
-      if (OV.human(f) && f.in.down) { dive(f); return; }
-      if (!OWN_AIR[f.def.id]) {
-        if (S.air === 1) { S.air = 2; begin(f, K.air2, true); return; }
-        if (S.air === 2) { S.air = 3; begin(f, K.spike, true); return; }
-        if (S.air === 3 && OV.human(f)) { S.air = 0; dive(f); return; }
-        S.air = 1;
-        if (!K.ownAir && !o.onGround && near(f, o, 170)) { begin(f, K.airJab, true); return; }
-        if (f.hovering()) { begin(f, f.def.air, true); return; }
-      }
-      sa0.call(f, i);
-      return;
-    }
-    if (OV.human(f) && f.in.down) { begin(f, K.launcher, false); SL.AtkFX.windup(f); return; }
-    sa0.call(f, i);
+    if (OV.human(this) && this.in.down && high(this)) { dive(this); return; }
+    sa0.call(this, i);
   };
-
-  const jump0 = F.doJump;
-  F.doJump = function () { if (can(this)) OV.st(this).air = 0; jump0.call(this); };
 
   const sd0 = F.startDash;
   F.startDash = function () {
@@ -289,7 +179,7 @@
     const S = OV.st(this);
     S.dodged = false;
     // a CPU coming in: now and then it swings out of the dash
-    S.cpuDash = !OV.human(this) && !this.d.back && Math.random() < RATE[OV.level(this)][1];
+    S.cpuDash = !OV.human(this) && !this.d.back && Math.random() < RATE[OV.level(this)];
   };
   const du0 = F.dashUpdate;
   F.dashUpdate = function (dt) {
@@ -305,39 +195,15 @@
   const au0 = F.attackUpdate;
   F.attackUpdate = function (dt) {
     const f = this;
-    if (!can(f) && !(OV.live(f.m) && f.atk && f.atk.ov)) { au0.call(f, dt); return; }
+    if (!OV.live(f.m)) { au0.call(f, dt); return; }
     const A = f.atk, S = OV.st(f), b = f.buf, t = f.st;
     if (A.ov === 'dive' && f.onGround && f.d.on) { land(f); return; }
-    if (b && b.a === 'atk') {
-      if (f.atkAir) {
-        // the string in the air: a blow, another, and the spike
-        if (!OWN_AIR[f.def.id] && A.ov !== 'chase' && t >= Math.min(A.cancel, 0.24)) { f.buf = null; f.startAttack(0); return; }
-      } else if (OV.human(f)) {
-        const g = S.got;
-        if (A.ov === 'dash' && g && t > 0.14 && !g.onGround && near(f, g, 340)) { chase(f, g, true); return; }
-        if (A.link ? t >= A.link : !A.ov && f.in.down && t >= A.cancel) { f.buf = null; f.startAttack(0); return; }
-      }
-    }
+    // out of a crater or a dash strike, straight into your own string
+    if (OV.human(f) && !f.atkAir && A.link && t >= A.link && b && b.a === 'atk') { f.buf = null; f.startAttack(0); return; }
     // keep holding J after a jab and it turns into a smash
     if (OV.human(f) && !A.ov && !f.atkAir && f.atkI === 0 && S.hold > 0.2 && t > 0.14) { begin(f, kit(f.def).cock, false); return; }
-    if (f.atkAir && A.ov !== 'chase' && A.ov !== 'dash') pull(f, A, t);
     au0.call(f, dt);
-    // a blow that landed up there holds the two of you up for a moment
-    if (S.floatT > 0 && f.state === 'attack' && f.atkAir) {
-      S.floatT -= dt;
-      S.floatV += 1100 * dt;
-      f.vy = S.floatV; f.vx = U.damp(f.vx, f.facing * 60, 10, dt);
-    }
   };
-  /** in the air, a swing carries you to them (if they're close, and in no state to argue) */
-  function pull(f, A, t) {
-    const o = f.opp, h = A.hits[0];
-    if (!o || o.def.boss || o.onGround || !o.isHit() || !h || !can(f)) return;
-    if (t > A.hits[A.hits.length - 1].t + 0.03 || !near(f, o, 200)) return;
-    const tx = o.x - f.facing * U.clamp(h.ox * 0.9, 38, 72), ty = Math.min(-8, o.y - 56 - U.clamp(h.oy, -90, 24));
-    f.vx = U.clamp((tx - f.x) * 17, -1200, 1200);
-    f.vy = U.clamp((ty - f.y) * 17, -1200, 1200);
-  }
   /** a dive arrives */
   function land(f) {
     const m = f.m, big = U.clamp((f.y - (f.d.y0 || 0)) / 260, 0.6, 1.5), rgb = OV.rgb(f), el = SL.Elements[f.def.element];
@@ -369,40 +235,17 @@
     return undefined;
   });
   OV.landed.push(function (f, tg, h, r, was, m) {
-    const S = OV.st(f), T = OV.st(tg), boss = !!tg.def.boss;
+    const T = OV.st(tg), boss = !!tg.def.boss;
     if (r === 'block' || boss) { if (r !== 'block' && h.ov) OV.tell(h.ov, f, { tg, h }); return; }
-    if (h.attach === f && f.state === 'attack') S.got = tg;
     if (h.ov) OV.tell(h.ov, f, { tg, h, ko: r === 'ko' });
     if (r === 'ko' || tg.state !== 'launched') return;
-    if (h.ov === 'launcher' || h.ov === 'crater' || h.ov === 'dash') { T.sent++; tg.vy *= LIFT[Math.min(T.sent, LIFT.length - 1)]; return; }
-    if (h.ov === 'spike') { tg.vy = 1500; tg.vx = f.facing * 170; T.spiked = true; S.floatT = 0.2; S.floatV = -240; m.cam.zoomPunch(0.05); return; }
+    if (h.ov === 'crater' || h.ov === 'dash') { T.sent++; tg.vy *= LIFT[Math.min(T.sent, LIFT.length - 1)]; return; }
     if (h.ov === 'fall') { tg.vy = 1650; tg.vx = f.vx; return; }
-    // the string in the air: they hang there for the next one
-    if (f.state === 'attack' && f.atkAir && h.attach === f && was.air && can(f) && !OWN_AIR[f.def.id]) {
-      const k = Math.max(0.35, 1 - Math.max(0, f.combo - 7) * 0.08);
-      tg.vy = -300 * k; tg.vx = f.facing * 70; tg.spinV *= 0.5;
-      S.floatT = 0.26; S.floatV = -190 * k;
-    }
   });
-  /** a spiked body reaches the floor */
-  function slam(tg) {
-    const m = tg.m;
-    FX.ring(tg.x, tg.y - 3, { r0: 14, r1: 150, life: 0.3, color: '255,255,255', w: 7, flat: 0.24 });
-    FX.rockBurst(tg.x, tg.y - 4, 12, 440, 1, tg.y);
-    if (tg.y > -4) FX.decal(tg.x, 0, 90, 'crack', 5);
-    FX.dust(tg.x, tg.y, 12);
-    m.cam.shake(13); m.hitstop = Math.max(m.hitstop, 0.05);
-    Au().play('quake', 0.8);
-    OV.tell('slammed', m.player, { tg });
-  }
-
   // ---------------- every frame ----------------
   OV.before.push(function (f, S, dt) {
-    if (f.onGround || (f.def.fly && !high(f) && f.state !== 'attack')) S.air = 0;
-    if (!f.isHit()) { S.sent = 0; S.otg = {}; S.spiked = false; }
-    else if (S.spiked && (f.bounced || f.onGround)) { S.spiked = false; slam(f); }
+    if (!f.isHit()) { S.sent = 0; S.otg = {}; }
     if (S.counter > 0) S.counter -= dt;
-    if (S.witch > 0) S.witch -= dt;
     if (OV.human(f)) {
       S.hold = OV.held('attack') ? S.hold + dt : 0;
       const d = OV.held('down');
@@ -411,11 +254,10 @@
       // a fresh tap of guard opens the window. Hammering the key doesn't
       if (d && !S.down) { S.parryT = S.gap > 0.34 ? PARRY : 0; S.gap = 0; }
       S.down = d;
-    } else cpu(f, S);
+    }
   });
   OV.tick.push(function (m) {
     const P1 = m.player, S = OV.st(P1);
-    if (S.witch > 0) { m.grade.sat = Math.max(m.grade.sat, 0.8); if (m.phase === 'fight') P1.ghost(0.05); }
     // whoever got parried pays for it now, once their own move has let go of the frame
     const q = S.reel;
     if (q && m.hitstop <= 0) {
@@ -439,11 +281,10 @@
       S.dodged = true;
       f.inv = Math.max(f.inv, 0.34); f.dashCd = 0; f.airDashes = Math.max(1, f.airDashes); f.jumps = Math.max(1, f.jumps);
       S.counter = 1.5; S.counterK = 1.35;
-      if (src.def.boss) m.slow(0.45, 0.5); else S.witch = 1.15;
       FX.ring(f.x, f.y - 56, { r0: 20, r1: 210, life: 0.45, color: OV.rgb(f), w: 5 });
       FX.ring(f.x, f.y - 56, { r0: 10, r1: 120, life: 0.3, color: '255,255,255', w: 7 });
       m.flash('255,255,255', 0.25); m.cam.zoomPunch(0.07);
-      Au().play('timestop', 0.5);
+      Au().play('ching', 0.9);
       OV.tell('dodge', f, { src });
       return null;
     }
@@ -460,7 +301,7 @@
     FX.ring(x, y, { r0: 14, r1: 150, life: 0.3, color: '255,255,255', w: 8 });
     FX.ring(x, y, { r0: 8, r1: 90, life: 0.22, color: OV.rgb(f), w: 6 });
     FX.sparks(x, y, 22, '255,236,170', dir > 0 ? 0 : Math.PI, 1.2, 900);
-    m.flash('255,255,255', 0.3); m.hitstop = Math.max(m.hitstop, 0.12); m.slow(0.45, 0.28);
+    m.flash('255,255,255', 0.3); m.hitstop = Math.max(m.hitstop, 0.12);
     m.cam.shake(7); m.cam.zoomPunch(0.08);
     Au().play('clang', 1); Au().play('bell', 0.6);
     OV.tell('parry', f, { src });
@@ -493,24 +334,7 @@
     return S.counterK;
   });
 
-  // ---------------- CPU fighters: a launcher string of their own, now and then ----------------
-  /** [how often the end of a string turns into a launcher, how often a dash turns into a strike] */
-  const RATE = { easy: [0, 0.05], normal: [0.22, 0.18], hard: [0.42, 0.34], showcase: [0.3, 0.3] };
-  function cpuEnder(f, i) {
-    if (!OV.live(f.m) || f.m.training || f.m.player === f || i !== f.def.combo.length - 1 || high(f) || OWN_END[f.def.id] || f.def.fly) return false;
-    if (Math.random() > RATE[OV.level(f)][0]) return false;
-    const S = OV.st(f);
-    S.auto = 1; S.drop = Math.random() < 0.35 ? 2 : 3;
-    begin(f, kit(f.def).launcher, false);
-    return true;
-  }
-  /** it presses the same buttons you would */
-  function cpu(f, S) {
-    if (!S.auto) return;
-    if (f.state !== 'attack' || !f.atk) { S.auto = 0; return; }
-    const A = f.atk, t = f.st;
-    if (A.ov === 'launcher') { if (S.got && t > 0.2) f.buf = { a: 'atk', t: 0.1 }; return; }
-    if (A.ov === 'chase') return;
-    if (S.air < S.drop && S.got && t >= Math.min(A.cancel, 0.24)) f.buf = { a: 'atk', t: 0.05 };
-  }
+  // ---------------- CPU fighters ----------------
+  /** how often a CPU's dash turns into a strike */
+  const RATE = { easy: 0.05, normal: 0.18, hard: 0.34, showcase: 0.3 };
 })();

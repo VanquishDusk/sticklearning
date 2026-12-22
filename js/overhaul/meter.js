@@ -3,7 +3,6 @@
    RUSH (H, also E / Q / F / V, or the RUSH button on a touch screen):
      one bar    out of anything you're doing and straight to them, ready to go again
      one bar    while you're being hit: burst free
-     all three  with nobody in reach of a combo: OVERDRIVE. Faster, harder, cooldowns twice as quick, and RUSH costs nothing
 
    STYLE climbs from D to SSS while you mix things up, and drops when you're hit or let up. The higher it is, the faster the meter fills. */
 (function () {
@@ -14,12 +13,11 @@
   const Au = () => SL.Audio;
   const F = SL.Fighter.prototype, M = SL.Match.prototype;
 
-  const BAR = 100, MAX = 300, OD = 8;
+  const BAR = 100, MAX = 300;
   const KEYS = ['KeyH', 'KeyE', 'KeyQ', 'KeyF', 'KeyV'];
-  OV.RUSH = { KEYS, BAR, MAX, OD };
-  /** what one use costs, and how long OVERDRIVE runs (the power cards change both) */
+  OV.RUSH = { KEYS, BAR, MAX };
+  /** what one use costs (a power card changes it) */
   OV.cost = () => BAR;
-  OV.odTime = () => OD;
 
   // ---------------- the button ----------------
   const pc0 = SL.PlayerController.prototype.update;
@@ -38,7 +36,7 @@
   const LIFT = [1, 1.1, 1.25, 1.4, 1.6, 1.85, 2.2];
   function gain(f, n) {
     const S = OV.st(f);
-    if (S.od > 0 || !OV.human(f)) return;
+    if (!OV.human(f)) return;
     const was = Math.floor(S.meter / BAR);
     S.meter = Math.min(MAX, S.meter + n * (OV.gainK ? OV.gainK(f) : 1));
     if (Math.floor(S.meter / BAR) > was) { S.barPop = 1; Au().play('ching', 0.35); }
@@ -46,17 +44,14 @@
   OV.gain = gain;
 
   // ---------------- spending it ----------------
-  /** what the button would do this instant: 'rush' | 'burst' | 'drive' | null */
+  /** what the button would do this instant: 'rush' | 'burst' | null */
   function choice(f, S) {
     const m = f.m, s = f.state;
     if (m.phase !== 'fight' || m.lock || f.hp <= 0 || (m.timeStop && m.timeStop.f !== f)) return null;
     if (s === 'ult' || s === 'ultVictim' || s === 'ko' || s === 'lock' || s === 'down' || s === 'getup') return null;
     if (f.d && f.d.ov === 'zip' && s === 'dash') return null;
-    if (f.isHit()) return S.burstCd <= 0 && (S.meter >= OV.cost(f) || S.od > 0) ? 'burst' : null;
-    const o = f.opp, busy = s === 'attack' || s === 'ability' || (o && o.isHit() && o.state !== 'getup' && o.state !== 'ko');
-    if (S.od > 0) return S.zipCd > 0 ? null : 'rush';
-    if (!busy && S.meter >= MAX) return 'drive';
-    return S.meter >= OV.cost(f) ? 'rush' : null;
+    if (f.isHit()) return S.burstCd <= 0 && S.meter >= OV.cost(f) ? 'burst' : null;
+    return !(S.zipCd > 0) && S.meter >= OV.cost(f) ? 'rush' : null;
   }
   OV.choice = choice;
 
@@ -64,8 +59,8 @@
     const m = f.m;
     if (m.crowd) m.aim();
     const o = f.opp, boss = !!o.def.boss;
-    if (S.od <= 0) S.meter -= OV.cost(f);
-    S.zipCd = 0.32; S.air = 0; S.floatT = 0;
+    S.meter -= OV.cost(f);
+    S.zipCd = 0.32;
     f.interrupt();
     f.buf = null; f.blind = 0;
     const c = o.center(), dir = U.sign(c.x - f.x) || f.facing, dist = Math.abs(c.x - f.x);
@@ -80,7 +75,7 @@
     FX.ring(f.x, f.y - 56, { r0: 12, r1: 96, life: 0.24, color: rgb, w: 6 });
     FX.ring(f.x, f.y - 56, { r0: 6, r1: 60, life: 0.18, color: '255,255,255', w: 4 });
     for (let i = 0; i < 7; i++) FX.add({ type: 'line', x: f.x + dir * U.rand(0, 60), y: f.y - U.rand(16, 104), vx: dir * U.rand(700, 1300), drag: 4, rot: dir > 0 ? 0 : Math.PI, len: U.rand(50, 110), life: 0.2, size: U.rand(2, 4), color: i % 2 ? rgb : '255,255,255', add: false });
-    m.slow(0.4, 0.09); m.cam.zoomPunch(0.05); m.cam.shake(4);
+    m.cam.zoomPunch(0.05); m.cam.shake(4);
     Au().play('zip', 1); Au().play('dash', 1);
     OV.tell('rush', f);
   }
@@ -106,7 +101,7 @@
   /** out of whatever has hold of you, and everybody close by goes flying */
   function burst(f, free) {
     const m = f.m, S = OV.st(f);
-    if (!free && S.od <= 0) S.meter -= OV.cost(f);
+    if (!free) S.meter -= OV.cost(f);
     S.burstCd = 7; S.bursts++;
     for (const o of m.crowd ? m.foes() : [m.opp(f)]) {
       if (!o.def.boss) {
@@ -134,29 +129,8 @@
   }
   OV.burst = burst;
 
-  function overdrive(f, S) {
-    const m = f.m, rgb = OV.rgb(f);
-    S.od = OV.odTime(f); S.meter = MAX;
-    f.inv = Math.max(f.inv, 0.7);
-    f.hitbox({ life: 0.1, flip: false, ox: 0, oy: -56, hw: 170, hh: 120, dmg: 10, kb: [560, -420], stun: 0.6, launch: true, heavy: true, kbDir: undefined, ov: 'wave' });
-    FX.ring(f.x, f.y - 56, { r0: 20, r1: 300, life: 0.5, color: rgb, w: 14 });
-    FX.ring(f.x, f.y - 56, { r0: 10, r1: 200, life: 0.36, color: '255,255,255', w: 9 });
-    FX.rockBurst(f.x, f.y - 4, 12, 420, 1, f.y);
-    m.flash(rgb, 0.4); m.impact(f.x, f.y - 60, 0.1); m.hitstop = Math.max(m.hitstop, 0.14); m.cam.shake(15); m.cam.zoomPunch(0.16);
-    m.announce('OVERDRIVE', { size: 104, life: 0.95, y: 270, grad: [[0, f.def.colors.main]] });
-    Au().play('ultStart', 0.7); Au().play('charge', 1);
-    OV.tell('drive', f);
-  }
-
-  // OVERDRIVE itself
-  const sm0 = F.speedMul;
-  F.speedMul = function () {
-    let k = sm0.call(this);
-    if (OV.human(this)) { const S = OV.st(this); if (S.od > 0) k *= 1.25; if (S.witch > 0) k *= 1.1; }
-    return k;
-  };
   /** everything that makes your blows heavier, ultimates included */
-  OV.might = [(f, S) => (S.od > 0 ? 1.18 : 1)];
+  OV.might = [];
   function might(f) { const S = OV.st(f); let k = 1; for (const fn of OV.might) k *= fn(f, S) || 1; return k; }
   OV.power.push((src) => (OV.human(src) ? might(src) : 1));
   const uh0 = M.ultHit;
@@ -175,18 +149,9 @@
     if (S.rushQ > 0) {
       S.rushQ -= dt;
       const c = choice(f, S);
-      if (c) { S.rushQ = 0; S.used = 1; if (c === 'rush') zip(f, S); else if (c === 'burst') burst(f); else overdrive(f, S); } else if (S.rushQ <= 0 && f.m.phase === 'fight' && S.meter < OV.cost(f) && S.od <= 0) { S.shake = 0.3; Au().play('back', 0.6); }
+      if (c) { S.rushQ = 0; S.used = 1; if (c === 'rush') zip(f, S); else burst(f); } else if (S.rushQ <= 0 && f.m.phase === 'fight' && S.meter < OV.cost(f)) { S.shake = 0.3; Au().play('back', 0.6); }
     }
-    if (f.m.training && S.od <= 0) S.meter = Math.min(MAX, S.meter + dt * 40);
-    if (S.od > 0) {
-      S.od -= dt;
-      S.meter = Math.max(0, (S.od / OV.odTime(f)) * MAX);
-      for (let i = 0; i < f.cds.length; i++) if (f.cds[i] > 0) f.cds[i] = Math.max(0, f.cds[i] - dt * 1.2);
-      f.ghost(0.05);
-      const rgb = OV.rgb(f);
-      if (Math.random() < dt * 40) FX.add({ type: 'hot', x: f.x + U.rand(-20, 20), y: f.y - U.rand(0, 100), vx: U.rand(-20, 20), vy: -U.rand(90, 240), drag: 1, life: U.rand(0.25, 0.45), size: U.rand(12, 22), size1: 2, color: rgb, layer: 0 });
-      if (S.od <= 0) { S.od = 0; S.meter = 0; Au().play('back', 0.7); FX.ring(f.x, f.y - 56, { r0: 60, r1: 10, life: 0.25, color: rgb, w: 4 }); }
-    }
+    if (f.m.training) S.meter = Math.min(MAX, S.meter + dt * 40);
     style(f, S, dt);
   });
 
@@ -197,8 +162,8 @@
   OV.RANKS = RANKS; OV.RANK_COL = COL;
   /** the tricks worth a mention, and what each is worth */
   const TRICK = {
-    launcher: ['LAUNCHER', 26], spike: ['SPIKE', 34], fall: null, crater: ['CRATER', 26], dash: ['DASH STRIKE', 22], smash: ['SMASH', 34], reflect: ['SENT IT BACK', 50],
-    parry: ['PARRY', 60], dodge: ['PERFECT DODGE', 60], counter: ['COUNTER', 26], rush: ['RUSH', 16], burst: ['BURST', 12], drive: ['OVERDRIVE', 40], chase: null, dive: null, wave: null,
+    fall: null, crater: ['CRATER', 26], dash: ['DASH STRIKE', 22], smash: ['SMASH', 34], reflect: ['SENT IT BACK', 50],
+    parry: ['PARRY', 60], dodge: ['PERFECT DODGE', 60], counter: ['COUNTER', 26], rush: ['RUSH', 16], burst: ['BURST', 12], dive: null,
     wall: ['WALL BOUNCE', 26], bowl: ['BOWLED OVER', 18],
   };
   function rankOf(p) { let i = 0; while (i < NEED.length - 1 && p >= NEED[i + 1]) i++; return i; }
@@ -324,21 +289,21 @@
 
   /** three bars: over your ability row, or up under your name when the touch controls sit there */
   function drawMeter(ctx, m, f, S) {
-    const tc = touch(), w = tc ? 60 : 70, h = tc ? 11 : 15, gap = 5, col = f.def.colors.main, t = m.t, c = choice(f, S), od = S.od > 0;
+    const tc = touch(), w = tc ? 60 : 70, h = tc ? 11 : 15, gap = 5, col = f.def.colors.main, t = m.t, c = choice(f, S);
     const x = (tc ? 122 : 26) + (S.shake > 0 ? Math.sin(S.shake * 60) * 5 : 0), y = tc ? 129 : 607;
     for (let i = 0; i < 3; i++) {
       const bx = x + i * (w + gap), fr = U.clamp((S.meter - i * BAR) / BAR, 0, 1), pop = S.barPop > 0 && Math.floor(S.meter / BAR) - 1 === i ? S.barPop : 0;
       ctx.save();
       UI.slant(ctx, bx, y, w, h, 7, 'rgba(255,255,255,0.92)'); ctx.clip();
-      ctx.fillStyle = od ? (Math.sin(t * 24 - i) > 0 ? '#ffffff' : col) : fr >= 1 ? col : '#b9b4ab';
+      ctx.fillStyle = fr >= 1 ? col : '#b9b4ab';
       ctx.fillRect(bx, y, w * fr, h);
-      if (fr >= 1 && !od) { ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(bx + ((t * 0.9 + i * 0.2) % 1.6) * (w + 40) - 30, y, 12, h); }
+      if (fr >= 1) { ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(bx + ((t * 0.9 + i * 0.2) % 1.6) * (w + 40) - 30, y, 12, h); }
       if (pop) { ctx.fillStyle = 'rgba(255,255,255,' + pop + ')'; ctx.fillRect(bx, y, w, h); }
       ctx.restore();
       UI.slant(ctx, bx, y, w, h, 7, null, INK, 2.5);
     }
     // what the button does right now
-    const word = od || c === 'drive' ? 'OVERDRIVE' : c === 'burst' ? 'BURST' : c === 'rush' ? 'RUSH' : null, hot = od || c === 'drive' || c === 'burst';
+    const word = c === 'burst' ? 'BURST' : c === 'rush' ? 'RUSH' : null, hot = c === 'burst';
     if (!word) return;
     let lx = x + 3 * (w + gap) + 8;
     ctx.save();
@@ -385,16 +350,13 @@
 
   // ---------------- teaching it: one tip a fight, until you've done the thing ----------------
   const MOVES = [
-    { id: 'launcher', keys: ['S', '+', 'J'], s: 'launch them. J again: go up after them' },
-    { id: 'spike', keys: ['J', 'J', 'J'], s: 'in the air: string, then a spike', tip: 'in the air: the third blow spikes them into the floor' },
     { id: 'crater', keys: ['S', '+', 'J'], s: 'in the air: dive', tip: 'in the air: dive down on them' },
     { id: 'dash', keys: ['K', '›', 'J'], s: 'dash strike' },
     { id: 'smash', keys: ['hold', 'J'], s: 'wind up a smash', tip: 'wind up a smash, let go to swing' },
     { id: 'parry', keys: ['tap', 'S'], s: 'as a blow lands: parry it' },
-    { id: 'dodge', keys: ['K'], s: 'as a blow lands: time slows', tip: 'dash right as a blow lands: time slows down for them' },
+    { id: 'dodge', keys: ['K'], s: 'as a blow lands: perfect dodge', tip: 'dash right as a blow lands: your next hit is a big one' },
     { id: 'rush', keys: ['H'], s: 'cancel any move, rush in (1 bar)', tip: 'cancel anything you\'re doing and rush straight to them (1 bar)' },
     { id: 'burst', keys: ['H'], s: 'while being hit: break free (1 bar)' },
-    { id: 'drive', keys: ['H'], s: 'with 3 bars, standing clear: OVERDRIVE', tip: 'with all 3 bars, standing clear of them: OVERDRIVE' },
   ];
   let seen = null, tip = null;
   const known = () => seen || (seen = OV.data().seen || {});
@@ -476,7 +438,7 @@
     T.draw = function (ctx, m) {
       draw0.call(this, ctx, m);
       if (!OV.live(m)) return;
-      const f = m.player, S = OV.st(f), c = choice(f, S), hot = c === 'burst' || c === 'drive' || S.od > 0, on = !!c || S.od > 0, col = f.def.colors.main;
+      const f = m.player, S = OV.st(f), c = choice(f, S), hot = c === 'burst', on = !!c, col = f.def.colors.main;
       const pushed = Object.values(this.held).some((h) => h.id === 'rush'), an = this.anim.rush0, now = performance.now();
       let k = hot ? 1 + 0.05 * Math.sin(m.t * 14) : 1, ring = -1;
       if (an) { const sd = (now - an.down) / 1000; if (pushed) k = 1 - 0.14 * Math.min(1, sd / 0.05); if (sd < 0.28) ring = sd / 0.28; }
@@ -491,7 +453,7 @@
       ctx.beginPath(); ctx.arc(0, 0, B.r - 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (S.meter / MAX)); ctx.stroke();
       ctx.fillStyle = hot ? '#fff' : on ? INK : '#8e897f'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = 'italic 24px ' + UI.FONT; ctx.fillText('H', 0, -4);
-      ctx.font = '700 10px ' + UI.FONT2; ctx.fillText(c === 'burst' ? 'BURST' : c === 'drive' ? 'DRIVE' : 'RUSH', 0, 13);
+      ctx.font = '700 10px ' + UI.FONT2; ctx.fillText(c === 'burst' ? 'BURST' : 'RUSH', 0, 13);
       ctx.restore();
     };
   }

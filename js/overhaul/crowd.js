@@ -26,7 +26,7 @@
   /** the moment before a blow: a red mark over the head and a ring closing on it. It lands when the ring does (parry it, dodge it) */
   class Warn {
     constructor(f, T, big) { this.kind = 'fx'; this.layer = 'front'; this.f = f; this.T = T; this.big = big; this.t = 0; this.dead = false; this.A = f.atk; }
-    update(dt) { this.t += dt * OV.pace(this.f); if (this.t >= this.T || this.f.atk !== this.A || this.f.state !== 'attack') this.dead = true; }
+    update(dt) { this.t += dt; if (this.t >= this.T || this.f.atk !== this.A || this.f.state !== 'attack') this.dead = true; }
     draw(ctx) {
       const f = this.f, k = this.t / this.T, s = f.size || 1, x = f.x, y = f.y - 150 * s, r = (this.big ? 21 : 15) * (this.t < 0.08 ? this.t / 0.08 : 1);
       ctx.save(); ctx.translate(x, y); ink(ctx, 3);
@@ -220,7 +220,7 @@
     if (!(f.shield > 0) || h.blast || h.chip || f.isHit() || f.state === 'attack' && f.st > 0.45) return undefined;
     const side = U.sign((src.x || 0) - f.x) || 1;
     if (side !== f.facing) return undefined;
-    const crush = h.guardBreak || h.ov === 'smash' || h.ov === 'fall' || h.ov === 'crater' || h.ov === 'spike' || h.ov === 'launcher' || h.kind === 'blast';
+    const crush = h.guardBreak || h.ov === 'smash' || h.ov === 'fall' || h.ov === 'crater' || h.kind === 'blast';
     f.shield -= crush ? 9 : 1;
     if (f.shield > 0) {
       f.vx = -side * 220; f.shieldT = 0.15;
@@ -659,7 +659,7 @@
           if (q.ultUsed && ++this.ultK >= this.ultEvery) { q.ultUsed = false; this.ultK = 0; Au().play('ching', 1); FX.text(q.x, q.y - 160, 'ULTIMATE BACK', q.def.colors.main, 26); }
           this.D.fell(e);
           OV.tell('ko', q, { e });
-          if (e.rival) { this.slow(0.25, 0.7); this.flash('255,255,255', 0.6); this.impact(e.x, e.y - 60, 0.1); this.cam.shake(18); Au().play('ko'); } else { this.cam.shake(5); Au().play('heavy', 0.4); }
+          if (e.rival) { this.flash('255,255,255', 0.6); this.impact(e.x, e.y - 60, 0.1); this.cam.shake(18); Au().play('ko'); } else { this.cam.shake(5); Au().play('heavy', 0.4); }
         }
         e.fellT += dt;
         // a bomber's bomb goes off wherever it lands
@@ -810,7 +810,7 @@
       if (!T && this.in.mx) this.facing = U.sign(this.in.mx);
       // a swing steps in to reach whoever it's meant for
       const d = T ? Math.abs(T.x - this.x) : 0;
-      if (k === 'startAttack' && T && this.state === 'attack' && this.onGround && !this.atkAir && (!this.atk.ov || this.atk.ov === 'launcher') && d > 74 && d < 240 && Math.abs(T.y - this.y) < 80) this.vx = this.facing * Math.max(Math.abs(this.vx), Math.min(1150, (d - 60) * 9));
+      if (k === 'startAttack' && T && this.state === 'attack' && this.onGround && !this.atkAir && !this.atk.ov && d > 74 && d < 240 && Math.abs(T.y - this.y) < 80) this.vx = this.facing * Math.max(Math.abs(this.vx), Math.min(1150, (d - 60) * 9));
     };
   }
   const cu0 = F.canUlt, uu0 = F.ultUnlocked;

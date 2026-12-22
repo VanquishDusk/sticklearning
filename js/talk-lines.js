@@ -1132,6 +1132,27 @@
       GF: ['*BRINGER stands in the middle of the arena until the crowd goes quiet. Then he leaves the Heart where it is.*', 'It\'s over.'],
     },
   };
+  F.bigsword = {
+    temper: 'cool',
+    hello: ['{o}. Stand further back than you think you need to.', '*BIGSWORD drags it to a stop. The line in the floor goes all the way back to the gate.*', 'Yes. It\'s heavy. Everybody asks.'],
+    taunt: ['I only have to land one of these.', '*BIGSWORD shifts the weight on his shoulder and waits.*', 'You\'re quick, {o}. That\'s all right. I\'m not aiming at you, I\'m aiming at where you\'re going.', 'Come on. It\'s worse if I have to walk over there.'],
+    reply: ['Mm.', 'If you say so.', '*BIGSWORD has heard better.*'],
+    hurt: ['That\'s one. I\'m keeping it.', '*BIGSWORD doesn\'t step back. He can\'t, really. Not with that.*', 'Good. Again.'],
+    resolve: {
+      QF: ['Three more after this. Then I can put it down for a bit.', '*BIGSWORD spits on his hands and takes hold of it.*'],
+      SF: ['My back\'s gone. My arms are fine.', '*BIGSWORD leans on it and shuts his eyes for a second. Then he picks it up.*'],
+      GF: ['Last one. All of it, then.', '*BIGSWORD takes hold with both hands. The floor creaks.*'],
+    },
+    stakes: {
+      SF: ['Somebody carried this before me. I said I\'d see how far it went.'],
+      GF: ['If I win, I\'m going to set it down. I want to see if I still stand up straight.'],
+    },
+    win: {
+      QF: ['*BIGSWORD wipes it clean, both sides. It takes a while.*', 'Told you to stand back.'],
+      SF: ['One more. It\'s getting lighter. It always does, near the end.'],
+      GF: ['*BIGSWORD stands it in the middle of the arena, lets go of it, and takes four steps away. He stands up straight. Then he goes back for it.*', 'Didn\'t like it. Too quiet.'],
+    },
+  };
   F.mixup = {
     temper: 'dread',
     hello: ['*MIXUP says "{o}" in {o}\'s own voice.*', 'Hello, {o}. I\'ve been you, you know. Just for a second.', '*The ∞ on MIXUP\'s face turns over, slowly, like an hourglass.*'],
@@ -5295,5 +5316,39 @@
   P('bringer', 'null',
     [['null', 'Y0U AR3 N0T 1N TH3 F1L3S.'], ['bringer', 'Neither are the people I\'ve fought.']], { null: 'rattled' },
     [['null', '3RR0R: T4RG3T L0CK3D 0N M3?'], ['bringer', 'Yes.']], null);
+
+  P('bigsword', 'bringer',
+    [['bringer', 'Put it down.'], ['bigsword', 'You first.']], null,
+    [['bigsword', 'You hit like this thing does.'], ['bringer', 'I don\'t need to carry it.']], { bigsword: 'focused' });
+  P('bigsword', 'digby',
+    [['digby', 'That\'s never going to fit in the box, you know.'], ['bigsword', 'Then dig a longer one.']], null,
+    [['digby', 'Is it a sword or a door?'], ['bigsword', 'Depends who\'s knocking.']], null);
+  P('bigsword', 'valkyan',
+    [['valkyan', 'A slab of scrap is not a sword.'], ['bigsword', 'Tell it that when it gets there.']], { valkyan: 'enraged' },
+    [['valkyan', 'You swing like a man chopping wood!'], ['bigsword', 'Then stop standing like a tree.']], { valkyan: 'enraged' });
+  P('bigsword', 'shin',
+    [['shin', 'You carry too much.'], ['bigsword', 'You carry nothing. We\'ll see.']], { shin: 'focused' },
+    [['shin', '*SHIN looks at the sword, then at the hands holding it.* The hands are the weapon.'], ['bigsword', 'They\'re the tired part.']], null);
+  P('bigsword', 'mio',
+    [['mio', 'Mister, can I hold it?'], ['bigsword', 'No. It would hold you.']], null,
+    [['mio', 'Does it have a name?'], ['bigsword', '...You\'re the first one to ask that.']], { bigsword: 'rattled' });
+  P('bigsword', 'nyx',
+    [['nyx', 'My blade talks to me.'], ['bigsword', 'Mine just gets heavier.']], null,
+    [['nyx', 'It says yours is tired.'], ['bigsword', 'That makes two of us.']], { bigsword: 'focused' });
+  P('bigsword', 'sikle',
+    [['sikle', 'So slow. I\'ll be through you ten times before that comes round.'], ['bigsword', 'It only has to come round once.']], { sikle: 'focused' },
+    [['sikle', 'Nine. Ten. See?'], ['bigsword', 'I was counting too.']], { sikle: 'rattled' });
+  P('bigsword', 'fern',
+    [['fern', 'You\'re tearing up the floor! Things live down there!'], ['bigsword', '...Sorry. I\'ll lift it.']], { bigsword: 'rattled' },
+    [['fern', 'You could plant something in that furrow.'], ['bigsword', 'I might. After.']], null);
+  P('bigsword', 'superior',
+    [['superior', 'Compensating for something?'], ['bigsword', 'For eleven years of people like you.']], { superior: 'enraged' },
+    [['superior', 'I could throw that thing into the SUN.'], ['bigsword', 'Then I\'d have to walk there and get it.']], null);
+  P('bigsword', 'owner',
+    [['owner', 'Now THAT is what I call a prop! Is it foam?'], ['bigsword', 'Put your hand under it.']], { owner: 'rattled' },
+    [['owner', 'Ooh, watch it, pal, you\'ll put somebody\'s eye out!'], ['bigsword', 'It\'s not that precise.']], null);
+  P('bigsword', 'grudu',
+    [['grudu', 'Heavy.'], ['bigsword', 'Heavy.']], null,
+    [['grudu', 'Good rock.'], ['bigsword', 'It\'s a sword. ...Thanks.']], { grudu: 'focused' });
   SL.TalkData = { fighters: F, pairs };
 })();

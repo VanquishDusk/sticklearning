@@ -476,6 +476,21 @@ To run it locally, open `index.html` in a browser, or run any static server in t
 
 **The Mix, in practice**: a ground string, **Encore** to launch, jump and air attack, **Jump Cut** behind them in the air, **Short Circuit** back through them: five different moves, ∞, and every special is ready again. Or from across the stage: **Hook & Line** drags them in, **Cold Open** freezes them, **Short Circuit** shatters the ice.
 
+| | **BIGSWORD**, The Whole Weight 剣 *(unlockable)* |
+|---|---|
+| Unlock | In **PLAY** mode on **NORMAL** or **HARD**, end one of your matches **with your ultimate**: the ultimate itself has to be what knocks them out. Any fighter, any round |
+| Style | A maroon stickman in a torn cape and a pelt collar, one iron plate on his shoulder, an old bandage round his head, carrying a notched slab of iron longer than he is tall. He drags it when he runs and it leaves sparks. Nobody ever asked what he's called. **THE WEIGHT**: every swing lands at weight **I**, **II** or **III** (three marks at his feet show which). Heavier means more damage and a bigger effect, and **III** crushes a guard. Two ways up. **Hold** the ability button and he hauls the sword back, a weight at a time, with a clang at each; light blows don't stop him while he hauls, and letting go right on the clang makes it a **CLEAN** swing (20% harder). Or **carry** it: go straight from one swing into another and the sword is already moving, so the next one lands a weight heavier. His basic string is I, II, III and counts the same way. After a III the sword is spent and he's open for a moment. **GRUDGE**: he remembers the damage he takes while hauling, and if the swing lands he gets half of it back. Dashing drops the haul (a feint) |
+| Ability 1 | **Cleave**: one huge sweep right across in front of him. *II* sends them flying. *III* is two full turns that drag the foe in, then throw them across the stage |
+| Ability 2 | **Heave**: drags the sword up out of the floor and throws the foe into the air with it. *II* tears three rocks up too. *III* takes him up after them |
+| Ability 3 | **Fell**: leaps at the foe and brings the whole sword down; an airborne foe gets driven into the floor. *II* breaks guards. *III* shakes the entire stage and anyone standing on it goes up. Works in the air |
+| Ability 4 | **Iron Wall**: stands the sword in the floor and gets behind it for as long as the button's held (up to 1.8s). It stops everything from the front, and every blow it stops adds a weight. Let go and he kicks it over onto them |
+| Ability 5 | **Hurl**: throws the sword, spinning, through the foe and into the floor, runs after it and rips it back out upwards. More weight throws it further, and *II* and *III* carry the foe along with it |
+| **Ultimate** | **One Swing 一刀**: *Go on, then.* The foe hits him three times and he doesn't move; the sword just gets bigger, I, II, III, until it's off the top of the screen. It goes quiet. Then he swings it once, and it cuts the whole picture in two, and the picture slams shut on them |
+| Finishers | **Kill**: he lets them stand up first. One swing: the top half goes up, the legs take a moment to find out. **Grand Final**: he walks the length of the stage dragging it, hauls it straight up over his head, and everything goes dark red but the two of them. One white line. When the light comes back they are still standing, for a moment, and then each half goes its own way |
+| Skin | **VERDIGRIS**: a dark bronze body and a sword so old it's gone green all over, with a pale sea-green heat in the edge |
+
+**The weight, in practice**: tap **Cleave** (I), straight into **Heave** (II), straight into **Fell** (III) and it comes down on them in the air with everything in it. Or two hits of the string into any ability for an instant III. Or when they're on the floor or a stage away: hold one all the way up and let go on the last clang.
+
 **THE WORKSHOP (the ENGINEER's build phase).** An ENGINEER's match opens in his workshop, before the intro: a shelf of parts on one side, a bare frame on the other, and a one-minute clock. Played by you, you build it yourself:
 
 - **A / D** walk. **J** takes a part off the shelf, puts it on the frame (swapping out whatever was in that slot) or puts it back, and works with whatever tool is in your hand. **1 2 3** pick the tool: the **WRENCH** (hold J and rock ← → to crank it), the **HAMMER** (tap J) or the **WELDER** (hold J and keep still). **W / S** at the frame picks what to work on. The wrong tool just clunks.
@@ -552,7 +567,7 @@ The Grand Final finale is shown in letterbox and ends on a big **終 FINAL BLOW*
 
 ## How it works
 
-- **Start Tournament** always has **8 fighters**: it draws 8 at random from the whole roster (there are 52 stickmen right now, thirty-one of them unlockable) and seeds them into a random bracket, so each tournament has a different line-up. The limit is `SL.TOURNEY_SIZE` in `js/tournament.js`.
+- **Start Tournament** always has **8 fighters**: it draws 8 at random from the whole roster (there are 55 stickmen right now, thirty-four of them unlockable) and seeds them into a random bracket, so each tournament has a different line-up. The limit is `SL.TOURNEY_SIZE` in `js/tournament.js`.
 - **Make a pledge.** Straight after you press Start Tournament, the eight fighters line up as cards: click the one you're standing behind (or arrow keys + Enter, or NO PLEDGE to pass). It takes a second. Your pick wears a red **★** chip on the bracket, a pill in the corner tracks how they're doing (STILL IN IT / OUT IN THE SEMIFINALS / YOUR PLEDGE WINS!), the VS screen tags them as YOUR PICK, and you hear about it the moment they go out. Pledges are how some fighters get unlocked, and the pledge screen keeps count of how many you've kept.
 - Before each match, choose **WATCH** to see the fight or **SKIP** to have the result decided instantly. You can also pause mid-fight (Esc, P or the ❚❚ button) and skip from there.
 - **Fight speed**: the **1×** button beside the pause button switches a fight to **2×** or **4×** speed and back. It sticks for the following fights until you switch it back.
@@ -665,7 +680,7 @@ At the end it isn't who the bracket says. The Grand Final is always against **MI
 
 Some fighters start **locked**. They aren't drawn into tournaments, and on the Fighters page they appear as an ink silhouette (a **? ? ?** tab) with a hint for how to earn them: things like *X wins a tournament*, *X beats Y*, or *X and Y meet in the Grand Final*. Fighters unlock **as soon as you earn them**: the ones earned by something that happens mid-fight (Somni, Zephra) unlock the instant it happens, with a **NEW CHALLENGER!** banner on screen; the ones earned by how a match ends unlock when that match ends; and the ones earned over whole tournaments unlock when the tournament ends. Each one gets a full **NEW CHALLENGER!** reveal straight after the match (or after the champion's ending). From then on they enter tournaments like everyone else (the unlock is saved in the browser).
 
-There are thirty-one so far (two of them secrets: they keep quiet in the menus, but their locked pages still say how to earn them):
+There are thirty-four so far (two of them secrets: they keep quiet in the menus, but their locked pages still say how to earn them):
 
 - **SPINDLE**, a marionette who only comes down from the rafters for an audience that stays for the whole show: watch one whole tournament without skipping a match.
 - **MAREN**, the lighthouse keeper from across the bay, who has been keeping score on Flaris since they were kids: watch Flaris win a tournament.
@@ -700,6 +715,7 @@ There are thirty-one so far (two of them secrets: they keep quiet in the menus, 
 - **ENGINEER**, who keeps everybody else's gear running: in **PLAY** mode, win a **HARD** tournament as **Rucket** and as **TechMaster** (two separate wins, any order; each one's hard-clear star counts). His locked page shows how many of the two you've done.
 - **BRINGER**, found standing in the crater a falling star of cobalt left in the hills: under **MISSIONS**, win a **LAST STAND** tournament (no healing between fights) on **NORMAL** or **HARD**. While he's locked, he takes the place of whoever you'd have met in a LAST STAND Grand Final.
 - **MIXUP**, who could be anyone and is finally trying to be himself: under **MISSIONS**, play **THE MIXUP** and beat him in its Grand Final.
+- **BIGSWORD**, who's been carrying it for eleven years and answers to whatever people call it: in **PLAY** mode, on **NORMAL** or **HARD**, end one of your matches with your **ultimate** (the ultimate has to land the knockout; you don't have to win the tournament).
 
 **Skipping forfeits unlocks.** Skipping any match in a tournament, from the bracket or from the pause menu, stamps that match with a small red cancel mark on the bracket. Nothing more can be unlocked for the rest of that tournament (anything already unlocked stays unlocked), and its results don't count towards lifetime stats (titles won, wins, and so on). The SKIP button warns you before the first skip. Quitting a tournament also throws away anything it would have unlocked.
 

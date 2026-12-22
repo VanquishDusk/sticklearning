@@ -1950,7 +1950,7 @@
       const wf = r.match && r.match.winner;
       // your own match in play mode: how you played it (you're always fighters[0]): abilities and ultimate used, lowest health
       const P0 = T.play && r.match && (m.a === T.play.you || m.b === T.play.you) ? r.match.fighters[0] : null;
-      const mine = P0 ? { ab: P0.abilitiesUsed || 0, ult: !!P0.ultUsed, low: P0.lowHp === undefined ? 1 : P0.lowHp } : null;
+      const mine = P0 ? { ab: P0.abilitiesUsed || 0, ult: !!P0.ultUsed, low: P0.lowHp === undefined ? 1 : P0.lowHp, ultKO: r.match.ultKO === P0 && r.match.winner === P0 } : null;
       if (r.winner && r.loser) SL.Unlocks.match(T, { mine, winner: r.winner, loser: r.loser, round: T.roundName(m.r), semi: m.r === T.R - 2, final: m.r === T.R - 1, hp: wf ? wf.hp / wf.maxHp : 0, time: r.match ? r.match.t : 0, clock: r.match ? Math.ceil(r.match.timer) : 0, timeout: !!(r.match && r.match.timeOut), muted: !!(SL.Audio && SL.Audio.muted), combo: r.match ? Math.max(...r.match.fighters.map((f) => f.maxCombo || 0)) : 0, paused: r.match ? r.match.pausedT : 0 });
     },
     /** your own match in a play-mode tournament: you're always on the left */

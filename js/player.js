@@ -46,6 +46,12 @@
       SL.Input.q.length = 0;
       if (SL.Touch) SL.Touch.reset();
     }
+    /** is this ability's button still down? (for swings that get heavier the longer they're held) */
+    holding(i) {
+      if (KEYS.ab[i] && held(KEYS.ab[i])) return true;
+      if (SL.Touch && SL.Touch.on()) for (const b of Object.values(SL.Touch.held)) if (b.id === 'ab' && b.i === i) return true;
+      return false;
+    }
     update() {
       const f = this.f, In = f.in, q = SL.Input.q, now = performance.now();
       const Tc = SL.Touch && SL.Touch.on() ? SL.Touch : null;

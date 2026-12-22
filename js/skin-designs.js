@@ -2476,4 +2476,15 @@
     ghostColor: 'rgb(16,16,20)',
     fxFilter: null,
   });
+
+  // BIGSWORD — VERDIGRIS: a sword so old it's bronze, gone green all over, on a dark bronze man
+  // (his gear reads its colours from def.BS)
+  D.bigsword = (def) => skin({
+    skinName: 'VERDIGRIS',
+    style: Object.assign({}, def.style, { color: '#6b4a26', colorBack: '#4b3218', glowRGB: '70,214,176' }),
+    colors: { main: '#2f8f78', light: '#dcfff5', dark: '#0c2f27' },
+    BS: { iron: '#5fa28f', ironD: '#3d7a6a', edge: '#d3f2e4', wrap: '#8a5a24', cape: '#1f3b38', capeL: '#2f5650', pelt: '#b59a6a', plate: '#b07c34', glow: '70,214,176', hot: '196,255,236' },
+    fx: ['24,84,70', '70,214,176', '214,255,238'],
+    fxFilter: null,
+  });
 })();

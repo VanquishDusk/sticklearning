@@ -19,7 +19,7 @@
         chaos = a PLAY-mode CHAOS RUN, where the player is a different random fighter every match,
         last = a PLAY-mode LAST STAND, where the player's health carries over from match to match,
         mine = in PLAY mode, your own match: { ab: abilities used, ult: ultimate used, low: lowest health
-        fraction you fell to } (null for the CPU-vs-CPU matches)
+        fraction you fell to, ultKO: your ultimate is what knocked them out } (null for the CPU-vs-CPU matches)
      { type: 'tourney', champion, runnerUp, entrants, matches, bet, level, you, chaos }
    and the saved lifetime stats ({ tourneys, titles: {id: n}, wins: {id: n}, beats: {'a>b': n}, bets, betWins }).
 

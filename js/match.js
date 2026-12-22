@@ -497,7 +497,7 @@
         c.o.stoned = false;
         c.o.launch(c.o.facing * -300, -400, 6);
       }
-      if (c.o.state === 'ko') this.startKO(c.o);
+      if (c.o.state === 'ko') { this.ultKO = c.f; this.startKO(c.o); }
       else this.talk.onUltEnd(c);
     }
 

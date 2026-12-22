@@ -228,6 +228,7 @@
       const m = this.m, q = m.player, P = (this.plan = planOf(n)), L = [];
       this.floor = n; this.done = 0; m.phase = 'fight';
       if (n > 1 && record('climb', this.level, n)) this.fresh = true;
+      if (OV.climbFloor) OV.climbFloor(m, n);
       this.harder(UP.climb, n); m.max = Math.max(1, Math.min(5, 2 + Math.floor(n / 4)) + m.lv); m.pace = Math.min(2.2, 1.05 + 0.05 * n) * (1 + 0.18 * m.lv);
       this.cap = P.cap || Math.min(12, 6 + Math.floor(n / 3));
       m.glass = !!P.glass;

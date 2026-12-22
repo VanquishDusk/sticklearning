@@ -113,8 +113,9 @@
     },
 
     /** the controls over the workshop */
-    drawShop(ctx, S) { this.draw(ctx, { player: S.f }, [SHOP_J], 'WALK · ▲ ▼ PICK A JOB'); },
-    draw(ctx, m, only, tip) {
+    drawShop(ctx, S) { this.paint(ctx, { player: S.f }, [SHOP_J], 'WALK · ▲ ▼ PICK A JOB'); },
+    draw(ctx, m) { this.paint(ctx, m); },
+    paint(ctx, m, only, tip) {
       const f = m.player;
       ctx.save();
       ctx.lineWidth = 3;

@@ -403,17 +403,18 @@
       const s = L.length > 20 ? 38 : 48, per = Math.floor(w / (s + 5));
       this.held(ctx, x + w / 2 - ((Math.min(L.length, per) - 1) * (s + 5)) / 2, y + 18 + s / 2, s, per, 1);
     }
+    /** on the pause screen: what you hold, and (while they still fit) what each one does */
     paused(ctx) {
-      const D = this.m.deck, L = OV.CARDS.filter((c) => D[c.id] > 0), x = 878, y = 132, two = L.length > 11, h = 44 + Math.max(1, Math.ceil(L.length / (two ? 2 : 1))) * 23;
-      UI.slant(ctx, x, y, 372, h, 10, 'rgba(255,255,255,0.96)', INK, 2.5);
+      const D = this.m.deck, L = OV.CARDS.filter((c) => D[c.id] > 0), x = 878, y = 132, told = L.length < 8, cols = told ? 1 : 2, rows = Math.max(1, Math.ceil(L.length / cols)), step = told ? 36 : Math.min(24, 252 / rows);
+      UI.slant(ctx, x, y, 372, 46 + rows * step, 10, 'rgba(255,255,255,0.96)', INK, 2.5);
       Art.text(ctx, 'YOUR CARDS', x + 22, y + 28, { size: 22, italic: true, align: 'left', color: INK });
-      if (!L.length) { ctx.font = '600 14px ' + UI.FONT2; ctx.textAlign = 'left'; ctx.fillStyle = '#77726a'; ctx.fillText('clear a floor to pick your first one', x + 20, y + 54); }
-      const rows = two ? Math.ceil(L.length / 2) : L.length;
+      ctx.textAlign = 'left';
+      if (!L.length) { ctx.font = '600 14px ' + UI.FONT2; ctx.fillStyle = '#77726a'; ctx.fillText('clear a floor to pick your first one', x + 20, y + 58); }
       L.forEach((c, i) => {
-        const cx = x + 26 + (two ? Math.floor(i / rows) * 176 : 0), cy = y + 50 + (two ? i % rows : i) * 23;
-        OV.cardPic(ctx, c.id, cx, cy, 20);
-        ctx.font = '700 14px ' + UI.FONT2; ctx.textAlign = 'left'; ctx.fillStyle = OV.RARE[c.rar].col; ctx.fillText(c.name + (D[c.id] > 1 ? ' ×' + D[c.id] : ''), cx + 17, cy + 5);
-        if (!two) { ctx.font = '600 12px ' + UI.FONT2; ctx.fillStyle = INK; const tx = cx + 22 + 122; ctx.fillText(c.text, tx, cy + 4, 372 - 44 - 130); }
+        const cx = x + 30 + Math.floor(i / rows) * 172, cy = y + (told ? 55 : 51) + (i % rows) * step;
+        OV.cardPic(ctx, c.id, cx, cy, told ? 27 : 20);
+        ctx.font = '700 14px ' + UI.FONT2; ctx.fillStyle = OV.RARE[c.rar].col; ctx.fillText(c.name + (D[c.id] > 1 ? ' ×' + D[c.id] : ''), cx + (told ? 24 : 17), cy + (told ? -2 : 5));
+        if (told) { ctx.font = '600 13px ' + UI.FONT2; ctx.fillStyle = INK; ctx.fillText(c.text, cx + 24, cy + 13, 300); }
       });
     }
   }
@@ -450,7 +451,9 @@
   C.render = function (ctx) { rn0.call(this, ctx); if (!this.paused && this.D.cover) { this.cam.screen(ctx); this.D.cover(ctx); UI.drawMute(ctx); } };
   C.drawPause = function (ctx) {
     // here the ultimate is there from the start, and it comes back
-    reword(ctx, [[/at 50% health or lower/, 'back after ' + this.ultEvery + ' KOs']], () => dp0.call(this, ctx));
+    const back = 'back after ' + this.ultEvery + ' KOs', u = this.player.def.ultimate, was = u.desc;
+    u.desc = String(was || '').replace(/\s*Once per match[^.]*\./, '');
+    try { reword(ctx, [[/at 50% health or lower/, back], [/ONCE PER MATCH/, back.replace('back after', 'BACK AFTER')]], () => dp0.call(this, ctx)); } finally { u.desc = was; }
     if (!this.showMoves && this.D.paused) this.D.paused(ctx);
   };
   // GLASS FLOOR

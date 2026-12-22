@@ -113,13 +113,12 @@
     }
     // ---- one: a run to the right, with something behind you ----
     run(g, B, c) {
-      const t = this.st, s = t * 150; box(c[2], 0, 0, LW, 112);
-      for (let i = 0; i < 5; i++) put(g, CLOUD, B, ((i * 71 - s * 0.25) % 330 + 330) % 330 - 30, 22 + ((i * 37) % 30), { p: 1 });
-      for (let i = 0; i < 6; i++) { const x = ((i * 63 - s * 0.55) % 360 + 360) % 360 - 50, h = 20 + (i * 13) % 22; g.fillStyle = c[1]; for (let r = 0; r < h; r += 4) g.fillRect(Math.round(x + r), 112 - r - 4, Math.max(4, h * 2 - r * 2), 4); }
+      const t = this.st, s = t * 150; box(c[3], 0, 0, LW, 112);
+      for (let i = 0; i < 5; i++) put(g, CLOUD, B, ((i * 71 - s * 0.25) % 330 + 330) % 330 - 30, 30 + ((i * 37) % 30), { p: 1, swap: '0122' });
+      for (let i = 0; i < 6; i++) { const x = ((i * 63 - s * 0.55) % 360 + 360) % 360 - 50, h = 14 + (i * 13) % 18; g.fillStyle = c[2]; for (let r = 0; r < h; r += 4) g.fillRect(Math.round(x + r), 112 - r - 4, Math.max(4, h * 2 - r * 2), 4); }
       for (let i = 0; i < 34; i++) for (let r = 0; r < 4; r++) put(g, TILES[r ? 0 : 1], B, i * 8 - (Math.floor(s) % 8), 112 + r * 8, { p: 1, ax: 0, ay: 0 });
-      const cx = this.chX; for (let i = 0; i < 12; i++) { const x = i * 22 - (Math.floor(s) % 22); if (x > cx + 16 && x < this.bx - 8) box(c[3], x, 100, 3, 3); }
+      const cx = this.chX; for (let i = 0; i < 12; i++) { const x = i * 22 - (Math.floor(s) % 22); if (x > cx + 16 && x < this.bx - 8) { box(c[0], x - 1, 99, 5, 5); box(c[2], x, 100, 3, 3); } }
       this.foe(this.bx, 112 - this.by); this.a.fx.chomp = true; this.a.fx.big = 0.75; this.me(cx, 112);
-      write(g, 'WORLD 1', 8, 6, 1, c[0], { align: 'left' });
     }
     // ---- two: at the bottom of the well ----
     well(g, B, c) {
@@ -136,7 +135,6 @@
       const Q = demake(this.b, B, PX), b = Q.b; for (const q of this.cells) { if (q.dead) { if (q.dt < 0.24) put(g, KIT.BOOM[Math.min(2, Math.floor(q.dt / 0.08))], B, q.x, q.y, { p: 1, ay: 0.5 }); continue; } if (b) hard(g, () => g.drawImage(Q.cv, b[0], b[1], b[2], b[3], Math.round(q.x - b[2] / 4), Math.round(q.y - b[3] / 4), Math.round(b[2] / 2), Math.round(b[3] / 2))); }
       for (const q of this.shots) { box(c[0], q.x - 4, q.y - 2, 8, 4); box(c[q.big ? 1 : 2], q.x - 3, q.y - 1, q.big ? 8 : 6, q.big ? 3 : 2); }
       this.a.fx.item = null; g.save(); drawShipLow(g, 34, this.sy, B, t); g.restore();
-      write(g, 'WAVE 99', 8, 6, 1, c[3], { align: 'left' });
     }
     // ---- four: the last button ----
     reset(g, B, c) {

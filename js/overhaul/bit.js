@@ -144,10 +144,10 @@
       const k = ((Math.round(u) % 5) + 5) % 5, d = 3.4 - Math.abs(k - 2) * 1.3; return u > r * 0.5 && u < L - 1 && -v <= d ? 'W' : '.';
     };
     const C = Math.cos(a * 1.2), S = Math.sin(a * 1.2), c2 = Math.cos(a * 0.6), s2 = Math.sin(a * 0.6), T = Math.round(r * 2), g = [];
-    for (let y = -T; y <= r + 5; y++) { const row = []; for (let x = -r - 4; x <= r + 6; x++) { const X = x - hx, up = jaw(X * C - y * S * 1, -(X * S + y * C), true), dn = jaw(X * c2 + y * s2, -X * s2 + y * c2 - 1, false); let k = up !== '.' ? up : dn; if (k === '.' && open && X > -2) { const an = Math.abs(Math.atan2(y, X + 1)), d = Math.hypot(X, y); if (an < a * 1.2 + 0.1 && d < r * 0.95) k = d < r * 0.75 && y > -1 ? 'R' : 'K'; } row.push(k); } g.push(row); }
+    for (let y = -T; y <= r + 5; y++) { const row = []; for (let x = -r - 12; x <= r + 6; x++) { const X = x - hx, up = jaw(X * C - y * S * 1, -(X * S + y * C), true), dn = jaw(X * c2 + y * s2, -X * s2 + y * c2 - 1, false); let k = up !== '.' ? up : dn; if (k === '.' && open && X > -2) { const an = Math.abs(Math.atan2(y, X + 1)), d = Math.hypot(X, y); if (an < a * 1.2 + 0.1 && d < r * 0.95) k = d < r * 0.75 && y > -1 ? 'R' : 'K'; } row.push(k); } g.push(row); }
     const e = (y, x) => g[y] && g[y][x] && g[y][x] !== '.';
     g.forEach((row, y) => out.push(row.map((k, x) => (k !== '.' ? k : e(y - 1, x) || e(y + 1, x) || e(y, x - 1) || e(y, x + 1) ? 'K' : '.')).join('')));
-    out.r = r; out.ax = r + 4; out.ay = T; return out;
+    out.r = r; out.ax = r + 12; out.ay = T; return out;
   }
   const MAWS = {};
   const mawAt = (o, b) => { b = Math.min(5, Math.round(b * 4)); return MAWS[o + ':' + b] || (MAWS[o + ':' + b] = maw(o, b / 4)); };

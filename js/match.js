@@ -1111,7 +1111,7 @@
       if (this.phase !== 'result') this.drawCallouts(ctx);
       this.drawKillOverlay(ctx);
       const finale = this.kill && this.kill.epic && (!this.kill.done || this.kill.after < 2);
-      if (this.phase === 'build') { if (this.shop) this.shop.drawHUD(ctx); }
+      if (this.phase === 'build') { if (this.shop) { this.shop.drawHUD(ctx); if (SL.Touch && SL.Touch.shop()) SL.Touch.drawShop(ctx, this.shop); } }
       else if ((this.phase !== 'intro' || this.pt > 2.85) && !finale) this.drawHUD(ctx);
       if (this.phase === 'intro') this.drawIntro(ctx);
       if (this.cut) this.drawCutIn(ctx);

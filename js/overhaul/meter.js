@@ -2,7 +2,7 @@
 
    RUSH (H, also E / Q / F / V, or the RUSH button on a touch screen):
      one bar    out of anything you're doing and straight to them, ready to go again
-     one bar    while you're being hit: burst free
+     two bars   while you're being hit: burst free
 
    STYLE climbs from D to SSS while you mix things up, and drops when you're hit or let up. The higher it is, the faster the meter fills. */
 (function () {
@@ -18,6 +18,8 @@
   OV.RUSH = { KEYS, BAR, MAX };
   /** what one use costs (a power card changes it) */
   OV.cost = () => BAR;
+  const BURST = 2, FILL = 0.7, ZIP_CD = 2.5; // a burst costs this many times a rush; how fast it all fills; the wait between rushes
+  const price = (f) => OV.cost(f) * (f.isHit() ? BURST : 1);
 
   // ---------------- the button ----------------
   const pc0 = SL.PlayerController.prototype.update;
@@ -38,7 +40,7 @@
     const S = OV.st(f);
     if (!OV.human(f)) return;
     const was = Math.floor(S.meter / BAR);
-    S.meter = Math.min(MAX, S.meter + n * (OV.gainK ? OV.gainK(f) : 1));
+    S.meter = Math.min(MAX, S.meter + n * FILL * (OV.gainK ? OV.gainK(f) : 1));
     if (Math.floor(S.meter / BAR) > was) { S.barPop = 1; Au().play('ching', 0.35); }
   }
   OV.gain = gain;
@@ -50,7 +52,7 @@
     if (m.phase !== 'fight' || m.lock || f.hp <= 0 || (m.timeStop && m.timeStop.f !== f)) return null;
     if (s === 'ult' || s === 'ultVictim' || s === 'ko' || s === 'lock' || s === 'down' || s === 'getup') return null;
     if (f.d && f.d.ov === 'zip' && s === 'dash') return null;
-    if (f.isHit()) return S.burstCd <= 0 && S.meter >= OV.cost(f) ? 'burst' : null;
+    if (f.isHit()) return S.burstCd <= 0 && S.meter >= price(f) ? 'burst' : null;
     return !(S.zipCd > 0) && S.meter >= OV.cost(f) ? 'rush' : null;
   }
   OV.choice = choice;
@@ -60,7 +62,7 @@
     if (m.crowd) m.aim();
     const o = f.opp, boss = !!o.def.boss;
     S.meter -= OV.cost(f);
-    S.zipCd = 0.32;
+    S.zipCd = ZIP_CD;
     f.interrupt();
     f.buf = null; f.blind = 0;
     const c = o.center(), dir = U.sign(c.x - f.x) || f.facing, dist = Math.abs(c.x - f.x);
@@ -68,8 +70,7 @@
     f.facing = dir;
     f.setState('dash', true);
     f.d = { dir, back: false, ov: 'zip', o, boss, T: U.clamp(dist / 3600, 0.1, 0.26), x0: f.x, y0: f.y };
-    f.inv = Math.max(f.inv, 0.24); f.grav = 0; f.onGround = false; f.plat = null;
-    if (!boss && o.state === 'launched') { o.vy = Math.min(o.vy, -240); o.vx *= 0.3; }
+    f.inv = Math.max(f.inv, 0.1); f.grav = 0; f.onGround = false; f.plat = null;
     f.ghost(0.34);
     const rgb = OV.rgb(f);
     FX.ring(f.x, f.y - 56, { r0: 12, r1: 96, life: 0.24, color: rgb, w: 6 });
@@ -101,8 +102,8 @@
   /** out of whatever has hold of you, and everybody close by goes flying */
   function burst(f, free) {
     const m = f.m, S = OV.st(f);
-    if (!free) S.meter -= OV.cost(f);
-    S.burstCd = 7; S.bursts++;
+    if (!free) S.meter -= OV.cost(f) * BURST;
+    S.burstCd = 12; S.bursts++;
     for (const o of m.crowd ? m.foes() : [m.opp(f)]) {
       if (!o.def.boss) {
         if (o.state === 'ability' || o.state === 'attack' || o.state === 'dash') { o.interrupt(); o.toFree(); }
@@ -116,8 +117,8 @@
     f.toFree();
     f.vx = 0; if (!f.onGround) f.vy = -320;
     f.jumps = Math.max(1, f.jumps); f.airDashes = Math.max(1, f.airDashes); f.dashCd = 0;
-    f.inv = 0.8;
-    f.hitbox({ life: 0.1, flip: false, ox: 0, oy: -56, hw: 160, hh: 120, dmg: 12, kb: [680, -470], stun: 0.6, launch: true, heavy: true, unblockable: true, kbDir: undefined, ov: 'burst' });
+    f.inv = 0.5;
+    f.hitbox({ life: 0.1, flip: false, ox: 0, oy: -56, hw: 160, hh: 120, dmg: 6, kb: [620, -120], stun: 0.3, heavy: true, unblockable: true, kbDir: undefined, ov: 'burst' });
     const rgb = OV.rgb(f);
     FX.ring(f.x, f.y - 56, { r0: 20, r1: 230, life: 0.36, color: rgb, w: 12 });
     FX.ring(f.x, f.y - 56, { r0: 10, r1: 170, life: 0.28, color: '255,255,255', w: 8 });
@@ -149,7 +150,7 @@
     if (S.rushQ > 0) {
       S.rushQ -= dt;
       const c = choice(f, S);
-      if (c) { S.rushQ = 0; S.used = 1; if (c === 'rush') zip(f, S); else burst(f); } else if (S.rushQ <= 0 && f.m.phase === 'fight' && S.meter < OV.cost(f)) { S.shake = 0.3; Au().play('back', 0.6); }
+      if (c) { S.rushQ = 0; S.used = 1; if (c === 'rush') zip(f, S); else burst(f); } else if (S.rushQ <= 0 && f.m.phase === 'fight' && (S.zipCd > 0 || S.meter < price(f))) { S.shake = 0.3; Au().play('back', 0.6); }
     }
     if (f.m.training) S.meter = Math.min(MAX, S.meter + dt * 40);
     style(f, S, dt);
@@ -356,7 +357,7 @@
     { id: 'parry', keys: ['tap', 'S'], s: 'as a blow lands: parry it' },
     { id: 'dodge', keys: ['K'], s: 'as a blow lands: perfect dodge', tip: 'dash right as a blow lands: your next hit is a big one' },
     { id: 'rush', keys: ['H'], s: 'cancel any move, rush in (1 bar)', tip: 'cancel anything you\'re doing and rush straight to them (1 bar)' },
-    { id: 'burst', keys: ['H'], s: 'while being hit: break free (1 bar)' },
+    { id: 'burst', keys: ['H'], s: 'while being hit: break free (2 bars)' },
   ];
   let seen = null, tip = null;
   const known = () => seen || (seen = OV.data().seen || {});

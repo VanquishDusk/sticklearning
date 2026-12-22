@@ -454,6 +454,8 @@
     return { plan, upOrder: plan.slice().sort(() => Math.random() - 0.5), ups, skill: k, tapT: 0, crankT: 0, crank: 1, thinkT: 0.4, sig: null, sigN: 0 };
   }
 
+  /** the workshop's hints, said for a touch screen */
+  const TAPS = [['Press 5 (or P)', 'Tap DONE'], ['Press 5', 'Tap DONE'], ['W / S', 'flick ▲ ▼'], ['A / D: walk', 'left thumb: walk'], ['1 2 3: tools  ·  5: done', 'tap a tool to hold it'], [/ \([123]\)/, '']];
   class Shop {
     constructor(f, m) {
       this.f = f; this.m = m;
@@ -508,6 +510,16 @@
         else if (c === 'KeyS' || c === 'ArrowDown') In.dn = true;
         else if (c === 'Enter' || c === 'NumpadEnter') In.done = true;
         else for (let i = 0; i < KEYS.ab.length; i++) if (KEYS.ab[i].includes(c)) { if (i < 3) In.tool = i; else if (i === 4) In.done = true; }
+      }
+      // the same from the touch controls: the stick, a flick of it up or down, and J
+      const Tc = SL.Touch && SL.Touch.shop() ? SL.Touch : null;
+      if (Tc) {
+        if (Tc.mx) In.mx = Tc.mx;
+        if (Object.values(Tc.held).some((b) => b.id === 'attack')) In.act = true;
+        while (Tc.q.length) { const e = Tc.q.shift(); if (e.a === 'attack' && now - e.t < 300) In.actP = true; }
+        if (Tc.up && !this.tUp) In.up = true;
+        if (Tc.down && !this.tDn) In.dn = true;
+        this.tUp = Tc.up; this.tDn = Tc.down;
       }
       const M = SL.Input.mouse;
       if (M.clicked) {
@@ -711,6 +723,7 @@
     close() {
       const f = this.f, m = this.m;
       this.ent.dead = true;
+      if (SL.Touch) SL.Touch.reset();
       // he goes back to his mark, just behind his rig
       f.x = this.x0 - this.d * 50; f.facing = this.d;
       f.pup.fx.carry = null; f.pup.fx.tool = 'wrench'; f.pup.fx.weld = 0;
@@ -789,7 +802,7 @@
       ctx.restore();
     }
     drawHUD(ctx) {
-      const UI = SL.UI, f = this.f;
+      const UI = SL.UI, f = this.f, say2 = (s) => (SL.Input.touchMode ? TAPS.reduce((q, [a, b]) => q.replace(a, b), s) : s);
       ctx.save();
       // the clock
       const sec = Math.ceil(this.time), low = this.time < 10 && this.over === 0;
@@ -841,6 +854,7 @@
         if (this.carry) hint = atFrame ? 'J: put the ' + PARTS[this.carry].name + ' on the rig' : 'carry it to the frame  ·  J at the shelf: put it back';
         else if (atFrame) { const need = tg && job(this, tg); hint = need ? (TI[need] === this.tool ? TOOLS[this.tool].how : 'switch to the ' + TOOLS[TI[need]].name + ' (' + (TI[need] + 1) + ')') + '  ·  W / S: work on something else' : jobKeys(this).length ? 'W / S: pick what to work on' : 'all done: press 5 to fight'; }
         else { const b = this.bins.find((q) => Math.abs(q.x - f.x) < BIN_W / 2); hint = b ? 'J: take the ' + PARTS[b.id].name + ' (' + SLOT[PARTS[b.id].slot].name + ')  ·  ' + PARTS[b.id].desc : 'A / D: walk  ·  J: pick up / use  ·  1 2 3: tools  ·  5: done'; }
+        hint = say2(hint);
         ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.font = '800 16px ' + UI.FONT2; ctx.textAlign = 'center';
         const w = ctx.measureText(hint).width + 30;
         UI.slant(ctx, 640 - w / 2, 588, w, 30, 6, 'rgba(28,27,31,0.82)', null, 0);
@@ -849,9 +863,9 @@
       if (this.msg) {
         ctx.globalAlpha = Math.min(1, this.msg.t * 2);
         ctx.font = '900 20px ' + UI.FONT2; ctx.textAlign = 'center';
-        const w = ctx.measureText(this.msg.s).width + 40;
+        const s = say2(this.msg.s), w = ctx.measureText(s).width + 40;
         UI.slant(ctx, 640 - w / 2, 136, w, 34, 8, 'rgba(28,27,31,0.85)', null, 0);
-        ctx.fillStyle = this.msg.col; ctx.fillText(this.msg.s, 640, 160);
+        ctx.fillStyle = this.msg.col; ctx.fillText(s, 640, 160);
         ctx.globalAlpha = 1;
       }
       ctx.restore();

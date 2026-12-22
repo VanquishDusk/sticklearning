@@ -92,7 +92,7 @@
     ['twice', 'DOUBLE TAP', 'epic', 'One ability in three costs no cooldown at all.', 2],
     ['giant', 'GROWTH', 'epic', 'You\'re 20% bigger, and so is everything you do.', 2],
     ['rage', 'RED MIST', 'epic', 'The lower your health, the harder you hit. Up to +80%.', 2],
-    ['half', 'HALF PRICE', 'epic', 'RUSH and BURST cost half a bar.', 1],
+    ['half', 'HALF PRICE', 'epic', 'RUSH and BURST cost half as much.', 1],
     ['encore', 'ENCORE', 'epic', 'Your ultimate comes back twice as fast.', 2],
     ['iron', 'IRON NERVE', 'epic', 'Light blows can\'t knock you out of what you\'re doing.', 1],
   ].map(([id, name, rar, text, max]) => ({ id, name, rar, text, max, pic: PIC[id] })));

@@ -619,11 +619,11 @@
     breakFree(src, hard) {
       const away = U.sign(src.x - this.x || -this.facing);
       this.strung = null;
-      this.inv = Math.max(this.inv, 0.7);
+      this.inv = Math.max(this.inv, 0.45);
       if (this.state === 'launched') { this.spin = this.spinV = 0; this.toFree(); this.vx = -away * 260; this.vy = -320; this.jumps = Math.max(1, this.jumps); } else { this.stun = 0.08; this.vx = 0; }
-      if (hard && (src.state === 'attack' || src.state === 'dash' || src.isFree())) { src.interrupt(); src.buf = null; src.setState('hurt', true); src.stun = 0.38; }
-      src.vx = away * 620;
-      src.dashCd = Math.max(src.dashCd, 0.45);
+      if (hard && (src.state === 'attack' || src.state === 'dash' || src.isFree())) { src.interrupt(); src.buf = null; src.setState('hurt', true); src.stun = 0.22; }
+      src.vx = away * 440;
+      src.dashCd = Math.max(src.dashCd, 0.35);
       src.combo = 0;
       FX.text(this.x, this.y - 150, 'BREAK!', '#ffffff', 34);
       FX.ring(this.x, this.y - 60, { r0: 10, r1: 90, life: 0.25, color: '255,255,255', w: 5 });

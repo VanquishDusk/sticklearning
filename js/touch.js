@@ -25,6 +25,8 @@
     return B;
   }
 
+  const SHOP_J = { id: 'attack', r: 60, x: 1172, y: 530, label: 'J', sub: 'USE' };
+
   const T = (SL.Touch = {
     stick: null, // { id, x0, y0, x, y, flicked }
     held: Object.create(null), // touch id -> button
@@ -40,12 +42,25 @@
       return m;
     },
     on() { return !!this.match(); },
+    /** THE ENGINEER's workshop, while it's you building in it: the stick walks (and cranks), J picks up and works */
+    shop() {
+      const s = SL.Game && SL.Game.scene, m = s && s.match, S = m && m.phase === 'build' && m.shop;
+      return S && !S.cpu && !S.over && !m.paused && SL.Input.touchMode ? S : null;
+    },
     hit(p, f) {
       for (const b of buttons(f)) if (Math.hypot(p.x - b.x, p.y - b.y) < b.r + 10) return b;
       return null;
     },
     /** a finger came down: true if the controls take it (so it isn't also a tap on the screen) */
     start(id, p) {
+      if (this.shop()) {
+        // the tools and DONE along the bottom stay ordinary taps
+        if (p.y < 170 || (p.y > 626 && p.x > 460)) return false;
+        if (Math.hypot(p.x - SHOP_J.x, p.y - SHOP_J.y) < SHOP_J.r + 24) {
+          this.held[id] = SHOP_J; this.anim.attack0 = { down: performance.now(), up: 0 }; this.press('attack');
+        } else if (p.x < 700 && !this.stick) { this.stick = { id, x0: p.x, y0: p.y, x: p.x, y: p.y, flicked: false }; this.read(); }
+        return true;
+      }
       const m = this.match();
       if (!m) return false;
       // the pause and speed buttons stay ordinary taps
@@ -97,7 +112,9 @@
       if (this.q.length > 12) this.q.shift();
     },
 
-    draw(ctx, m) {
+    /** the controls over the workshop */
+    drawShop(ctx, S) { this.draw(ctx, { player: S.f }, [SHOP_J], 'WALK · ▲ ▼ PICK A JOB'); },
+    draw(ctx, m, only, tip) {
       const f = m.player;
       ctx.save();
       ctx.lineWidth = 3;
@@ -116,11 +133,11 @@
       if (!s) {
         ctx.globalAlpha = 0.5; ctx.fillStyle = SL.INK; ctx.textAlign = 'center';
         ctx.font = '700 12px ' + SL.UI.FONT2;
-        ctx.fillText('MOVE · ▼ GUARD · ▲ JUMP', bx, by + STICK.r + 20);
+        ctx.fillText(tip || 'MOVE · ▼ GUARD · ▲ JUMP', bx, by + STICK.r + 20);
       }
       // the buttons
       const now = performance.now();
-      for (const b of buttons(f)) {
+      for (const b of only || buttons(f)) {
         const pushed = Object.values(this.held).some((h) => h.id === b.id && h.i === b.i) || false;
         let ready = true, cd = 0, ab = null, col = '#fff', used = false;
         if (b.id === 'ab') { ab = f.def.abilities[b.i]; cd = f.cds[b.i]; ready = cd <= 0 && !(f.abLock && f.abLock[b.i]); }

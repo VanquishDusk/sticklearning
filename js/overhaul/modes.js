@@ -487,6 +487,7 @@
   class Pick extends SL.Scenes.PlaySelect {
     constructor(mode) { super(); this.mode = mode; this.trainRect = { x: -900, y: 0, w: 10, h: 10 }; }
     train() { Au().play('back'); }
+    reopen() { const m = this.mode; return () => new Pick(m); }
     start() {
       const d = this.def() || U.pick(this.list);
       try { const P0 = JSON.parse(localStorage.getItem('sl_play')) || {}; P0.id = this.def() ? d.id : null; P0.level = this.level; localStorage.setItem('sl_play', JSON.stringify(P0)); } catch (e) { /* private mode */ }

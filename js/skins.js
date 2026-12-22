@@ -1,5 +1,6 @@
 /* Stick Legends — play-mode rewards: win a tournament as a stickman (Normal or Hard) and you earn their
-   CHAMPION skin (a new look: hand-made in skin-designs.js, or a new colourway) and a mark of completion. Saved in the browser */
+   mark of completion, and a shot at their CHAMPION: the same stickman in the skin, on Hard. Beat them and the skin (a new look:
+   hand-made in skin-designs.js, or a new colourway) is yours to wear. Saved in the browser */
 (function () {
   'use strict';
   const SL = window.SL, U = SL.U;
@@ -54,15 +55,27 @@
     KEY, GOLD,
     data() { try { return JSON.parse(localStorage.getItem(KEY)) || { won: {}, on: {} }; } catch (e) { return { won: {}, on: {} }; } },
     save(D) { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { /* private mode */ } },
-    /** won a play-mode tournament as this stickman (the mark of completion, and the skin) */
+    /** won a play-mode tournament as this stickman (the mark of completion; the skin is theirs once they beat its champion) */
     has(id) { return !!this.data().won[id]; },
+    /** beaten this stickman's champion: only then can the skin be worn */
+    crowned(id) { const D = this.data(); return !!(D.won[id] && D.crown && D.crown[id]); },
+    /** the skin is won, and its champion is still standing */
+    challenge(id) { return this.has(id) && !this.crowned(id); },
+    /** beat the champion: the skin goes on straight away. True if it's the first time */
+    crown(id) {
+      const D = this.data(); D.crown = D.crown || {};
+      const first = !D.crown[id];
+      D.crown[id] = (D.crown[id] || 0) + 1;
+      if (first) { D.on[id] = true; if (D.pick && D.pick[id] === 'classic') delete D.pick[id]; }
+      this.save(D);
+      return first;
+    },
     count() { return Object.keys(this.data().won).length; },
     /** record a win; true if it's the first */
     award(id) {
       const D = this.data();
       const first = !D.won[id];
       D.won[id] = (D.won[id] || 0) + 1;
-      if (first) D.on[id] = true;   // a fresh skin goes on straight away
       this.save(D);
       return first;
     },
@@ -85,21 +98,22 @@
     /** every look this stickman can wear right now: 'classic', 'champ', then the extras earned */
     looks(id) {
       const out = ['classic'];
-      if (this.has(id)) out.push('champ');
-      for (const x of this.extra[id] || []) if (x.hard ? this.hard(id) : this.has(id)) out.push(x.key);
+      if (!this.crowned(id)) return out;
+      out.push('champ');
+      for (const x of this.extra[id] || []) if (x.hard ? this.hard(id) : true) out.push(x.key);
       return out;
     },
     /** the look they wear now */
     current(id) {
       const D = this.data(), L = this.looks(id), p = D.pick && D.pick[id];
       if (p && L.indexOf(p) >= 0) return p;
-      return D.won[id] && D.on[id] ? 'champ' : 'classic';
+      return D.on[id] && this.crowned(id) ? 'champ' : 'classic';
     },
     hardCount() { return Object.keys(this.data().hard || {}).length; },
     on(id) { return this.current(id) !== 'classic'; },
     /** K on the select screen: the next look along (classic → champion → the extras → classic) */
     toggle(id) {
-      const D = this.data(); if (!D.won[id]) return false;
+      const D = this.data(); if (!this.crowned(id)) return false;
       const L = this.looks(id), next = L[(L.indexOf(this.current(id)) + 1) % L.length];
       D.pick = D.pick || {}; D.pick[id] = next;
       D.on[id] = next !== 'classic';
@@ -194,6 +208,11 @@
       const ex = key !== 'champ' && (this.extra[def.id] || []).find((x) => x.key === key);
       if (ex) return ex.name;
       const ds = this.designs && this.designs[def.id]; return ds ? ds(def).skinName : 'CHAMPION';
+    },
+    /** who you fight for the skin: them in it, under the skin's own name */
+    champion(def) {
+      const d = this.skinned(def), n = this.nameOf(def, 'champ');
+      return Object.assign({}, d, { name: n, title: 'Champion ' + def.name });
     },
     /** what the player actually fights as */
     forPlay(def) { const k = this.current(def.id); return k === 'classic' ? def : this.skinned(def, k); },

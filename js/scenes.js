@@ -1136,7 +1136,7 @@
       wrap(ctx, SL.Unlocks.hint(d), 76, 400, 700, 23);
       ctx.font = '600 15px ' + UI.FONT2;
       ctx.fillStyle = '#77726a';
-      wrap(ctx, d.unlock && d.unlock.note ? d.unlock.note : d.unlock && d.unlock.boss ? 'This one is earned in a boss battle: MISSIONS → BOSSES on the title screen, with any fighter you\'ve won a champion skin with.' : 'It has to happen in a tournament where you watch every match: skipping any match forfeits that tournament\'s unlocks.', 60, 480, 760, 19);
+      wrap(ctx, d.unlock && d.unlock.note ? d.unlock.note : d.unlock && d.unlock.boss ? 'This one is earned in a boss battle: MISSIONS → BOSSES on the title screen, with any fighter you\'ve won a tournament with.' : 'It has to happen in a tournament where you watch every match: skipping any match forfeits that tournament\'s unlocks.', 60, 480, 760, 19);
     }
     drawFighter(ctx, d, show) {
       const t = this.t;
@@ -1196,6 +1196,7 @@
         o.chaos: a CHAOS RUN (no fighter to pick, just the CPU level); o.last: a LAST STAND (from MISSIONS) */
     constructor(o) {
       this.t = 0;
+      this.o = o;
       this.boss = (o && o.boss) || null;
       this.chaos = !this.boss && !!(o && o.chaos);
       this.lastMode = !this.boss && !this.chaos && !!(o && o.last);
@@ -1261,6 +1262,16 @@
       Au().play('clash');
       Flow.play(d, this.level, { last: this.last, mix: this.mixMode });
     }
+    /** how to get back to this same screen */
+    reopen() { const o = this.o; return () => new PlaySelect(o); }
+    /** FIGHT THE CHAMPION: the skin you've won, worn by a Hard CPU. Beat them and you can wear it */
+    champion() {
+      const d = this.def();
+      if (!this.keys || !d || !SL.Skins.challenge(d.id)) { Au().play('back'); return; }
+      savePlayPrefs(Object.assign(playPrefs(), { id: d.id }));
+      Au().play('select'); Au().play('clash');
+      Flow.champMatch(d, this.reopen());
+    }
     /** training: the fighter you're on against a dummy, no timer, no KO */
     train() {
       if (!this.keys || this.boss || this.chaos) { Au().play('back'); return; }
@@ -1279,11 +1290,14 @@
       if (I.hit('mRight')) this.move('r');
       if (I.hit('mUp')) this.move('u');
       if (I.hit('mDown')) this.move('d');
-      if (I.keyPressed('KeyK') || (I.mouse.clicked && this.skinRect && UI.inRect(I.mouse.x, I.mouse.y, this.skinRect))) {
+      const kKey = I.keyPressed('KeyK');
+      if (kKey || (I.mouse.clicked && this.skinRect && UI.inRect(I.mouse.x, I.mouse.y, this.skinRect))) {
         I.mouse.clicked = false;
         const d = this.def();
-        if (d && SL.Skins.has(d.id)) { SL.Skins.toggle(d.id); this.pick(); Au().play('select'); } else Au().play('back');
+        if (d && SL.Skins.challenge(d.id) && !kKey) { this.champion(); return; }
+        if (d && SL.Skins.crowned(d.id)) { SL.Skins.toggle(d.id); this.pick(); Au().play('select'); } else Au().play('back');
       }
+      if (I.keyPressed('KeyF') && !this.chaos) { this.champion(); return; }
       if (I.keyPressed('KeyR') && !this.boss) { this.train(); return; }
       if (I.keyPressed('KeyL') && this.chaos) { this.last = !this.last; Au().play(this.last ? 'clang' : 'ui'); }
       if (I.keyPressed('Tab') && !this.boss) { const L = SL.Play.LEVELS; this.level = L[(L.indexOf(this.level) + 1) % L.length]; Au().play('ui'); }
@@ -1302,11 +1316,11 @@
     draw(ctx) {
       const t = this.t, d = this.def();
       Scenes.bg(ctx, t, d ? { c0: d.colors.main, c1: d.colors.main } : {});
-      if (this.boss) header(ctx, 'PICK YOUR CHALLENGER', 'only fighters you\'ve won a champion skin with can face ' + this.boss.name);
+      if (this.boss) header(ctx, 'PICK YOUR CHALLENGER', 'only fighters you\'ve won a tournament with can face ' + this.boss.name);
       else if (this.chaos) header(ctx, 'CHAOS RUN', 'no fighter to pick: the dice pick for you, every match · just choose how good the CPUs are');
       else if (this.lastMode) header(ctx, 'LAST STAND', 'no healing between fights · win it all on whatever you have left');
       else if (this.mixMode) header(ctx, 'THE MIXUP', 'nobody stays who they are · at half health every foe becomes someone else');
-      else header(ctx, 'PICK YOUR FIGHTER', 'win a tournament on Normal or Hard: unlocks, their ending, a champion skin and a mark of completion');
+      else header(ctx, 'PICK YOUR FIGHTER', 'win a tournament on Normal or Hard: unlocks, their ending, and a shot at their champion skin');
       if (this.chaos) this.drawChaosPanel(ctx, t);
       // the grid
       for (let i = 0; i < this.n; i++) {
@@ -1349,14 +1363,22 @@
         ctx.strokeStyle = '#f6f2e9'; ctx.lineWidth = 6; ctx.lineJoin = 'round'; ctx.strokeText(line, px, 188);
         ctx.fillStyle = INK;
         ctx.fillText(line, px, 188);
-        // the champion skin: earned by winning a play-mode tournament as them (Normal or Hard)
-        const sr = this.skinRect = { x: px - 120, y: 500, w: 240, h: 34 }, has = SL.Skins.has(d.id), on = SL.Skins.on(d.id);
-        UI.slant(ctx, sr.x, sr.y, sr.w, sr.h, 8, on ? SL.Skins.GOLD : '#fff', has ? INK : '#b9b4ab', 2);
+        // the champion skin: win a play-mode tournament as them (Normal or Hard), then beat the champion wearing it
+        const sr = this.skinRect = { x: px - 120, y: 500, w: 240, h: 34 }, has = SL.Skins.has(d.id), on = SL.Skins.on(d.id), dare = SL.Skins.challenge(d.id);
+        if (dare) {
+          // the champion, waiting: a red button with their face on the end of it
+          const p = 2 + 1.5 * Math.sin(t * 5);
+          UI.slant(ctx, sr.x - p, sr.y - p, sr.w + p * 2, sr.h + p * 2, 8, '#d9362b', INK, 3);
+          ctx.font = 'italic 21px ' + UI.FONT; ctx.fillStyle = '#fff';
+          ctx.fillText('[F] FIGHT CHAMPION', px + 10, sr.y + 25);
+          UI.portrait(ctx, SL.Skins.skinned(d), sr.x - 8, sr.y + sr.h / 2, 27, t, false);
+        } else UI.slant(ctx, sr.x, sr.y, sr.w, sr.h, 8, on ? SL.Skins.GOLD : '#fff', has ? INK : '#b9b4ab', 2);
         ctx.font = '700 15px ' + UI.FONT2; ctx.fillStyle = has ? INK : '#9a958c';
-        ctx.fillText(has ? (on ? '[K] SKIN: ' + SL.Skins.nameOf(d) : '[K] SKIN: CLASSIC') : 'WIN ON NORMAL+ FOR A SKIN', px, sr.y + 23);
+        if (dare) { ctx.font = '700 13px ' + UI.FONT2; ctx.fillText('beat them on HARD to wear ' + SL.Skins.nameOf(d, 'champ'), px, sr.y + sr.h + 19); }
+        else ctx.fillText(has ? (on ? '[K] SKIN: ' + SL.Skins.nameOf(d) : '[K] SKIN: CLASSIC') : 'WIN ON NORMAL+ FOR A SKIN', px, sr.y + 23);
         // a second skin waiting for a Hard win
         const hs = SL.Skins.hardSkin(d.id);
-        if (hs && !SL.Skins.hard(d.id)) { ctx.font = '700 12px ' + UI.FONT2; ctx.fillStyle = '#9a958c'; ctx.fillText('WIN ON HARD FOR ' + hs.name, px, sr.y + sr.h + 16); }
+        if (hs && !SL.Skins.hard(d.id)) { ctx.font = '700 12px ' + UI.FONT2; ctx.fillStyle = '#9a958c'; ctx.fillText('WIN ON HARD FOR ' + hs.name, px, sr.y + sr.h + (dare ? 36 : 16)); }
         if (has) SL.Skins.mark(ctx, px + 150, 216, 16);
         if (SL.Skins.hard(d.id)) SL.Skins.hardMark(ctx, px + 186, 216, 15);
       } else if (this.isChaos()) {
@@ -1520,8 +1542,8 @@
     const B = SL.Bosses;
     if (!B) return '';
     const n = B.skins(), open = B.list.filter((b) => B.open(b)), beat = B.list.filter((b) => B.beaten(b.id)).length;
-    if (!open.length) return 'Win ' + B.STEP + ' champion skins to wake the first one (' + n + ' / ' + B.STEP + ')';
-    return open.length + ' awake · ' + beat + ' beaten · a new one every ' + B.STEP + ' skins';
+    if (!open.length) return 'Win tournaments with ' + B.STEP + ' fighters to wake the first one (' + n + ' / ' + B.STEP + ')';
+    return open.length + ' awake · ' + beat + ' beaten · a new one every ' + B.STEP + ' fighters you win with';
   }
 
   /** BOSSES: one for every 5 champion skins. Pick one, then pick who you take in */
@@ -1570,7 +1592,7 @@
     draw(ctx) {
       const t = this.t, B = SL.Bosses, n = B.skins();
       Scenes.bg(ctx, t, { c0: '#7a5cff', c1: '#7a5cff' });
-      header(ctx, 'BOSSES', 'a new one wakes for every ' + B.STEP + ' champion skins · you hold ' + n);
+      header(ctx, 'BOSSES', 'a new one wakes for every ' + B.STEP + ' fighters you win a tournament with · you have ' + n);
       this.cards.forEach((c, i) => {
         const r = this.rect(i), on = i === this.sel, st = this.state(c), lift = on ? -6 : 0, y = r.y + lift;
         const lit = st === 'open' || st === 'beaten' || st === 'nofighters';
@@ -1591,7 +1613,7 @@
         ctx.fillStyle = '#77726a';
         ctx.fillText(c.b && lit ? c.b.title.toUpperCase() : 'STILL ASLEEP', r.x + r.w / 2, y + 310);
         // the need, and where you are
-        const tag = st === 'beaten' ? 'DEFEATED' : st === 'open' ? 'AWAKE · ENTER TO FIGHT' : st === 'nofighters' ? 'NO SKINNED FIGHTER UNLOCKED' : st === 'soon' ? 'COMING SOON' : c.need + ' SKINS · ' + Math.max(0, c.need - n) + ' TO GO';
+        const tag = st === 'beaten' ? 'DEFEATED' : st === 'open' ? 'AWAKE · ENTER TO FIGHT' : st === 'nofighters' ? 'NO WINNER UNLOCKED' : st === 'soon' ? 'COMING SOON' : c.need + ' WINNERS · ' + Math.max(0, c.need - n) + ' TO GO';
         UI.slant(ctx, r.x + 40, y + 326, r.w - 80, 36, 8, st === 'beaten' ? SL.Skins.GOLD : st === 'open' ? INK : '#fff', INK, 2);
         ctx.font = '700 15px ' + UI.FONT2;
         ctx.fillStyle = st === 'open' ? '#fff' : INK;
@@ -1630,7 +1652,7 @@
           ctx.fillText('BEATEN', 0, 9);
           ctx.restore();
           const by = B.beatenBy(c.b.id).map((id) => SL.Roster.find((d) => d.id === id)).filter(Boolean);
-          by.slice(0, 8).forEach((d, k) => UI.portrait(ctx, SL.Skins.skinned ? SL.Skins.skinned(d) : d, r.x + r.w / 2 + (k - (Math.min(8, by.length) - 1) / 2) * 34, y + r.h + 30, 15, t, false));
+          by.slice(0, 8).forEach((d, k) => UI.portrait(ctx, SL.Skins.forPlay(d), r.x + r.w / 2 + (k - (Math.min(8, by.length) - 1) / 2) * 34, y + r.h + 30, 15, t, false));
         }
       });
       // what the one you're on does
@@ -1638,7 +1660,7 @@
       ctx.font = '600 16px ' + UI.FONT2;
       ctx.textAlign = 'center';
       ctx.fillStyle = INK;
-      const blurb = c.b && this.state(c) !== 'locked' ? c.b.blurb : c.b ? 'Hold ' + c.need + ' champion skins to wake it. Win a play-mode tournament on Normal or Hard to earn a fighter\'s skin.' : 'Another boss wakes at ' + c.need + ' skins. It isn\'t here yet.';
+      const blurb = c.b && this.state(c) !== 'locked' ? c.b.blurb : c.b ? 'Win play-mode tournaments with ' + c.need + ' different fighters, on Normal or Hard, to wake it.' : 'Another boss wakes at ' + c.need + ' winners. It isn\'t here yet.';
       wrapText(ctx, blurb, 640, 586, 1000, 22);
       if (c.b && c.b.reward) {
         const rd = SL.Roster.find((d) => d.id === c.b.reward), got = SL.Unlocks.has(c.b.reward);
@@ -1680,7 +1702,7 @@
       this.t = 0;
       this.keys = SL.Play.hasKeyboard();
       this.cards = [
-        { id: 'bosses', name: 'BOSSES', kanji: '鬼', col: '#7a5cff', title: 'ONE LIFE · NO CLOCK', blurb: 'One wakes for every ' + ((SL.Bosses && SL.Bosses.STEP) || 5) + ' champion skins you hold. Take in a fighter you\'ve won a skin with and put it back to sleep.' },
+        { id: 'bosses', name: 'BOSSES', kanji: '鬼', col: '#7a5cff', title: 'ONE LIFE · NO CLOCK', blurb: 'One wakes for every ' + ((SL.Bosses && SL.Bosses.STEP) || 5) + ' fighters you\'ve won a tournament with. Take one of them in and put it back to sleep.' },
         { id: 'chaos', name: 'CHAOS RUN', kanji: '乱', col: '#e8384f', title: 'WHO ARE YOU THIS TIME?', blurb: 'A whole tournament, and you\'re a different random fighter in every match. You find out who you are at the VS screen. No endings, no skins.' },
         { id: 'last', name: 'LAST STAND', kanji: '背', col: '#2f7bff', title: 'NO HEALING', blurb: 'Pick a fighter and win the whole bracket on whatever health you have left. A little comes back after each win, and the bracket shows what you\'re carrying.' },
         { id: 'mix', name: 'THE MIXUP', kanji: '混', col: '#3a3a44', title: 'NOBODY STAYS WHO THEY ARE', blurb: 'Pick a fighter and win the bracket, but nobody stays who they are: at half health every foe breaks into static and comes back as someone else. And at the very end, someone is waiting who could be anyone.' },
@@ -1870,13 +1892,13 @@
       ctx.font = '600 16px ' + UI.FONT2;
       ctx.fillStyle = '#77726a';
       ctx.fillText(P.level === 'easy' ? 'Easy CPUs don\'t count: no unlocks, endings or skins. Try Normal or Hard.'
-        : this.won ? (P.firstWin ? 'CHAMPION SKIN unlocked for ' + base.name + ', and their mark of completion!' : base.name + ' already has the champion skin and the mark. Nice repeat.')
+        : this.won ? (P.firstWin ? base.name + ' has the mark of completion, and a CHAMPION to fight for their skin: it\'s on the PLAY screen.' : SL.Skins.crowned(base.id) ? base.name + ' already has the champion skin and the mark. Nice repeat.' : 'The champion is still waiting for ' + base.name + ' on the PLAY screen.')
           : 'Fighters you unlocked along the way are yours to keep.', 380, 352);
       const pop = U.ease.outBack(U.clamp((t - 0.5) / 0.4, 0, 1));
       if (this.won && P.level === 'hard') {
         ctx.fillStyle = '#d8342c'; ctx.font = '800 17px ' + UI.FONT2;
         const hs = SL.Skins.hardSkin(base.id);
-        ctx.fillText(P.firstHard ? (hs ? 'HARD CLEAR! The red star, a gold frame and the ' + hs.name + ' skin.' : 'HARD CLEAR! ' + base.name + ' gets the red star and a gold frame.') : base.name + ' already has the hard-clear star.', 380, 376);
+        ctx.fillText(P.firstHard ? (hs ? 'HARD CLEAR! The red star, a gold frame and the ' + hs.name + ' skin' + (SL.Skins.crowned(base.id) ? '.' : ' (once the champion is beaten).') : 'HARD CLEAR! ' + base.name + ' gets the red star and a gold frame.') : base.name + ' already has the hard-clear star.', 380, 376);
         SL.Skins.mark(ctx, 350, 418, 26 * pop + 0.01); SL.Skins.hardMark(ctx, 412, 418, 24 * U.ease.outBack(U.clamp((t - 0.8) / 0.4, 0, 1)) + 0.01);
       } else if (this.won && P.level !== 'easy') SL.Skins.mark(ctx, 380, 410, 26 * pop + 0.01);
       if (t > 1) {
@@ -1888,6 +1910,34 @@
     }
   }
   Scenes.PlayResult = PlayResult;
+
+  /** the champion is beaten: the skin steps out of the dark, and it's yours */
+  class SkinWon extends NewChallenger {
+    constructor(def, then) { super(SL.Skins.skinned(def), then); this.base = def; }
+    draw(ctx) {
+      const d = this.def, t = this.t, REV = 1.6, on = t >= REV, name = SL.Skins.nameOf(this.base, 'champ');
+      Scenes.bg(ctx, t, on ? { c0: d.colors.main, c1: SL.Skins.GOLD } : { c0: INK, c1: INK });
+      floorShadow(ctx, 860, 622, 110);
+      FX.draw(ctx, 0);
+      if (on) this.sc.draw(ctx); else this.sc.p.draw(ctx, { sil: INK });
+      FX.draw(ctx, 1);
+      if (on && t < REV + 0.35) { ctx.globalAlpha = 0.8 * (1 - (t - REV) / 0.35); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 1280, 720); ctx.globalAlpha = 1; }
+      const pop = (x, y, k, f) => { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); f(); ctx.restore(); };
+      pop(80, 200, U.ease.outBack(Math.min(1, t / 0.5)), () => UI.title(ctx, 'CHAMPION BEATEN!', 0, 0, 74, { align: 'left', color: SL.Skins.GOLD }));
+      if (on) {
+        let s = 64; ctx.font = 'italic ' + s + 'px ' + UI.FONT;
+        while (s > 34 && ctx.measureText(name).width > 520) { s -= 2; ctx.font = 'italic ' + s + 'px ' + UI.FONT; }
+        pop(84, 290, U.ease.outBack(Math.min(1, (t - REV) / 0.45)), () => UI.title(ctx, name, 0, 0, s, { align: 'left', color: d.colors.main }));
+        ctx.font = '700 19px ' + UI.FONT2; ctx.textAlign = 'left'; ctx.fillStyle = INK;
+        ctx.fillText(this.base.name + '\'S CHAMPION SKIN IS YOURS', 88, 326);
+        ctx.font = '600 18px ' + UI.FONT2; ctx.fillStyle = '#4d4943';
+        wrap(ctx, 'It\'s on already. Press K on the fighter select screen to change looks.', 88, 372, 520, 23);
+        if (t > REV + 0.8) { ctx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 4); ctx.font = '700 20px ' + UI.FONT2; ctx.fillStyle = INK; ctx.fillText(SL.Input.touchMode ? 'TAP TO CONTINUE' : 'PRESS ENTER', 88, 560); ctx.globalAlpha = 1; }
+      }
+      UI.drawMute(ctx);
+    }
+  }
+  Scenes.SkinWon = SkinWon;
 
   /** CHAOS RUN: who stands in your spot on the bracket (an ink stickman with a question mark for a face) */
   let CHAOS_YOU = null;
@@ -1931,6 +1981,24 @@
       // Easy CPUs don't count: no unlocks, endings or skins
       if (T.play.level === 'easy') SL.Unlocks.taint(T);
       go(new Bracket(T));
+    },
+    /** FIGHT THE CHAMPION: you as you were against you in the skin. A Hard CPU, the usual health, any number of tries */
+    champMatch(def, back, again) {
+      const me = def, foe = SL.Skins.champion(def), label = 'CHAMPION FIGHT', arena = 'plane';
+      const fight = () => go(new Battle({
+        a: me, b: foe, arena, label, mode: 'tournament', champ: true, player: 0, levels: ['hard', 'hard'],
+        onEnd(r) {
+          const won = r.match && r.match.winner && r.match.winner === r.match.fighters[0];
+          if (won && SL.Skins.crown(def.id)) go(new SkinWon(def, () => go(r.action === 'menu' ? new Title() : back())));
+          else if (r.action === 'retry') Flow.champMatch(def, back, true);
+          else if (r.action === 'menu' && r.match && r.match.phase === 'result') go(new Title());
+          else go(back());
+        },
+      }));
+      if (again) { fight(); return; }
+      const vs = new Versus(me, foe, label, arena, fight);
+      vs.you = me;
+      go(vs);
     },
     /** TRAINING: you against a dummy that just stands there. No timer, nobody stays down, the ultimate comes back */
     training(def) {

@@ -125,7 +125,7 @@
       this.ended = false;
       // the stickmen talk: a pre-fight exchange (the intro waits for it), then the odd line mid-fight
       this.talk = new SL.Talk(this);
-      if (this.training || this.boss) this.talk.on = false;
+      if (this.training || this.boss || o.champ) this.talk.on = false;
       this.talkT = this.talk.prepIntro();
       if (this.boss) this.boss.def.boss.install(this.boss, this);
       // THE WORKSHOP: a fighter who builds before the fight (THE ENGINEER) gets a build phase first, and the intro waits for it.
@@ -758,7 +758,7 @@
         const pm = this.training
           ? [{ label: 'RESUME', id: 'resume' }, { label: 'MOVE LIST', id: 'moves', sub: 'what each of your moves does' }, { label: 'RESET', id: 'restart', sub: 'back to the starting positions' }, { label: 'BACK TO FIGHTER SELECT', id: 'quit' }]
           : this.player
-          ? [{ label: 'RESUME', id: 'resume' }, { label: 'MOVE LIST', id: 'moves', sub: 'what each of your moves does' }, { label: 'QUIT TO TITLE', id: 'quit' }]
+          ? [{ label: 'RESUME', id: 'resume' }, { label: 'MOVE LIST', id: 'moves', sub: 'what each of your moves does' }, { label: this.o.champ ? 'BACK TO FIGHTER SELECT' : 'QUIT TO TITLE', id: 'quit' }]
           : [{ label: 'RESUME', id: 'resume' }, { label: 'SKIP MATCH', id: 'skip', sub: 'decide the result instantly' }, { label: 'QUIT TO TITLE', id: 'quit' }];
         this.pauseMenu = new UI.Menu(pm, { x: 640, y: this.player ? 168 : 330, w: 360 });
         this.showMoves = false;
@@ -908,7 +908,7 @@
       this.anns.length = 0; // the result panel replaces the "X WINS!" banner
       const lost = this.player && this.winner !== this.player;
       const items = lost
-        ? [].concat(this.canRetry ? [{ label: 'TRY AGAIN', id: 'retry', sub: this.boss ? 'as many times as you like' : 'one retry per fight' }] : []).concat([{ label: 'CONTINUE', id: 'continue', sub: this.boss ? 'back to the bosses' : 'you\'re out: watch the rest' }, { label: 'QUIT TO TITLE', id: 'menu' }])
+        ? [].concat(this.canRetry ? [{ label: 'TRY AGAIN', id: 'retry', sub: this.boss || this.o.champ ? 'as many times as you like' : 'one retry per fight' }] : []).concat([{ label: 'CONTINUE', id: 'continue', sub: this.o.champ ? 'back to fighter select' : this.boss ? 'back to the bosses' : 'you\'re out: watch the rest' }, { label: 'QUIT TO TITLE', id: 'menu' }])
         : [{ label: 'CONTINUE', id: 'continue' }, { label: 'QUIT TO TITLE', id: 'menu' }];
       this.resultMenu = new UI.Menu(items, { x: 990, y: lost ? 470 : 490, w: 360, h: 52, accent: [this.winner.def.colors.main, this.winner.def.colors.dark] });
     }

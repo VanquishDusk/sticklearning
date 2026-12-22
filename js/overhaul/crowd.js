@@ -265,7 +265,7 @@
 
   // ---------------- how a nobody thinks: hang about, wait for a turn, run in and swing ----------------
   class GruntAI {
-    constructor(f, k) { this.f = f; this.k = k; this.wait = U.rand(0.6, 1.8); this.off = U.rand(k.ring[0], k.ring[1]); this.t = Math.random() * 9; this.goT = 0; }
+    constructor(f, k) { this.f = f; this.k = k; this.wait = U.rand(0.6, 1.8); this.off = U.rand(k.ring[0], k.ring[1] + 13 * f.m.foes().length); this.t = Math.random() * 9; this.goT = 0; }
     update(dt) {
       const f = this.f, I = f.in, m = f.m, q = m.player, k = this.k, dx = q.x - f.x, d = Math.abs(dx), dir = U.sign(dx) || 1;
       this.t += dt; this.wait -= dt; if (f.shieldT > 0) f.shieldT -= dt;
@@ -617,9 +617,9 @@
           if (Math.abs(dx) < ra && Math.abs(a.y - q.y) < 90) { const s = dx === 0 ? 1 : U.sign(dx), push = ra - Math.abs(dx); a.x += s * push * 0.7; q.x -= s * push * 0.3; }
         }
         for (let j = i + 1; j < L.length; j++) {
-          const b = L[j], dx = b.x - a.x, r = 23 * ((a.size || 1) + (b.size || 1));
+          const b = L[j], dx = b.x - a.x, r = 27 * ((a.size || 1) + (b.size || 1));
           if (b.passThrough || b.state === 'launched' || b.state === 'strung' || Math.abs(dx) >= r || Math.abs(b.y - a.y) > 60) continue;
-          const s = dx === 0 ? (i % 2 ? 1 : -1) : U.sign(dx), push = (r - Math.abs(dx)) * 0.12;
+          const s = dx === 0 ? (i % 2 ? 1 : -1) : U.sign(dx), push = (r - Math.abs(dx)) * 0.16;
           a.x -= s * push; b.x += s * push;
         }
         a.x = U.clamp(a.x, 26, W - 26);

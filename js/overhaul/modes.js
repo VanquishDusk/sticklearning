@@ -35,8 +35,8 @@
     ctx.fillText = function (s, ...r) { for (const [a, b] of list) if (typeof s === 'string' && a.test(s)) s = s.replace(a, b); own.call(this, s, ...r); };
     try { draw(); } finally { delete ctx.fillText; }
   }
-  /** how much harder it gets with every floor (or wave): the mob's health and blows, and the roster's */
-  const UP = { climb: { hp: 1.1, dmg: 1.1, rhp: 1.07, rdmg: 1.065 }, mob: { hp: 1.085, dmg: 1.085, rhp: 1.05, rdmg: 1.05 } };
+  /** how much harder it gets with every floor (or wave): the mob's health and blows, and the roster's. k: a share of everybody's health to start from */
+  const UP = { climb: { hp: 1.1, dmg: 1.1, rhp: 1.07, rdmg: 1.065 }, mob: { k: 0.55, hp: 1.04, dmg: 1.06, rhp: 1.03, rdmg: 1.04 } };
   const LOOK = ['base', 'ovClouds', 'hard', 'ovNight', 'final', 'ovVoid', 'hardFinal'];
 
   // =====================================================================
@@ -76,7 +76,7 @@
       this.next = q.def ? 0.4 : L.length < 4 ? 0.09 : U.rand(0.15, 0.4);
     }
     left() { return this.queue.length + this.m.foes().length; }
-    harder(U1, n) { this.m.hpMul = Math.pow(U1.hp, n - 1); this.m.dmgMul = this.dmg0 * Math.pow(U1.dmg, n - 1); this.rhp = Math.pow(U1.rhp, n - 1); this.rdmg = this.dmg0 * Math.pow(U1.rdmg, n - 1); }
+    harder(U1, n) { const k = U1.k || 1; this.m.hpMul = k * Math.pow(U1.hp, n - 1); this.m.dmgMul = this.dmg0 * Math.pow(U1.dmg, n - 1); this.rhp = k * Math.pow(U1.rhp, n - 1); this.rdmg = this.dmg0 * Math.pow(U1.rdmg, n - 1); }
     say(big, sub, col) { this.banner = { big, sub, col, t: 0 }; Au().play('taiko', 0.7); }
     /** the kinds of nobody who turn up this far in. A mob is mostly punks */
     pool(n, at) { const L = []; for (const k in at) if (n >= at[k]) for (let i = 0; i < OFTEN[k]; i++) L.push(k); return L; }
@@ -142,7 +142,7 @@
       this.harder(UP.mob, w); m.max = Math.max(1, Math.min(5, 2 + Math.floor(w / 3)) + m.lv); m.pace = Math.min(2.2, 1.1 + 0.06 * w) * (1 + 0.18 * m.lv);
       this.cap = Math.min(14, 6 + Math.floor(w * 0.7)); this.q0 = m.player.hp;
       const P = this.pool(w, { punk: 1, dasher: 2, bomber: 3, slinger: 4, guard: 5, brute: 7 });
-      let b = 7 + w * 2.6; const L = [];
+      let b = 7 + w * 1.9; const L = [];
       if (big) {
         // every fifth wave somebody comes in person
         if (w % 10 === 0) { L.push({ def: rivals(m, true)[0], hp: 0.5 * this.rhp, level: this.level, giant: true, size: 1.4, dmg: 0.8 * this.rdmg }); } else L.push({ kind: 'brute', elite: true });
@@ -173,7 +173,7 @@
         this.say('WAVE CLEARED', '+' + fmt(bonus) + (clean ? '   ·   NOT A SCRATCH  +' + fmt(bonus * 2) : ''), '#7fe0a0'); Au().play('cheer', 0.7);
       }
       this.gap += dt;
-      if (this.gap > 1.9) this.start();
+      if (this.gap > 1.4) this.start();
     }
     tick(dt) { super.tick(dt); this.shown = this.shown + 1 >= this.score ? this.score : U.damp(this.shown, this.score, 9, dt); this.pop = Math.max(0, this.pop - dt * 4); }
     hud(ctx) {

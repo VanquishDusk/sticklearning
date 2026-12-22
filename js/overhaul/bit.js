@@ -223,7 +223,7 @@
   const POWERS = [[0, 1, 2, 3], [0, 2, 3, 1], [0, 3, 1, 2]];
   /** his picture right now: drawn afresh twenty times a second, and no faster */
   function frame(pup) {
-    const Q = pup._bt || (pup._bt = { t: -9 }), fx = pup.fx, B = pal(pup), key = (pup.flash > 0 ? 'f' : '') + pup.facing + (fx.item || '') + (fx.chomp ? 'c' + (fx.big || 0) : '') + (fx.face || '') + B.id + (fx.star ? 's' + (Math.floor(pup.t * 7) % 3) : '') + (pup.glow > 0.7 ? Math.floor(pup.t * 3) % 2 : '') + (fx.held ? 'h' : '');
+    const Q = pup._bt || (pup._bt = { t: -9 }), fx = pup.fx, B = pal(pup), key = (pup.flash > 0 ? 'f' : '') + pup.facing + (fx.item || '') + (fx.chomp ? 'c' + (fx.big || 0) : '') + (fx.face || '') + B.id + (fx.star ? 's' + (Math.floor(pup.t * 7) % 3) : '') + (pup.glow > 0.7 ? Math.floor(pup.t * 3) % 2 : '') + (fx.held ? 'h' : '') + (fx.fr || '');
     if (Q.cv && Q.key === key && pup.t - Q.t < 0.05 && pup.t >= Q.t) return Q;
     Q.t = pup.t; Q.key = key; G.clear();
     const J = pup.J, q = onGrid(pup, J);

@@ -17,6 +17,9 @@
   const BAR = 100, MAX = 300, OD = 8;
   const KEYS = ['KeyH', 'KeyE', 'KeyQ', 'KeyF', 'KeyV'];
   OV.RUSH = { KEYS, BAR, MAX, OD };
+  /** what one use costs, and how long OVERDRIVE runs (the power cards change both) */
+  OV.cost = () => BAR;
+  OV.odTime = () => OD;
 
   // ---------------- the button ----------------
   const pc0 = SL.PlayerController.prototype.update;
@@ -49,17 +52,19 @@
     if (m.phase !== 'fight' || m.lock || f.hp <= 0 || (m.timeStop && m.timeStop.f !== f)) return null;
     if (s === 'ult' || s === 'ultVictim' || s === 'ko' || s === 'lock' || s === 'down' || s === 'getup') return null;
     if (f.d && f.d.ov === 'zip' && s === 'dash') return null;
-    if (f.isHit()) return S.burstCd <= 0 && (S.meter >= BAR || S.od > 0) ? 'burst' : null;
+    if (f.isHit()) return S.burstCd <= 0 && (S.meter >= OV.cost(f) || S.od > 0) ? 'burst' : null;
     const o = f.opp, busy = s === 'attack' || s === 'ability' || (o && o.isHit() && o.state !== 'getup' && o.state !== 'ko');
     if (S.od > 0) return S.zipCd > 0 ? null : 'rush';
     if (!busy && S.meter >= MAX) return 'drive';
-    return S.meter >= BAR ? 'rush' : null;
+    return S.meter >= OV.cost(f) ? 'rush' : null;
   }
   OV.choice = choice;
 
   function zip(f, S) {
-    const o = f.opp, m = f.m, boss = !!o.def.boss;
-    if (S.od <= 0) S.meter -= BAR;
+    const m = f.m;
+    if (m.crowd) m.aim();
+    const o = f.opp, boss = !!o.def.boss;
+    if (S.od <= 0) S.meter -= OV.cost(f);
     S.zipCd = 0.32; S.air = 0; S.floatT = 0;
     f.interrupt();
     f.buf = null; f.blind = 0;
@@ -93,19 +98,22 @@
     f.onGround = ty >= -2 && !f.def.fly;
     if (f.onGround) f.y = 0;
     f.jumps = f.maxJumps; f.airDashes = Math.max(1, (f.def.dash && f.def.dash.air) || 1); f.dashCd = 0;
-    f.toFree(); f.face();
+    f.toFree();
+    if (f.m.crowd) f.facing = d.dir; else f.face();
     FX.ring(f.x, f.y - 56, { r0: 8, r1: 70, life: 0.2, color: OV.rgb(f), w: 5 });
   };
 
   /** out of whatever has hold of you, and everybody close by goes flying */
   function burst(f, free) {
-    const m = f.m, o = m.opp(f), S = OV.st(f);
-    if (!free && S.od <= 0) S.meter -= BAR;
+    const m = f.m, S = OV.st(f);
+    if (!free && S.od <= 0) S.meter -= OV.cost(f);
     S.burstCd = 7; S.bursts++;
-    if (!o.def.boss) {
-      if (o.state === 'ability' || o.state === 'attack' || o.state === 'dash') { o.interrupt(); o.toFree(); }
-      o.inv = Math.min(o.inv, 0);
-    } else if (f.state === 'strung' || f.state === 'frozen') o.interrupt();
+    for (const o of m.crowd ? m.foes() : [m.opp(f)]) {
+      if (!o.def.boss) {
+        if (o.state === 'ability' || o.state === 'attack' || o.state === 'dash') { o.interrupt(); o.toFree(); }
+        o.inv = Math.min(o.inv, 0);
+      } else if (f.state === 'strung' || f.state === 'frozen') o.interrupt();
+    }
     if (f.state === 'frozen') { const EN = SL.Encase[f.encase]; if (EN && EN.out) EN.out(f); }
     f.interrupt();
     f.frozen = f.daze = f.floatT = f.crushT = f.mire = f.blind = f.sealed = f.chill = f.shock = 0;
@@ -128,7 +136,7 @@
 
   function overdrive(f, S) {
     const m = f.m, rgb = OV.rgb(f);
-    S.od = OD; S.meter = MAX;
+    S.od = OV.odTime(f); S.meter = MAX;
     f.inv = Math.max(f.inv, 0.7);
     f.hitbox({ life: 0.1, flip: false, ox: 0, oy: -56, hw: 170, hh: 120, dmg: 10, kb: [560, -420], stun: 0.6, launch: true, heavy: true, kbDir: undefined, ov: 'wave' });
     FX.ring(f.x, f.y - 56, { r0: 20, r1: 300, life: 0.5, color: rgb, w: 14 });
@@ -167,12 +175,12 @@
     if (S.rushQ > 0) {
       S.rushQ -= dt;
       const c = choice(f, S);
-      if (c) { S.rushQ = 0; S.used = 1; if (c === 'rush') zip(f, S); else if (c === 'burst') burst(f); else overdrive(f, S); } else if (S.rushQ <= 0 && f.m.phase === 'fight' && S.meter < BAR && S.od <= 0) { S.shake = 0.3; Au().play('back', 0.6); }
+      if (c) { S.rushQ = 0; S.used = 1; if (c === 'rush') zip(f, S); else if (c === 'burst') burst(f); else overdrive(f, S); } else if (S.rushQ <= 0 && f.m.phase === 'fight' && S.meter < OV.cost(f) && S.od <= 0) { S.shake = 0.3; Au().play('back', 0.6); }
     }
     if (f.m.training && S.od <= 0) S.meter = Math.min(MAX, S.meter + dt * 40);
     if (S.od > 0) {
       S.od -= dt;
-      S.meter = Math.max(0, (S.od / OD) * MAX);
+      S.meter = Math.max(0, (S.od / OV.odTime(f)) * MAX);
       for (let i = 0; i < f.cds.length; i++) if (f.cds[i] > 0) f.cds[i] = Math.max(0, f.cds[i] - dt * 1.2);
       f.ghost(0.05);
       const rgb = OV.rgb(f);
@@ -238,7 +246,7 @@
     if (f !== P) return;
     const S = OV.st(P), dmg = was.dmg;
     if (r === 'block') { gain(P, 3); return; }
-    S.sum = P.combo > 1 ? S.sum + dmg : dmg;
+    S.sum = (m.crowd ? m.chain > 0 : P.combo > 1) ? S.sum + dmg : dmg;
     if (S.sum > S.dealt) S.dealt = S.sum;
     gain(P, h.chip ? dmg * 0.2 : 2 + dmg * 0.3);
     number(m, was.px, was.py, dmg, h, f);

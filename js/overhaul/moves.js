@@ -205,6 +205,7 @@
           Au().play('heavy', 0.6 + c * 0.5); Au().play('whoosh', 1.1);
           FX.ring(f.x + f.facing * 74, f.y - 58, { r0: 10, r1: 80 + 90 * c, life: 0.26, color: OV.rgb(f), w: 5 + 5 * c, flat: 1.7 });
           f.m.cam.shake(4 + 8 * c); f.ghost(0.12);
+          OV.tell('swing', f, { c });
         }
       },
     });
@@ -231,6 +232,7 @@
   OV.begin = begin;
   function chase(f, o, go) {
     f.buf = null;
+    if (f.m.crowd) f.m.target = o;
     f.onGround = false; f.plat = null;
     begin(f, kit(f.def).chase, true);
     f.d.o = o; f.d.go = go;
@@ -342,6 +344,7 @@
     m.clearHitboxes(f);
     begin(f, kit(f.def).crater, false);
     f.vx = 0;
+    OV.tell('slam', f);
     FX.ring(f.x, f.y - 3, { r0: 16, r1: 190 * big, life: 0.34, color: rgb, w: 8, flat: 0.24 });
     FX.ring(f.x, f.y - 3, { r0: 8, r1: 120 * big, life: 0.24, color: '255,255,255', w: 5, flat: 0.24 });
     FX.rockBurst(f.x, f.y - 4, Math.round(12 * big), 460 * big, 1, f.y);
@@ -390,6 +393,7 @@
     FX.dust(tg.x, tg.y, 12);
     m.cam.shake(13); m.hitstop = Math.max(m.hitstop, 0.05);
     Au().play('quake', 0.8);
+    OV.tell('slammed', m.player, { tg });
   }
 
   // ---------------- every frame ----------------
@@ -481,7 +485,7 @@
   }
   // the free hit a parry or a dodge earns: the next blow you land is a big one
   OV.power.push(function (src, tg, h) {
-    if (!OV.human(src)) return 1;
+    if (!OV.human(src) || h.passive) return 1;
     const S = OV.st(src);
     if (S.counter <= 0 || tg.inv > 0) return 1;
     S.counter = 0;

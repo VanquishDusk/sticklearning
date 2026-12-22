@@ -1984,9 +1984,9 @@
     },
     /** FIGHT THE CHAMPION: you as you were against you in the skin. A Hard CPU, the usual health, any number of tries */
     champMatch(def, back, again) {
-      const me = def, foe = SL.Skins.champion(def), label = 'CHAMPION FIGHT', arena = 'plane';
+      const me = def, foe = SL.Skins.champion(def), label = 'CHAMPION FIGHT', arena = 'champion';
       const fight = () => go(new Battle({
-        a: me, b: foe, arena, label, mode: 'tournament', champ: true, player: 0, levels: ['hard', 'hard'],
+        a: me, b: foe, arena, label, mode: 'tournament', champ: true, flat: true, player: 0, levels: ['hard', 'hard'],
         onEnd(r) {
           const won = r.match && r.match.winner && r.match.winner === r.match.fighters[0];
           if (won && SL.Skins.crown(def.id)) go(new SkinWon(def, () => go(r.action === 'menu' ? new Title() : back())));

@@ -723,7 +723,7 @@
       }
       // here they come, from both sides
       if (d.n < HEAP.length && t >= 0.85 + d.n * 0.062) {
-        const i = d.n++, S = HEAP[i], s = i % 2 ? 1 : -1, q = d.G.add(i === HEAP.length - 1 ? 'bomber' : i % 6 === 5 ? 'brute' : U.pick(ALL), x0 + s * U.rand(760, 900), U.rand(0, 5), -s, U.rand(0.78, 0.92));
+        const i = d.n++, S = HEAP[i], s = i % 2 ? 1 : -1, q = d.G.add(i === HEAP.length - 1 ? 'bomber' : i > 12 ? U.pick(ALL.slice(0, 4)) : i % 6 === 5 ? 'brute' : U.pick(ALL), x0 + s * U.rand(760, 900), U.rand(0, 5), -s, U.rand(0.78, 0.92));
         q.id0 = i; q.S = S; q.v = U.rand(1250, 1500);
         q.step = (w, dt2) => {
           if (d.boom) { w.fall(dt2, 40); w.pose(PO.launched, 20); w.tmp2 = (w.tmp2 || 0) + dt2 * w.spin; SL.copyPose(w.tmp, PO.launched); w.tmp[10] = w.tmp2; w.p.set(w.tmp, 40); w.a = U.clamp(1.2 - (t0(c) - d.boomT), 0, 1); return; }

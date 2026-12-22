@@ -783,6 +783,7 @@
     colors: { main: '#d6283d', light: '#ffc2c9', dark: '#5c0a16' },
     stats: { hp: 860, speed: 640, jump: 1150 },
     dash: { speed: 1950, dur: 0.15, cd: 0.38, air: 2 },
+    dashLoop: true, // played by you, nobody breaks out of his dash loops (see inLoop in fighter.js)
     ai: { range: [70, 340], abilityRate: 1.1, retreat: 0.4, dashRate: 2.0, think },
     bounce: 9,
     weapon: 'knives',

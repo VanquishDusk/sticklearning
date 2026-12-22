@@ -360,7 +360,7 @@
     mob(kind, o) {
       o = o || {};
       const k = KINDS[kind], f = new SL.Fighter(DEFS[kind], 1, this), big = (k.size || 1) * (o.elite ? 1.22 : 1) * (o.small || 1);
-      f.grunt = kind; f.elite = !!o.elite; f.kindOf = k;
+      f.grunt = kind; f.elite = !!o.elite; f.kindOf = k; f.noBreak = true;
       f.maxHp = f.hp = f.hpGhost = Math.round(k.hp * this.hpMul * (o.elite ? 2.4 : 1) * (o.hp || 1));
       f.ovDmg = (n) => Math.max(1, Math.round(n * this.dmgMul * (f.elite ? 1.25 : 1)));
       f.dmgMult = 1;

@@ -349,6 +349,7 @@
       const dir = I.mx ? U.sign(I.mx) : this.facing;
       this.d = { dir, back: dir !== this.facing };
       this.setState('dash', true);
+      this.dashAt = this.m.t;
       this.inv = 0.16;
       const D = this.def.dash || {};
       this.dashCd = (D.cd || 0.5) * (this.charged > 0 ? 0.5 : 1);
@@ -532,6 +533,7 @@
       if (!h.noCombo || !inCombo) src.combo = inCombo ? src.combo + 1 : 1;
       if (src.combo > src.maxCombo) src.maxCombo = src.combo;
       src.comboShow = 1.4;
+      const trapped = this.inLoop(src, h);
       const scale = h.noCombo ? 1 : Math.max(0.55, 1 - (src.combo - 1) * 0.05);
       dmg = Math.max(1, Math.round(dmg * scale * (this.def.stats.toughness || 1) * (src.dmgMult || 1) * (this.takeMult || 1) * SL.moodK(src, 'dmg') * SL.moodK(this, 'take')));
       this.hp -= dmg;
@@ -573,6 +575,7 @@
       const kbx = (h.kb ? h.kb[0] : 120) * dirX, kby = h.kb ? h.kb[1] : 0;
       if (h.launch || kby < -380 || (!this.onGround && !(this.hovering() && !h.heavy))) {
         this.launch(kbx, Math.min(kby, h.launch ? -300 : kby), h.spin);
+        if (trapped) this.breakFree(src, true);
       } else {
         this.vx = kbx;
         this.setState('hurt', true);
@@ -582,14 +585,8 @@
         const A = m.arena, nearWall = this.x < 70 || this.x > A.width - 70;
         if (nearWall && src.onGround && src.state !== 'ult' && Math.abs(kbx) > 0) src.vx = -U.sign(kbx) * Math.max(Math.abs(src.vx), Math.min(520, Math.abs(kbx) * 0.9 + 140));
         // combo breaker: a long ground string (not an ultimate) and they burst free
-        if (src.combo >= 10 && src.state !== 'ult' && !h.daze && !h.noCombo) {
-          this.stun = 0.08; this.inv = Math.max(this.inv, 0.7);
-          this.vx = 0;
-          src.vx = U.sign(src.x - this.x || -this.facing) * 620;
-          src.combo = 0;
-          FX.text(this.x, this.y - 150, 'BREAK!', '#ffffff', 34);
-          FX.ring(this.x, this.y - 60, { r0: 10, r1: 90, life: 0.25, color: '255,255,255', w: 5 });
-        }
+        if (trapped) this.breakFree(src, true);
+        else if (src.combo >= 10 && src.state !== 'ult' && !h.daze && !h.noCombo && !this.looper(src)) this.breakFree(src);
         this.hurtAlt = !this.hurtAlt;
         if (h.daze) {
           this.stun = Math.max(this.stun, h.daze);
@@ -599,6 +596,37 @@
       }
       m.onHit(src, this, h, px, py, dmg, 'hit', shatter);
       return 'hit';
+    }
+
+    /** SIKLE, with you at the controls, is the only one allowed to dash back in for as long as he likes */
+    looper(src) { return !!src.def.dashLoop && this.m.player === src; }
+    /** a few punches, dash, the same punches again... The combo count alone can't stop that: it starts over whenever they
+        get loose for an instant, and it never breaks anybody in the air. So whoever is on the receiving end remembers the
+        whole string until they've been left alone for a moment (or hit back). True: they've had enough of it.
+        One dash back in is a combo; the second one is a loop */
+    inLoop(src, h) {
+      const t = this.m.t;
+      let L = this.strung;
+      if (!L || L.by !== src || t - L.t > 0.75) L = this.strung = { by: src, n: 0, dash: 0, t };
+      L.t = t;
+      if (src.strung && src.strung.by === this) src.strung = null;
+      if (h.noCombo || h.daze || src.state === 'ult' || this.noBreak || !(h.basic || src.state === 'attack')) return false;
+      L.n++;
+      if (src.dashAt !== undefined) { if (L.n > 1 && t - src.dashAt < 0.7) L.dash++; src.dashAt = undefined; }
+      return !this.looper(src) && (L.dash >= 2 || L.n >= (this.onGround ? 10 : 16));
+    }
+    /** they burst free, and whoever had them is shoved off. hard: knocked off balance too, so it can't just start again */
+    breakFree(src, hard) {
+      const away = U.sign(src.x - this.x || -this.facing);
+      this.strung = null;
+      this.inv = Math.max(this.inv, 0.7);
+      if (this.state === 'launched') { this.spin = this.spinV = 0; this.toFree(); this.vx = -away * 260; this.vy = -320; this.jumps = Math.max(1, this.jumps); } else { this.stun = 0.08; this.vx = 0; }
+      if (hard && (src.state === 'attack' || src.state === 'dash' || src.isFree())) { src.interrupt(); src.buf = null; src.setState('hurt', true); src.stun = 0.38; }
+      src.vx = away * 620;
+      src.dashCd = Math.max(src.dashCd, 0.45);
+      src.combo = 0;
+      FX.text(this.x, this.y - 150, 'BREAK!', '#ffffff', 34);
+      FX.ring(this.x, this.y - 60, { r0: 10, r1: 90, life: 0.25, color: '255,255,255', w: 5 });
     }
 
     launch(vx, vy, spin) {

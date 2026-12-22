@@ -2,13 +2,18 @@
    A fighter made of nothing but text. There is no body under the characters: every bone is laid on a
    character grid and drawn with the character its slope looks like ( | - / \ ), the fists are o's, the
    head is an emoticon that changes with the fight, and once in a while a character glitches.
-   Everything they throw is text too. Their abilities are shell commands, typed out on a prompt line
-   under their feet:
-     $ echo   prints the foe's own name at them: every letter flies on its own and hits on its own
-     $ cp     copies GLYPH: the copy steps out and flying-kicks straight ahead, then crashes into characters
-     $ mv     GLYPH comes apart into characters, streams across and reassembles behind the foe, feet first
-     $ rm -rf columns of # burst out of the floor one after another, then are deleted
-     $ sudo   root for a few seconds: amber text, and nothing they throw can be blocked
+   THE PAGE: they write on the stage. Every ability types one giant character. Typing it is an attack, and then
+   the character STAYS where it was typed (up to four) and does what it looks like to a foe knocked into it:
+     /  slash     a rising cut; the ramp it leaves kicks them back up into the air
+     |  pipe      drops behind the foe and knocks them back to GLYPH; whoever is thrown at it bounces off
+     >  redirect  GLYPH shoots through them as >>>; the arrow it leaves flings them the way it points
+     *  wildcard  thrown; sticks wherever it ends up and goes off when they touch it
+   THE LINE: the characters also stand on the prompt under their feet, in the order they were typed.
+     ENTER        runs that line: every character on the stage goes at the foe, one after another
+   WORDS: two characters typed one after the other can make an operator, which changes the second one when the
+   line runs: /* comment, >| tab, >> append, || or, ** glob, |> pipe (see WORDS below). All four different
+   characters in one line and it runs as ROOT: amber, harder, and nothing can block it.
+   The foe can hit a character to delete it.
    Ultimate (文字, Plain Text): a terminal window opens around the foe, cat prints them as ASCII art,
    rm deletes them character by character... and the segfault that follows throws them back out, hard.
    Unlock: win a HARD play-mode tournament without using a single ability or ultimate (plain moves only). */
@@ -18,7 +23,7 @@
   const Au = () => SL.Audio;
   const TAU = Math.PI * 2;
 
-  const KIT = 4.0;
+  const KIT = 2.2;
   const GREEN = '#57ff86', GREEN_D = '#2aa957', GREEN_RGB = '87,255,134';
   const AMBER = '#ffb53a', AMBER_D = '#c27a16', AMBER_RGB = '255,181,58';
   const SCREEN = 'rgba(8,16,11,0.93)', OUT = 'rgba(10,14,12,0.94)';
@@ -41,8 +46,17 @@
     cross1: P(0.4, 0.1, 0.3, 1.4, 1.6, 0.05, 0.6, -0.4, -0.55, -0.1),
     kick0: P(-0.3, -0.15, 1.4, 1.2, 0.6, 1.3, 1.7, -2.2, -0.2, -0.2),
     kick1: P(-0.4, -0.2, 1.8, 0.6, 1.0, 0.6, 2.3, -0.05, -0.15, -0.15),
-    cpKick: P(-0.35, -0.15, 2.2, 0.4, 1.4, 0.4, 1.62, -0.02, 0.2, -1.6),
-    sudo: P(-0.1, -0.25, 2.95, 0.05, 0.5, 1.4, 0.35, -0.3, -0.35, -0.2),
+    slash0: P(0.55, 0.2, 0.35, 0.5, -0.4, 1.1, 0.95, -1.3, -0.5, -0.6),
+    slash1: P(-0.2, -0.3, 2.75, 0.05, -0.5, 0.6, 0.45, -0.3, -0.5, -0.15),
+    call0: P(-0.12, -0.25, 2.9, 0.1, 0.5, 1.4, 0.35, -0.3, -0.35, -0.2),
+    call1: P(0.35, 0.15, 1.0, 0.1, 0.4, 1.4, 0.7, -0.7, -0.45, -0.3),
+    toss0: P(-0.25, -0.1, -0.9, 0.9, 1.0, 0.8, 0.5, -0.5, -0.4, -0.2),
+    toss1: P(0.35, 0.05, 2.0, 0.1, -0.5, 0.8, 0.6, -0.4, -0.55, -0.1),
+    enter0: P(-0.2, -0.2, 2.8, 0.7, 0.7, 1.4, 0.4, -0.5, -0.35, -0.3),
+    enter1: P(0.75, 0.25, 0.75, 0.05, -0.5, 1.0, 1.1, -1.6, -0.4, -1.0),
+    both: P(0.42, 0.05, 1.5, 0.05, 1.68, 0.03, 0.65, -0.4, -0.6, -0.1),
+    low0: P(0.35, -0.1, 0.8, 1.6, 0.5, 1.6, 1.3, -2.1, -0.3, -1.3),
+    low1: P(-0.15, 0.1, 0.9, 1.4, -0.4, 1.0, 1.3, 0.0, -0.1, -1.5),
     land: P(0.45, 0.2, 0.4, 1.2, 0.2, 1.2, 1.15, -1.8, -0.35, -1.3),
     airA: P(-0.2, -0.3, 2.6, 0.3, 2.2, 0.5, 0.8, -1.4, 0.2, -1.0),
     airB: P(0.5, 0.3, 0.7, 0.0, 0.6, 0.1, 1.3, -0.1, 0.0, -0.8),
@@ -181,7 +195,7 @@
 
   // ---------------- their state ----------------
   function gs(f) {
-    if (!f.gl) f.gl = { cmd: null, out: null, cmdT: 0, sudo: 0, trailT: 0, blink: 2.5, lastAb: 0 };
+    if (!f.gl) f.gl = { cmd: null, out: null, cmdT: 0, line: [], flingT: 0, root: 0, trailT: 0, blink: 2.5 };
     return f.gl;
   }
   /** type a command on the prompt line under their feet (out: an optional second line it prints) */
@@ -190,17 +204,33 @@
     const n = ((o && o.def && o.def.name) || 'HELLO').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
     return n.slice(0, 7) || 'HELLO';
   }
-  const colOf = (pup) => {
+  const colOf = (pup, root) => {
     const st = pup.style.glyph || {};
-    return pup.fx.root ? [st.root || AMBER, st.rootD || AMBER_D] : [st.col || GREEN, st.dim || GREEN_D];
+    return root || pup.fx.root ? [st.root || AMBER, st.rootD || AMBER_D] : [st.col || GREEN, st.dim || GREEN_D];
   };
-  const rgbOf = (f) => (f.pup.fx.root ? (f.pup.style.glyph && f.pup.style.glyph.rootRGB) || AMBER_RGB : (f.pup.style.glyph && f.pup.style.glyph.rgb) || GREEN_RGB);
+  const rgbOf = (f, root) => (root || f.pup.fx.root ? (f.pup.style.glyph && f.pup.style.glyph.rootRGB) || AMBER_RGB : (f.pup.style.glyph && f.pup.style.glyph.rgb) || GREEN_RGB);
 
   // ---------------- the body ----------------
   function body(ctx, pup, J, alpha) {
     const fx = pup.fx;
-    if (fx.hide) { fx.cells = []; return; }
     const s = J.s || 1;
+    if (fx.hide) {
+      fx.cells = [];
+      // mid-redirect there's no body at all, just an arrow going somewhere
+      if (fx.arrow) {
+        const [c1, c2] = colOf(pup), ch = fx.arrow > 0 ? '>' : '<';
+        for (let i = 0; i < 4; i++) glyphAt(ctx, ch, J.hip.x - fx.arrow * i * 30, J.hip.y - 14 * s, (54 - i * 7) * s, i ? c2 : c1, 0);
+      }
+      return;
+    }
+    // a blow stretches the limb: a line of text can always be longer
+    if (fx.ext > 1) {
+      const dir = J.facing || pup.facing || 1, k = fx.extK || 'F', o = {};
+      if (k === 'F' || k === 'B') o.hF = { x: J.hF.x + dir * fx.ext, y: J.hF.y };
+      if (k === 'B') o.hB = { x: J.hB.x + dir * fx.ext, y: J.hF.y + CH * s };
+      if (k === 'L') o.fF = { x: J.fF.x + dir * fx.ext, y: J.fF.y };
+      J = Object.assign({}, J, o);
+    }
     let cells = raster(J, fx.face || FACE.idle, fx.root ? '[]' : '()');
     // the boot-up: rows are printed top to bottom
     if (fx.reveal !== undefined && fx.reveal < 1) {
@@ -232,10 +262,25 @@
     ctx.globalAlpha = alpha;
   }
 
+  /** between commands, the prompt shows the line so far and the words in it */
+  function lineOverlay(ctx, f, G) {
+    const m = f.m;
+    if (!m || m.phase !== 'fight' || !G.line.length) return;
+    const root = isRoot(G.line), [col, dim] = colOf(f.pup, root), size = 21;
+    const str = (root ? '# ' : '$ ') + G.line.map((k) => k.ch).join(' ');
+    const x = f.x - (str.length * size * 0.6) / 2, y = f.y + 24;
+    ctx.save();
+    termLine(ctx, str, x, y, size, col, undefined, (m.t * 2.5) % 1 < 0.55);
+    const ws = wordsIn(G.line.map((k) => k.ch)).filter(Boolean).map((w) => w.name);
+    if (root) ws.push('root');
+    if (ws.length) { const w = ws.join(' + '); termLine(ctx, w, f.x - (w.length * 15 * 0.6) / 2, y + 21, 15, dim, undefined, false); }
+    ctx.restore();
+  }
   /** the prompt line under their feet */
   function overlay(ctx, f) {
     const G = f.gl;
-    if (!G || !G.cmd) return;
+    if (!G) return;
+    if (!G.cmd) { lineOverlay(ctx, f, G); return; }
     const n = Math.floor(G.cmdT * 46), L = G.cmd.length, done = n >= L;
     const fade = done ? U.clamp(1 - (G.cmdT - L / 46 - (G.out ? 1.9 : 1.3)) / 0.3, 0, 1) : 1;
     if (fade <= 0) { G.cmd = null; return; }
@@ -254,114 +299,245 @@
   }
 
   // ---------------- entities ----------------
-  /** $ cp: a copy of GLYPH steps out and flying-kicks straight ahead, then crashes into characters */
-  class Clone {
-    constructor(f) {
-      this.kind = 'fx'; this.layer = 'front'; this.f = f; this.dead = false;
-      this.facing = f.facing; this.x = f.x; this.y = f.onGround ? 0 : f.y; this.y0 = this.y; this.t = 0; this.hb = null;
-      this.pup = new SL.Puppet(f.def, f.pup.scale);
-      this.pup.style = f.pup.style;
-      this.pup.snap(K.typeB);
-      this.pup.place(this.x, this.y, this.facing, true);
-      this.pup.update(0);
-      this.cells = [];
+  // ---------------- the page: characters that stay on the stage ----------------
+  const MAXLINE = 4, MARK_LIFE = 15;
+  /** what each character is: its box (half sizes, and how far its middle is above its foot) and how often it works */
+  const CHARS = {
+    '/': { hw: 44, hh: 66, cy: 66, uses: 2 },
+    '|': { hw: 24, hh: 98, cy: 98, uses: 2 },
+    '>': { hw: 46, hh: 50, cy: 74, uses: 2 },
+    '*': { hw: 48, hh: 48, cy: 0, uses: 1 },
+  };
+  /** two characters in a row that mean something: they change what the second one does when the line runs */
+  const WORDS = {
+    '/*': { name: 'comment', call: 'COMMENT' },  // the * seals the foe's abilities: they're commented out
+    '>|': { name: 'tab', call: 'TAB' },          // the | stops them dead: dazed
+    '>>': { name: 'append', call: 'APPEND' },    // the > fires three arrows
+    '||': { name: 'or', call: 'OR' },            // two pipes, one from each side: crushes guards
+    '**': { name: 'glob', call: 'GLOB' },        // the * goes off twice as wide
+    '|>': { name: 'pipe', call: 'PIPE' },        // the > pipes what it takes back to GLYPH: heals
+  };
+  /** the word each character of the line ends (null if none) */
+  function wordsIn(line) { return line.map((c, i) => (i ? WORDS[line[i - 1] + c] || null : null)); }
+  const isRoot = (line) => line.length === MAXLINE && new Set(line.map((k) => k.ch)).size === MAXLINE;
+
+  /** a giant character built out of small ones (drawn once per colour, then stamped) */
+  const SPR = new Map();
+  function sprite(ch, dir, col, dim) {
+    const key = ch + dir + col + dim;
+    let c = SPR.get(key);
+    if (c) return c;
+    c = document.createElement('canvas');
+    c.width = 260; c.height = 460;
+    const g = c.getContext('2d'), pts = [];
+    g.scale(2, 2); g.translate(65, 115);
+    const ln = (x0, y0, x1, y1, k, n) => { for (let i = 0; i <= n; i++) pts.push([x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, k]); };
+    if (ch === '/') { const k = dir > 0 ? '/' : '\\'; ln(-38 * dir, 58, 30 * dir, -58, k, 9); ln(-28 * dir, 58, 40 * dir, -58, k, 9); }
+    else if (ch === '|') { ln(-5, 90, -5, -90, '|', 13); ln(6, 90, 6, -90, '|', 13); }
+    else if (ch === '>') { for (const o of [0, 13]) { ln((-34 + o) * dir, -44, (22 + o) * dir, 0, dir > 0 ? '\\' : '/', 5); ln((-34 + o) * dir, 44, (22 + o) * dir, 0, dir > 0 ? '/' : '\\', 5); } }
+    else for (let a = 0; a < 3; a++) { const r = Math.PI / 6 + (a * Math.PI) / 3; ln(-Math.cos(r) * 42, -Math.sin(r) * 42, Math.cos(r) * 42, Math.sin(r) * 42, '*', 6); }
+    g.font = 'bold 20px ' + MONO; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    g.strokeStyle = OUT; g.lineWidth = 6;
+    for (const q of pts) g.strokeText(q[2], q[0], q[1]);
+    pts.forEach((q, i) => { g.fillStyle = i % 3 === 2 ? dim : col; g.fillText(q[2], q[0], q[1]); });
+    if (SPR.size > 40) SPR.clear();
+    SPR.set(key, c);
+    return c;
+  }
+  function stamp(ctx, ch, dir, x, y, cols, sx, sy, rot) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (rot) ctx.rotate(rot);
+    ctx.scale(sx === undefined ? 1 : sx, sy === undefined ? 1 : sy);
+    ctx.drawImage(sprite(ch, dir, cols[0], cols[1]), -65, -115, 130, 230);
+    ctx.restore();
+  }
+  /** a blow that stands on its own on the stage */
+  function strike(f, x, y, hw, hh, o) {
+    return f.hitbox(Object.assign({ attach: null, flip: false, x, y, hw, hh, life: 0.06, element: 'ascii', stun: 0.42, clash: false, kbDir: f.facing }, o));
+  }
+  /** the character pops: a big ghost of it, and bits */
+  function pop(x, y, ch, rgb, n) {
+    FX.add({ type: 'glyph', ch, x, y, life: 0.26, size: 70, size1: 150, color: rgb, add: false, alpha: 0.8 });
+    spray(x, y, n || 7, 300, rgb, ch + ch + '.');
+  }
+
+  /** one typed character, standing on the stage. (x, y) is its middle */
+  class Mark {
+    constructor(f, ch, x, y, dir) {
+      this.kind = 'fx'; this.layer = 'back'; this.f = f; this.dead = false; this.t = 0;
+      this.ch = ch; this.dir = dir; this.show = dir < 0 ? { '/': '\\', '>': '<' }[ch] || ch : ch;
+      this.C = CHARS[ch]; this.x = x; this.y = y; this.uses = this.C.uses; this.cool = 0.3; this.bump = 0; this.lent = false;
     }
-    update(dt, m) {
-      this.t += dt;
-      const t = this.t, f = this.f;
-      if (m.phase === 'ko' || m.phase === 'ult' || t > 0.78) { this.crash(); return; }
-      this.pup.set(t < 0.1 ? K.typeB : K.cpKick, t < 0.1 ? 20 : 40);
-      if (t > 0.08 && t < 0.5) this.x = U.clamp(this.x + this.facing * 1250 * dt, 40, m.arena.width - 40);
-      const u = U.clamp((t - 0.08) / 0.42, 0, 1);
-      this.y = this.y0 - Math.sin(u * Math.PI) * 46;
-      this.pup.place(this.x, this.y, this.facing, false);
-      this.pup.update(dt);
-      if (t > 0.1 && !this.hb && m.phase === 'fight') {
-        this.hb = f.hitbox({ attach: this, flip: true, ox: 34, oy: -58, hw: 50, hh: 58, life: 0.4, dmg: 26, kb: [560, -540], kbDir: this.facing, launch: true, heavy: true, stun: 0.5, element: 'ascii', onHit: () => { this.t = Math.max(this.t, 0.6); } });
-      }
-      if (Math.random() < dt * 30 && this.cells.length) { const c = U.pick(this.cells), s = this.pup.J.s || 1; FX.add({ type: 'glyph', ch: c.c, x: (c.i + 0.5) * CW * s, y: (c.j + 0.5) * CH * s, life: 0.2, size: 12, color: rgbOf(f), add: false }); }
-    }
-    crash() {
+    over(b) { return Math.abs(this.x - b.x) < this.C.hw + b.hw && Math.abs(this.y - b.y) < this.C.hh + b.hh; }
+    /** gone, with bits (why 'bs': the foe deleted it) */
+    erase(why) {
       if (this.dead) return;
       this.dead = true;
-      if (this.hb) this.hb.dead = true;
-      const s = this.pup.J.s || 1;
-      for (const c of this.cells) FX.add({ type: 'glyph', ch: c.c, x: (c.i + 0.5) * CW * s, y: (c.j + 0.5) * CH * s, vx: U.rand(-160, 160) + this.facing * 120, vy: U.rand(-260, -40), ay: 1300, drag: 0.6, life: U.rand(0.45, 0.8), size: 13, rot: 0, vr: U.rand(-8, 8), color: rgbOf(this.f), add: false, floor: 0 });
-      Au().play('clack', 0.5);
+      spray(this.x, this.y, why === 'bs' ? 12 : 6, 260, rgbOf(this.f), this.show + '.,');
+      if (why === 'bs') { say(this.x, this.y - 70, '^H', '#ffffff', 24); Au().play('clack', 0.6); }
+    }
+    update(dt, m) {
+      this.t += dt; this.cool -= dt; this.bump = Math.max(0, this.bump - dt * 5);
+      const f = this.f, o = m.opp(f), G = gs(f);
+      if (m.phase === 'ko' || m.phase === 'result' || f.hp <= 0 || this.t > MARK_LIFE) { this.erase(); return; }
+      if (m.phase !== 'fight') return;
+      // the foe can hit a character to delete it, and a pipe stops one shot
+      if (this.t > 0.25) {
+        for (const h of m.hitboxes) if (h.owner === o && !h.dead && h.dmg && this.over(h)) { this.erase('bs'); return; }
+        if (this.ch === '|') for (const e of m.ents) if (e.kind === 'proj' && !e.dead && e.owner === o && e.clashable && this.over({ x: e.x, y: e.y, hw: e.r, hh: e.r })) { e.die(m, 'clash'); this.erase('bs'); return; }
+      }
+      // GLYPH in the air can push off each of their own characters once
+      if (f.onGround) this.lent = false;
+      else if (!this.lent && f.jumps < f.maxJumps && f.isFree() && this.over(f.hurtbox())) { this.lent = true; f.jumps++; f.airDashes = Math.max(1, f.airDashes); this.bump = 0.6; Au().play('tick', 0.5); }
+      // a foe knocked into it
+      if (this.cool > 0 || G.flingT > 0 || (o.state !== 'launched' && o.state !== 'hurt') || o.inv > 0 || !this.over(o.hurtbox())) return;
+      this.fling(f, o, m, G);
+    }
+    fling(f, o, m, G) {
+      const c = o.center(), at = (e) => strike(f, c.x, c.y, 60, 70, e);
+      if (this.ch === '/') at({ dmg: 7, kb: [150, -860], kbDir: this.dir, launch: true });
+      else if (this.ch === '|') {
+        if (Math.abs(o.vx) < 110) return;
+        // whichever side they came from, that's the side they go back to
+        at({ dmg: 8, kb: [430, -470], kbDir: -U.sign(o.vx), launch: true, heavy: true });
+      } else if (this.ch === '>') at({ dmg: 7, kb: [980, -230], kbDir: this.dir, launch: true });
+      else { strike(f, this.x, this.y, 100, 100, { dmg: 15, kb: [240, -680], kbDir: U.sign(o.x - f.x) || f.facing, launch: true, heavy: true }); boom(f, this.x, this.y, 1); }
+      this.cool = 0.45; G.flingT = 0.14; this.bump = 1;
+      pop(this.x, this.y, this.show, rgbOf(f), 6);
+      Au().play(this.ch === '|' ? 'clack' : 'whoosh', 0.8);
+      if (--this.uses <= 0) this.erase();
     }
     draw(ctx) {
-      const pup = this.pup, J = pup.J, s = J.s || 1;
-      this.cells = raster(J, this.facing > 0 ? FACE.look : FACE.lookL, '{}');
-      const [col] = colOf(this.f.pup);
+      const u = Math.min(1, this.t / 0.09), left = MARK_LIFE - this.t;
+      if (left < 2.5 && Math.floor(left * 8) % 2) return;
+      let cols = colOf(this.f.pup);
+      // one use left: only the dim half of it is still lit
+      if (this.uses < this.C.uses) cols = [cols[1], cols[1]];
+      const k = 1 + 0.18 * Math.sin(this.bump * Math.PI);
       ctx.save();
-      ctx.globalAlpha = this.t > 0.6 ? Math.max(0, 1 - (this.t - 0.6) / 0.18) : 0.92;
-      drawCells(ctx, this.cells, s, '#e8fff0', col, this.t, 0.12);
+      ctx.globalAlpha *= 0.92;
+      if (this.ch === '|') stamp(ctx, '|', 1, this.x, this.y - (1 - u) * 260, cols, k, 1);
+      else stamp(ctx, this.ch, this.dir, this.x, this.y, cols, k * u, k * u, this.ch === '*' ? this.t * 0.9 : 0);
       ctx.restore();
     }
   }
-  /** $ rm -rf: columns of # burst out of the floor one after another, then get deleted top-down */
-  class RmWave {
-    constructor(f, x0, dir) {
-      this.kind = 'fx'; this.layer = 'front'; this.f = f; this.dead = false; this.t = 0;
-      this.cols = [];
-      for (let i = 0; i < 5; i++) {
-        const n = 3 + (i % 2) + (i === 4 ? 2 : 0), chars = [];
-        for (let k = 0; k < n; k++) chars.push(Math.random() < 0.6 ? '#' : U.pick(['%', '@', '&', '$', '#']));
-        this.cols.push({ x: x0 + dir * i * 76, t0: i * 0.075, n, chars, gone: 0, hit: false });
+  /** put a character on the stage and on the line */
+  function write(f, ch, x, y, dir) {
+    const G = gs(f), m = f.m, W = m.arena.width;
+    G.line = G.line.filter((k) => !k.dead);
+    // the line is full: the oldest one scrolls off
+    while (G.line.length >= MAXLINE) G.line.shift().erase();
+    const k = m.addEnt(new Mark(f, ch, U.clamp(x, 40, W - 40), y, dir || 1));
+    G.line.push(k);
+    G.cmd = null;
+    const n = G.line.length, w = n > 1 && WORDS[G.line[n - 2].ch + ch], root = isRoot(G.line);
+    if (root) { say(f.x, f.y - 205, 'ROOT', colOf(f.pup, true)[0], 32); Au().play('charge', 0.5); }
+    else if (w) say(f.x, f.y - 190, w.call, colOf(f.pup)[0], 26);
+    Au().play('tick', 0.8);
+    return k;
+  }
+  const foot = (f, ch) => f.y - CHARS[ch].cy;
+
+  // ---------------- running the line ----------------
+  function boom(f, x, y, k, root) {
+    const rgb = rgbOf(f, root);
+    FX.ring(x, y, { r0: 14, r1: 110 * k, life: 0.28, color: rgb, w: 7 });
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; FX.add({ type: 'glyph', ch: '*', x, y, vx: Math.cos(a) * 420 * k, vy: Math.sin(a) * 420 * k, drag: 3, life: 0.42, size: 24, size1: 10, color: rgb, add: false }); }
+    f.m.cam.shake(5 * k);
+    Au().play('boom', 0.5);
+  }
+  /** a pipe dropped on the foe out of nowhere */
+  class Drop {
+    constructor(f, x, y, o, root) { this.kind = 'fx'; this.layer = 'front'; this.f = f; this.x = x; this.y = y; this.o = o; this.root = root; this.t = 0; this.dead = false; }
+    update(dt, m) {
+      const a = this.t; this.t += dt;
+      if (a < 0.14 && this.t >= 0.14 && m.phase === 'fight') {
+        strike(this.f, this.x, this.y - 98, 44, 104, this.o);
+        spray(this.x, this.y - 10, 8, 260, rgbOf(this.f, this.root), '|.,'); FX.dust(this.x, this.y, 5); m.cam.shake(6); Au().play('clack', 0.9);
       }
-      this.dir = dir;
+      if (this.t > 0.42) this.dead = true;
+    }
+    draw(ctx) {
+      ctx.save();
+      ctx.globalAlpha *= this.t > 0.28 ? Math.max(0, 1 - (this.t - 0.28) / 0.14) : 1;
+      stamp(ctx, '|', 1, this.x, this.y - 98 - Math.max(0, 1 - this.t / 0.14) * 420, colOf(this.f.pup, this.root), 1.1, 1.05);
+      ctx.restore();
+    }
+  }
+  /** ENTER: the characters go one after another, in the order they were typed */
+  class Run {
+    constructor(f, line) {
+      this.kind = 'fx'; this.layer = 'front'; this.f = f; this.dead = false; this.t = 0; this.i = 0;
+      this.root = isRoot(line);
+      const ws = wordsIn(line.map((k) => k.ch));
+      this.steps = line.map((k, i) => ({ k, ch: k.ch, w: ws[i] && ws[i].name }));
+      for (const k of line) { k.cool = 9; k.t = Math.min(k.t, MARK_LIFE - 3); }
     }
     update(dt, m) {
       this.t += dt;
-      const f = this.f;
-      let alive = false;
-      for (let i = 0; i < this.cols.length; i++) {
-        const c = this.cols[i], u = this.t - c.t0;
-        if (u < 0) { alive = true; continue; }
-        if (c.x < 20 || c.x > m.arena.width - 20) { c.gone = c.n; continue; }
-        if (!c.hit) {
-          c.hit = true;
-          const last = i === this.cols.length - 1;
-          if (m.phase === 'fight') f.hitbox({ attach: null, flip: false, x: c.x, y: -c.n * 9, hw: 30, hh: c.n * 9 + 4, life: 0.1, dmg: last ? 19 : 10, kb: last ? [300, -760] : [60, -430], kbDir: this.dir, launch: true, heavy: last, stun: 0.42, element: 'ascii', clash: false });
-          FX.dust(c.x, 0, 3);
-          Au().play(last ? 'crunch' : 'clack', 0.45);
-        }
-        // deleted top-down
-        if (u > 0.36 && c.gone < c.n) {
-          const want = Math.min(c.n, Math.floor((u - 0.36) / 0.045));
-          while (c.gone < want) {
-            const k = c.n - 1 - c.gone, y = -(k + 0.5) * 18;
-            FX.add({ type: 'glyph', ch: c.chars[k], x: c.x, y, vx: U.rand(-90, 90), vy: U.rand(-160, -40), ay: 900, life: 0.4, size: 18, size1: 4, color: rgbOf(f), add: false });
-            c.gone++;
-          }
-        }
-        if (c.gone < c.n) alive = true;
+      if (m.phase === 'ko' || m.phase === 'result') { this.dead = true; return; }
+      if (m.phase !== 'fight') return;
+      while (this.i < this.steps.length && this.t >= 0.1 + this.i * 0.19) {
+        const S = this.steps[this.i++];
+        // deleted before its turn: that part of the line is just skipped
+        if (S.k.dead) continue;
+        S.k.dead = true;
+        this.go(S, m);
       }
-      if (!alive || m.phase === 'ko') this.dead = true;
+      if (this.i >= this.steps.length) this.dead = true;
     }
-    draw(ctx) {
-      const [col, dim] = colOf(this.f.pup);
-      for (const c of this.cols) {
-        const u = this.t - c.t0;
-        if (u < 0) continue;
-        const up = Math.min(c.n, Math.ceil(u / 0.02));
-        for (let k = 0; k < up && k < c.n - c.gone; k++) {
-          const y = -(k + 0.5) * 18 + (u < 0.06 ? (1 - u / 0.06) * 18 : 0);
-          glyphAt(ctx, c.chars[k], c.x, y, 22, k === c.n - c.gone - 1 ? col : dim, 0);
+    hit(o) { const R = this.root; return Object.assign({ element: 'ascii', unblockable: R, stun: 0.45 }, o, { dmg: Math.round(o.dmg * (R ? 1.25 : 1)) }); }
+    shot(S, o) {
+      const f = this.f, root = this.root, tg = this.f.opp, c = tg.center();
+      const a = Math.atan2(c.y - S.k.y, c.x - S.k.x) + (o.spread || 0), sp = o.sp;
+      f.proj(this.hit(Object.assign({
+        x: S.k.x, y: S.k.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, target: tg, r: 24, life: 1.1, launch: true, src: f,
+        onDie(p, mm, why) { if (why !== 'expire') spray(p.x, p.y, 6, 260, rgbOf(f, root), S.k.show + '.'); },
+      }, o)));
+    }
+    go(S, m) {
+      const f = this.f, o = f.opp, k = S.k, root = this.root, cols = colOf(f.pup, root), rgb = rgbOf(f, root);
+      const dir = U.sign(o.x - k.x) || k.dir, away = U.sign(o.x - f.x) || f.facing;
+      FX.add({ type: 'glyph', ch: k.show, x: k.x, y: k.y, life: 0.2, size: 90, size1: 150, color: '255,255,255', add: false, alpha: 0.7 });
+      if (S.w) say(k.x, k.y - 90, WORDS[this.steps[this.steps.indexOf(S) - 1].ch + S.ch].call, cols[0], 30);
+      if (S.ch === '/') {
+        // spins at them like a blade
+        this.shot(S, { sp: 1150, homing: 7, r: 32, dmg: 12, kb: [90, -640], render(ctx, p) { stamp(ctx, '/', 1, p.x, p.y, cols, 0.72, 0.72, p.t * 26); } });
+        Au().play('whoosh', 0.8);
+      } else if (S.ch === '>') {
+        const n = S.w === 'append' ? 3 : 1, pipe = S.w === 'pipe';
+        for (let i = 0; i < n; i++) {
+          this.shot(S, {
+            sp: 1500 - i * 210, homing: 4, spread: (i - (n - 1) / 2) * 0.22, r: 22, dmg: n > 1 ? 9 : 13, kb: [i === n - 1 ? 520 : 120, -330],
+            render(ctx, p) { stamp(ctx, '>', 1, p.x, p.y, cols, 0.7, 0.55, Math.atan2(p.vy, p.vx)); },
+            onHit(p, tg, res) {
+              if (!pipe || res === 'block') return;
+              const h = Math.min(f.maxHp - f.hp, Math.round(f.maxHp * 0.05));
+              if (h <= 0 || f.hp <= 0) return;
+              f.hp += h;
+              say(f.x, f.y - 160, '+' + h, '#8dffb0', 28);
+              for (let q = 0; q < 10; q++) FX.add({ type: 'glyph', ch: U.pick(['0', '1']), x: tg.x, y: tg.y - 60, vx: (f.x - tg.x) * 2 + U.rand(-60, 60), vy: (f.y - tg.y) * 2 + U.rand(-90, 90), life: U.rand(0.35, 0.5), size: 14, color: rgb, add: false });
+            },
+          });
         }
+        Au().play('zap', 0.5);
+      } else if (S.ch === '|') {
+        const x = U.clamp(o.x + (o.vx || 0) * 0.12, 40, m.arena.width - 40), y = o.onGround ? o.y : Math.min(0, o.y + 60);
+        if (S.w === 'or') for (const sd of [-1, 1]) m.addEnt(new Drop(f, x + sd * 38, y, this.hit({ dmg: 13, kb: [90, -520], kbDir: -sd, launch: true, heavy: true, guardBreak: true }), root));
+        else if (S.w === 'tab') m.addEnt(new Drop(f, x, y, this.hit(o.onGround ? { dmg: 14, kb: [0, 0], daze: 1.1, heavy: true } : { dmg: 14, kb: [0, 700], launch: false, heavy: true }), root));
+        else m.addEnt(new Drop(f, x, y, this.hit({ dmg: 14, kb: [220, -460], kbDir: -away, launch: true }), root));
+      } else {
+        const big = S.w === 'glob' ? 1.75 : 1, note = S.w === 'comment';
+        const seal = note ? (tg, res) => { if (res === 'block' || tg.sealed > 1) return; tg.sealed = 3; say(tg.x, tg.y - 175, '/* ' + nameOf(tg) + ' */', '#b9c4bd', 30); Au().play('chime', 0.4); } : null;
+        strike(f, k.x, k.y, 105 * big, 105 * big, this.hit({ dmg: Math.round(16 * big), kb: [260, -640], kbDir: dir, launch: true, heavy: true, onHit: seal }));
+        boom(f, k.x, k.y, big, root);
+        // and the pieces go looking for them
+        for (let i = 0; i < 4; i++) this.shot(S, { sp: 780, homing: 9, spread: (i - 1.5) * 0.75, r: 13, life: 0.9, dmg: 4, kb: [50, -240], onHit: seal ? (p, tg, res) => seal(tg, res) : undefined, render(ctx, p) { glyphAt(ctx, '*', p.x, p.y, 34, cols[0], p.t * 14); } });
       }
     }
+    draw() {}
   }
-  /** a dissolved GLYPH: a stream of their characters flowing to where they'll reassemble */
-  function stream(f, cells, tx, ty, T) {
-    const s = f.pup.J.s || 1, col = rgbOf(f);
-    for (const c of cells) {
-      const x = (c.i + 0.5) * CW * s, y = (c.j + 0.5) * CH * s, d = T * U.rand(0.75, 1);
-      const ex = tx + (x - f.x) + U.rand(-6, 6), ey = ty + (y - f.y);
-      FX.add({ type: 'glyph', ch: c.c, x, y, vx: (ex - x) / d, vy: (ey - y) / d - 60, ay: 120 / d, life: d, size: 13, color: col, add: false });
-    }
-  }
-
   // ---------------- ultimate: Plain Text ----------------
   /** the terminal window the foe gets printed in (and deleted from) */
   class Term {
@@ -518,162 +694,203 @@
     },
   };
 
-  // ---------------- abilities: shell commands ----------------
+  // ---------------- abilities: four characters and ENTER ----------------
+  const SLASH = 0, PIPE = 1, REDIR = 2, STAR = 3, ENTER = 4;
   const txtIcon = (str, k) => (ctx, s) => { ctx.font = 'bold ' + ((k || 0.46) * s).toFixed(1) + 'px ' + MONO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(str, 0, 0.03 * s); };
+  /** the return arrow, drawn by hand (the font may not have one) */
+  function retArrow(ctx, x, y, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y - r * 0.8); ctx.lineTo(x + r, y + r * 0.25); ctx.lineTo(x - r * 0.9, y + r * 0.25);
+    ctx.moveTo(x - r * 0.35, y - r * 0.3); ctx.lineTo(x - r * 0.95, y + r * 0.25); ctx.lineTo(x - r * 0.35, y + r * 0.8);
+  }
   const abilities = [
     {
-      id: 'echo', name: '$ echo', cd: 3.4,
-      desc: 'Prints the foe\'s own name at them. Every letter flies out on its own, wobbling, and every letter is its own hit; the last one knocks them back.',
-      icon: txtIcon('$_', 0.5),
-      ai: { range: [180, 820], w: 1.1 },
-      start(f) {
-        f.face(); f.vx *= 0.3;
-        const nm = nameOf(f.opp);
-        f.d.nm = nm; f.d.n = 0;
-        type(f, '$ echo ' + nm);
-      },
+      id: 'slash', name: '/  slash', cd: 2.6,
+      desc: 'A rising cut, drawn as a giant /. It launches the foe, and the / stays there as a ramp: a foe knocked into it gets kicked back up into the air. Works in the air.',
+      icon: txtIcon('/', 0.9),
+      ai: { range: [0, 170], w: 1.2 },
+      start(f) { f.face(); f.vx = f.facing * 260; },
       update(f, t, dt, m) {
-        f.vx = U.damp(f.vx, 0, 12, dt);
-        f.pose(t < 0.14 ? K.typeA : K.point, t < 0.14 ? 30 : 40);
-        const nm = f.d.nm, N = nm.length, per = Math.max(5, Math.round(38 / N));
-        while (f.d.n < N && t >= 0.16 + f.d.n * 0.055) {
-          // the letter that flies furthest goes first, so the name reads the right way round in flight
-          const k = f.d.n++, last = k === N - 1, dir = f.facing, i = dir > 0 ? N - 1 - k : k, J = f.pup.J, y0 = J.hF.y - 2;
-          f.proj({
-            x: J.hF.x + dir * 16, y: y0, vx: dir * 940, vy: 0, r: 13, life: 1.0, dmg: last ? per + 10 : per, kb: last ? [400, -360] : [80, -40], kbDir: dir, stun: 0.3, launch: last,
-            element: 'ascii', clashable: true, groundDie: false, ch: nm[i], y0, ph: k * 1.1, age: 0, src: f,
-            onUpdate(p, dt2) { p.age += dt2; p.y = p.y0 + Math.sin(p.age * 15 + p.ph) * 8; },
-            render(ctx, p) { const [col] = colOf(p.src.pup); glyphAt(ctx, p.ch, p.x, p.y, 30, col, Math.sin(p.age * 15 + p.ph) * 0.15); },
-            onDie(p, mm, why) { if (why !== 'expire') spray(p.x, p.y, 4, 200, rgbOf(p.src), p.ch + p.ch.toLowerCase() + '.'); },
-          });
-          Au().play('tick', 0.55 + i * 0.04);
+        f.vx = U.damp(f.vx, 0, 8, dt);
+        if (!f.onGround) f.vy *= 0.86;
+        f.pose(t < 0.1 ? K.slash0 : K.slash1, t < 0.1 ? 34 : 60);
+        if (f.at(0.1)) {
+          f.hitbox({ ox: 84, oy: -80, hw: 66, hh: 84, life: 0.09, dmg: 15, kb: [110, -780], launch: true, stun: 0.45, element: 'ascii', clash: true });
+          write(f, '/', f.x + f.facing * 96, foot(f, '/'), f.facing);
+          Au().play('whoosh', 0.8);
         }
-        return t >= 0.16 + N * 0.055 + 0.16;
+        return t >= 0.32;
       },
     },
     {
-      id: 'cp', name: '$ cp', cd: 6.0,
-      desc: 'Copies GLYPH. The copy steps out of them and flying-kicks straight ahead, then crashes into a pile of characters. GLYPH stays put.',
-      icon: txtIcon('cp'),
-      ai: { range: [80, 540], w: 1 },
-      start(f) { f.face(); f.vx *= 0.2; type(f, '$ cp glyph glyph2'); },
+      id: 'pipe', name: '|  pipe', cd: 3.6,
+      desc: 'A tall | drops out of the air just behind the foe and knocks them back toward GLYPH. It stays as a wall: a foe thrown at it bounces off, and it stops one shot.',
+      icon: txtIcon('|', 0.9),
+      ai: { range: [70, 440], w: 1.1 },
+      start(f) { f.face(); f.vx *= 0.2; },
       update(f, t, dt, m) {
         f.vx = U.damp(f.vx, 0, 12, dt);
-        f.pose(t < 0.12 ? K.typeA : K.typeB, 30);
-        if (f.at(0.14)) { m.addEnt(new Clone(f)); Au().play('whoosh', 0.6); Au().play('clack', 0.4); }
-        return t >= 0.4;
+        f.pose(t < 0.1 ? K.call0 : K.call1, t < 0.1 ? 34 : 50);
+        if (f.at(0.1)) {
+          const o = f.opp, dir = f.facing, d = o ? (o.x - f.x) * dir : -1;
+          const x = f.x + dir * (d > 0 && d < 460 ? d + 40 : 260), y = o && !o.onGround && d > 0 && d < 460 ? Math.min(0, o.y + 50) : f.y;
+          write(f, '|', x, y - CHARS['|'].cy, 1);
+          f.d.px = U.clamp(x, 40, m.arena.width - 40); f.d.py = y;
+        }
+        // (it lands a moment later)
+        if (f.at(0.18)) {
+          const x = f.d.px, y = f.d.py;
+          strike(f, x, y - 98, 54, 104, { life: 0.09, dmg: 14, kb: [360, -470], kbDir: -f.facing, launch: true });
+          FX.dust(x, y, 6); m.cam.shake(5); Au().play('clack', 0.9);
+        }
+        return t >= 0.36;
       },
     },
     {
-      id: 'mv', name: '$ mv', cd: 5.0,
-      desc: 'GLYPH comes apart into characters, streams across the arena and reassembles behind the foe, landing feet first with a stomp. Can\'t be hit while in pieces.',
-      icon: txtIcon('mv'),
-      ai: { range: [240, 900], w: 0.9 },
+      id: 'redirect', name: '>  redirect', cd: 4.2,
+      desc: 'GLYPH turns into >>> and shoots straight through the foe, untouchable on the way. The > left behind flings a foe the way it points, hard enough to splat them on a wall. Hold left or right to choose which way it points.',
+      icon: txtIcon('>', 0.8),
+      ai: { range: [60, 330], w: 1 },
       start(f) {
         f.face();
-        const o = f.opp, M = f.m, W = M.arena.width, side = o ? U.sign(o.x - f.x) || f.facing : f.facing;
-        let tx = o ? o.x + side * 150 : f.x + side * 380;
-        if (tx < 60 || tx > W - 60) tx = o ? o.x - side * 150 : f.x - side * 380;
-        f.d.tx = U.clamp(tx, 60, W - 60);
-        f.d.ty = o && !o.onGround ? Math.min(0, o.y) : 0;
-        type(f, '$ mv glyph ' + (o ? '../' + nameOf(o).toLowerCase() : '..'));
+        const L = gs(f).line, wall = L.find((k) => !k.dead && k.ch === '|');
+        // played by you: whichever way you're holding. The CPU points it at a pipe if there's one to hit
+        const mx = f === f.m.player ? f.in.mx : wall ? wall.x - (f.x + f.facing * 170) : 0;
+        f.d.ad = U.sign(mx) || f.facing;
       },
       update(f, t, dt, m) {
-        const fx = f.pup.fx;
-        f.vx = 0;
-        if (t < 0.1) { f.pose(K.typeA, 30); if (!f.onGround) f.vy *= 0.8; return false; }
-        if (f.at(0.1)) {
-          stream(f, raster(f.pup.J, fx.face || FACE.type, '()'), f.d.tx, f.d.ty, 0.22);
-          fx.hide = 1;
-          f.inv = Math.max(f.inv, 0.32);
-          Au().play('whirr', 0.6);
+        const fx = f.pup.fx, dir = f.facing;
+        if (t < 0.08) { f.vx = 0; f.pose(K.slash0, 40); if (!f.onGround) f.vy *= 0.7; return false; }
+        if (f.at(0.08)) {
+          spray(f.x, f.y - 60, 8, 220, rgbOf(f), '#|/\\-_');
+          fx.hide = 1; fx.arrow = dir;
+          f.passThrough = true;
+          f.inv = Math.max(f.inv, 0.22);
+          f.hitbox({ ox: 10, oy: -60, hw: 46, hh: 52, life: 0.2, dmg: 14, kb: [230, -520], kbDir: dir, launch: true, stun: 0.45, element: 'ascii' });
+          Au().play('whirr', 0.7); Au().play('whoosh', 0.7);
         }
-        if (t < 0.32) { f.grav = 0; f.vy = 0; return false; }
-        if (f.at(0.32)) {
-          f.x = f.d.tx; f.y = Math.min(f.y, f.d.ty); f.grav = 1; fx.hide = 0;
-          f.face();
-          f.hitbox({ ox: 0, oy: -50, hw: 78, hh: 64, life: 0.1, dmg: 22, kb: [260, -520], launch: true, stun: 0.45, element: 'ascii' });
-          spray(f.x, f.y - 50, 8, 260, rgbOf(f), '#|/\\-_');
-          Au().play('clack', 0.7);
+        if (t < 0.28) {
+          f.grav = 0; f.vy = 0; f.vx = dir * 1750;
+          if (f.at(0.18)) write(f, '>', f.x, foot(f, '>'), f.d.ad);
+          return false;
         }
-        f.pose(K.land, 30);
-        return t >= 0.52;
+        if (f.at(0.28)) { f.grav = 1; f.passThrough = false; f.vx = dir * 160; fx.hide = 0; fx.arrow = 0; f.face(); spray(f.x, f.y - 60, 5, 180, rgbOf(f), '#|/\\-_'); Au().play('clack', 0.6); }
+        f.pose(K.land, 34);
+        return t >= 0.4;
       },
-      cancel(f) { f.pup.fx.hide = 0; f.grav = 1; },
+      cancel(f) { const fx = f.pup.fx; fx.hide = 0; fx.arrow = 0; f.grav = 1; f.passThrough = false; },
     },
     {
-      id: 'rm', name: '$ rm -rf', cd: 7.0,
-      desc: 'Columns of # burst out of the floor one after another, marching toward the foe and popping them up into the next one; the last column launches. Then every column is deleted.',
-      icon: txtIcon('##', 0.44),
-      ai: { range: [60, 470], w: 1, ground: true },
-      ground: true,
-      start(f) { f.face(); f.vx *= 0.2; type(f, '$ rm -rf ./floor'); },
+      id: 'star', name: '*  wildcard', cd: 4.8,
+      desc: 'Throws a spinning *. It sticks wherever it ends up, in the air or on whoever it hits, and goes off when a foe is knocked into it.',
+      icon: txtIcon('*', 0.95),
+      ai: { range: [110, 520], w: 1.1 },
+      start(f) { f.face(); f.vx *= 0.3; },
       update(f, t, dt, m) {
-        f.vx = U.damp(f.vx, 0, 12, dt);
-        f.pose(t < 0.14 ? K.typeA : K.land, t < 0.14 ? 30 : 36);
-        if (f.at(0.16)) { m.addEnt(new RmWave(f, f.x + f.facing * 70, f.facing)); m.cam.shake(4); }
-        return t >= 0.5;
+        f.vx = U.damp(f.vx, 0, 10, dt);
+        f.pose(t < 0.12 ? K.toss0 : K.toss1, t < 0.12 ? 34 : 50);
+        if (f.at(0.12)) {
+          const J = f.pup.J, dir = f.facing, o = f.opp, d = o ? U.clamp((o.x - f.x) * dir, 140, 520) : 300, T = 0.36;
+          const ty = o && !o.onGround ? U.clamp(o.y - 60, -420, -70) : -78;
+          f.proj({
+            x: J.hF.x, y: J.hF.y, vx: (dir * d) / T, vy: (ty + Math.min(0, f.y) - J.hF.y) / T - 0.5 * 900 * T, gravity: 900, r: 26, life: T, groundDie: false, clashable: true, src: f,
+            dmg: 10, kb: [40, -430], kbDir: dir, launch: true, stun: 0.4, element: 'ascii',
+            render(ctx, p) { stamp(ctx, '*', 1, p.x, p.y, colOf(p.src.pup), 0.6, 0.6, p.t * 18); },
+            onDie(p, mm, why) { if (why === 'clash') { spray(p.x, p.y, 8, 260, rgbOf(p.src), '*.'); return; } if (mm.phase === 'fight' && p.src.hp > 0) write(p.src, '*', p.x, Math.min(-50, p.y), 1); },
+          });
+          Au().play('whoosh', 0.6);
+        }
+        return t >= 0.36;
       },
     },
     {
-      id: 'sudo', name: '$ sudo', cd: 15.0,
-      desc: 'Root for 4.5 seconds: GLYPH turns amber, hits 15% harder, and nothing they throw can be blocked, not even a jab.',
-      icon: txtIcon('#', 0.62),
-      ai: { range: [0, 360], w: 0.8 },
-      start(f) { f.vx *= 0.2; type(f, '$ sudo -s', '[sudo] password: ********'); },
+      id: 'enter', name: 'ENTER', cd: 5.5,
+      desc: 'Runs the line: every character on the stage goes at the foe, in the order you typed them. Some pairs do more: /* >| >> || ** |>. All four in one line = ROOT: harder, unblockable.',
+      icon: (ctx, s) => { ctx.save(); ctx.lineWidth = 0.13 * s; ctx.lineCap = ctx.lineJoin = 'round'; retArrow(ctx, 0, 0, 0.36 * s); ctx.stroke(); ctx.restore(); },
+      ai: { range: [0, 720], w: 0.9, cond: (f, o, dist) => { const n = gs(f).line.length; return n >= 4 || (n === 3 && Math.random() < 0.35) || (n === 2 && f.hp < f.maxHp * 0.3) || (n === 0 && dist < 110 && Math.random() < 0.15); } },
+      start(f) { f.face(); f.vx *= 0.2; },
       update(f, t, dt, m) {
         f.vx = U.damp(f.vx, 0, 12, dt);
-        if (t < 0.45) { f.pose(Math.floor(t * 14) % 2 ? K.typeA : K.typeB, 30); return false; }
-        if (f.at(0.45)) {
-          gs(f).sudo = 4.5;
-          const J = f.pup.J;
-          say(J.head.x, J.head.y - 80, 'ROOT', AMBER, 30);
-          spray(J.head.x, J.head.y, 8, 220, AMBER_RGB, '#$!');
-          FX.ring(f.x, f.y - 60, { r0: 20, r1: 130, life: 0.3, color: AMBER_RGB, w: 5 });
-          Au().play('charge', 0.6);
+        if (!f.onGround) f.vy *= 0.85;
+        f.pose(t < 0.12 ? K.enter0 : K.enter1, t < 0.12 ? 34 : 60);
+        if (f.at(0.12)) {
+          const G = gs(f), L = G.line.filter((k) => !k.dead), dir = f.facing;
+          if (L.length) {
+            const run = m.addEnt(new Run(f, L));
+            if (run.root) { G.root = 0.6 + L.length * 0.19; m.flash(rgbOf(f, true), 0.2); }
+            type(f, (run.root ? '# ' : '$ ') + L.map((k) => k.ch).join(''));
+            G.line = [];
+            Au().play('chime', 0.5);
+          } else {
+            // a carriage return on an empty line: everything moves over
+            f.cds[ENTER] = 2.5;
+            f.hitbox({ ox: 72, oy: -62, hw: 58, hh: 56, life: 0.09, dmg: 13, kb: [760, -300], launch: true, stun: 0.4, element: 'ascii', clash: true });
+            throwChars(f, 'hF', dir > 0 ? '>>>' : '<<<');
+          }
+          m.cam.shake(5); Au().play('thunk', 0.7);
+          FX.ring(f.x + dir * 40, f.y - 10, { r0: 8, r1: 70, life: 0.22, color: rgbOf(f), w: 5, flat: 0.35 });
         }
-        f.pose(K.sudo, 30);
-        return t >= 0.7;
+        return t >= 0.34;
       },
     },
   ];
 
-  // ---------------- basic combo: jab, cross, kick (they throw characters) ----------------
+  // ---------------- basic combo: - = _ ^ (the blows are lines of text, so they stretch) ----------------
+  const reachOut = (f, t, a, b, px, k) => { const fx = f.pup.fx; fx.extK = k; fx.ext = t < a ? 0 : t < b ? px * U.ease.out((t - a) / (b - a)) : Math.max(0, px * (1 - (t - b) / 0.1)); };
   const combo = [
     {
-      dur: 0.26, cancel: 0.13, lunge: 110,
-      keys: [[0, K.jab0], [0.07, K.jab1, U.ease.out], [0.16, K.jab1], [0.26, K.idle]],
-      hits: [{ t: 0.07, life: 0.07, ox: 68, oy: -72, hw: 50, hh: 34, dmg: 10, kb: [170, -30], stun: 0.32 }],
-      fx: (f, t) => { const A = f.atk; if (f.at(A.hits[0].t)) throwChars(f, 'hF', f.facing > 0 ? '>>' : '<<'); },
+      dur: 0.27, cancel: 0.14, lunge: 60,
+      keys: [[0, K.jab0], [0.06, K.jab1, U.ease.out], [0.17, K.jab1], [0.27, K.idle]],
+      hits: [{ t: 0.07, life: 0.07, ox: 92, oy: -76, hw: 76, hh: 26, dmg: 10, kb: [110, -30], stun: 0.34 }],
+      fx: (f, t) => { reachOut(f, t, 0.03, 0.09, 72, 'F'); },
     },
     {
-      dur: 0.3, cancel: 0.15, lunge: 120,
-      keys: [[0, K.cross0], [0.09, K.cross1, U.ease.out], [0.2, K.cross1], [0.3, K.idle]],
-      hits: [{ t: 0.09, life: 0.08, ox: 72, oy: -72, hw: 54, hh: 36, dmg: 12, kb: [200, -60], stun: 0.34 }],
-      fx: (f, t) => { const A = f.atk; if (f.at(A.hits[0].t)) throwChars(f, 'hB', f.facing > 0 ? '=>' : '<='); },
+      dur: 0.3, cancel: 0.16, lunge: 130,
+      keys: [[0, K.cross0], [0.08, K.both, U.ease.out], [0.2, K.both], [0.3, K.idle]],
+      hits: [{ t: 0.09, life: 0.08, ox: 86, oy: -72, hw: 72, hh: 34, dmg: 12, kb: [130, -50], stun: 0.36 }],
+      fx: (f, t) => { reachOut(f, t, 0.05, 0.11, 56, 'B'); },
     },
     {
-      dur: 0.46, cancel: 0.3, lunge: 150,
-      keys: [[0, K.kick0], [0.14, K.kick0], [0.2, K.kick1, U.ease.out], [0.36, K.kick1], [0.46, K.idle]],
-      hits: [{ t: 0.19, life: 0.1, ox: 86, oy: -66, hw: 60, hh: 46, dmg: 20, kb: [320, -760], launch: true, heavy: true }],
-      fx: (f, t) => { const A = f.atk; if (f.at(A.hits[0].t)) throwChars(f, 'fF', '^^^'); },
+      dur: 0.32, cancel: 0.18, lunge: 150,
+      keys: [[0, K.low0], [0.09, K.low1, U.ease.out], [0.22, K.low1], [0.32, K.idle]],
+      hits: [{ t: 0.1, life: 0.08, ox: 86, oy: -22, hw: 78, hh: 26, dmg: 12, kb: [70, -40], stun: 0.42 }],
+      fx: (f, t) => { reachOut(f, t, 0.06, 0.12, 50, 'L'); },
+    },
+    {
+      dur: 0.48, cancel: 0.3, lunge: 170,
+      keys: [[0, K.kick0], [0.13, K.kick0], [0.19, K.kick1, U.ease.out], [0.36, K.kick1], [0.48, K.idle]],
+      hits: [{ t: 0.18, life: 0.1, ox: 80, oy: -74, hw: 62, hh: 60, dmg: 20, kb: [280, -740], launch: true, heavy: true }],
+      fx: (f) => { if (f.at(0.18)) throwChars(f, 'fF', '^^^'); },
     },
   ];
   const air = {
-    dur: 0.42, cancel: 0.3, grav: 0.8,
-    keys: [[0, K.airA], [0.12, K.airA], [0.18, K.airB, U.ease.out], [0.42, PO.fall]],
-    hits: [{ t: 0.16, life: 0.12, ox: 50, oy: -24, hw: 58, hh: 48, dmg: 18, kb: [240, 160], stun: 0.4 }],
-    fx: (f, t) => { if (f.at(0.16)) throwChars(f, 'fF', 'vv'); },
+    dur: 0.42, cancel: 0.26, grav: 0.8,
+    keys: [[0, K.airA], [0.1, K.airA], [0.16, K.airB, U.ease.out], [0.42, PO.fall]],
+    hits: [{ t: 0.14, life: 0.12, ox: 52, oy: -28, hw: 60, hh: 52, dmg: 18, kb: [300, 120], stun: 0.4 }],
+    fx: (f) => { if (f.at(0.14)) throwChars(f, 'fF', 'vv'); },
   };
   function throwChars(f, joint, str) {
     const p = f.pup.J[joint], dir = f.facing, col = rgbOf(f);
     for (let i = 0; i < str.length; i++) FX.add({ type: 'glyph', ch: str[i], x: p.x + dir * (8 + i * 10), y: p.y, vx: dir * U.rand(300, 420), vy: str[0] === '^' ? -U.rand(200, 320) : str[0] === 'v' ? U.rand(160, 260) : U.rand(-30, 30), drag: 6, life: 0.26, size: 16, color: col, add: false });
   }
 
-  // ---------------- CPU: plays like a terminal ----------------
+  // ---------------- CPU: writes a line, then runs it ----------------
   function think(ai, f, o, c) {
-    // root: get in close while it lasts
-    if (gs(f).sudo > 0 && c.dist > 200 && ai.ok(2) && Math.random() < 0.25) { ai.press('ab', 2); return true; }
+    const L = gs(f).line, n = L.length, r = Math.random();
+    if (!n) return false;
+    const last = L[n - 1].ch, up = o.state !== 'down' && o.state !== 'getup' && !(o.inv > 0);
+    if (up && ai.ok(ENTER) && c.dist < 760 && ((n >= 4 && r < 0.7) || (n === 3 && r < 0.1) || (n === 2 && WORDS[L[0].ch + L[1].ch] && r < 0.15))) { ai.press('ab', ENTER); return true; }
+    // three different characters down: go for the fourth, and root
+    if (up && n === 3 && Math.random() < 0.35) {
+      const miss = ['/', '|', '>', '*'].findIndex((ch) => !L.some((k) => k.ch === ch)), rg = miss >= 0 && new Set(L.map((k) => k.ch)).size === 3 && f.def.abilities[miss].ai.range;
+      if (rg && ai.ok(miss) && c.dist >= rg[0] && c.dist <= rg[1]) { ai.press('ab', miss); return true; }
+    }
+    // finish the word that's been started
+    if (up && Math.random() < 0.3) {
+      if (last === '/' && ai.ok(STAR) && c.dist > 90 && c.dist < 480) { ai.press('ab', STAR); return true; }
+      if (last === '>' && ai.ok(PIPE) && c.dist < 440) { ai.press('ab', PIPE); return true; }
+      if (last === '|' && ai.ok(REDIR) && c.dist > 60 && c.dist < 330) { ai.press('ab', REDIR); return true; }
+    }
     return false;
   }
 
@@ -714,21 +931,16 @@
     ambient(f, dt) {
       const G = gs(f), fx = f.pup.fx, m = f.m;
       if (G.cmd) G.cmdT += dt;
-      // root
-      if (G.sudo > 0 && m && m.phase === 'fight') {
-        G.sudo -= dt;
-        if (G.sudo <= 0) { G.sudo = 0; type(f, '$ exit'); Au().play('tick', 0.5); }
-      }
-      if (f.state === 'ko') G.sudo = 0;
-      fx.root = G.sudo > 0 ? 1 : 0;
-      f.dmgMult = KIT * (G.sudo > 0 ? 1.15 : 1);
-      if (!f._glyphEmp) {
-        // root's privilege: whatever they throw goes straight through a guard
-        f._glyphEmp = true;
-        const base = f.empower;
-        f.empower = function (o) { o = base.call(this, o); if (this.gl && this.gl.sudo > 0) o.unblockable = true; return o; };
-      }
-      if (fx.root && Math.random() < dt * 8) { const J = f.pup.J; FX.add({ type: 'glyph', ch: U.pick(['#', '$', '!', '1', '0']), x: J.hip.x + U.rand(-26, 26), y: J.hip.y + U.rand(-50, 20), vy: -U.rand(50, 110), life: 0.6, size: 12, color: AMBER_RGB, add: false }); }
+      // the line: whatever got deleted, used up or run is off it
+      if (G.line.length) G.line = G.line.filter((k) => !k.dead);
+      G.flingT -= dt;
+      if (G.root > 0) G.root -= dt;
+      if (f.state === 'ko') G.root = 0;
+      fx.root = G.root > 0 ? 1 : 0;
+      f.dmgMult = KIT;
+      if (f.state !== 'attack') fx.ext = 0;
+      if (f.state !== 'ability') { fx.arrow = 0; if (f.state !== 'ult') fx.hide = 0; }
+      if (fx.root && Math.random() < dt * 8) { const J = f.pup.J; FX.add({ type: 'glyph', ch: U.pick(['#', '$', '!', '1', '0']), x: J.hip.x + U.rand(-26, 26), y: J.hip.y + U.rand(-50, 20), vy: -U.rand(50, 110), life: 0.6, size: 12, color: rgbOf(f), add: false }); }
       // the face
       if (f.state !== 'ult' || !fx.face) {
         G.blink -= dt;

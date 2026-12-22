@@ -4824,7 +4824,7 @@
     [['shin', 'Nothing but plain moves... and yet.'], ['glyph', 'Plain text is underrated.']], { shin: 'focused' });
   P('glyph', 'valkyan',
     [['valkyan', 'A knight of letters? State thy name and house.'], ['glyph', 'GLYPH. House of Monospace.']], null,
-    [['valkyan', 'Thou didst appear BEHIND me! Dishonourable!'], ['glyph', 'mv is a perfectly honourable command.']], { valkyan: 'enraged' });
+    [['valkyan', 'Thou didst appear BEHIND me! Dishonourable!'], ['glyph', 'I redirected myself. It\'s a perfectly honourable operator.']], { valkyan: 'enraged' });
   P('glyph', 'keni',
     [['keni', 'Sand gets in everything.'], ['glyph', 'Not in a terminal. It\'s sealed.']], null,
     [['keni', 'My sandstorm scrambled your face!'], ['glyph', '(@_@) is a valid face.']], null);
@@ -4871,7 +4871,7 @@
     [['giz', 'Knock knock!'], ['glyph', '> who\'s there?']], null,
     [['giz', 'HA! You actually answered!'], ['glyph', 'Default response. Couldn\'t help it.']], null);
   P('glyph', 'superior',
-    [['superior', 'I am beyond your little language.'], ['glyph', 'Nobody is beyond sudo.']], null,
+    [['superior', 'I am beyond your little language.'], ['glyph', 'Nobody is beyond root.']], null,
     [['superior', 'How did you get through my guard?!'], ['glyph', 'Root access. Your defences needed a password.']], { superior: 'enraged' });
   P('glyph', 'nyx',
     [['nyx', 'In the dark, your screen is the only light.'], ['glyph', 'Then you\'ll always know where I am. Fair warning.']], null,

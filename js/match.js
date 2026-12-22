@@ -60,6 +60,8 @@
       // long fights: double health, and the Grand Final is a four-times-health war
       this.final = !!(o.final || o.label === 'GRAND FINAL');
       this.hpMult = this.final ? 4 : 2;
+      /** the last blow is a finale: the Grand Final, and a champion fight */
+      this.grand = this.final || !!o.champ;
       // the stage dresses for the occasion: hard mode and the Grand Final each have their own look
       this.look = SL.Arenas.lookFor ? SL.Arenas.lookFor(this) : 'base';
       this.hardLook = this.look === 'hard' || this.look === 'hardFinal';
@@ -90,6 +92,8 @@
       });
       this.ents = [];
       this.hitboxes = [];
+      /** a champion fight: the one across from you fights like it (champion.js) */
+      this.champ = o.champ && SL.Champion ? this.addEnt(new SL.Champion(this.fighters[1], this)) : null;
       this.cam = new SL.Camera();
       this.terrain = this.terrainOn ? new SL.Terrain(this) : null;
       this.cam.x = W / 2;
@@ -517,7 +521,7 @@
       const KD = SL.Kills && SL.Kills[this.winner.def.id];
       // MIXUP doesn't get finished off: he goes his own way (everyone at once, then nothing)
       const own = this.loser.mixup && SL.Mixup && SL.Mixup.death;
-      const kd = own || (KD && !this.boss && (this.final ? KD.finale : KD.kill));
+      const kd = own || (KD && !this.boss && (this.grand && KD.finale ? KD.finale : KD.kill));
       if (kd && this.winner.hp > 0 && this.winner.state !== 'ko') { this.startKill(kd); return; }
       this.koHit();
       this.koAnnounce();
@@ -577,13 +581,13 @@
       o.iced = o.stoned = false;
       o.kv = {};
       if (this.terrain) this.terrain.onKill(w, o);
-      this.kill = { f: w, o, m: this, t: 0, pt: 0, d: {}, def: kd, epic: this.final, bars: 0, done: false, after: 0, spin: 0, sd: U.sign(o.x - w.x) || 1 };
+      this.kill = { f: w, o, m: this, t: 0, pt: 0, d: {}, def: kd, epic: this.grand, bars: 0, done: false, after: 0, spin: 0, sd: U.sign(o.x - w.x) || 1 };
       this.hitstop = 0.12;
       this.impact(o.x, o.y - 60, 0.1);
       this.flash('255,255,255', 0.6);
       this.cam.shake(14);
       Au().play('ko');
-      Au().stopMusic(this.final ? 0.3 : 1.5);
+      Au().stopMusic(this.grand ? 0.3 : 1.5);
       this.as.hype = 1;
       if (kd.start) kd.start(this.kill, this);
     }
@@ -630,7 +634,7 @@
       const bars = k.done ? Math.max(0, k.bars * (1 - Math.max(0, k.after - 1.6) / 0.6)) : k.bars;
       const hardEpic = k.epic && this.hardLook;
       // hard mode's finale: the world bleeds red while the last blow plays out
-      if (hardEpic && !k.done) {
+      if (hardEpic && !k.done && !this.champ) {
         ctx.save();
         ctx.globalCompositeOperation = 'multiply';
         ctx.globalAlpha = Math.min(0.42, k.t * 0.6);
@@ -676,13 +680,16 @@
     /** hard mode's Grand Final ends differently: a red slash splits the screen, then 極 (the limit), in gold */
     drawHardFinale(ctx, k) {
       const t = k.after;
+      // a champion fight says who's wearing it now: 王, the crown
+      const C = this.champ, beat = C && k.o === C.f, kj = C ? '王' : '極', w1 = C ? (beat ? 'CHAMPION DOWN' : 'STILL CHAMPION') : 'NO MERCY';
+      const w2 = C ? (beat ? 'THERE\'S A NEW ONE NOW' : 'THE CROWN STAYS WHERE IT IS') : 'HARD MODE · ' + k.f.def.name + ' TAKES THE CROWN';
       const a = Math.min(1, t * 4) * Math.min(1, (2.6 - t) * 2.5);
       ctx.save();
       // the slash: a crimson cut across the screen that opens, then fades
       const sl = U.clamp(t / 0.18, 0, 1), op = Math.max(0, 1 - Math.max(0, t - 0.3) / 1.2);
       ctx.translate(640, 360); ctx.rotate(-0.32);
       ctx.globalAlpha = op;
-      ctx.fillStyle = '#c4161e';
+      ctx.fillStyle = beat ? '#e0a83a' : '#c4161e';
       ctx.fillRect(-900, -16 * sl * (1 + t), 1800 * sl, 32 * sl * (1 + t));
       ctx.fillStyle = '#fff';
       ctx.fillRect(-900, -2, 1800 * sl, 4);
@@ -694,7 +701,7 @@
       ctx.save();
       ctx.rotate(t * 0.4);
       for (let i = 0; i < 18; i++) {
-        ctx.fillStyle = i % 2 ? 'rgba(196,22,30,0.5)' : 'rgba(26,5,8,0.55)';
+        ctx.fillStyle = i % 2 ? (beat ? 'rgba(224,168,58,0.45)' : 'rgba(196,22,30,0.5)') : 'rgba(26,5,8,0.55)';
         ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 900, (i / 18) * Math.PI * 2, ((i + 1) / 18) * Math.PI * 2); ctx.closePath(); ctx.fill();
       }
       ctx.restore();
@@ -705,19 +712,21 @@
       ctx.font = '900 250px "Noto Sans JP", sans-serif';
       ctx.lineWidth = 22;
       ctx.strokeStyle = '#1a0508';
-      ctx.strokeText('極', 0, 76);
+      ctx.strokeText(kj, 0, 76);
       const g = ctx.createLinearGradient(0, -110, 0, 90);
       g.addColorStop(0, '#fff2b8'); g.addColorStop(0.5, '#e0b85a'); g.addColorStop(1, '#a8642a');
       ctx.fillStyle = g;
-      ctx.fillText('極', 0, 76);
+      ctx.fillText(kj, 0, 76);
       ctx.font = 'italic 62px ' + UI.FONT;
       ctx.lineWidth = 10;
-      ctx.strokeText('NO MERCY', 0, 176);
-      ctx.fillStyle = '#ff3b3b';
-      ctx.fillText('NO MERCY', 0, 176);
+      ctx.strokeText(w1, 0, 176);
+      ctx.fillStyle = beat ? '#ffffff' : '#ff3b3b';
+      ctx.fillText(w1, 0, 176);
       ctx.font = '700 20px ' + UI.FONT2;
+      ctx.lineWidth = 5;
+      ctx.strokeText(w2, 0, 214);
       ctx.fillStyle = '#f4dca0';
-      ctx.fillText('HARD MODE · ' + k.f.def.name + ' TAKES THE CROWN', 0, 214);
+      ctx.fillText(w2, 0, 214);
       ctx.restore();
     }
     timeUp() {
@@ -1293,6 +1302,7 @@
       ctx.fillRect(mx - 1.5, by, 3, bh);
       ctx.restore();
       UI.slant(ctx, bx, by, bw, bh, 10, null, INK, 3);
+      if (this.champ && this.champ.f === f) this.champ.drawStuds(ctx, bx, by, bw, bh, L);
       // portrait
       UI.portrait(ctx, f.def, L ? 62 : 1218, 58, 44, t, !L);
       // hard-clear reward: a gold frame round the portrait, and the red star

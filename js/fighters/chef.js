@@ -366,7 +366,7 @@
 
   /** over the fight: the order ticket */
   function overlay(ctx, f) {
-    if (!f.m || f.state === 'ko' || (f.kv && f.kv.hide)) return;
+    if (!f.m || f.m.kill || f.state === 'ko' || (f.kv && f.kv.hide)) return;
     const T = cd(f), p = ticketPos(f), t = f.m.t || 0;
     const shake = T.wrong > 0 ? Math.sin(t * 60) * 5 * T.wrong : 0, pop = 1 + T.pop * 0.5;
     ctx.save();

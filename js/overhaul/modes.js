@@ -151,6 +151,7 @@
       while (b > 0) { const k = U.pick(P); b -= COST[k]; L.push({ kind: k, elite: w > 6 && Math.random() < 0.08 }); }
       const first = big ? L.shift() : null; U.shuffle(L); if (first) L.splice(2, 0, first);
       this.queue = L; this.next = 0.5; this.gap = 0;
+      if (OV.mobWave) OV.mobWave(m, w);
       this.say('WAVE ' + w, big ? (w % 10 === 0 ? 'SOMEBODY BIG IS COMING' : 'A BIG ONE IS COMING') : L.length + ' TO KNOCK OUT', m.player.def.colors.light || '#fff');
     }
     mult() { return RANKX[OV.st(this.m.player).rank]; }
@@ -470,7 +471,11 @@
     const M = MODES[mode];
     const m = new OV.Crowd({
       a: SL.Skins.forPlay(def), level, life: M.life, director: (q) => new M.make(q),
-      onEnd(r) { if (r.action === 'retry') play(mode, def, level); else if (r.action === 'pick') go(new Pick(mode)); else go(new SL.Scenes.Title()); },
+      onEnd(r) {
+        const on = () => { if (r.action === 'retry') play(mode, def, level); else if (r.action === 'pick') go(new Pick(mode)); else go(new SL.Scenes.Title()); };
+        // somebody new turned up during the run: they get their moment first
+        if (m.earned) go(new SL.Scenes.NewChallenger(m.earned, on)); else on();
+      },
     });
     const s = Object.create(SL.Scenes.Battle.prototype);
     s.match = m;

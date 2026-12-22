@@ -1136,7 +1136,7 @@
       wrap(ctx, SL.Unlocks.hint(d), 76, 400, 700, 23);
       ctx.font = '600 15px ' + UI.FONT2;
       ctx.fillStyle = '#77726a';
-      wrap(ctx, d.unlock && d.unlock.boss ? 'This one is earned in a boss battle: MISSIONS → BOSSES on the title screen, with any fighter you\'ve won a champion skin with.' : 'It has to happen in a tournament where you watch every match: skipping any match forfeits that tournament\'s unlocks.', 60, 480, 760, 19);
+      wrap(ctx, d.unlock && d.unlock.note ? d.unlock.note : d.unlock && d.unlock.boss ? 'This one is earned in a boss battle: MISSIONS → BOSSES on the title screen, with any fighter you\'ve won a champion skin with.' : 'It has to happen in a tournament where you watch every match: skipping any match forfeits that tournament\'s unlocks.', 60, 480, 760, 19);
     }
     drawFighter(ctx, d, show) {
       const t = this.t;

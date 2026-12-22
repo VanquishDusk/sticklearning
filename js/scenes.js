@@ -1344,8 +1344,11 @@
         UI.title(ctx, d.name, px, 162, 56, { color: inkCol(d) });
         ctx.font = '700 16px ' + UI.FONT2;
         ctx.textAlign = 'center';
+        const line = String(d.title).toUpperCase() + '  ·  ' + String(d.element).toUpperCase();
+        // edged in paper, so it reads over a tall hat (or a pair of film reels)
+        ctx.strokeStyle = '#f6f2e9'; ctx.lineWidth = 6; ctx.lineJoin = 'round'; ctx.strokeText(line, px, 188);
         ctx.fillStyle = INK;
-        ctx.fillText(String(d.title).toUpperCase() + '  ·  ' + String(d.element).toUpperCase(), px, 188);
+        ctx.fillText(line, px, 188);
         // the champion skin: earned by winning a play-mode tournament as them (Normal or Hard)
         const sr = this.skinRect = { x: px - 120, y: 500, w: 240, h: 34 }, has = SL.Skins.has(d.id), on = SL.Skins.on(d.id);
         UI.slant(ctx, sr.x, sr.y, sr.w, sr.h, 8, on ? SL.Skins.GOLD : '#fff', has ? INK : '#b9b4ab', 2);

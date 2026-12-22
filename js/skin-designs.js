@@ -2466,16 +2466,107 @@
     fxFilter: null,
   });
 
-  // MIXUP — NEGATIVE: the photograph the other way out: a white body with a black rim, a black ∞ for a
-  // face and a black light round him (his own decor reads the colours from def.MXC)
-  D.mixup = (def) => skin({
-    skinName: 'NEGATIVE',
-    style: Object.assign({}, def.style, { color: '#ededf1', colorBack: '#c9c9d1', glowRGB: '20,20,26', rim: '#0e0e12', rimW: 1.6 }),
-    colors: { main: '#e4e4ea', light: '#ffffff', dark: '#0e0e12' },
-    MXC: { face: '#0e0e12', glow: '#101014', glowRGB: '20,20,26', haze: '#ffffff', fill: '#0e0e12', ink: '#ffffff' },
-    ghostColor: 'rgb(16,16,20)',
-    fxFilter: null,
-  });
+  // MIXUP — DOUBLE FEATURE: the man in the projection booth. A wine-red tailcoat, white gloves, and for a head
+  // an old film projector: its two reels, side by side with the film crossed between them, are his ∞. The lens
+  // throws a beam wherever he looks, a tail of film runs out behind him, and everything of his that was black and
+  // white (static, bars, drawings, noise) comes up red velvet, brass and lamplight (all read from def.MXC)
+  {
+    const BRASS = '#d9a441', LAMP = '#ffe9b0', WINE = '#6b1830', WINED = '#431020', CREAM = '#f8ecd0';
+    /** a strip of film laid along a chain of points */
+    const film = (ctx, L, w, s, off) => {
+      ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
+      const go = () => { ctx.beginPath(); L.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); };
+      go(); ctx.strokeStyle = INK; ctx.lineWidth = (w + 3) * s; ctx.stroke(); ctx.strokeStyle = '#2b1712'; ctx.lineWidth = w * s; ctx.stroke();
+      ctx.strokeStyle = LAMP; ctx.lineWidth = (w - 5) * s; ctx.setLineDash([7 * s, 2.2 * s]); ctx.lineDashOffset = off; ctx.stroke(); ctx.setLineDash([]);
+    };
+    const reel = (ctx, x, y, r, a, s) => {
+      ctx.save(); ctx.translate(x, y); ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(0, 0, r + 1.3 * s, 0, TAU); ctx.fill();
+      ctx.fillStyle = BRASS; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); ctx.fillStyle = '#2b1712'; ctx.beginPath(); ctx.arc(0, 0, r * 0.8, 0, TAU); ctx.fill();
+      ctx.rotate(a); ctx.strokeStyle = BRASS; ctx.lineWidth = 2 * s; ctx.beginPath(); for (let i = 0; i < 3; i++) { const q = i / 3 * TAU; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(q) * r * 0.86, Math.sin(q) * r * 0.86); } ctx.stroke();
+      ctx.fillStyle = LAMP; ctx.beginPath(); ctx.arc(0, 0, r * 0.22, 0, TAU); ctx.fill(); ctx.restore();
+    };
+    D.mixup = (def) => skin({
+      skinName: 'DOUBLE FEATURE',
+      style: Object.assign({}, def.style, { color: WINE, colorBack: WINED, rim: BRASS, rimW: 1.2, parts: { armF: WINE, armB: WINED, legF: '#241a20', legB: '#171015', torso: WINE, head: '#3a2320' } }),
+      colors: { main: '#7a1c34', light: '#ffe2a0', dark: '#2a0f18' },
+      MXC: { face: LAMP, glow: '#ffdf9a', glowRGB: '255,223,154', haze: '#3a1020', fill: '#ffc94d', ink: '#2a0f18', bar: '#5e1228', curtain: '#8a2440', paper: '#f6e7c4', pix: ['#ffdf9a', '#6b1830', '#2a0f18', '#fff6de'], noise: ['58,22,20', '255,232,186'], lift: 53 },
+      scarf: { n: 11, seg: 7.5, w: 8, c1: '#2b1712', c2: '#2b1712', lift: 0.75 },
+      fx: ['90,24,36', '255,206,120', '255,246,220'],
+      fxFilter: null,
+      decor: {
+        back(ctx, pup, J, alpha) {
+          const s = J.s, t = T(pup), f = J.facing;
+          def.decor.back(ctx, pup, J, alpha);
+          ctx.save(); ctx.globalAlpha = alpha;
+          // the beam out of the lens
+          inHead(ctx, J, () => {
+            const L = 120 * s, g = ctx.createLinearGradient(16 * s, 0, L, 0), fl = 0.34 + 0.05 * Math.sin(t * 31); g.addColorStop(0, 'rgba(255,226,150,' + fl + ')'); g.addColorStop(1, 'rgba(255,226,150,0)');
+            ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(16 * s, 3 * s); ctx.lineTo(L, 34 * s); ctx.lineTo(L, -34 * s); ctx.lineTo(16 * s, -3 * s); ctx.closePath(); ctx.fill();
+          });
+          ctx.globalAlpha = alpha;
+          if (pup.scarf && pup.scarf.pts.length > 2) film(ctx, pup.scarf.pts, 11, s, t * 24);
+          // coat tails
+          for (const k of [0, 1]) {
+            const sw = Math.sin(t * 4 + k) * 3 * s, x = J.hip.x, y = J.hip.y, b = -f;
+            shape(ctx, [x + b * -2 * s, y - 7 * s, x + b * 5 * s, y - 7 * s, x + b * (17 + k * 5) * s + sw, y + (27 - k * 4) * s, x + b * (11 + k * 3) * s + sw, y + (21 - k * 2) * s, x + b * (4 + k * 3) * s + sw * 0.6, y + 25 * s], k ? WINE : WINED, 1.8 * s);
+          }
+          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 1.6 * s;
+          ctx.restore();
+        },
+        hair(ctx, pup, J, alpha) {
+          const t = T(pup), hot = pup.flash > 0;
+          ctx.globalAlpha = alpha;
+          // the glove on his far hand
+          ctx.fillStyle = CREAM; ctx.strokeStyle = INK; ctx.lineWidth = 1.5 * J.s; ctx.beginPath(); ctx.arc(J.hB.x, J.hB.y, 5 * J.s, 0, TAU); ctx.fill(); ctx.stroke();
+          inHead(ctx, J, (s) => {
+            // two reels, and the film crossed between them
+            const y = 21 * s, x = 10 * s, spin = t * 3.2;
+            shape(ctx, [-3 * s, 8 * s, 3 * s, 8 * s, 2 * s, 22 * s, -2 * s, 22 * s], BRASS, 1.4 * s);
+            reel(ctx, -x, y, 9 * s, spin, s); reel(ctx, x, y, 9 * s, -spin, s);
+            ctx.save(); ctx.translate(0, y); ctx.lineCap = 'round'; SL.MixKit.infPath(ctx, 21.5 * s, 0, TAU, 1.42); ctx.strokeStyle = INK; ctx.lineWidth = 4.4 * s; ctx.stroke(); ctx.strokeStyle = hot ? '#fff' : LAMP; ctx.lineWidth = 2.3 * s; ctx.stroke(); ctx.strokeStyle = '#2b1712'; ctx.lineWidth = 0.9 * s; ctx.setLineDash([2 * s, 3 * s]); ctx.lineDashOffset = -t * 30 * s; ctx.stroke(); ctx.restore();
+            // the lens
+            shape(ctx, [9 * s, 4.6 * s, 14 * s, 4.6 * s, 14 * s, 6 * s, 18 * s, 6 * s, 18 * s, -6 * s, 14 * s, -6 * s, 14 * s, -4.6 * s, 9 * s, -4.6 * s], BRASS, 1.6 * s);
+            ctx.fillStyle = '#fffbe8'; ctx.beginPath(); ctx.ellipse(18.4 * s, 0, 2.6 * s, 5.2 * s, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.4 * s; ctx.stroke();
+            // the housing, with his face lit up in the side of it
+            const bx = (x0, y0, w, h, r) => { ctx.beginPath(); ctx.moveTo(x0 + r, y0); ctx.arcTo(x0 + w, y0, x0 + w, y0 + h, r); ctx.arcTo(x0 + w, y0 + h, x0, y0 + h, r); ctx.arcTo(x0, y0 + h, x0, y0, r); ctx.arcTo(x0, y0, x0 + w, y0, r); ctx.closePath(); };
+            bx(-13 * s, -11.5 * s, 24 * s, 23 * s, 4 * s); ctx.fillStyle = hot ? '#fff' : WINE; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2.2 * s; ctx.stroke();
+            bx(-11.2 * s, -8.2 * s, 20.4 * s, 16.4 * s, 3 * s); ctx.fillStyle = hot ? '#fff' : '#1c0d10'; ctx.fill(); ctx.strokeStyle = BRASS; ctx.lineWidth = 1.5 * s; ctx.stroke();
+            if (!hot) {
+              ctx.save(); ctx.translate(-1 * s, 0); ctx.lineCap = 'round'; const I = SL.MixKit, w = 8 * s; ctx.strokeStyle = LAMP; ctx.globalAlpha = alpha * 0.3; ctx.lineWidth = 5 * s; I.infPath(ctx, w, 0, TAU, 1.2); ctx.stroke(); ctx.globalAlpha = alpha; ctx.lineWidth = 2.1 * s; ctx.stroke();
+              const a = -t * 3.4; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(I.LX(a, w), I.LY(a, w) * 1.2, 1.8 * s, 0, TAU); ctx.fill(); ctx.restore();
+            }
+            // vents, and a crank
+            ctx.strokeStyle = BRASS; ctx.lineWidth = 1.3 * s; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-13 * s, -2 * s); ctx.lineTo(-17 * s, -2 * s); ctx.lineTo(-17 * s + Math.cos(spin) * 4 * s, -2 * s + Math.sin(spin) * 4 * s); ctx.stroke();
+          });
+        },
+        weapon(ctx, pup, J, alpha) {
+          // shirt front, buttons, bow tie
+          const s = J.s, a = J.neck, b = J.hip, dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, px = J.facing * uy, py = -J.facing * ux, at = (u, v) => [a.x + ux * u * s + px * v * s, a.y + uy * u * s + py * v * s];
+          ctx.globalAlpha = alpha;
+          shape(ctx, [...at(2, -1.5), ...at(2, 5.4), ...at(20, 3.6), ...at(24, 1)], CREAM, 1.4 * s);
+          ctx.fillStyle = INK; for (const u of [10, 15]) { const q = at(u, 2.6); ctx.beginPath(); ctx.arc(q[0], q[1], 1 * s, 0, TAU); ctx.fill(); }
+          shape(ctx, [...at(0.6, -4), ...at(6.4, -4), ...at(3.5, 0.6), ...at(6.4, 7), ...at(0.6, 7), ...at(3.5, 1.4)], '#1c0d10', 1.2 * s);
+        },
+        front(ctx, pup, J, alpha) {
+          const s = J.s, k = 0.72, cx = U2.lerp(J.eF.x, J.hF.x, k), cy = U2.lerp(J.eF.y, J.hF.y, k);
+          ctx.globalAlpha = alpha; ctx.lineCap = 'butt'; ctx.strokeStyle = BRASS; ctx.lineWidth = 7 * s; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(U2.lerp(cx, J.hF.x, 0.35), U2.lerp(cy, J.hF.y, 0.35)); ctx.stroke();
+          ctx.fillStyle = CREAM; ctx.strokeStyle = INK; ctx.lineWidth = 1.5 * s; ctx.beginPath(); ctx.arc(J.hF.x, J.hF.y, 5.4 * s, 0, TAU); ctx.fill(); ctx.stroke();
+        },
+      },
+    });
+  }
+  // ...and his first skin, still his: NEGATIVE, the photograph the other way out
+  SL.Skins.extra.mixup = [{
+    key: 'negative', name: 'NEGATIVE',
+    design: (def) => skin({
+      skinName: 'NEGATIVE',
+      style: Object.assign({}, def.style, { color: '#ededf1', colorBack: '#c9c9d1', glowRGB: '20,20,26', rim: '#0e0e12', rimW: 1.6 }),
+      colors: { main: '#e4e4ea', light: '#ffffff', dark: '#0e0e12' },
+      MXC: { face: '#0e0e12', glow: '#101014', glowRGB: '20,20,26', haze: '#ffffff', fill: '#0e0e12', ink: '#ffffff', bar: '#f4f4f7', paper: '#33333b', pix: ['#111114', '#ffffff'], noise: null },
+      ghostColor: 'rgb(16,16,20)',
+      fxFilter: null,
+    }),
+  }];
 
   // BIGSWORD — VERDIGRIS: a sword so old it's bronze, gone green all over, on a dark bronze man
   // (his gear reads its colours from def.BS)

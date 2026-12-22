@@ -169,7 +169,7 @@
     Au().play('thunk', 0.9);
   }
   function unbox(o, broke) {
-    if (!o || !(o.boxT > 0)) return;
+    if (!o || !o.boxBy) return;
     o.boxT = 0; o.boxBy = null;
     chalk(o.x, o.y - 70, broke ? 10 : 6);
     if (broke) stars(o.x, o.y - 80, 3);

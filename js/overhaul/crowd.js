@@ -56,7 +56,7 @@
   function lob(f, o) {
     const q = f.m.player, x = f.x + f.facing * 26, y = f.y - 96 * (f.size || 1), T = U.clamp(Math.abs(q.x - x) / 820, 0.35, 0.85), g = 900;
     f.proj(Object.assign({
-      x, y, vx: (q.x + q.vx * 0.12 - x) / T, vy: ((q.y - 58) - y) / T - 0.5 * g * T, gravity: g, r: 13, life: 2.4, dmg: f.ovDmg(20), kb: [260, -160], stun: 0.35, clashable: false, spin: U.rand(-12, 12),
+      x, y, vx: (q.x + q.vx * 0.12 - x) / T, vy: ((q.y - 58) - y) / T - 0.5 * g * T, gravity: g, r: 13, life: 2.4, dmg: f.ovDmg(26), kb: [260, -160], stun: 0.35, clashable: false, spin: U.rand(-12, 12),
       onDie(p) { FX.debris(p.x, p.y, 6, '120,114,104'); FX.dust(p.x, p.y, 3); },
       render(ctx, p) {
         ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.t * p.spin); ink(ctx, 2.8);
@@ -107,13 +107,23 @@
   }, o);
   const keys = (A, B, T, D) => [[0, K.idle], [0.12, A, U.ease.out], [T - 0.05, A], [T + 0.03, B, U.ease.out], [T + 0.22, B], [D, K.idle]];
 
+  /** a great iron glove on the end of an arm */
+  function fist(ctx, J, h, e, col) {
+    const s = J.s, a = Math.atan2(h.y - e.y, h.x - e.x);
+    ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(a); if (J.facing < 0) ctx.scale(1, -1); ink(ctx, 2.6 * s);
+    ctx.fillStyle = '#2f3138'; ctx.beginPath(); ctx.rect(-11 * s, -7 * s, 8 * s, 14 * s); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-4 * s, -10 * s); ctx.lineTo(11 * s, -10 * s); ctx.quadraticCurveTo(17 * s, -9 * s, 17 * s, -2 * s); ctx.lineTo(17 * s, 5 * s); ctx.quadraticCurveTo(16 * s, 11 * s, 9 * s, 11 * s); ctx.lineTo(-4 * s, 10 * s); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 1.8 * s; for (const y of [-4, 1.5]) { ctx.beginPath(); ctx.moveTo(9 * s, y * s); ctx.lineTo(16 * s, y * s); ctx.stroke(); }
+    ctx.restore();
+  }
+
   /** hp, dmg: before the wave (or the floor) scales them. ring: how far off they hang about. rest: seconds between goes */
   const KINDS = {
     punk: {
-      name: 'PUNK', hp: 64, speed: 400, ring: [120, 210], reach: 86, rest: [0.9, 2.1], col: ['#6f7682', '#565c66'],
+      name: 'PUNK', hp: 70, speed: 400, ring: [120, 210], reach: 86, rest: [0.9, 2.1], col: ['#6f7682', '#565c66'],
       atk: () => (Math.random() < 0.7
-        ? swing({ T: 0.44, dur: 0.86, step: 460, keys: keys(K.swingA, K.swingB, 0.44, 0.86), trail: 'handF', trailT: [0.38, 0.56], hits: [hit(0.44, 0.1, 50, -62, 42, 42, 20, [280, 0])] })
-        : swing({ T: 0.5, dur: 0.98, step: 380, keys: keys(K.clapA, K.clapB, 0.5, 0.98), trail: 'hands', trailT: [0.44, 0.62], hits: [hit(0.5, 0.1, 46, -66, 46, 44, 28, [430, -320], { launch: true, heavy: true })] })),
+        ? swing({ T: 0.44, dur: 0.86, step: 460, keys: keys(K.swingA, K.swingB, 0.44, 0.86), trail: 'handF', trailT: [0.38, 0.56], hits: [hit(0.44, 0.1, 50, -62, 42, 42, 34, [280, 0])] })
+        : swing({ T: 0.5, dur: 0.98, step: 380, keys: keys(K.clapA, K.clapB, 0.5, 0.98), trail: 'hands', trailT: [0.44, 0.62], hits: [hit(0.5, 0.1, 46, -66, 46, 44, 46, [430, -320], { launch: true, heavy: true })] })),
       decor: {
         // a strip of cloth tied round the head
         hair(ctx, pup, J) {
@@ -131,7 +141,7 @@
       name: 'DASHER', hp: 52, speed: 620, ring: [210, 330], reach: 330, min: 130, rest: [1.2, 2.4], col: ['#8a6f9e', '#6b557c'], width: 5,
       atk: () => swing({
         T: 0.42, dur: 0.95, fric: 1.6, keys: [[0, K.idle], [0.1, K.kneeA], [0.37, K.kneeA], [0.44, K.kneeB, U.ease.out], [0.72, K.kneeB], [0.95, K.idle]], trail: 'footF', trailT: [0.4, 0.7],
-        hits: [hit(0.42, 0.26, 26, -58, 34, 44, 24, [420, -340], { launch: true, heavy: true, once: true })],
+        hits: [hit(0.42, 0.26, 26, -58, 34, 44, 40, [420, -340], { launch: true, heavy: true, once: true })],
         then(f) { if (f.at(0.37)) { f.y -= 2; f.onGround = false; f.vy = -330; f.vx = f.facing * 1080; f.grav = 0.55; f.ghost(0.3); } if (f.onGround && f.st > 0.5) f.vx *= 0.8; },
       }),
       decor: {
@@ -147,7 +157,7 @@
       },
     },
     slinger: {
-      name: 'SLINGER', hp: 50, speed: 430, ring: [420, 560], reach: 700, min: 190, rest: [1.4, 2.6], col: ['#7f8a4f', '#626b3b'],
+      name: 'SLINGER', hp: 50, speed: 430, ring: [400, 520], reach: 700, min: 190, rest: [2.0, 3.4], col: ['#7f8a4f', '#626b3b'],
       atk: () => swing({ T: 0.55, dur: 1.0, keys: keys(K.throwA, K.throwB, 0.55, 1.0), hits: [], then(f) { if (f.at(0.55)) lob(f); } }),
       decor: {
         // a flat cap
@@ -162,7 +172,7 @@
     },
     guard: {
       name: 'GUARD', hp: 96, speed: 330, ring: [110, 180], reach: 120, rest: [1.2, 2.4], col: ['#5d7896', '#475d76'], shield: 4,
-      atk: () => swing({ T: 0.5, dur: 1.02, step: 760, keys: keys(K.bashA, K.bashB, 0.5, 1.02), hits: [hit(0.5, 0.16, 44, -58, 40, 54, 27, [560, -320], { launch: true, heavy: true })] }),
+      atk: () => swing({ T: 0.5, dur: 1.02, step: 760, keys: keys(K.bashA, K.bashB, 0.5, 1.02), hits: [hit(0.5, 0.16, 44, -58, 40, 54, 44, [560, -320], { launch: true, heavy: true })] }),
       poses: { idle: K.guard, runArms: [1.35, 0.5, 0.7, 1.5] },
     },
     bomber: {
@@ -192,26 +202,18 @@
       atk: () => (Math.random() < 0.55
         ? swing({
           big: true, T: 0.78, dur: 1.5, armor: true, keys: keys(K.slamA, K.slamB, 0.78, 1.5), trail: 'hands', trailT: [0.7, 0.9],
-          hits: [hit(0.78, 0.1, 58, -30, 62, 56, 48, [420, -620], { launch: true, heavy: true, guardBreak: true })],
-          then(f) { if (f.at(0.79)) { for (const d of [-1, 1]) groundWave(f, d, { dmg: f.ovDmg(16) }); FX.rockBurst(f.x + f.facing * 80, -4, 18, 560, 1.2, 0); FX.decal(f.x + f.facing * 80, 0, 130, 'crack', 5); f.m.cam.shake(14); Au().play('quake', 0.9); } },
+          hits: [hit(0.78, 0.1, 58, -30, 62, 56, 78, [420, -620], { launch: true, heavy: true, guardBreak: true })],
+          then(f) { if (f.at(0.79)) { for (const d of [-1, 1]) groundWave(f, d, { dmg: f.ovDmg(30) }); FX.rockBurst(f.x + f.facing * 80, -4, 18, 560, 1.2, 0); FX.decal(f.x + f.facing * 80, 0, 130, 'crack', 5); f.m.cam.shake(14); Au().play('quake', 0.9); } },
         })
-        : swing({ T: 0.58, dur: 1.15, armor: true, step: 620, keys: keys(K.swingA, K.swingB, 0.58, 1.15), trail: 'handF', trailT: [0.5, 0.72], hits: [hit(0.58, 0.12, 54, -58, 50, 50, 34, [640, -380], { launch: true, heavy: true })] })),
+        : swing({ T: 0.58, dur: 1.15, armor: true, step: 620, keys: keys(K.swingA, K.swingB, 0.58, 1.15), trail: 'handF', trailT: [0.5, 0.72], hits: [hit(0.58, 0.12, 54, -58, 50, 50, 58, [640, -380], { launch: true, heavy: true })] })),
       decor: {
-        // spiked shoulder pads
-        front(ctx, pup, J) {
-          const s = J.s, f = J.facing, x = J.sh.x, y = J.sh.y;
-          ctx.fillStyle = '#4b2a22'; ink(ctx, 2.4 * s);
-          for (const d of [-1, 1]) {
-            const cx = x + d * 8 * s;
-            ctx.beginPath(); ctx.arc(cx, y + 1 * s, 9 * s, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(cx - 4 * s, y - 7 * s); ctx.lineTo(cx + d * 3 * s, y - 18 * s); ctx.lineTo(cx + 4 * s, y - 7 * s); ctx.closePath(); ctx.fill(); ctx.stroke();
-          }
-          void f;
-        },
+        // iron fists, as big as its head
+        back(ctx, pup, J) { fist(ctx, J, J.hB, J.eB, '#4a4d55'); },
+        front(ctx, pup, J) { fist(ctx, J, J.hF, J.eF, '#6a6e78'); },
       },
     },
   };
-  function blow(f, sent) { if (f.blown) return; f.blown = true; const m = f.m, x = f.x, y = f.y - 50; f.kv = { hide: true }; f.hp = 0; f.setState('ko', true); f.koGround = true; boom(m, x, y, 150, sent ? 0 : f.ovDmg(46), 90); }
+  function blow(f, sent) { if (f.blown) return; f.blown = true; const m = f.m, x = f.x, y = f.y - 50; f.kv = { hide: true }; f.hp = 0; f.setState('ko', true); f.koGround = true; boom(m, x, y, 150, sent ? 0 : f.ovDmg(72), 90); }
 
   /** the guard's shield: takes blows from in front until it's had enough. A smash, a dive or a parry goes straight through it */
   function shieldParry(f, h, src, m, px, py) {
@@ -339,9 +341,11 @@
       this.fighters = [q];
       this.target = null; this.ctxT = null; this.inBox = false; this.splash = false; this.aiming = false;
       /** foes swinging at once, how eager they are, and what the wave does to their health and their blows */
-      this.max = 2; this.pace = 1; this.hpMul = 1; this.dmgMul = { easy: 0.7, normal: 1, hard: 1.35 }[o.level] || 1;
+      this.max = 2; this.pace = 1; this.hpMul = 1; this.dmgMul = { easy: 0.65, normal: 1, hard: 1.35 }[o.level] || 1;
+      /** the level again, as one step down or up */
+      this.lv = { easy: -1, normal: 0, hard: 1 }[o.level] || 0;
       this.turn = new Set(); this.turnT = 0;
-      this.kos = 0; this.ultK = 0; this.ultEvery = 12; this.chain = 0; this.calm = 0; this.runT = 0;
+      this.kos = 0; this.ultK = 0; this.ultEvery = 20; this.chain = 0; this.calm = 0; this.runT = 0;
       this.D = o.director(this);
     }
     foes() { return this.fighters.filter((f) => f !== this.player && f.hp > 0 && f.state !== 'ko'); }
@@ -370,8 +374,8 @@
       o = o || {};
       const f = new SL.Fighter(def, 1, this);
       f.rival = true; f.ovDmg = (n) => n;
-      f.maxHp = f.hp = f.hpGhost = Math.round(def.stats.hp * (o.hp || 1) * this.hpMul);
-      f.dmgMult = 1; f.rivalK = (o.dmg || 1) * this.dmgMul;
+      f.maxHp = f.hp = f.hpGhost = Math.round(def.stats.hp * (o.hp || 1));
+      f.dmgMult = 1; f.rivalK = o.dmg || 1;
       if (o.size) { f.size = o.size; f.pup.scale = o.size; f.giant = true; }
       if (o.name) f.hudName = o.name;
       f.ctrl = this.brain(f, o.level || this.o.level || 'normal');
@@ -405,6 +409,8 @@
     take(f) {
       if (this.turn.has(f)) return true;
       if (this.turnT > 0 || this.turn.size >= this.max) return false;
+      // one rock in the air at a time
+      if (f.grunt === 'slinger') for (const e of this.turn) if (e.grunt === 'slinger') return false;
       this.turn.add(f); this.turnT = 0.35 / this.pace;
       return true;
     }
@@ -743,7 +749,7 @@
     }
     drawHUD(ctx) {
       this.cam.screen(ctx);
-      if (this.phase === 'result') return;
+      if (this.phase === 'result' || (this.phase === 'pick' && !this.paused)) return;
       const q = this.player, tc = SL.Touch && SL.Input.touchMode;
       this.drawYou(ctx, q);
       const R = this.fighters.filter((e) => e.rival && e.hp > 0 && !e.fell);
@@ -814,7 +820,12 @@
   F.takeHit = function (h, src, px, py) {
     const m = this.m;
     if (!m.crowd) return th0.call(this, h, src, px, py);
-    if (src === m.player && this !== src) return m.strike(th0, this, h, px, py);
+    if (src === m.player && this !== src) {
+      // a giant doesn't stop halfway through a swing for a light blow
+      const hold = this.giant && !h.launch && !h.heavy && !h.freeze && !(this.armor > 0) && (this.state === 'attack' || this.state === 'ability');
+      if (hold) this.armor = 1;
+      try { return m.strike(th0, this, h, px, py); } finally { if (hold && (this.state === 'attack' || this.state === 'ability')) this.armor = 0; }
+    }
     if (this === m.player && (this.state === 'block' || this.state === 'blockstun')) {
       // with them on every side, your guard turns to meet whatever's coming
       const x = h.kind === 'proj' ? h.x - h.vx * 0.05 : h.attach === src || h.x === undefined ? src.x : h.x;

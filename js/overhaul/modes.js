@@ -29,6 +29,14 @@
       sun: { y: 330, r: 150, c: ['255,190,240', '150,80,220'], moon: true }, rays: '230,150,255', embers: '255,210,255', spires: true, glow: '220,120,255', braziers: true, vig: 0.5,
     },
   });
+  /** draw something of the base game's with a few of its words changed. list: [[pattern, new text]] */
+  function reword(ctx, list, draw) {
+    const own = CanvasRenderingContext2D.prototype.fillText;
+    ctx.fillText = function (s, ...r) { for (const [a, b] of list) if (typeof s === 'string' && a.test(s)) s = s.replace(a, b); own.call(this, s, ...r); };
+    try { draw(); } finally { delete ctx.fillText; }
+  }
+  /** how much harder it gets with every floor (or wave): the mob's health and blows, and the roster's */
+  const UP = { climb: { hp: 1.1, dmg: 1.1, rhp: 1.07, rdmg: 1.065 }, mob: { hp: 1.085, dmg: 1.085, rhp: 1.05, rdmg: 1.05 } };
   const LOOK = ['base', 'ovClouds', 'hard', 'ovNight', 'final', 'ovVoid', 'hardFinal'];
 
   // =====================================================================
@@ -50,6 +58,8 @@
   }
   const LV = { easy: 0, normal: 1, hard: 2 };
 
+  const OFTEN = { punk: 7, dasher: 4, slinger: 2, bomber: 3, guard: 3, brute: 1 };
+
   class Show {
     constructor(m) {
       this.m = m; this.queue = []; this.next = 0; this.t = 0; this.cap = 5; this.banner = null; this.pops = []; this.hurt = 0;
@@ -66,9 +76,10 @@
       this.next = q.def ? 0.4 : L.length < 4 ? 0.09 : U.rand(0.15, 0.4);
     }
     left() { return this.queue.length + this.m.foes().length; }
+    harder(U1, n) { this.m.hpMul = Math.pow(U1.hp, n - 1); this.m.dmgMul = this.dmg0 * Math.pow(U1.dmg, n - 1); this.rhp = Math.pow(U1.rhp, n - 1); this.rdmg = this.dmg0 * Math.pow(U1.rdmg, n - 1); }
     say(big, sub, col) { this.banner = { big, sub, col, t: 0 }; Au().play('taiko', 0.7); }
-    /** kinds of nobody you've met so far, by how far in you are */
-    pool(n, at) { return Object.keys(at).filter((k) => n >= at[k]); }
+    /** the kinds of nobody who turn up this far in. A mob is mostly punks */
+    pool(n, at) { const L = []; for (const k in at) if (n >= at[k]) for (let i = 0; i < OFTEN[k]; i++) L.push(k); return L; }
     tick(dt) { this.t += dt; if (this.banner && (this.banner.t += dt) > 1.7) this.banner = null; }
     hex(ctx, big, label, sub) {
       const x = 640, y = 50;
@@ -128,16 +139,16 @@
     begin() { this.start(); }
     start() {
       const m = this.m, w = ++this.wave, big = w % 5 === 0;
-      m.hpMul = 1 + 0.085 * (w - 1); m.dmgMul = this.dmg0 * (1 + 0.05 * (w - 1)); m.max = Math.min(5, 2 + Math.floor(w / 4)); m.pace = Math.min(2.2, 1.1 + 0.06 * w);
+      this.harder(UP.mob, w); m.max = Math.max(1, Math.min(5, 2 + Math.floor(w / 3)) + m.lv); m.pace = Math.min(2.2, 1.1 + 0.06 * w) * (1 + 0.18 * m.lv);
       this.cap = Math.min(14, 6 + Math.floor(w * 0.7)); this.q0 = m.player.hp;
       const P = this.pool(w, { punk: 1, dasher: 2, bomber: 3, slinger: 4, guard: 5, brute: 7 });
       let b = 7 + w * 2.6; const L = [];
       if (big) {
         // every fifth wave somebody comes in person
-        if (w % 10 === 0) { L.push({ def: rivals(m, true)[0], hp: 0.6, level: this.level, giant: true, size: 1.4, dmg: 0.8 }); } else L.push({ kind: 'brute', elite: true });
+        if (w % 10 === 0) { L.push({ def: rivals(m, true)[0], hp: 0.5 * this.rhp, level: this.level, giant: true, size: 1.4, dmg: 0.8 * this.rdmg }); } else L.push({ kind: 'brute', elite: true });
         b *= 0.7;
       }
-      while (b > 0) { let k = U.pick(P); if (k === 'brute' && Math.random() < 0.6) k = 'punk'; b -= COST[k]; L.push({ kind: k, elite: w > 6 && Math.random() < 0.08 }); }
+      while (b > 0) { const k = U.pick(P); b -= COST[k]; L.push({ kind: k, elite: w > 6 && Math.random() < 0.08 }); }
       const first = big ? L.shift() : null; U.shuffle(L); if (first) L.splice(2, 0, first);
       this.queue = L; this.next = 0.5; this.gap = 0;
       this.say('WAVE ' + w, big ? (w % 10 === 0 ? 'SOMEBODY BIG IS COMING' : 'A BIG ONE IS COMING') : L.length + ' TO KNOCK OUT', m.player.def.colors.light || '#fff');
@@ -149,7 +160,7 @@
       const r = Math.random();
       if (e.rival) this.m.spill(e, 0.35, 100); else if (e.grunt === 'brute') this.m.spill(e, 0.12, 40); else if (r < 0.13) this.m.spill(e, 0.045, 0); else if (r < 0.23) this.m.spill(e, 0, 18);
     }
-    add(v, x, y) { this.score += v; this.pop = 1; FX.text(x, y, '+' + fmt(v), '#d99a00', 24); if (record('mob', this.level, this.score)) this.fresh = this.best > 0 || this.fresh; }
+    add(v, x, y) { this.score += v; this.pop = 1; FX.text(x, y, '+' + fmt(v), '#d99a00', 24); if (record('mob', this.level, this.score)) this.fresh = true; }
     update(dt) {
       this.feed(dt);
       const m = this.m, q = m.player;
@@ -157,7 +168,7 @@
       if (!this.gap) {
         const bonus = 200 * this.wave, clean = q.hp >= this.q0;
         this.add(bonus, q.x, q.y - 180); if (clean) this.add(bonus * 2, q.x, q.y - 215);
-        const h = Math.min(q.maxHp - q.hp, Math.round(q.maxHp * 0.08)); q.hp += h;
+        const h = Math.min(q.maxHp - q.hp, Math.round(q.maxHp * 0.06)); q.hp += h;
         this.say('WAVE CLEARED', '+' + fmt(bonus) + (clean ? '   ·   NOT A SCRATCH  +' + fmt(bonus * 2) : ''), '#7fe0a0'); Au().play('cheer', 0.7);
       }
       this.gap += dt;
@@ -171,7 +182,7 @@
       Art.text(ctx, 'SCORE', 1218, y - 26, { size: 16, font: UI.FONT2, weight: '700', align: 'right', color: '#6b665e', stroke: '#fff', sw: 4 });
       ctx.save(); ctx.translate(1218, y + 14); ctx.scale(z, z); UI.title(ctx, fmt(this.shown), 0, 0, 46, { align: 'right', color: INK }); ctx.restore();
       ctx.save(); ctx.translate(1218, y + 44); UI.title(ctx, '×' + k, 0, 0, 28, { align: 'right', color: OV.RANK_COL[r] }); ctx.restore();
-      Art.text(ctx, this.score >= this.best && this.best ? 'NEW BEST' : 'BEST ' + fmt(Math.max(this.best, this.score)), 1160, y + 42, { size: 16, font: UI.FONT2, weight: '700', align: 'right', color: '#6b665e', stroke: '#fff', sw: 4 });
+      if (this.best) Art.text(ctx, this.score >= this.best ? 'NEW BEST' : 'BEST ' + fmt(this.best), 1160, y + 42, { size: 16, font: UI.FONT2, weight: '700', align: 'right', color: '#6b665e', stroke: '#fff', sw: 4 });
       this.drawBanner(ctx);
     }
     more(ctx, x, y, w) {
@@ -215,21 +226,21 @@
     start(n) {
       const m = this.m, q = m.player, P = (this.plan = planOf(n)), L = [];
       this.floor = n; this.done = 0; m.phase = 'fight';
-      m.hpMul = 1 + 0.1 * (n - 1); m.dmgMul = this.dmg0 * (1 + 0.055 * (n - 1)); m.max = Math.min(5, 2 + Math.floor(n / 6)); m.pace = Math.min(2.2, 1.05 + 0.05 * n);
+      if (n > 1 && record('climb', this.level, n)) this.fresh = true;
+      this.harder(UP.climb, n); m.max = Math.max(1, Math.min(5, 2 + Math.floor(n / 4)) + m.lv); m.pace = Math.min(2.2, 1.05 + 0.05 * n) * (1 + 0.18 * m.lv);
       this.cap = P.cap || Math.min(12, 6 + Math.floor(n / 3));
       m.glass = !!P.glass;
       const lv = ['easy', 'normal', 'hard'][U.clamp(LV[this.level] - 1 + (n >= 8 ? 1 : 0) + (n >= 18 ? 1 : 0), 0, 2)];
       const who = (big) => { const R = rivals(m, big), F = R.filter((d) => this.met.indexOf(d.id) < 0), d = (F.length ? F : R)[0]; this.met.push(d.id); if (this.met.length > 14) this.met.shift(); return SL.Skins.has(d.id) && Math.random() < 0.5 ? SL.Skins.forPlay(d) : d; };
-      // people from the roster have a lot more to them than the mob: their health grows more slowly
-      const rk = (h) => (h * (1 + 0.07 * (n - 1))) / m.hpMul, foes = Math.min(30, 7 + Math.floor(n * 0.9));
+      const rh = this.rhp, rd = this.rdmg, foes = Math.min(34, 9 + Math.round(n * 1.1));
       let sub = P.sub;
-      if (P.kind === 'duel') { const d = who(); L.push({ def: d, hp: rk(0.62), level: lv }); sub = 'VS ' + d.name; } else if (P.kind === 'duo') { const N = n < 22 ? 2 : 3; for (let i = 0; i < N; i++) L.push({ def: who(), hp: rk(N === 2 ? 0.44 : 0.36), level: lv, dmg: 0.8 }); sub = L.map((q2) => q2.def.name).join('  ·  '); } else if (P.kind === 'giant') {
+      if (P.kind === 'duel') { const d = who(); L.push({ def: d, hp: 0.5 * rh, level: lv, dmg: rd }); sub = 'VS ' + d.name; } else if (P.kind === 'duo') { const N = n < 22 ? 2 : 3; for (let i = 0; i < N; i++) L.push({ def: who(), hp: (N === 2 ? 0.34 : 0.27) * rh, level: lv, dmg: 0.8 * rd }); sub = L.map((q2) => q2.def.name).join('  ·  '); } else if (P.kind === 'giant') {
         const d = who(true);
-        L.push({ def: d, hp: rk(1.05), level: lv, size: 1.55, giant: true, dmg: 1.1, name: 'GIANT ' + d.name }); sub = d.name + ', BUT BIGGER';
+        L.push({ def: d, hp: 0.72 * rh, level: lv, size: 1.55, giant: true, dmg: 1.15 * rd, name: 'GIANT ' + d.name }); sub = d.name + ', BUT BIGGER';
         for (let i = 0; i < Math.floor(n / 5); i++) L.push({ kind: 'punk' });
       } else {
         const K = P.kinds || this.pool(n, { punk: 1, dasher: 2, slinger: 4, bomber: 6, guard: 7, brute: 9 }), N = Math.max(2, Math.round(foes * (P.count || 1)));
-        for (let i = 0; i < N; i++) { let k = U.pick(K); if (!P.kinds && k === 'brute' && Math.random() < 0.6) k = 'punk'; L.push(Object.assign({ kind: k, elite: n > 5 && !P.o && Math.random() < 0.09 }, P.o)); }
+        for (let i = 0; i < N; i++) { const k = U.pick(K); L.push(Object.assign({ kind: k, elite: n > 5 && !P.o && Math.random() < 0.09 }, P.o)); }
         if (!sub) sub = N + ' TO KNOCK OUT';
       }
       this.queue = L; this.next = 0.7; this.total = L.length;
@@ -249,14 +260,13 @@
       this.feed(dt);
       if (this.left() > 0) { this.done = 0; return; }
       if (!this.done) {
-        const heal = 0.2 + 0.12 * OV.has(q, 'aid'), h = Math.min(q.maxHp - q.hp, Math.round(q.maxHp * heal));
+        const heal = 0.15 + 0.12 * OV.has(q, 'aid'), h = Math.min(q.maxHp - q.hp, Math.round(q.maxHp * heal));
         q.hp += h; if (h > 0) FX.text(q.x, q.y - 150, '+' + h, '#2c9b52', 30);
         if (this.plan.kind === 'giant') this.swaps++;
-        if (record('climb', this.level, this.floor)) { if (this.best) this.fresh = true; }
         this.say('FLOOR CLEARED', h > 0 ? '+' + h + ' HEALTH' : null, '#7fe0a0'); Au().play('cheer', 0.7); Au().play('ching', 0.8);
       }
       this.done += dt;
-      if (this.done > 1.5 && q.onGround && !q.isBusy() && !q.isHit()) this.deal();
+      if ((this.done > 1.5 && (q.onGround || q.def.fly) && !q.isBusy() && !q.isHit()) || this.done > 5) this.deal();
     }
 
     // ---- between floors: pick a card, go up ----
@@ -264,7 +274,7 @@
       const m = this.m;
       this.hand = OV.deal(m, this.plan.kind === 'giant');
       if (!this.hand.length) { this.rise(); return; }
-      m.phase = 'pick'; this.pt = 0; this.sel = 1; this.took = -1; this.banner = null;
+      m.phase = 'pick'; this.pt = 0; this.sel = 1; this.took = -1; this.banner = null; this.quiet = 0;
       m.target = null; m.hitboxes.length = 0; m.player.combo = 0;
       In().q.length = 0;
       Au().play('card', 1);
@@ -286,6 +296,9 @@
       if (m.phase === 'pick') {
         q.update(dt); m.updateEnts(dt);
         if (this.took >= 0) { this.tt += dt; if (this.tt > 0.5) this.rise(); return; }
+        // somebody still hammering J from the fight shouldn't take a card by accident: it only counts after a pause
+        const calm = (this.quiet += dt) > 0.4, J = I.keyPressed('KeyJ') || I.keyPressed('KeyZ') || I.keyPressed('Space');
+        if (J) this.quiet = 0;
         if (this.pt < 0.42) { I.mouse.clicked = false; return; }
         const n = this.hand.length;
         if (I.hit('mLeft')) { this.sel = (this.sel + n - 1) % n; Au().play('ui', 0.6); }
@@ -296,7 +309,7 @@
           if ((on && I.mouse.clicked) || I.keyPressed('Digit' + (i + 1))) { I.mouse.clicked = false; this.take(i); return; }
         }
         if (this.swaps > 0 && (I.keyPressed('KeyR') || (I.mouse.clicked && UI.inRect(I.mouse.x, I.mouse.y, this.swapRect())))) { I.mouse.clicked = false; this.swaps--; this.hand = OV.deal(m, this.plan.kind === 'giant'); this.pt = 0.1; Au().play('card', 1); return; }
-        if (I.hit('confirm') || I.keyPressed('KeyJ')) this.take(this.sel);
+        if ((J && calm) || I.hit('confirm')) this.take(this.sel);
         return;
       }
       // up through the ceiling: a leap, the next floor slides past, and down onto it
@@ -344,7 +357,7 @@
       const m = this.m, L = this.left();
       this.hex(ctx, this.floor, m.phase === 'fight' && this.plan.kind !== 'mob' ? this.plan.name : 'FLOOR', L > 1 ? L + ' LEFT' : '');
       const R = m.fighters.filter((e) => e.rival && e.hp > 0).length;
-      this.held(ctx, 1240, R > 1 ? 60 + R * 40 : R ? 150 : 48, 34, 11, -1);
+      this.held(ctx, R ? 1240 : 1204, R > 1 ? 60 + R * 40 : R ? 150 : 32, 34, 12, -1);
       this.drawBanner(ctx);
     }
     /** drawn over everything: the cards, and the floor going by */
@@ -411,7 +424,6 @@
     ctx.fillStyle = on ? R.col : 'rgba(28,27,31,0.18)'; ctx.fillRect(x + 9, y + 9, w, h);
     ctx.fillStyle = '#fff'; ctx.fillRect(x, y, w, h);
     ctx.fillStyle = R.col; ctx.fillRect(x, y, w, 36);
-    ctx.globalAlpha *= 1;
     if (c.rar === 'epic') { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, 36); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,0.45)'; const sx = x + ((t * 170) % (w + 160)) - 80; UI.slant(ctx, sx, y, 46, 36, 18, 'rgba(255,255,255,0.45)'); ctx.restore(); }
     ctx.strokeStyle = INK; ctx.lineWidth = on ? 5 : 3; ctx.strokeRect(x, y, w, h); ctx.beginPath(); ctx.moveTo(x, y + 36); ctx.lineTo(x + w, y + 36); ctx.stroke();
     Art.text(ctx, R.name, 0, y + 25, { size: 17, font: UI.FONT2, weight: '700', color: '#fff' });
@@ -436,7 +448,11 @@
     if ((this.phase === 'pick' || this.phase === 'rise') && this.hitstop <= 0) this.D.between(dt);
   };
   C.render = function (ctx) { rn0.call(this, ctx); if (!this.paused && this.D.cover) { this.cam.screen(ctx); this.D.cover(ctx); UI.drawMute(ctx); } };
-  C.drawPause = function (ctx) { dp0.call(this, ctx); if (!this.showMoves && this.D.paused) this.D.paused(ctx); };
+  C.drawPause = function (ctx) {
+    // here the ultimate is there from the start, and it comes back
+    reword(ctx, [[/at 50% health or lower/, 'back after ' + this.ultEvery + ' KOs']], () => dp0.call(this, ctx));
+    if (!this.showMoves && this.D.paused) this.D.paused(ctx);
+  };
   // GLASS FLOOR
   OV.power.push((src, tg, h, m) => (m.glass ? 2 : 1));
 
@@ -476,9 +492,8 @@
     }
     draw(ctx) {
       // the same page, with its one line about tournaments swapped for ours
-      const M = MODES[this.mode], own = CanvasRenderingContext2D.prototype.fillText;
-      ctx.fillText = function (s, ...r) { own.call(this, /^win a tournament/.test(s) ? M.name + ' · ' + M.sub : s, ...r); };
-      try { super.draw(ctx); } finally { delete ctx.fillText; }
+      const M = MODES[this.mode];
+      reword(ctx, [[/^win a tournament.*/, M.name + ' · ' + M.sub], [/^WIN ON NORMAL.*/, 'NO CHAMPION SKIN YET'], [/^WIN ON HARD FOR.*/, '']], () => super.draw(ctx));
       const v = bestOf(this.mode, this.level);
       Art.text(ctx, v ? 'BEST  ' + M.best(v) : 'NO RECORD YET', 760, 566, { size: 26, italic: true, align: 'left', color: v ? M.col : '#9a958c', stroke: '#fff', sw: 5 });
     }

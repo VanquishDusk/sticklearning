@@ -199,7 +199,7 @@
   const TRICK = {
     launcher: ['LAUNCHER', 26], spike: ['SPIKE', 34], fall: null, crater: ['CRATER', 26], dash: ['DASH STRIKE', 22], smash: ['SMASH', 34], reflect: ['SENT IT BACK', 50],
     parry: ['PARRY', 60], dodge: ['PERFECT DODGE', 60], counter: ['COUNTER', 26], rush: ['RUSH', 16], burst: ['BURST', 12], drive: ['OVERDRIVE', 40], chase: null, dive: null, wave: null,
-    wall: ['WALL BOUNCE', 26], bowl: ['BOWLED OVER', 40],
+    wall: ['WALL BOUNCE', 26], bowl: ['BOWLED OVER', 18],
   };
   function rankOf(p) { let i = 0; while (i < NEED.length - 1 && p >= NEED[i + 1]) i++; return i; }
   function add(f, S, tag, n) {
@@ -231,7 +231,8 @@
     learn(what, S, d);
     if (!t) return;
     add(f, S, what, t[1]);
-    S.log.unshift({ s: t[0], t: 0 }); if (S.log.length > 4) S.log.pop();
+    const L = S.log[0];
+    if (L && L.s === t[0]) { L.n++; L.t = 0.05; } else { S.log.unshift({ s: t[0], t: 0, n: 1 }); if (S.log.length > 4) S.log.pop(); }
   });
 
   OV.landed.push(function (f, tg, h, r, was, m) {
@@ -248,10 +249,13 @@
     if (r === 'block') { gain(P, 3); return; }
     S.sum = (m.crowd ? m.chain > 0 : P.combo > 1) ? S.sum + dmg : dmg;
     if (S.sum > S.dealt) S.dealt = S.sum;
-    gain(P, h.chip ? dmg * 0.2 : 2 + dmg * 0.3);
+    gain(P, h.passive ? dmg * 0.08 : h.chip ? dmg * 0.2 : 2 + dmg * 0.3);
     number(m, was.px, was.py, dmg, h, f);
-    if (h.chip) return;
+    if (h.chip || h.passive) return;
     const tag = h.ov || (h.kind === 'proj' ? 'proj' : P.state === 'ability' ? 'ab' + P.abI : P.state === 'attack' ? (P.atkAir ? 'air' : 'c' + P.atkI) : 'x');
+    // one swing through a whole crowd counts in full once, and a little for everybody else it caught
+    if (S.lastH === h) { if (!TRICK[tag]) S.pts = Math.min(TOP, S.pts + 3); return; }
+    S.lastH = h;
     if (!TRICK[tag]) add(P, S, tag, 9 + dmg * 0.35);
   });
   const ws0 = M.onWallSplat;
@@ -274,9 +278,11 @@
     if (!(dmg > 0) || x === undefined) return;
     let N = NUMS.get(m); if (!N) { N = []; NUMS.set(m, N); }
     if (h.chip || h.noCombo) { const L = N[N.length - 1]; if (L && L.chip && L.t < 0.3) { L.n += dmg; L.t = Math.min(L.t, 0.12); return; } }
-    if (N.length > 26) N.shift();
     const big = U.clamp(dmg / 60, 0, 1);
-    N.push({ x, y: y - 26, vx: U.rand(-60, 60), vy: -U.rand(190, 260), t: 0, n: dmg, chip: !!(h.chip || h.noCombo), size: h.chip ? 17 : 22 + big * 26, col: h.ov === 'smash' || h.heavy || big > 0.6 ? f.def.colors.main : INK });
+    // one swing through a whole crowd: one number, for all of it
+    if (m.crowd) for (const q of N) if (q.h === h && q.t < 0.1) { q.n += dmg; q.size = Math.min(60, q.size + 6); q.x += (x - q.x) * 0.3; return; }
+    if (N.length > 26) N.shift();
+    N.push({ h, x, y: y - 26, vx: U.rand(-60, 60), vy: -U.rand(190, 260), t: 0, n: dmg, chip: !!(h.chip || h.noCombo), size: h.chip ? 17 : 22 + big * 26, col: h.ov === 'smash' || h.heavy || big > 0.6 ? f.def.colors.main : INK });
   }
   OV.tick.push(function (m, dt) {
     const N = NUMS.get(m), S = OV.st(m.player);
@@ -365,7 +371,7 @@
     S.log.forEach((L, i) => {
       const a = L.t > 1.1 ? Math.max(0, 1 - (L.t - 1.1) / 0.4) : 1, inn = U.ease.out(U.clamp(L.t / 0.12, 0, 1));
       ctx.globalAlpha = a;
-      Art.text(ctx, L.s, 60 + (1 - inn) * -40, 406 + i * 22, { size: 18, italic: true, align: 'left', color: i ? '#4a4640' : f.def.colors.main, stroke: '#fff', sw: 4 });
+      Art.text(ctx, L.s + (L.n > 1 ? ' ×' + L.n : ''), 60 + (1 - inn) * -40, 406 + i * 22, { size: 18, italic: true, align: 'left', color: i ? '#4a4640' : f.def.colors.main, stroke: '#fff', sw: 4 });
     });
     ctx.globalAlpha = 1;
   }

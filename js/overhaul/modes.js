@@ -485,7 +485,8 @@
 
   // ---------------- who are you taking in? (the usual fighter select) ----------------
   class Pick extends SL.Scenes.PlaySelect {
-    constructor(mode) { super(); this.mode = mode; this.trainRect = { x: -900, y: 0, w: 10, h: 10 }; }
+    constructor(mode) { super(); this.mode = mode; }
+    layout() { super.layout(); this.trainRect = { x: -900, y: 0, w: 10, h: 10 }; }
     train() { Au().play('back'); }
     reopen() { const m = this.mode; return () => new Pick(m); }
     start() {

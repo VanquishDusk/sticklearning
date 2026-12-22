@@ -1209,12 +1209,11 @@
       this.level = SL.Play.LEVELS.indexOf(P.level) >= 0 ? P.level : 'normal';
       this.keys = SL.Play.hasKeyboard();
       this.cols = this.n > 45 ? 10 : 9;
-      this.fightRect = { x: 1000, y: 628, w: 240, h: 58 };
-      this.trainRect = { x: 760, y: 634, w: 210, h: 46 };
+      this.touch = null;
+      this.layout();
       // LAST STAND: health carries over from fight to fight
       // forced on in a LAST STAND; a CHAOS RUN can take it on too ([L])
       this.last = this.lastMode || (this.chaos && !!P.chaosLast);
-      this.lastRect = { x: 760, y: 588, w: 210, h: 38 };
       this.show = null;
       this.pick();
       FX.reset();
@@ -1230,7 +1229,16 @@
       const c = i % cols, r = Math.floor(i / cols);
       return { x: 40 + c * (w + g), y: 116 + r * (h + g), w, h };
     }
-    levelRect(k) { return { x: 160 + k * 128, y: 536, w: 120, h: 44 }; }
+    /** where the buttons go: bigger ones for fingers, since on a phone a tap on a fighter only picks them */
+    layout() {
+      const tc = !!SL.Input.touchMode;
+      if (this.touch === tc) return;
+      this.touch = tc;
+      this.fightRect = tc ? { x: 975, y: 606, w: 270, h: 80 } : { x: 1000, y: 628, w: 240, h: 58 };
+      this.trainRect = tc ? { x: 700, y: 632, w: 250, h: 56 } : { x: 760, y: 634, w: 210, h: 46 };
+      this.lastRect = tc && this.chaos ? { x: 700, y: 604, w: 250, h: 60 } : { x: 760, y: 588, w: 210, h: 38 };
+    }
+    levelRect(k) { return this.touch ? { x: 40 + k * 150, y: 530, w: 140, h: 60 } : { x: 160 + k * 128, y: 536, w: 120, h: 44 }; }
     def() { return !this.chaos && this.sel < this.list.length ? this.list[this.sel] : null; }
     pick() {
       const d = this.def();
@@ -1283,6 +1291,7 @@
       this.t += dt;
       const I = In();
       UI.muteClick();
+      this.layout();
       if (this.show) this.show.update(dt, 1080, 470, -1, null);
       FX.update(dt);
       if (backPressed(this.backRect)) { Au().play('back'); go(this.boss ? new BossSelect() : this.chaos ? new Missions('chaos') : this.lastMode ? new Missions('last') : this.mixMode ? new Missions('mix') : new Title()); return; }
@@ -1305,7 +1314,7 @@
         for (let i = 0; i < this.n; i++) if (UI.inRect(I.mouse.x, I.mouse.y, this.rect(i)) && i !== this.sel) { this.sel = i; this.pick(); Au().play('ui', 0.5); }
       }
       if (I.mouse.clicked) {
-        for (let i = 0; i < this.n; i++) if (UI.inRect(I.mouse.x, I.mouse.y, this.rect(i))) { I.mouse.clicked = false; if (i !== this.sel) { this.sel = i; this.pick(); Au().play('ui'); } else this.start(); return; }
+        for (let i = 0; i < this.n; i++) if (UI.inRect(I.mouse.x, I.mouse.y, this.rect(i))) { I.mouse.clicked = false; if (i !== this.sel) { this.sel = i; this.pick(); Au().play('ui'); } else if (!this.touch) this.start(); return; }
         if (!this.boss) SL.Play.LEVELS.forEach((lv, k) => { if (UI.inRect(I.mouse.x, I.mouse.y, this.levelRect(k))) { I.mouse.clicked = false; this.level = lv; Au().play('ui'); } });
         if (UI.inRect(I.mouse.x, I.mouse.y, this.fightRect)) { I.mouse.clicked = false; this.start(); return; }
         if (!this.boss && !this.chaos && UI.inRect(I.mouse.x, I.mouse.y, this.trainRect)) { I.mouse.clicked = false; this.train(); return; }
@@ -1364,18 +1373,18 @@
         ctx.fillStyle = INK;
         ctx.fillText(line, px, 188);
         // the champion skin: win a play-mode tournament as them (Normal or Hard), then beat the champion wearing it
-        const sr = this.skinRect = { x: px - 120, y: 500, w: 240, h: 34 }, has = SL.Skins.has(d.id), on = SL.Skins.on(d.id), dare = SL.Skins.challenge(d.id);
+        const tc = this.touch, sr = this.skinRect = tc ? { x: px - 145, y: 494, w: 290, h: 52 } : { x: px - 120, y: 500, w: 240, h: 34 }, mid = sr.y + sr.h / 2, has = SL.Skins.has(d.id), on = SL.Skins.on(d.id), dare = SL.Skins.challenge(d.id);
         if (dare) {
           // the champion, waiting: a red button with their face on the end of it
           const p = 2 + 1.5 * Math.sin(t * 5);
           UI.slant(ctx, sr.x - p, sr.y - p, sr.w + p * 2, sr.h + p * 2, 8, '#d9362b', INK, 3);
           ctx.font = 'italic 21px ' + UI.FONT; ctx.fillStyle = '#fff';
-          ctx.fillText('[F] FIGHT CHAMPION', px + 10, sr.y + 25);
+          ctx.fillText(tc ? 'FIGHT CHAMPION' : '[F] FIGHT CHAMPION', px + 10, mid + 8);
           UI.portrait(ctx, SL.Skins.skinned(d), sr.x - 8, sr.y + sr.h / 2, 27, t, false);
         } else UI.slant(ctx, sr.x, sr.y, sr.w, sr.h, 8, on ? SL.Skins.GOLD : '#fff', has ? INK : '#b9b4ab', 2);
         ctx.font = '700 15px ' + UI.FONT2; ctx.fillStyle = has ? INK : '#9a958c';
-        if (dare) { ctx.font = '700 13px ' + UI.FONT2; ctx.fillText('beat them on HARD to wear ' + SL.Skins.nameOf(d, 'champ'), px, sr.y + sr.h + 19); }
-        else ctx.fillText(has ? (on ? '[K] SKIN: ' + SL.Skins.nameOf(d) : '[K] SKIN: CLASSIC') : 'WIN ON NORMAL+ FOR A SKIN', px, sr.y + 23);
+        if (dare) { ctx.font = '700 13px ' + UI.FONT2; ctx.fillText('always HARD · beat them to wear ' + SL.Skins.nameOf(d, 'champ'), px, sr.y + sr.h + 19); }
+        else ctx.fillText(has ? (tc ? '⇄ ' : '[K] ') + 'SKIN: ' + (on ? SL.Skins.nameOf(d) : 'CLASSIC') : 'WIN ON NORMAL+ FOR A SKIN', px, mid + 6);
         // a second skin waiting for a Hard win
         const hs = SL.Skins.hardSkin(d.id);
         if (hs && !SL.Skins.hard(d.id)) { ctx.font = '700 12px ' + UI.FONT2; ctx.fillStyle = '#9a958c'; ctx.fillText('WIN ON HARD FOR ' + hs.name, px, sr.y + sr.h + (dare ? 36 : 16)); }
@@ -1413,7 +1422,7 @@
       else this.drawPlayBits(ctx, t);
       // the keys, in short (the full card is on the pause screen)
       const L = SL.Play.LABEL;
-      const lines = [
+      const lines = this.touch ? (this.chaos ? [] : ['TAP A FIGHTER TO CHOOSE THEM.', 'NOTHING STARTS UNTIL YOU TAP A BUTTON.']) : [
         'A D / ← →  move   ·   W / ↑ / SPACE  jump   ·   S / ↓  guard   ·   ' + L.attack + ' / Z  attack   ·   ' + L.dash + ' / X / SHIFT  dash',
         L.ab.join(' ') + '  or  1–5  abilities   ·   ' + L.ult + ' / C  ultimate   ·   ESC  pause (with the full list of keys)',
       ];
@@ -1493,26 +1502,25 @@
       ctx.font = '700 15px ' + UI.FONT2;
       ctx.textAlign = 'left';
       ctx.fillStyle = '#77726a';
-      ctx.fillText('CPU', 40, 552);
-      ctx.fillText('[TAB]', 40, 572);
+      if (!this.touch) { ctx.fillText('CPU', 40, 552); ctx.fillText('[TAB]', 40, 572); }
       SL.Play.LEVELS.forEach((lv, k) => {
         const r = this.levelRect(k), on = lv === this.level;
         UI.slant(ctx, r.x, r.y, r.w, r.h, 9, on ? INK : '#fff', INK, on ? 3 : 2);
         ctx.font = 'italic 24px ' + UI.FONT;
         ctx.textAlign = 'center';
         ctx.fillStyle = on ? '#fff' : INK;
-        ctx.fillText(LEVEL_NAMES[lv], r.x + r.w / 2, r.y + 31);
+        ctx.fillText(LEVEL_NAMES[lv], r.x + r.w / 2, r.y + r.h / 2 + 9);
       });
       ctx.font = '600 14px ' + UI.FONT2;
       ctx.textAlign = 'left';
       ctx.fillStyle = '#77726a';
-      ctx.fillText(LEVEL_SUB[this.level], 556, 563);
+      ctx.fillText(LEVEL_SUB[this.level], this.touch ? 504 : 556, this.touch ? 565 : 563);
       // LAST STAND: always on in its own mission, a switch in a CHAOS RUN, not here otherwise
       const lr = this.lastRect, on = this.last;
       if (this.chaos || this.lastMode) {
         UI.slant(ctx, lr.x, lr.y, lr.w, lr.h, 10, on ? '#c4161e' : '#fff', INK, on ? 3 : 2);
         ctx.font = 'italic 20px ' + UI.FONT; ctx.textAlign = 'center'; ctx.fillStyle = on ? '#fff' : INK;
-        ctx.fillText(this.chaos ? '[L] LAST STAND: ' + (on ? 'ON' : 'OFF') : 'LAST STAND', lr.x + lr.w / 2, lr.y + 26);
+        ctx.fillText(this.chaos ? (this.touch ? '' : '[L] ') + 'LAST STAND: ' + (on ? 'ON' : 'OFF') : 'LAST STAND', lr.x + lr.w / 2, lr.y + lr.h / 2 + 7);
       }
       if (on) {
         ctx.font = '600 12px ' + UI.FONT2; ctx.fillStyle = '#c4161e';
@@ -1532,7 +1540,7 @@
       if (this.chaos) return;
       const tr = this.trainRect;
       UI.slant(ctx, tr.x, tr.y, tr.w, tr.h, 12, '#fff', this.keys ? INK : '#b9b4ab', 2.5);
-      UI.title(ctx, '[R] TRAINING', tr.x + tr.w / 2, tr.y + 32, 24, { outer: false });
+      UI.title(ctx, this.touch ? 'TRAINING' : '[R] TRAINING', tr.x + tr.w / 2, tr.y + tr.h / 2 + 9, this.touch ? 28 : 24, { outer: false });
     }
   }
   Scenes.PlaySelect = PlaySelect;
@@ -1829,7 +1837,7 @@
       ctx.font = '600 16px ' + UI.FONT2; ctx.textAlign = 'center'; ctx.fillStyle = INK;
       wrapText(ctx, cur.blurb, 640, 586, 1000, 22);
       ctx.font = '700 14px ' + UI.FONT2; ctx.fillStyle = '#77726a';
-      ctx.fillText(SL.Input.touchMode ? 'TAP A CARD TWICE TO START' : '← →  PICK   ·   ENTER  START', 640, 660);
+      ctx.fillText(SL.Input.touchMode ? 'TAP A CARD TO OPEN IT' : '← →  PICK   ·   ENTER  START', 640, 660);
       FX.draw(ctx, 0);
       FX.draw(ctx, 1);
       this.backRect = backHint(ctx);
@@ -1984,7 +1992,7 @@
     },
     /** FIGHT THE CHAMPION: you as you were against you in the skin. A Hard CPU, the usual health, any number of tries */
     champMatch(def, back, again) {
-      const me = def, foe = SL.Skins.champion(def), label = 'CHAMPION FIGHT', arena = 'champion';
+      const me = def, foe = SL.Skins.champion(def), label = 'CHAMPION FIGHT · HARD', arena = 'champion';
       const fight = () => go(new Battle({
         a: me, b: foe, arena, label, mode: 'tournament', champ: true, flat: true, player: 0, levels: ['hard', 'hard'],
         onEnd(r) {

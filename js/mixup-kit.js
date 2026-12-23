@@ -1,5 +1,5 @@
 /* =====================================================================
-   MIXUP's body, moves and scenes (js/mixup.js holds the mission, the boss and the fighter you unlock).
+   MIXUP's body, moves and scenes (js/mixup.js holds the mission and the fighter you unlock, js/mixup-boss.js the boss).
 
    A black stickman, a white infinity sign for a face, eleven drawings a second.
    - ONION SKINS: every new drawing of him leaves the last few behind as outlines.
@@ -216,13 +216,15 @@
       const st = f && f.state, mine = !!this.def.mxBody;
       this.mxAcc = (this.mxAcc || 0) + dt;
       for (let i = this.skins.length - 1; i >= 0; i--) { this.skins[i].t += dt; if (this.skins[i].t > 0.3) this.skins.splice(i, 1); }
-      if (this.mxAcc < ((mine && BUSY[st]) || 1 / 11) && !this.redraw) return;
+      const smooth = mine && f && f.mxStage > 1 ? f.mxStage - 1 : 0;   // (the boss, once he's stopped hiding: fewer and fewer frames missing)
+      if (this.mxAcc < ((mine && BUSY[st]) || 1 / 11) * [1, 0.55, 0][smooth] && !this.redraw) return;
       const d = this.mxAcc;
       this.mxAcc = 0; this.redraw = false;
       if (!mine) { base.call(this, d); return; }
       if (f && f.m) move(this, f, d);
-      const was = snapAll(this.J);
+      const was = smooth && this.lastJ && this.skins.length ? this.lastJ : snapAll(this.J);
       base.call(this, d);
+      if (smooth && (!this.lastJ || this.alpha <= 0.5 || !this.skins.length || far(was, this.J) > 46)) this.lastJ = snapAll(this.J);
       if (this.alpha > 0.5 && far(was, this.J) > 46) { this.skins.unshift({ J: was, t: 0 }); if (this.skins.length > 4) this.skins.pop(); }
     };
     return p;
@@ -241,7 +243,7 @@
       leg(tg, 6, Math.cos(a) * w, 40 - Math.sin(a) * Math.cos(a) * 24);
       leg(tg, 8, Math.cos(a + PI) * w, 40 - Math.sin(a + PI) * Math.cos(a + PI) * 24);
       tg[10] = tg[11] = tg[12] = 0; p.k = 999; p.runA = Math.abs(v);
-    } else if (st === 'air' && !(f.flipT > 0)) { SL.copyPose(tg, f.vy < -120 ? K.rise : K.fall); p.k = 22; } else if (st === 'dash') { SL.copyPose(tg, f.d.back ? K.rip : K.fly); if (!f.d.back) tg[12] = -6; p.k = 999; } else if (st === 'idle') {
+    } else if (st === 'idle' && f.mxStage > 2) p.k = 30; else if (st === 'air' && !(f.flipT > 0)) { SL.copyPose(tg, f.vy < -120 ? K.rise : K.fall); p.k = 22; } else if (st === 'dash') { SL.copyPose(tg, f.d.back ? K.rip : K.fly); if (!f.d.back) tg[12] = -6; p.k = 999; } else if (st === 'idle') {
       // every so often he's standing like somebody else, for a drawing or two
       p.glT = (p.glT === undefined ? 1.4 : p.glT) - d;
       if (p.glT < 0) {
@@ -440,13 +442,6 @@
       const man = (x) => { ctx.beginPath(); ctx.arc(x * s, -0.26 * s, 0.1 * s, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x * s, -0.14 * s); ctx.lineTo(x * s, 0.12 * s); ctx.lineTo((x - 0.12) * s, 0.4 * s); ctx.moveTo(x * s, 0.12 * s); ctx.lineTo((x + 0.12) * s, 0.4 * s); ctx.stroke(); };
       man(-0.27); ctx.setLineDash([]); ctx.beginPath(); ctx.arc(0.27 * s, -0.26 * s, 0.11 * s, 0, TAU); ctx.fill(); ctx.lineWidth = 0.1 * s; ctx.beginPath(); ctx.moveTo(0.27 * s, -0.14 * s); ctx.lineTo(0.27 * s, 0.12 * s); ctx.lineTo(0.15 * s, 0.4 * s); ctx.moveTo(0.27 * s, 0.12 * s); ctx.lineTo(0.39 * s, 0.4 * s); ctx.stroke();
       ctx.lineWidth = 0.05 * s; ctx.beginPath(); ctx.moveTo(0.05 * s, -0.42 * s); ctx.lineTo(-0.05 * s, 0.42 * s); ctx.stroke();
-    },
-    mirror(ctx, s) {
-      ctx.lineWidth = 0.06 * s; ctx.beginPath(); ctx.moveTo(0, -0.4 * s); ctx.lineTo(0, 0.4 * s); ctx.stroke();
-      for (const d of [-1, 1]) {
-        ctx.beginPath(); ctx.arc(d * 0.2 * s, -0.2 * s, 0.09 * s, 0, TAU); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(d * 0.2 * s, -0.1 * s); ctx.lineTo(d * 0.2 * s, 0.15 * s); ctx.lineTo(d * 0.1 * s, 0.35 * s); ctx.moveTo(d * 0.2 * s, 0.15 * s); ctx.lineTo(d * 0.3 * s, 0.35 * s); ctx.stroke();
-      }
     },
     faces(ctx, s) {
       ctx.lineWidth = 0.055 * s;
@@ -718,32 +713,6 @@
     },
     cancel(f) { f.passThrough = false; f.grav = 1; if (f.d) f.d.over = f.d.over || 1; },
   };
-  // ---------------- MIRROR (the boss only) ----------------
-  AB.mirror = {
-    id: 'mirror', name: 'Mirror', cd: 18,
-    desc: 'He looks at you for a moment too long, a ring of static knocks you back, and he becomes you: your fighter, your moves.',
-    icon: ICONS.mirror,
-    ai: { range: [0, 900], w: 0.3 },
-    start(f) { f.vx = 0; Au().play('charge', 0.6); },
-    update(f, t, dt, m) {
-      f.pose(t < 0.4 ? K.snap : K.spread, 14);
-      if (t < 0.4) {
-        // your own outline, tried on over his
-        if (Math.random() < dt * 40) { const a = Math.random() * TAU, r = U.rand(70, 130); FX.add({ type: 'pixel', x: f.x + Math.cos(a) * r, y: f.y - 60 + Math.sin(a) * r, vx: -Math.cos(a) * r * 3, vy: -Math.sin(a) * r * 3, life: 0.3, size: 6, fill: U.pick(MXC0.pix), add: false }); }
-        if (t > 0.2) f.mxLook = Math.floor(t * 22) % 2 ? f.opp.def : null;
-        return false;
-      }
-      if (!f.d.done) {
-        f.d.done = true; f.mxLook = null;
-        m.addHitbox({ owner: f, x: f.x, y: f.y - 60, hw: 130, hh: 100, life: 0.08, dmg: 12, kb: [460, -220], stun: 0.4, clash: false, element: 'mix' });
-        FX.ring(f.x, f.y - 60, { r0: 20, r1: 180, life: 0.3, color: '255,255,255', w: 10 });
-        f.mxForce = f.opp.def;
-      }
-      return t > 0.5;
-    },
-    cancel(f) { f.mxLook = null; },
-  };
-
   // =====================================================================
   // ultimate: a montage
   // =====================================================================

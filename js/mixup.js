@@ -6,17 +6,16 @@
 
    MIXUP 混: a black stickman with a white infinity sign where his face
    should be and a white aura that never sits still. He moves like a
-   film with frames missing. He can be anyone: every few seconds he
-   breaks into static and comes back as another fighter, moves and all,
-   and the lower his health gets the less he can hold one shape.
-   He's a boss, but he's still a stickman: he can be hit, stunned,
-   knocked down and juggled like anybody else.
+   film with frames missing. He can be anyone, and to begin with he is:
+   but the lower his health gets the less he hides behind other people,
+   until there's only him left.
    When he goes down he turns into everyone, one after another, faster
    and faster, and then shatters and falls in on himself.
 
-   His body, moves, ultimate and kills are in js/mixup-kit.js. Here: the
-   mission, the boss, his death, and the MIXUP you get to play once you've
-   beaten him.
+   His body and the moves you get are in js/mixup-kit.js, and the boss
+   (his own moves, and how the fight goes) in js/mixup-boss.js. Here: the
+   mission, turning into somebody else, his death, and the MIXUP you get
+   to play once you've beaten him.
    ===================================================================== */
 (function () {
   'use strict';
@@ -40,7 +39,7 @@
   }
 
   // ---------------- the boss ----------------
-  /** what goes on round him every frame, boss or not */
+  /** what goes on round him every frame */
   function tick(f, dt) {
     if (f.mxSwap > 0) f.mxSwap -= dt;
     if (f.mxLook && !LOOKOK[f.state] && f.m.phase !== 'ko') f.mxLook = null;
@@ -48,67 +47,7 @@
   /** his own low frame rate wherever he's drawn: in a fight, or standing on a menu */
   function frames(f) { if (!f.pup.mxStepped) { stepped(f.pup, f); f.pup.mxStepped = true; } }
   const landed = (f, h) => { if (f.state === 'ability' && f.ab && h.mxKey === f.ab.id) f.d.landed = true; };
-  function think(ai, f, o, c) {
-    const r = Math.random(), dist = c.dist;
-    if (dist > 200 && dist < 640 && ai.ok(0) && r < 0.35) { ai.press('ab', 0); return true; }
-    if (dist < 280 && dist > 60 && ai.ok(2) && r < 0.35) { ai.press('ab', 2); return true; }
-    if (dist > 160 && dist < 600 && ai.ok(3) && r < 0.2) { ai.press('ab', 3); return true; }
-    if (ai.ok(1) && f.hp / f.maxHp < 0.85 && r < 0.06) { ai.press('ab', 1); return true; }
-    return false;
-  }
-  const slower = (a, cd) => Object.assign({}, a, { cd });
-
-  const MX = {
-    id: 'mixup',
-    name: 'MIXUP',
-    title: 'Anyone At All',
-    kanji: '混',
-    element: 'mix',
-    elementRGB: '255,255,255',
-    ghostColor: 'rgb(255,255,255)',
-    ghostA: 0.6,
-    trailRGB: '255,255,255',
-    mxBody: true,
-    noRoster: true,
-    unlock: null,
-    ending: null,
-    bio: 'Nobody has ever seen what he looks like when he isn\'t being someone else. He waits at the end of the bracket for whoever came furthest, wearing the face of whoever they were meant to fight, and when the static clears he could be anyone at all.',
-    style: { color: '#0e0e12', colorBack: '#060608', glowRGB: '255,255,255', width: 6.2, rim: '#f2f2f2', rimW: 1.3, outline: 3 },
-    colors: { main: '#232329', light: '#ffffff', dark: '#000000' },
-    stats: { hp: 1720, speed: 520, jump: 1060, toughness: 0.86 },
-    dash: { speed: 1450, dur: 0.17, cd: 0.45, air: 1 },
-    ai: { range: [40, 160], abilityRate: 1.1, retreat: 0.1, dashRate: 1.6, counter: 0, think },
-    poses: { idle: K.idle, cutin: K.cutin, charge: K.w1, portrait: K.portrait, victory: K.victory },
-    combo, air, K, decor,
-    abilities: [slower(AB.jumpcut, 6.5), AB.mirror, slower(AB.quick, 8), slower(AB.smash, 9), slower(AB.eight, 9.5)],
-    ultimate: Object.assign({}, ultimate, { name: 'Everyone', kanji: '万象' }),
-    dashFx: KIT.dashFx, dashTrail: KIT.dashTrail,
-    jumpFx(f) { puff(f.x, f.y, 5, 160); },
-    onDealHit(f, o, h) { landed(f, h); },
-    ambient(f, dt) { frames(f); if (f.m) tick(f, dt); },
-    intro(f, tmp, t) {
-      // he tries on a few faces before he settles on his own (once it's his turn to be introduced)
-      SL.copyPose(tmp, t < 1.05 ? K.hang : K.cutin);
-      if (f.m.phase === 'intro' && f.m.pt < 1.45) return;
-      if (t > 0.3 && t < 1.05) {
-        const k = Math.floor(t / 0.11);
-        if (k !== f.mxIK) {
-          f.mxIK = k;
-          const L = lookPool(f);
-          f.mxLook = k % 2 && L.length ? U.pick(L) : null;
-          Au().play('mxblip', 0.6, k);
-        }
-      } else if (f.mxLook) f.mxLook = null;
-      if (f.at(0.3)) { fuzz(f.m, 0.9, 0.55); Au().play('mxstatic', 0.9); }
-      if (f.at(1.05)) {
-        const J = f.pup.J;
-        FX.ring(J.head.x, J.head.y, { r0: 8, r1: 130, life: 0.35, color: '255,255,255', w: 6 });
-        puff(J.head.x, J.head.y, 18, 420);
-        Au().play('charge', 0.8);
-      }
-    },
-    victory: KIT.victory,
-  };
+  const MX = SL.MixBoss.def;
 
   function bossDraw(ctx) {
     const f = this, t = f.m.t, kv = f.kv;
@@ -133,7 +72,7 @@
   }
   function morph(f, def, plain) {
     const m = f.m, old = f.def, oldPup = f.pup;
-    f.interrupt();
+    f.interrupt(true);
     m.clearHitboxes(f);
     for (const h of m.hitboxes) if (h.owner === f) h.dead = true;
     // whatever the old one had going (summons, props, shots in the air) goes with it
@@ -179,72 +118,32 @@
     if (m.talk && m.talk.recast) m.talk.recast();
   }
 
-  /** runs a MIXUP match: 'twist' (the foe breaks into someone else at half health) or 'boss' (MIXUP himself) */
+  /** who a CPU can break into: anyone you've met, except who you are and who they were */
+  function pool(m, f) {
+    const you = m.player && (m.player.def.base || m.player.def), orig = f.origDef.base || f.origDef;
+    return SL.Unlocks.available().filter((d) => !d.workshop && !d.boss && !d.noMix && d.id !== 'mixup' && d !== you && d.id !== (you && you.id) && d !== orig);
+  }
+  /** a foe on the way to him: at half health they break into someone else (his own fight is mixup-boss.js) */
   class Mixer {
-    constructor(m, mode) {
+    constructor(m) {
       this.m = m;
-      this.mode = mode;
-      const cpu = m.fighters.find((x) => x !== m.player) || m.fighters[1];
-      const f = (this.f = mode === 'boss' ? m.fighters.find((x) => x.def === MX) || cpu : cpu);
+      const f = (this.f = m.fighters.find((x) => x !== m.player) || m.fighters[1]);
       f.origDef = f.def;
       f.mxLevel = (m.o.levels && m.o.levels[f.side]) || 'normal';
       f.mxMarkT = 0;
-      this.hist = [f.def];
-      if (mode === 'boss') {
-        f.mixup = true;
-        f.hudName = 'MIXUP';
-        f.draw = bossDraw;
-        stepped(f.pup, f); f.pup.mxStepped = true;
-        m.talk.on = false;
-        m.talkT = 0;
-        this.timer = U.rand(4, 5.5);
-      } else {
-        f.draw = foeDraw;
-        this.done = false;
-      }
+      f.draw = foeDraw;
+      this.done = false;
       f.mxCore = new Set(Object.keys(f));
       f.mxCore.add('mxCore');
-    }
-    pool() {
-      const f = this.f, m = this.m, you = m.player && (m.player.def.base || m.player.def);
-      const orig = f.origDef.base || f.origDef;
-      return SL.Unlocks.available().filter((d) => !d.workshop && !d.boss && !d.noMix && d.id !== 'mixup' && d !== you && d.id !== (you && you.id) && d !== orig);
-    }
-    pick() {
-      const P = this.pool().filter((d) => this.hist.indexOf(d) < 0);
-      // now and then he's himself for a while
-      if (this.mode === 'boss' && this.f.def !== MX && Math.random() < 0.18) return MX;
-      const d = U.pick(P.length ? P : this.pool());
-      this.hist.push(d);
-      if (this.hist.length > 4) this.hist.shift();
-      return d;
     }
     update(dt) {
       const f = this.f, m = this.m;
       if (f.mxMarkT > 0) f.mxMarkT -= dt;
-      if (this.mode === 'boss') {
-        if (f.mxLook && !LOOKOK[f.state]) f.mxLook = null;
-        this.ambient(dt);
-        if (f.mxForce && canMorph(f)) { const d = f.mxForce; f.mxForce = null; morph(f, d); this.timer = Math.max(this.timer, 5); return; }
-        this.timer -= dt;
-        // the lower his health, the less he can hold one shape
-        if (this.timer <= 0 && canMorph(f)) {
-          morph(f, this.pick());
-          const k = U.clamp(f.hp / f.maxHp, 0, 1);
-          this.timer = 2.6 + 7.4 * k + U.rand(-0.8, 0.8);
-        }
-      } else if (!this.done && f.hp > 0 && f.hp / f.maxHp <= 0.5 && canMorph(f)) {
+      if (!this.done && f.hp > 0 && f.hp / f.maxHp <= 0.5 && canMorph(f)) {
         this.done = true;
-        morph(f, this.pick());
+        morph(f, U.pick(pool(m, f)));
         m.announce('MIXUP!', { size: 90, life: 1.2, y: 250, grad: [[0, '#ffffff'], [0.5, '#c9c9d1'], [1, '#232329']] });
       }
-    }
-    /** the white aura, whoever he's being */
-    ambient(dt) {
-      const f = this.f;
-      if (f.hp <= 0 || f.kv) return;
-      if (Math.random() < dt * 9) FX.add({ type: 'pixel', x: f.x + U.rand(-28, 28), y: f.y - U.rand(10, 130), vx: U.rand(-15, 15), vy: U.rand(-110, -50), life: U.rand(0.4, 0.8), size: U.rand(3, 6), fill: '#ffffff', add: false });
-      if (Math.random() < dt * 3) FX.add({ type: 'pixel', x: f.x + U.rand(-24, 24), y: f.y - U.rand(20, 120), vx: 0, vy: 0, life: 0.12, size: U.rand(6, 12), fill: Math.random() < 0.5 ? '#ffffff' : '#0e0e12', add: false });
     }
   }
 
@@ -539,9 +438,9 @@
     def: MX,
     play: MXP,
     death,
-    install(m, mode) { if (mode === 'boss' || mode === 'twist') m.mixer = new Mixer(m, mode); },
+    install(m, mode) { if (mode === 'boss') m.mixer = new SL.MixBoss.Director(m); else if (mode === 'twist') m.mixer = new Mixer(m); },
     beaten() { try { return localStorage.getItem(BKEY) === '1'; } catch (e) { return false; } },
     markBeaten() { try { localStorage.setItem(BKEY, '1'); } catch (e) { /* private mode */ } },
-    lookPool, drawNoise, inf, morph,
+    lookPool, drawNoise, inf, morph, canMorph, pool, bossDraw,
   };
 })();

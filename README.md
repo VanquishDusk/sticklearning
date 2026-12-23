@@ -662,13 +662,20 @@ The fourth card under **MISSIONS**. You pick a fighter and a CPU level, and it's
 
 At the end it isn't who the bracket says. The Grand Final is always against **MIXUP** 混, *Anyone At All*:
 
-- A black stickman with a white **∞** where his face should be and a flickering white aura shedding static. He **moves at a low frame rate**: eleven drawings a second, like a film with frames missing, whoever he's being.
-- He's a boss, but he's still a stickman: he can be hit, stunned, knocked down and juggled like anyone else. He has his own health bar (more than anyone in the roster) and the Grand Final's four-times health.
-- **He turns into other fighters.** Every few seconds static fills the background and he comes back as someone else from your unlocked roster, with their whole kit: their combo, their abilities, their ultimate (one ultimate a match, whoever he is when he uses it) and their kill if he wins. The HUD reads **MIXUP · NAME**. **The lower his health, the more often he changes**: about every ten seconds at full health, every three near the end. Now and then he's himself again for a while.
-- His own kit, when he's himself: **Jump Cut** (gone, and back behind you), **Mirror** (a ring of static knocks you back and he *becomes you*: your fighter, your moves), **Quick Change** (a flurry thrown by a different fighter every blow), **Smash Cut** (two black bars slam shut on wherever you're standing: move when the marks close in) and **Figure Eight** (he flies an ∞ through you). His ultimate, **EVERYONE** 万象, cuts the screen into panels and hits you out of six of them as six different fighters, then he's himself in all of them, and himself for the last blow. His kill turns you into a strip of film and tears it in half.
+- A black stickman with a white **∞** where his face should be and a flickering white aura shedding static. He **moves at a low frame rate**: eleven drawings a second, like a film with frames missing.
+- **He can't be staggered.** Hits hurt him and nothing else: no flinch, no launch, no knockdown, whoever he's being. He has his own health bar (more than anyone in the roster) and the Grand Final's four-times health.
+- **He hides behind other people, and the lower his health the less he bothers.** Above two thirds he goes back and forth: about nine seconds as himself, then six as someone from your unlocked roster, with their whole kit (the HUD reads **MIXUP · NAME**). From two thirds (**FEWER FACES**) it's once every twenty seconds or so, and the only person he'll be is **you**. From one third (**JUST ME**) he doesn't change at all: the frames stop going missing and a loop of film opens out behind his back.
+- He has a kit nobody else gets, the one you can play included. Everything on it is marked white first and turns red just before it goes off, and a guard won't help with most of it:
+  - **Storyboard**: he draws numbered panels in the air with himself in them, then cuts through them in order. The last one follows you.
+  - **Aspect Ratio**: two black bars shut on everything except one bright gap. Be in the gap. It happens twice, then three times, as he gets lower.
+  - **Vertical Hold**: the picture rolls. Jump the band along the floor; stay down for the one at head height.
+  - **Prime Time**: televisions fall on the marks, and then his fist comes out of the screens.
+  - **Infinite Loop**: he lays a ∞ of film across the stage and sends reels round it, two, three, then four, while he fights you inside it.
+- His string is a fist that skips the way there, a heel, himself from both sides at once, and a slam that sends static along the floor. From two thirds you also get **RERUN**: what you did a second ago gets shown again, and it hurts to touch, so don't stand still. By the end there are two of them.
+- His ultimate is **Sign-Off 終映**: he switches the picture off, and in the dark there's a wall of televisions with you on every one, and he goes from set to set. His kill turns you into a strip of film and tears it in half.
 - **When he goes down** he doesn't get finished off. He hangs in the air and turns into everyone, one after another, faster and faster, with each one peeling off him and drifting away. Then he's himself again, cracks spread across him, and he shatters, and every piece falls back in on him until only the ∞ is left, folding up into nothing.
 - **He fights you in Dead Air**, a dump of old televisions under one endless loop of film. Every screen flashes whoever he's just become, and the closer he is to losing, the more flowers come up through the static.
-- **Beat him and he comes with you**: MIXUP joins the roster as a playable fighter, with a kit of his own (see **MIXUP** under Fighters). The one you fight at the end of the mission is still the boss version, turning into anyone.
+- **Beat him and he comes with you**: MIXUP joins the roster as a playable fighter, with a kit of his own (see **MIXUP** under Fighters). The one you fight at the end of the mission is still the boss version, with his own moves.
 
 ### THE RIFT
 
@@ -872,6 +879,7 @@ js/arena-page.js      the everyday look: the page, the crowd and the timeline fl
 js/arena-champion.js  the Hall of Champions: the stage for champion fights
 js/arena-bosses.js    where BRINGER, MIXUP and ENTROPY wait at the end of the missions
 js/bringer-boss.js    BRINGER at the end of a LAST STAND: his own moves, his halos, his ultimate
+js/mixup-boss.js      MIXUP at the end of THE MIXUP: his own moves, and how the fight changes as he gets lower
 js/steady.js          the bosses that can't be staggered
 js/kurtora.js         KURTORA: her look, her magic, the moves she has when you pick her
 js/kurtora-spells.js  KURTORA's moves in the last fight of THE RIFT

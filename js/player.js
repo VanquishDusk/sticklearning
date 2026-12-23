@@ -98,8 +98,8 @@
   function drawControls(ctx, cx, top, def) {
     if (SL.Input.touchMode && SL.Touch) { SL.Touch.drawCard(ctx, cx, top, def); return; }
     const UI = SL.UI, INK = SL.INK, w = 900, h = 246, x = cx - w / 2;
-    UI.slant(ctx, x, top, w, h, 14, 'rgba(255,255,255,0.96)', INK, 2.5);
-    UI.title(ctx, 'CONTROLS', x + 34, top + 38, 30, { align: 'left', outer: false });
+    SL.Doodle.panel(ctx, x, top, w, h, 14, 'rgba(255,255,255,0.96)', INK, 2.5);
+    SL.Doodle.title(ctx, 'CONTROLS', x + 34, top + 38, 30, { align: 'left', outer: false });
     ctx.textBaseline = 'alphabetic';
     const row = (kx, y, keys, what, col) => {
       SL.keyCap(ctx, keys, kx, y - 4);

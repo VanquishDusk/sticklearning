@@ -389,8 +389,8 @@
   OV.drawMoves = function (ctx, x, y, w, ticks) {
     const h = 42 + MOVES.length * 25, D = known();
     ctx.save();
-    UI.slant(ctx, x, y, w, h, 10, ticks ? 'rgba(255,255,255,0.86)' : 'rgba(255,255,255,0.96)', INK, 2.5);
-    Art.text(ctx, 'NEW MOVES', x + 22, y + 28, { size: 22, italic: true, align: 'left', color: INK });
+    SL.Doodle.panel(ctx, x, y, w, h, 10, ticks ? 'rgba(255,255,255,0.86)' : 'rgba(255,255,255,0.96)', INK, 2.5);
+    SL.Doodle.title(ctx, 'NEW MOVES', x + 18, y + 30, 26, { align: 'left', outer: false });
     MOVES.forEach((q, i) => {
       const yy = y + 50 + i * 25, ok = ticks && D[q.id];
       drawKeys(ctx, q.keys, x + 16, yy, 18);

@@ -433,14 +433,14 @@
       ctx.textAlign = 'left';
       ctx.fillStyle = '#77726a';
       ctx.fillText(d.name + ' — ENDING', 0, 230);
-      UI.title(ctx, this.story.title, 0, 310, 62, { align: 'left', color: d.colors.main });
+      SL.Doodle.title(ctx, this.story.title, 0, 310, 62, { align: 'left', color: d.colors.main });
       ctx.font = 'italic 74px ' + UI.FONT;
       ctx.fillStyle = 'rgba(28,27,31,' + U.clamp((t - 0.8) * 2, 0, 1) + ')';
       ctx.fillText('THE END', 0, 420);
       ctx.restore();
       if (t > 1.2) {
         ctx.globalAlpha = U.clamp((t - 1.2) * 2, 0, 1);
-        UI.slant(ctx, 80, 470, 470, 44, 12, '#fff', SL.INK, 2.5);
+        SL.Doodle.panel(ctx, 80, 470, 470, 44, 12, '#fff', SL.INK, 2.5);
         ctx.font = '700 19px ' + UI.FONT2;
         ctx.fillStyle = SL.INK;
         ctx.textAlign = 'left';

@@ -101,11 +101,11 @@
     result(ctx, k) {
       const m = this.m, q = m.player, S = OV.st(q), x = 44 - (1 - k) * 240, y = 120, w = 640, c = q.def.colors;
       ctx.save(); ctx.globalAlpha = k;
-      UI.slant(ctx, x + 8, y + 8, w, 470, 22, c.main); UI.slant(ctx, x, y, w, 470, 22, 'rgba(255,255,255,0.97)', INK, 4);
+      SL.Doodle.panel(ctx, x + 8, y + 8, w, 470, 22, c.main); SL.Doodle.panel(ctx, x, y, w, 470, 22, 'rgba(255,255,255,0.97)', INK, 4);
       UI.portrait(ctx, q.def, x + 88, y + 78, 48, m.t, false);
       Art.text(ctx, this.NAME, x + 156, y + 50, { size: 20, font: UI.FONT2, weight: '700', align: 'left', color: '#8e897f' });
-      UI.title(ctx, this.head(), x + 154, y + 110, 62, { align: 'left', color: c.main });
-      if (this.fresh) { ctx.save(); ctx.translate(x + w - 104, y + 62); ctx.rotate(0.12); const z = 1 + 0.05 * Math.sin(m.t * 7); ctx.scale(z, z); UI.slant(ctx, -72, -24, 144, 46, 10, '#d9362b', INK, 3); Art.text(ctx, 'NEW BEST!', 0, 9, { size: 27, italic: true, color: '#fff' }); ctx.restore(); } else Art.text(ctx, 'BEST  ' + this.bestText(), x + w - 40, y + 50, { size: 18, font: UI.FONT2, weight: '700', align: 'right', color: '#8e897f' });
+      SL.Doodle.title(ctx, this.head(), x + 154, y + 110, 62, { align: 'left', color: c.main });
+      if (this.fresh) { ctx.save(); ctx.translate(x + w - 104, y + 62); ctx.rotate(0.12); const z = 1 + 0.05 * Math.sin(m.t * 7); ctx.scale(z, z); SL.Doodle.panel(ctx, -72, -24, 144, 46, 10, '#d9362b', INK, 3); Art.text(ctx, 'NEW BEST!', 0, 9, { size: 27, italic: true, color: '#fff' }); ctx.restore(); } else Art.text(ctx, 'BEST  ' + this.bestText(), x + w - 40, y + 50, { size: 18, font: UI.FONT2, weight: '700', align: 'right', color: '#8e897f' });
       const cells = [['KNOCKED OUT', m.kos], ['BEST COMBO', q.maxCombo + ' HITS'], ['TIME', clock(m.runT)], ['STYLE', OV.RANKS[S.peak]], ['PARRIES', S.parries], ['DODGES', S.dodges]];
       cells.forEach((q2, i) => {
         const cx = x + 118 + (i % 3) * 200, cy = y + 176 + Math.floor(i / 3) * 82;
@@ -377,7 +377,7 @@
       const k = U.ease.out(U.clamp(this.pt / 0.35, 0, 1)), out = this.took >= 0 ? U.clamp(this.tt / 0.4, 0, 1) : 0, a = k * (1 - out);
       ctx.fillStyle = 'rgba(246,242,234,' + 0.8 * a + ')'; ctx.fillRect(0, 0, 1280, 720);
       ctx.save(); ctx.globalAlpha = a;
-      UI.title(ctx, 'FLOOR ' + this.floor + ' CLEARED', 640, 92, 68, { color: q.def.colors.main });
+      SL.Doodle.title(ctx, 'FLOOR ' + this.floor + ' CLEARED', 640, 92, 68, { color: q.def.colors.main });
       ctx.font = '700 20px ' + UI.FONT2; ctx.textAlign = 'center'; ctx.fillStyle = INK; ctx.fillText('Take one. You keep it for the rest of the climb.', 640, 128);
       ctx.restore();
       this.hand.forEach((id, i) => {
@@ -391,7 +391,7 @@
       ctx.save(); ctx.globalAlpha = a;
       const touch = In().touchMode, s = this.swapRect();
       if (this.swaps > 0) {
-        UI.slant(ctx, s.x, s.y, s.w, s.h, 10, '#fff', INK, 2.5);
+        SL.Doodle.panel(ctx, s.x, s.y, s.w, s.h, 10, '#fff', INK, 2.5);
         const tx = touch ? s.x + 30 : OV.drawKeys(ctx, ['R'], s.x + 20, s.y + s.h / 2, 22) + 10;
         ctx.font = '700 17px ' + UI.FONT2; ctx.textAlign = 'left'; ctx.fillStyle = INK; ctx.fillText('SWAP THEM ALL  (' + this.swaps + ')', tx, s.y + 27);
       }
@@ -408,7 +408,7 @@
     /** on the pause screen: what you hold, and (while they still fit) what each one does */
     paused(ctx) {
       const D = this.m.deck, L = OV.CARDS.filter((c) => D[c.id] > 0), x = 878, y = 132, told = L.length < 8, cols = told ? 1 : 2, rows = Math.max(1, Math.ceil(L.length / cols)), step = told ? 36 : Math.min(24, 252 / rows);
-      UI.slant(ctx, x, y, 372, 46 + rows * step, 10, 'rgba(255,255,255,0.96)', INK, 2.5);
+      SL.Doodle.panel(ctx, x, y, 372, 46 + rows * step, 10, 'rgba(255,255,255,0.96)', INK, 2.5);
       Art.text(ctx, 'YOUR CARDS', x + 22, y + 28, { size: 22, italic: true, align: 'left', color: INK });
       ctx.textAlign = 'left';
       if (!L.length) { ctx.font = '600 14px ' + UI.FONT2; ctx.fillStyle = '#77726a'; ctx.fillText('clear a floor to pick your first one', x + 20, y + 58); }
@@ -433,7 +433,7 @@
     ctx.fillStyle = '#f3efe7'; ctx.beginPath(); ctx.arc(0, y + 126, 66, 0, TAU); ctx.fill();
     const b = on ? 1 + 0.04 * Math.sin(t * 6) : 1;
     OV.cardPic(ctx, id, 0, y + 126, 100 * b * (won ? 1.1 : 1));
-    UI.title(ctx, c.name, 0, y + 232, c.name.length > 12 ? 31 : 36, { color: INK, outer: false });
+    SL.Doodle.title(ctx, c.name, 0, y + 232, c.name.length > 12 ? 31 : 36, { color: INK, outer: false });
     ctx.font = '700 18px ' + UI.FONT2; ctx.textAlign = 'center'; ctx.fillStyle = '#4a4640';
     let ln = '', yy = y + 262;
     for (const wd of c.text.split(' ')) { const q = ln ? ln + ' ' + wd : wd; if (ctx.measureText(q).width > w - 40 && ln) { ctx.fillText(ln, 0, yy); ln = wd; yy += 22; } else ln = q; }
@@ -544,7 +544,7 @@
     art(ctx, id, r) {
       ctx.save(); ctx.beginPath(); ctx.rect(r.x + 4, r.y + 4, r.w - 8, 262); ctx.clip();
       const M = MODES[id], cx = r.x + r.w / 2, t = this.t;
-      ctx.fillStyle = '#f3efe7'; ctx.fillRect(r.x, r.y, r.w, 270);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(r.x, r.y, r.w, 270);
       ctx.font = '900 210px ' + UI.JP; ctx.textAlign = 'center'; ctx.fillStyle = M.col; ctx.globalAlpha = 0.14; ctx.fillText(M.kanji, cx, r.y + 212); ctx.globalAlpha = 1;
       ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
       if (id === 'climb') {
@@ -569,28 +569,28 @@
     }
     draw(ctx) {
       SL.Scenes.bg(ctx, this.t, { c0: MODES.climb.col, c1: MODES.mob.col });
-      UI.title(ctx, 'ARCADE', 40, 80, 52, { align: 'left' });
-      ctx.fillStyle = INK; ctx.fillRect(40, 92, 120, 5);
-      ctx.font = '700 17px ' + UI.FONT2; ctx.textAlign = 'left'; ctx.fillStyle = '#77726a'; ctx.fillText('no brackets, no clock: just you, for as long as you last', 176, 98);
+      const Dd = SL.Doodle;
+      Dd.header(ctx, 'ARCADE', 'no brackets, no clock: just you, for as long as you last');
       this.ids.forEach((id, i) => {
         const r = this.rect(i), M = MODES[id], on = i === this.sel, cx = r.x + r.w / 2;
         ctx.save(); if (on) ctx.translate(0, -6);
-        ctx.fillStyle = on ? M.col : 'rgba(28,27,31,0.14)'; ctx.fillRect(r.x + 9, r.y + 9, r.w, r.h);
-        ctx.fillStyle = '#fff'; ctx.fillRect(r.x, r.y, r.w, r.h);
+        Dd.panel(ctx, r.x + 9, r.y + 9, r.w, r.h, 0, on ? M.col : 'rgba(28,27,31,0.14)');
+        Dd.panel(ctx, r.x, r.y, r.w, r.h, 0, '#fff');
         this.art(ctx, id, r);
-        ctx.strokeStyle = INK; ctx.lineWidth = on ? 5 : 3; ctx.strokeRect(r.x, r.y, r.w, r.h); ctx.beginPath(); ctx.moveTo(r.x, r.y + 266); ctx.lineTo(r.x + r.w, r.y + 266); ctx.stroke();
-        UI.title(ctx, M.name, cx, r.y + 324, 58, { color: M.col });
+        Dd.panel(ctx, r.x, r.y, r.w, r.h, 0, null, Dd.INK, on ? 5 : 3); Dd.rule(ctx, r.x, r.y + 266, r.x + r.w, r.y + 266, 3.5);
+        Dd.title(ctx, M.name, cx, r.y + 326, 56, { color: M.col });
         ctx.font = '700 17px ' + UI.FONT2; ctx.textAlign = 'center'; ctx.fillStyle = INK;
         M.blurb.forEach((s, j) => ctx.fillText(s, cx, r.y + 354 + j * 21));
         const B = this.data[id] || {}, L = SL.Play.LEVELS.filter((l) => B[l]);
-        ctx.fillStyle = on ? INK : '#8e897f'; ctx.fillRect(r.x + 2, r.y + r.h - 44, r.w - 4, 42);
-        ctx.font = '700 17px ' + UI.FONT2; ctx.fillStyle = '#fff'; ctx.fillText(L.length ? 'BEST   ' + L.map((l) => l.toUpperCase() + ' ' + M.best(B[l])).join('   ·   ') : 'NO RECORD YET', cx, r.y + r.h - 17);
+        Dd.slab(ctx, r.x + 16, r.y + r.h - 48, r.w - 40, 38, on ? Dd.INK : '#92929a');
+        ctx.font = '700 17px ' + UI.FONT2; ctx.fillStyle = '#fff'; ctx.fillText(L.length ? 'BEST   ' + L.map((l) => l.toUpperCase() + ' ' + M.best(B[l])).join('   ·   ') : 'NO RECORD YET', cx, r.y + r.h - 23);
         ctx.restore();
       });
       ctx.font = '700 16px ' + UI.FONT2; ctx.textAlign = 'center'; ctx.fillStyle = '#6b665e';
-      if (!In().touchMode) ctx.fillText('A D  choose   ·   ENTER  go', 640, 640);
-      this.backRect = UI.hint(ctx, In().touchMode ? '◀ BACK' : '[ESC] BACK', 30, 690);
-      UI.drawMute(ctx);
+      { const q = this.rect(this.sel); Dd.hold(ctx, q.x + q.w / 2, q.y + q.h - 6, 0.56); }
+      if (!In().touchMode) ctx.fillText('A D  choose   ·   ENTER  go', 640, 688);
+      this.backRect = UI.hint(ctx, In().touchMode ? '◀ BACK' : '[ESC] BACK', 30, 688);
+      SL.Scenes.chrome(ctx, this);
     }
   }
   OV.Arcade = Arcade;

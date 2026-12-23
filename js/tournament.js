@@ -128,18 +128,18 @@
       // state: 'win' | 'lose' | 'pending' | 'empty' | 'bye'
       const h = 42;
       const L = x - w / 2;
-      UI.slant(ctx, L, y - h / 2, w, h, 9, state === 'empty' || state === 'bye' ? 'rgba(255,255,255,0.5)' : '#fff', state === 'win' ? INK : '#a9a39a', state === 'win' ? 3.5 : 2);
-      if (state === 'win') UI.slant(ctx, L + 2, y - h / 2 + 2, 12, h - 4, 4, d.colors.main);
+      SL.Doodle.panel(ctx, L, y - h / 2, w, h, 9, state === 'empty' || state === 'bye' ? 'rgba(255,255,255,0.5)' : '#fff', state === 'win' ? INK : '#a0a0a8', state === 'win' ? 3.5 : 2);
+      if (state === 'win') SL.Doodle.panel(ctx, L + 2, y - h / 2 + 2, 12, h - 4, 4, d.colors.main);
       if (!d || state === 'bye') {
-        ctx.font = 'italic 20px ' + UI.FONT;
+        ctx.font = '20px ' + UI.HAND;
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#b9b4ab';
+        ctx.fillStyle = '#b8b8be';
         ctx.fillText(state === 'bye' ? 'BYE' : '? ? ?', x, y + 7);
         return;
       }
       ctx.globalAlpha = state === 'lose' ? 0.4 : 1;
       UI.portrait(ctx, d, L + 32, y, 16, t, false);
-      ctx.font = 'italic ' + (d.name.length > 10 ? 17 : 22) + 'px ' + UI.FONT;
+      ctx.font = '' + (d.name.length > 10 ? 17 : 22) + 'px ' + UI.HAND;
       ctx.textAlign = 'left';
       ctx.fillStyle = state === 'win' ? d.colors.main : INK;
       ctx.fillText(d.name, L + 56, y + 7);
@@ -147,20 +147,20 @@
       // the fighter you play wears a red YOU tag
       if (this.play && d === this.play.you) {
         const cx = L + w - 26;
-        UI.slant(ctx, cx - 22, y - 11, 44, 22, 5, '#d9362b', INK, 2);
-        ctx.font = 'italic 14px ' + UI.FONT; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('YOU', cx, y + 5);
+        SL.Doodle.panel(ctx, cx - 22, y - 11, 44, 22, 5, '#e3131c', INK, 2);
+        ctx.font = '14px ' + UI.HAND; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('YOU', cx, y + 5);
       }
       // the fighter you bet on wears a little red chip
       if (this.bet && d === this.bet) {
         const cx = L + w - 20;
-        ctx.fillStyle = '#d9362b'; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+        ctx.fillStyle = '#e3131c'; ctx.strokeStyle = INK; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(cx, y, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
         ctx.beginPath(); ctx.arc(cx, y, 7, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-        ctx.font = 'italic 12px ' + UI.FONT; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('★', cx, y + 4.5);
+        ctx.font = '12px ' + UI.HAND; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('★', cx, y + 4.5);
       }
       if (state === 'lose') {
-        ctx.strokeStyle = '#d9362b';
+        ctx.strokeStyle = '#e3131c';
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.moveTo(L + 10, y + 4);
@@ -186,20 +186,20 @@
       ctx.lineDashOffset = -t * 30;
       ctx.strokeRect(x - w / 2, y - h / 2, w, h);
       ctx.restore();
-      ctx.font = 'italic 20px ' + UI.FONT;
+      ctx.font = '20px ' + UI.HAND;
       ctx.textAlign = 'center';
-      UI.slant(ctx, x - 36, y - h / 2 - 16, 72, 24, 6, INK);
+      SL.Doodle.panel(ctx, x - 36, y - h / 2 - 16, 72, 24, 6, INK);
       ctx.fillStyle = '#fff';
       ctx.fillText('NEXT', x, y - h / 2 + 3);
     }
     drawFinal(ctx, m, t, hi) {
       const x = 640, y = 390;
       drawTrophy(ctx, x, 236 + Math.sin(t * 2) * 4, this.champion ? this.champion.colors.main : null);
-      UI.title(ctx, this.champion ? 'CHAMPION' : 'GRAND FINAL', x, 322, 34);
+      SL.Doodle.title(ctx, this.champion ? 'CHAMPION' : 'GRAND FINAL', x, 322, 34);
       if (hi) this.drawHi(ctx, x, y + 40, 280, 160, t);
       const st = (d) => (!m.w ? (d ? 'pending' : 'empty') : m.w === d ? 'win' : 'lose');
       this.drawEntry(ctx, m.a, x, y, 230, st(m.a), t);
-      ctx.font = 'italic 28px ' + UI.FONT;
+      ctx.font = '28px ' + UI.HAND;
       ctx.fillStyle = INK;
       ctx.textAlign = 'center';
       ctx.fillText('VS', x, y + 50);
@@ -216,7 +216,7 @@
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(x, y, r + 2.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = '#d9362b';
+    ctx.strokeStyle = '#e3131c';
     ctx.lineWidth = Math.max(2.5, r * 0.3);
     ctx.beginPath(); ctx.arc(x, y, r * 0.72, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(x - r * 0.5, y - r * 0.5); ctx.lineTo(x + r * 0.5, y + r * 0.5); ctx.stroke();

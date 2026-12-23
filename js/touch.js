@@ -196,8 +196,8 @@
   /** the controls card on the pause screen, for touch */
   T.drawCard = function (ctx, cx, top, def) {
     const UI = SL.UI, INK = SL.INK, w = 900, h = 246, x = cx - w / 2;
-    UI.slant(ctx, x, top, w, h, 14, 'rgba(255,255,255,0.96)', INK, 2.5);
-    UI.title(ctx, 'TOUCH CONTROLS', x + 34, top + 38, 30, { align: 'left', outer: false });
+    SL.Doodle.panel(ctx, x, top, w, h, 14, 'rgba(255,255,255,0.96)', INK, 2.5);
+    SL.Doodle.title(ctx, 'TOUCH CONTROLS', x + 34, top + 38, 30, { align: 'left', outer: false });
     const rows = [
       ['LEFT THUMB', 'put it down anywhere on the left half: that\'s your stick'],
       ['  push ◀ ▶', 'move'],

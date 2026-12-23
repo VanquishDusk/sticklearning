@@ -967,8 +967,8 @@
       ctx.beginPath();
       ctx.moveTo(-330, -62); ctx.lineTo(345, -62); ctx.lineTo(330, 70); ctx.lineTo(-345, 70); ctx.closePath();
       ctx.fill(); ctx.stroke();
-      UI.title(ctx, 'NEW CHALLENGER!', 0, -14, 52, { color: '#d9362b' });
-      UI.title(ctx, d.name + ' UNLOCKED', 0, 46, 36, { color: d.colors.main });
+      SL.Doodle.title(ctx, 'NEW CHALLENGER!', 0, -14, 52, { color: '#d9362b' });
+      SL.Doodle.title(ctx, d.name + ' UNLOCKED', 0, 46, 36, { color: d.colors.main });
       ctx.restore();
     }
     /** the pause key: Esc or P while watching; only Esc while you're playing (P is an ability) */
@@ -1569,7 +1569,7 @@
       const x = 990 + (1 - k) * 200;
       const pl = this.player;
       Art.text(ctx, pl ? (w === pl ? 'YOU WIN!' : 'YOU LOSE') : 'WINNER', x, 120, { size: 34, font: UI.FONT2, weight: '700', color: pl && w !== pl ? '#d9362b' : '#8e897f' });
-      UI.title(ctx, w.hudName || w.def.name, x, 210, 92, { color: w.def.colors.main });
+      SL.Doodle.title(ctx, w.hudName || w.def.name, x, 210, 92, { color: w.def.colors.main });
       Art.text(ctx, w.def.title, x, 250, { size: 24, font: UI.FONT2, weight: '700', color: INK });
       const stats = [
         ['MAX COMBO', w.maxCombo + ' HITS'],
@@ -1594,11 +1594,12 @@
     }
 
     drawPause(ctx) {
-      ctx.fillStyle = 'rgba(246,242,234,0.88)';
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
       ctx.fillRect(0, 0, 1280, 720);
+      SL.Doodle.timeline(ctx, this.t, 'PAUSED');
       if (this.player && this.showMoves) {
         const d = this.player.def;
-        UI.title(ctx, d.name + '\'S MOVES', 640, 120, 64, { color: d.colors.main });
+        SL.Doodle.title(ctx, d.name + '\'S MOVES', 640, 120, 64, { color: d.colors.main });
         UI.abilityCards(ctx, d, 191, 236);
         ctx.font = '700 15px ' + UI.FONT2;
         ctx.textAlign = 'center';
@@ -1607,12 +1608,12 @@
         return;
       }
       if (this.player) {
-        UI.title(ctx, 'PAUSED', 640, 120, 80);
+        SL.Doodle.title(ctx, 'PAUSED', 640, 120, 80);
         this.pauseMenu.draw(ctx);
         SL.Play.drawControls(ctx, 640, 440, this.player.def);
         return;
       }
-      UI.title(ctx, 'PAUSED', 640, 250, 100);
+      SL.Doodle.title(ctx, 'PAUSED', 640, 250, 100);
       this.pauseMenu.draw(ctx);
     }
   }

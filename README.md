@@ -816,6 +816,7 @@ js/skin-designs.js    the hand-made champion skins, and the drawing helpers they
 js/skin-remakes.js    more champion skins, and the layered builder they're made with
 js/skin-remakes-2.js  the rest of the champion skins
 js/unlocks.js         unlockable fighters: conditions, per-tournament tracking (skips forfeit), bets, saved unlocks and stats
+js/doodle.js          the hand-drawn look of every menu: stick lettering, wobbly panels, the ink brawls, the cursor man, the timeline
 js/scenes.js          title, pledge screen, play-mode fighter select, boss select, bracket, VS splash, endings gallery, fighters page, game flow
 js/bosses.js          boss battles: the boss list (one per 5 fighters won with), saved wins, shared boss plumbing, and THE BEARER with its stage
 js/bosses-coil.js     THE COIL, the serpent under the floor, and its stage

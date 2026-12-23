@@ -96,7 +96,7 @@
 
     update(dt) {
       if (this.fadeDir === 1) {
-        this.fade += dt * 5;
+        this.fade += dt * 4.2;
         if (this.fade >= 1) {
           this.fade = 1;
           // swap: construct-time side effects already happened in go(); start the new scene now
@@ -107,7 +107,7 @@
         return;
       }
       if (this.fadeDir === -1) {
-        this.fade -= dt * 4;
+        this.fade -= dt * 3.6;
         if (this.fade <= 0) { this.fade = 0; this.fadeDir = 0; }
       }
       if (this.scene) {
@@ -124,7 +124,7 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = '#1c1b1f';
+      ctx.fillStyle = '#141416';
       ctx.fillRect(0, 0, c.width, c.height);
       this.vt(ctx);
       if (this.scene) {
@@ -140,12 +140,11 @@
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
       if (this.fade > 0) {
-        ctx.fillStyle = 'rgba(28,27,31,' + this.fade + ')';
-        ctx.fillRect(-10, -10, VW + 20, VH + 20);
+        SL.Doodle.wipe(ctx, this.fade, this.fadeDir >= 0);
       }
       // letterbox: hide anything drawn outside the 16:9 stage
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.fillStyle = '#1c1b1f';
+      ctx.fillStyle = '#141416';
       if (this.ox > 0) {
         ctx.fillRect(0, 0, Math.ceil(this.ox), c.height);
         ctx.fillRect(Math.floor(c.width - this.ox), 0, Math.ceil(this.ox) + 1, c.height);
@@ -176,7 +175,7 @@
   });
 
   function boot() {
-    const fonts = ['48px Bangers', '700 20px Rajdhani', '600 20px Rajdhani', '900 40px "Noto Sans JP"'];
+    const fonts = ['48px Bangers', '24px "Caveat Brush"', '10px Silkscreen', '700 20px Rajdhani', '600 20px Rajdhani', '900 40px "Noto Sans JP"'];
     const wait = document.fonts && document.fonts.load
       ? Promise.race([Promise.all(fonts.map((f) => document.fonts.load(f).catch(() => null))), new Promise((r) => setTimeout(r, 2500))])
       : Promise.resolve();

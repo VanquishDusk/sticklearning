@@ -71,8 +71,6 @@
       if (f.ctrl && !(f.ctrl instanceof ChampAI) && f !== m.player && m.phase === 'fight') { const s = this.brain; f.ctrl = new ChampAI(f); if (s) f.ctrl.seen = s.seen; }
       if (f.ctrl instanceof ChampAI && f.ctrl !== this.brain) { this.brain = f.ctrl; this.r0 = this.reads; } if (this.brain) this.reads = (this.r0 || 0) + this.brain.reads;
       if (m.phase !== 'fight' || f.hp <= 0) return;
-      // the overhaul's own one-off escape would be one too many
-      if (SL.OV && SL.OV.st) SL.OV.st(f).bursts = 1;
       const K = f.champ; if (K.cd > 1) for (let i = 0; i < f.cds.length; i++) if (f.cds[i] > 0) f.cds[i] = Math.max(0, f.cds[i] - dt * (K.cd - 1));
       if (this.stage < 3 && f.hp / f.maxHp <= AT[this.stage - 1] && !m.timeStop && f.state !== 'ult' && f.state !== 'strung') { this.awaken(m); return; }
       this.cool -= dt; const o = f.opp;

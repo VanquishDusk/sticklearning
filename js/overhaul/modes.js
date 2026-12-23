@@ -595,11 +595,11 @@
   }
   OV.Arcade = Arcade;
 
-  // ---------------- the button on the title screen (only while the overhaul is on) ----------------
+  // ---------------- the button on the title screen ----------------
   const T = SL.Scenes.Title.prototype, tu0 = T.update;
   T.update = function (dt) {
     const M = this.menu;
-    if (M && !M.ovArcade && OV.on() && SL.Play.hasKeyboard()) {
+    if (M && !M.ovArcade && SL.Play.hasKeyboard()) {
       M.ovArcade = true;
       const at = M.items.findIndex((q) => q.id === 'missions') + 1;
       M.items.splice(at, 0, { label: 'ARCADE', sub: 'The Climb · The Mob', id: 'ovArcade' });

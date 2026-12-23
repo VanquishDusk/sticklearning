@@ -19,7 +19,8 @@
   /** what one use costs (a power card changes it) */
   OV.cost = () => BAR;
   const BURST = 2, FILL = 0.7, ZIP_CD = 2.5; // a burst costs this many times a rush; how fast it all fills; the wait between rushes
-  const price = (f) => OV.cost(f) * (f.isHit() ? BURST : 1);
+  const one = (f) => (OV.human(f) ? OV.cost(f) : BAR);
+  const price = (f) => one(f) * (f.isHit() ? BURST : 1);
 
   // ---------------- the button ----------------
   const pc0 = SL.PlayerController.prototype.update;
@@ -38,7 +39,7 @@
   const LIFT = [1, 1.1, 1.25, 1.4, 1.6, 1.85, 2.2];
   function gain(f, n) {
     const S = OV.st(f);
-    if (!OV.human(f)) return;
+    if (!OV.human(f)) { if (OV.smart(f)) S.meter = Math.min(MAX, S.meter + n * FILL * OV.smarts(f).fill); return; }
     const was = Math.floor(S.meter / BAR);
     S.meter = Math.min(MAX, S.meter + n * FILL * (OV.gainK ? OV.gainK(f) : 1));
     if (Math.floor(S.meter / BAR) > was) { S.barPop = 1; Au().play('ching', 0.35); }
@@ -53,15 +54,15 @@
     if (s === 'ult' || s === 'ultVictim' || s === 'ko' || s === 'lock' || s === 'down' || s === 'getup') return null;
     if (f.d && f.d.ov === 'zip' && s === 'dash') return null;
     if (f.isHit()) return S.burstCd <= 0 && S.meter >= price(f) ? 'burst' : null;
-    return !(S.zipCd > 0) && S.meter >= OV.cost(f) ? 'rush' : null;
+    return !(S.zipCd > 0) && S.meter >= one(f) ? 'rush' : null;
   }
   OV.choice = choice;
 
   function zip(f, S) {
     const m = f.m;
-    if (m.crowd) m.aim();
+    if (m.crowd && OV.human(f)) m.aim();
     const o = f.opp, boss = !!o.def.boss;
-    S.meter -= OV.cost(f);
+    S.meter -= one(f);
     S.zipCd = ZIP_CD;
     f.interrupt();
     f.buf = null; f.blind = 0;
@@ -80,6 +81,7 @@
     Au().play('zip', 1); Au().play('dash', 1);
     OV.tell('rush', f);
   }
+  OV.zip = zip;
   const du0 = F.dashUpdate;
   F.dashUpdate = function (dt) {
     const f = this, d = f.d;
@@ -100,9 +102,9 @@
   };
 
   /** out of whatever has hold of you, and everybody close by goes flying */
-  function burst(f, free) {
+  function burst(f) {
     const m = f.m, S = OV.st(f);
-    if (!free) S.meter -= OV.cost(f) * BURST;
+    S.meter -= one(f) * BURST;
     S.burstCd = 12; S.bursts++;
     for (const o of m.crowd ? m.foes() : [m.opp(f)]) {
       if (!o.def.boss && !o.noStag) {
@@ -141,12 +143,7 @@
   OV.before.push(function (f, S, dt) {
     if (S.burstCd > 0) S.burstCd -= dt;
     if (S.zipCd > 0) S.zipCd -= dt;
-    if (!OV.human(f)) {
-      // the best of the CPU fighters burst out of a long string, once
-      const P = f.m.player;
-      if (!f.def.boss && !S.bursts && !f.m.training && !f.m.crowd && OV.level(f) === 'hard' && (f.state === 'hurt' || f.state === 'launched') && P.combo >= 9 && P.state !== 'ult' && Math.random() < dt * 2.5) burst(f, true);
-      return;
-    }
+    if (!OV.human(f)) return; // (the CPU fighters make up their own minds: brain.js)
     if (S.rushQ > 0) {
       S.rushQ -= dt;
       const c = choice(f, S);

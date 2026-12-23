@@ -1,11 +1,10 @@
-/* Stick Legends — OVERHAUL (an optional add-on), part 1: the on/off switch, shared state and the hooks into a fight.
+/* Stick Legends — OVERHAUL (an optional add-on), part 1: shared state and the hooks into a fight.
 
    TO REMOVE THE WHOLE OVERHAUL: delete the folder js/overhaul, then delete the block marked OVERHAUL in index.html.
-   Nothing outside this folder knows it exists, so nothing else has to change.
-   TO SWITCH IT OFF WITHOUT DELETING IT: SETTINGS -> OVERHAUL. */
+   Nothing outside this folder needs it, so nothing else has to change. */
 (function () {
   'use strict';
-  const SL = window.SL, U = SL.U;
+  const SL = window.SL;
   const KEY = 'sl_overhaul';
 
   const STATE = new WeakMap();
@@ -27,13 +26,16 @@
   }
 
   const OV = (SL.OV = {
-    on() { return !SL.Settings.get('noOverhaul'); },
     /** what the overhaul remembers about a fighter. Kept off the fighter itself: MIXUP wipes a fighter's own fields when he changes */
     st(f) { let s = STATE.get(f); if (!s) { s = fresh(); STATE.set(f, s); } return s; },
-    /** the fighter you're playing, with the overhaul switched on */
-    human(f) { return !!f && f.m && f.m.player === f && OV.on(); },
+    /** the fighter you're playing */
+    human(f) { return !!f && !!f.m && f.m.player === f; },
+    /** a CPU fighter who uses all this as well, and how good they are at it (brain.js fills these in) */
+    smart() { return false; },
+    /** either of them */
+    user(f) { return OV.human(f) || OV.smart(f); },
     /** a fight with somebody playing in it: watched matches are left exactly as they were */
-    live(m) { return !!m && !!m.player && OV.on(); },
+    live(m) { return !!m && !!m.player; },
     rgb(f) { return f.def.trailRGB || f.def.elementRGB || '255,255,255'; },
     /** is this button being held right now (keyboard, or the touch buttons)? k: 'down' | 'attack' */
     held(k) {
@@ -120,20 +122,4 @@
     hud0.call(this, ctx);
     if (OV.live(this) && this.phase !== 'result') for (const fn of OV.drawHud) { this.cam.screen(ctx); ctx.save(); fn(ctx, this); ctx.restore(); }
   };
-
-  // ---------------- SETTINGS: the row that turns it all off ----------------
-  const SP = SL.Scenes.Settings.prototype;
-  function addRow(s) {
-    if (s.ovRow) return;
-    s.ovRow = true;
-    s.opts.push({ key: 'noOverhaul', label: 'OVERHAUL', sub: 'The new moves, the RUSH meter, style ranks and the ARCADE modes', words: ['ON', 'OFF'] });
-    // one more row than the page was laid out for: close them up a little
-    const n = s.opts.length, step = Math.min(94, Math.floor(540 / n));
-    s.rect = (i) => ({ x: 290, y: 124 + i * step, w: 700, h: Math.min(82, step - 10) });
-  }
-  for (const k of ['update', 'draw']) {
-    const f0 = SP[k];
-    SP[k] = function (a) { addRow(this); return f0.call(this, a); };
-  }
-  void U;
 })();

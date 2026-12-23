@@ -125,7 +125,7 @@
         // step out of it: dash or jump
         if (b && b.a === 'dash' && f.dashCd <= 0) { f.buf = null; f.armor = 0; f.startDash(); return; }
         if (b && b.a === 'jump' && f.jumps > 0) { f.buf = null; f.armor = 0; f.doJump(); return; }
-        if (!OV.held('attack') || t > CHARGE + 0.9) { f.armor = 0; begin(f, swing(c), false); }
+        if (!(OV.human(f) ? OV.held('attack') : OV.st(f).hold) || t > CHARGE + (OV.human(f) ? 0.9 : 1.4)) { f.armor = 0; begin(f, swing(c), false); }
       },
     };
     const swing = (c) => ({
@@ -162,6 +162,7 @@
   }
   OV.begin = begin;
   function dive(f) { begin(f, kit(f.def).dive, false); OV.tell('dive', f); }
+  OV.dive = dive;
   /** properly in the air (a flyer cruising at fighting height counts as on their feet) */
   function high(f) { return !f.onGround && (!f.hovering() || f.y < f.def.fly.y - 70); }
   const near = (f, o, r) => Math.abs(o.x - f.x) < r && Math.abs(o.y - f.y) < r;
@@ -179,7 +180,8 @@
     const S = OV.st(this);
     S.dodged = false;
     // a CPU coming in: now and then it swings out of the dash
-    S.cpuDash = !OV.human(this) && !this.d.back && Math.random() < RATE[OV.level(this)];
+    S.cpuDash = !OV.human(this) && !this.d.back && (S.wantDash || Math.random() < (OV.smart(this) ? OV.smarts(this).dash : RATE[OV.level(this)]));
+    S.wantDash = false;
   };
   const du0 = F.dashUpdate;
   F.dashUpdate = function (dt) {
@@ -199,7 +201,7 @@
     const A = f.atk, S = OV.st(f), b = f.buf, t = f.st;
     if (A.ov === 'dive' && f.onGround && f.d.on) { land(f); return; }
     // out of a crater or a dash strike, straight into your own string
-    if (OV.human(f) && !f.atkAir && A.link && t >= A.link && b && b.a === 'atk') { f.buf = null; f.startAttack(0); return; }
+    if (OV.user(f) && !f.atkAir && A.link && t >= A.link && b && b.a === 'atk') { f.buf = null; f.startAttack(0); return; }
     // keep holding J after a jab and it turns into a smash
     if (OV.human(f) && !A.ov && !f.atkAir && f.atkI === 0 && S.hold > 0.2 && t > 0.14) { begin(f, kit(f.def).cock, false); return; }
     au0.call(f, dt);
@@ -257,15 +259,15 @@
     }
   });
   OV.tick.push(function (m) {
-    const P1 = m.player, S = OV.st(P1);
     // whoever got parried pays for it now, once their own move has let go of the frame
-    const q = S.reel;
-    if (q && m.hitstop <= 0) {
+    for (const f of m.fighters) {
+      const S = OV.st(f), q = S.reel;
+      if (!q || m.hitstop > 0) continue;
       S.reel = null;
       const s = q.src;
       if (m.phase === 'fight' && s.hp > 0 && s.state !== 'ult' && s.state !== 'ko' && !s.isHit()) {
         s.interrupt();
-        if (s.onGround) { s.setState('hurt', true); s.stun = 0.75; s.vx = q.dir * 300; } else s.launch(q.dir * 180, -420, 4);
+        if (s.onGround) { s.setState('hurt', true); s.stun = q.stun; s.vx = q.dir * 300; } else s.launch(q.dir * 180, -420, 4);
       }
     }
   });
@@ -273,14 +275,15 @@
   // ---------------- parry, and the dodge ----------------
   const PARRY = 0.17;
   OV.defend.push(function (f, h, src, px, py, m) {
-    if (!OV.human(f) || src === f || h.force || h.chip || m.phase !== 'fight' || m.timeStop || f.hp <= 0) return undefined;
-    const S = OV.st(f);
+    if (!OV.user(f) || src === f || h.force || h.chip || m.phase !== 'fight' || m.timeStop || f.hp <= 0) return undefined;
+    const S = OV.st(f), you = OV.human(f);
     // dashing through it, right as it lands
     if (f.state === 'dash' && f.inv > 0) {
       if (S.dodged || f.d.ov) return undefined;
       S.dodged = true;
+      if (!you && Math.random() > OV.smarts(f).dodge) return undefined;
       f.inv = Math.max(f.inv, 0.34); f.dashCd = 0; f.airDashes = Math.max(1, f.airDashes); f.jumps = Math.max(1, f.jumps);
-      S.counter = 1.5; S.counterK = 1.35;
+      S.counter = 1.5; S.counterK = you ? 1.35 : 1.2;
       FX.ring(f.x, f.y - 56, { r0: 20, r1: 210, life: 0.45, color: OV.rgb(f), w: 5 });
       FX.ring(f.x, f.y - 56, { r0: 10, r1: 120, life: 0.3, color: '255,255,255', w: 7 });
       m.flash('255,255,255', 0.25); m.cam.zoomPunch(0.07);
@@ -288,14 +291,14 @@
       OV.tell('dodge', f, { src });
       return null;
     }
-    if (f.inv > 0 || S.parryT <= 0 || !(f.isFree() || f.state === 'blockstun')) return undefined;
+    if (f.inv > 0 || !(f.isFree() || f.state === 'blockstun') || !(you ? S.parryT > 0 : OV.cpuParry(f, h, src))) return undefined;
     // the guard came up just in time
     const dir = U.sign(src.x - f.x) || f.facing;
     S.parryT = 0; S.gap = 9;
     f.inv = Math.max(f.inv, 0.3); f.facing = dir; f.vx = -dir * 60; f.pup.flash = 0.1;
     if (f.state === 'blockstun') f.toFree();
-    S.counter = 1.5; S.counterK = 1.5;
-    if (h.kind === 'proj') { h.dead = true; bolt(f, h, src, dir); } else if (!src.def.boss && !src.noStag && Math.abs(src.x - f.x) < 330) S.reel = { src, dir };
+    S.counter = 1.5; S.counterK = you ? 1.5 : 1.25;
+    if (h.kind === 'proj') { h.dead = true; bolt(f, h, src, dir); } else if (!src.def.boss && !src.noStag && Math.abs(src.x - f.x) < 330) S.reel = { src, dir, stun: you ? 0.75 : 0.5 };
     const x = f.x + dir * 30, y = f.y - 64;
     FX.add({ type: 'star', x, y, size: 58, life: 0.18, color: '255,255,255', rot: 0.2, add: false });
     FX.ring(x, y, { r0: 14, r1: 150, life: 0.3, color: '255,255,255', w: 8 });
@@ -326,7 +329,7 @@
   }
   // the free hit a parry or a dodge earns: the next blow you land is a big one
   OV.power.push(function (src, tg, h) {
-    if (!OV.human(src) || h.passive) return 1;
+    if (!OV.user(src) || h.passive) return 1;
     const S = OV.st(src);
     if (S.counter <= 0 || tg.inv > 0) return 1;
     S.counter = 0;

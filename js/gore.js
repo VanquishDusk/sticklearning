@@ -1,4 +1,4 @@
-/* Stick Legends — BLOOD: hits spray it, floors keep it, bodies wear it, and people come apart.
+/* Stick Legends — BLOOD: hits spray it, floors keep it (the stickmen themselves stay clean), and people come apart.
    Everything here hangs off SL.Match / SL.Fighter / SL.FX from the outside; SETTINGS > BLOOD turns it off.
    It keeps its own little particle list (never SL.FX.P), so champion skins can't recolour it. */
 (function () {
@@ -12,8 +12,7 @@
   const on = () => !SL.Settings.get('noGore');
 
   let drops = [], gibs = [], stains = [], pools = [], lens = [];
-  const WOUNDS = new WeakMap(); // kept off the fighter: MIXUP wipes a fighter's own fields when he changes
-  const wounds = (f) => { let w = WOUNDS.get(f); if (!w) WOUNDS.set(f, (w = { marks: [], hands: 0, drip: 0 })); return w; };
+  const NECK = new WeakMap(); // who has lost their head, and how much longer it pours
 
   /** a spray of blood from (x, y). dir: -1 | 0 | 1, which way the blow was going; pow: about 1 for a solid hit */
   function spray(x, y, dir, n, pow, col) {
@@ -59,7 +58,7 @@
     spray(c.x, c.y, dir, 46, 1.7, col); spray(c.x, c.y - 20, 0, 34, 1.4, col); pool(c.x, 74, col);
     f.kv = { hide: true, noShadow: true }; Au().play('splat', 1.2); Au().play('crunch', 1);
   }
-  function behead(f, dir) { const h = f.pup.J.neck; throwHead(f, dir, 1); f.kv = { headless: true }; wounds(f).neck = 1.1; spray(h.x, h.y, 0, 22, 1.1, juice(f)); Au().play('splat', 0.9); Au().play('crunch', 0.6); }
+  function behead(f, dir) { const h = f.pup.J.neck; throwHead(f, dir, 1); f.kv = { headless: true }; NECK.set(f, { neck: 1.1 }); spray(h.x, h.y, 0, 22, 1.1, juice(f)); Au().play('splat', 0.9); Au().play('crunch', 0.6); }
 
   // ---------------- every frame ----------------
   function step(dt) {
@@ -114,29 +113,12 @@
   // the black and white impact frames keep one colour
   M.renderImpact = function (ctx) { ri0.call(this, ctx); if (drops.length && on()) { this.cam.world(ctx); air(ctx); } };
 
-  // ---------------- on the body ----------------
-  const PARTS = [['neck', 'hip', 1], ['neck', 'hip', 1], ['neck', 'hip', 1], ['head', 'head', 1.5], ['head', 'head', 1.5], ['sh', 'eF', 0.9], ['eF', 'hF', 0.8], ['hip', 'kF', 0.9], ['kF', 'fF', 0.8], ['sh', 'eB', 0.8], ['hip', 'kB', 0.8]];
-  function mark(f, big) { const w = wounds(f), P = U.pick(PARTS); w.marks.push({ a: P[0], b: P[1], u: U.rand(0.15, 0.9), dx: U.rand(-1, 1), dy: U.rand(-1, 1), r: U.rand(1.9, 3) * P[2] * (big ? 1.3 : 1), run: U.rand(3, 11), head: P[0] === 'head' }); if (w.marks.length > 15) w.marks.shift(); }
-  const fd0 = F.draw;
-  F.draw = function (ctx) {
-    fd0.call(this, ctx); if (!on()) return; const w = WOUNDS.get(this), kv = this.kv; if (!w || (!w.marks.length && !w.hands)) return;
-    if (kv && (kv.hide || kv.alpha !== undefined || kv.cuts || kv.sx !== undefined || kv.sy !== undefined || kv.rot || kv.slices || kv.sil)) return;
-    if (this.state === 'frozen' || this.iced || this.stoned) return; const J = this.pup.J, s = J.s, col = juice(this), al = this.pup.alpha; if (al < 0.35) return;
-    ctx.save(); ctx.globalAlpha = al; ctx.lineCap = 'round'; ctx.fillStyle = ctx.strokeStyle = col[0];
-    ctx.beginPath(); for (const q of w.marks) { if (q.head && kv && kv.headless) continue; const A = J[q.a], B = J[q.b], off = q.head ? 7 : 1.6, x = A.x + (B.x - A.x) * q.u + q.dx * off * s, y = A.y + (B.y - A.y) * q.u + q.dy * off * s, r = q.r * s; q.x = x; q.y = y; ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, TAU); ctx.moveTo(x + (q.dy * 1.5 + 0.45) * r, y + q.dx * 1.5 * r); ctx.arc(x + q.dy * 1.5 * r, y + q.dx * 1.5 * r, r * 0.45, 0, TAU); } ctx.fill();
-    ctx.lineWidth = 1.7 * s; ctx.beginPath(); for (const q of w.marks) if (q.x !== undefined && !(q.head && kv && kv.headless)) { ctx.moveTo(q.x, q.y); ctx.lineTo(q.x, q.y + q.run * s); } ctx.stroke();
-    // somebody else's, on their knuckles
-    if (w.hands > 0.05 && !this.def.weapon) { ctx.fillStyle = w.hcol[0]; for (const h of ['hF', 'hB']) { ctx.beginPath(); ctx.arc(J[h].x, J[h].y, Math.min(1, w.hands) * 4 * s, 0, TAU); ctx.fill(); } }
-    ctx.restore();
-  };
-
   // ---------------- when things happen ----------------
   const oh0 = M.onHit;
   M.onHit = function (src, tgt, h, px, py, dmg, kind, sh) {
     oh0.call(this, src, tgt, h, px, py, dmg, kind, sh); if (!on() || !tgt || !tgt.def) return; const col = juice(tgt), dir = U.sign(tgt.x - src.x) || 1, boss = !!tgt.def.boss;
     if (kind === 'chip') { if (Math.random() < 0.4) spray(px, py, dir, 1, 0.5, col); return; }
     const heavy = dmg >= 50 || h.heavy, ko = kind === 'ko', pow = U.clamp(dmg / 45, 0.55, 1.8); spray(px, py, dir, Math.round(U.clamp(4 + dmg * 0.26, 5, 24) * (ko ? 1.7 : 1)), pow, col);
-    if (!boss) { mark(tgt, heavy); if (heavy) mark(tgt, true); } if (h.basic) { const w = wounds(src); w.hands = Math.min(1, w.hands + 0.12); w.hcol = col; }
     if (heavy) { bits(px, py, dir, dmg > 80 ? 4 : 2, col); if (!boss && Math.random() < 0.5) { const H = tgt.pup.J.head; bits(H.x, H.y, dir, U.pick([1, 2, 2]), col, true); } Au().play('splat', 0.4); }
     // in a crowd there's nobody to stop and finish them off, so the last blow does it all
     if (ko && this.foes && tgt !== this.player && !(tgt.kv && tgt.kv.hide)) { const r = Math.random(); if (r < (heavy || tgt.rival ? 0.6 : 0.34)) burst(this, tgt, dir, 1); else if (r < 0.78) behead(tgt, dir); }
@@ -144,7 +126,7 @@
   const uh0 = M.ultHit;
   M.ultHit = function (c, dmg, o) {
     uh0.call(this, c, dmg, o); if (!on()) return; const p = c.o.center(), col = juice(c.o), fin = o && o.final; spray(p.x + U.rand(-14, 14), p.y + U.rand(-24, 20), fin || Math.random() < 0.6 ? U.sign(c.o.x - c.f.x) || 1 : 0, fin ? 34 : Math.round(U.clamp(5 + dmg * 0.15, 5, 14)), fin ? 1.7 : 1, col);
-    if (!c.o.def.boss) mark(c.o, fin); if (fin) { bits(p.x, p.y, U.sign(c.o.x - c.f.x) || 1, 5, col); glass(7, col); Au().play('splat', 0.8); }
+    if (fin) { bits(p.x, p.y, U.sign(c.o.x - c.f.x) || 1, 5, col); glass(7, col); Au().play('splat', 0.8); }
   };
   // nobody with a finisher of their own to do it: they just come apart
   const kh0 = M.koHit;
@@ -155,16 +137,16 @@
     const k = this.kill, o = k.o, sh = this.cam.shakeA; k.gcd = (k.gcd || 0) - dt; const fl = Math.max(0, k.gfl || 0); uk0.call(this, dt); if (!on()) return;
     const hit = o.pup.flash > fl + 0.012, thump = this.cam.shakeA > sh + 5 && this.cam.shakeA >= 11; k.gfl = o.pup.flash;
     if ((hit || thump) && k.gcd <= 0 && k.t > 0.1 && !(o.kv && (o.kv.hide || o.kv.alpha < 0.3)) && !o.iced && !o.stoned) {
-      k.gcd = 0.07; k.gn = (k.gn || 0) + 1; const p = o.center(), col = juice(o), big = this.cam.shakeA >= 14; spray(p.x, p.y - 10, big ? 0 : U.sign(o.x - k.f.x) || 1, big ? 26 : 12, big ? 1.5 : 1, col); mark(o, true); if (big) { bits(p.x, p.y, U.sign(o.x - k.f.x) || 1, 3, col); glass(k.epic ? 5 : 3, col); }
+      k.gcd = 0.07; k.gn = (k.gn || 0) + 1; const p = o.center(), col = juice(o), big = this.cam.shakeA >= 14; spray(p.x, p.y - 10, big ? 0 : U.sign(o.x - k.f.x) || 1, big ? 26 : 12, big ? 1.5 : 1, col); if (big) { bits(p.x, p.y, U.sign(o.x - k.f.x) || 1, 3, col); glass(k.epic ? 5 : 3, col); }
       if (o.y > -14) pool(o.x, Math.min(80, 26 + k.gn * 7), col);
     }
     if (k.done && !(o.kv && o.kv.hide) && o.y > -14) pool(o.x, 78, juice(o));
   };
-  // bleeding: badly hurt people leave a trail, and lying in it makes a puddle
+  // badly hurt people leave a trail, and lying in it makes a puddle
   const vi0 = F.visual;
   F.visual = function (dt) {
-    vi0.call(this, dt); const w = WOUNDS.get(this); if (!w || !on() || this.def.boss) return; const kv = this.kv, p = this.hp / this.maxHp; w.hands = Math.max(0, w.hands - dt * 0.03);
-    if (w.neck > 0) { w.neck -= dt; const n = this.pup.J.neck; if (Math.random() < dt * 60) spray(n.x, n.y, 0, 2, 0.75, juice(this)); if (this.onGround) pool(this.x, 52, juice(this)); }
+    vi0.call(this, dt); if (!on() || this.def.boss) return; const w = NECK.get(this); const kv = this.kv, p = this.hp / this.maxHp;
+    if (w && w.neck > 0) { w.neck -= dt; const n = this.pup.J.neck; if (Math.random() < dt * 60) spray(n.x, n.y, 0, 2, 0.75, juice(this)); if (this.onGround) pool(this.x, 52, juice(this)); }
     if (kv && kv.hide) return; if (p < 0.35 && Math.random() < dt * (p < 0.15 ? 9 : 4)) { const c = this.center(); drops.push({ x: c.x + U.rand(-8, 8), y: c.y + U.rand(-10, 24), vx: U.rand(-25, 25), vy: 0, r: U.rand(1.3, 2.4), z: U.rand(0, 14), col: juice(this), t: 0 }); }
     if (this.state === 'ko' && this.koGround && this.y > -14) pool(this.x, 66, juice(this)); else if (this.state === 'down' && p < 0.5 && this.y > -14 && Math.random() < dt * 5) stain(this.x + U.rand(-26, 26), U.rand(0, 12), U.rand(5, 12), juice(this));
   };

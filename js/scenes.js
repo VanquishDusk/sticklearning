@@ -902,7 +902,7 @@
         { key: 'hideClash', label: 'CLASH TEXT', sub: '"CLASH!" when two attacks collide' },
         { key: 'hideTalk', label: 'FIGHT DIALOGUE', sub: 'Fighters talk before and during matches (what they say changes the fight)' },
         { key: 'noTerrain', label: 'STAGE TERRAIN', sub: 'Platforms, props that break, and an endless stage with no walls', words: ['ON', 'OFF'] },
-        { key: 'noGore', label: 'BLOOD', sub: 'Blood, wounds, and people coming apart', words: ['ON', 'OFF'] },
+        { key: 'noGore', label: 'BLOOD', sub: 'Blood on hits, and people coming apart', words: ['ON', 'OFF'] },
       ];
     }
     rect(i) { return { x: 290, y: 124 + i * 90, w: 700, h: 80 }; }

@@ -1,6 +1,6 @@
 /* =====================================================================
-   Stick Legends — finales for the four who came late: CHEF, GLYPH, PUTTY, ENGINEER
-   (Grand Final and champion fights; same shape as the ones in kills.js)
+   Stick Legends — kills and finales for the four who came late: CHEF, GLYPH, PUTTY, ENGINEER
+   (same shape as the ones in kills.js; the quick kills are at the bottom)
    ===================================================================== */
 (function () {
   'use strict';
@@ -219,4 +219,144 @@
       focus(m, x - d.dir * (t < 5.1 ? 100 : 50), -140, t < 5.1 ? 1.05 : 1.3); return t >= 7.1;
     },
   } };
+
+  // =====================================================================
+  // THE QUICK ONES: what they do after any other round, about two seconds each
+  // =====================================================================
+  /** two crosses for eyes */
+  const xx = (ctx, x, y, r, gap, w) => { ctx.lineWidth = w || 3; ctx.beginPath(); for (const s of [-1, 1]) { ctx.moveTo(x + s * gap - r, y - r); ctx.lineTo(x + s * gap + r, y + r); ctx.moveTo(x + s * gap + r, y - r); ctx.lineTo(x + s * gap - r, y + r); } ctx.stroke(); };
+
+  // CHEF: one bonk with the pan, three flips, and onto the plate with a pat of butter
+  KILLS.chef.kill = {
+    start(k, m) {
+      const d = k.d, c = body(k.o); d.tool = k.f.pup.fx.tool; d.py = -70; d.rot = 0;
+      stage(m, k, (ctx) => {
+        const t = k.t, x = d.x; if (t < 0.4) return;
+        const pop = E.outBack ? E.outBack(span(k, 0.45, 0.65)) : 1; ctx.lineWidth = 3.5; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(x, -7, 84 * pop, 11 * pop, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.lineWidth = 2; ctx.strokeStyle = '#c9ced8'; ctx.beginPath(); ctx.ellipse(x, -9, 62 * pop, 7 * pop, 0, 0, TAU); ctx.stroke(); ctx.strokeStyle = INK;
+        // the pancake: edge-on, face-on, edge-on...
+        const face = Math.abs(Math.sin(d.rot)), sq = d.sq || 0, rx = 54 + 14 * sq, ry = 9 + 40 * face, y = d.py;
+        ctx.save(); ctx.translate(x, y); ctx.lineWidth = 4; ctx.fillStyle = tone(c, -0.3); ctx.beginPath(); ctx.ellipse(0, 6, rx, ry, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, TAU); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = tone(c, 0.25); ctx.beginPath(); ctx.ellipse(0, -1, rx * 0.8, ry * 0.75, 0, 0, TAU); ctx.fill();
+        // little hands and feet round the edge, and the face on top
+        ctx.fillStyle = c; ctx.lineWidth = 3; for (const s of [-1, 1]) for (const q of [-0.45, 0.5]) { ctx.beginPath(); ctx.ellipse(s * rx * 0.97, q * ry, 11, 7, s * q, 0, TAU); ctx.fill(); ctx.stroke(); }
+        ctx.save(); ctx.scale(1, 0.25 + 0.75 * face); xx(ctx, 0, -4, 7, 16, 3.5); ctx.restore();
+        if (d.butter !== undefined) { const by = d.butter; ctx.save(); ctx.translate(2, by - 9); ctx.fillStyle = '#ffe27a'; ctx.lineWidth = 3; ctx.fillRect(-14, -13, 28, 14); ctx.strokeRect(-14, -13, 28, 14); ctx.fillStyle = '#fff3bd'; ctx.fillRect(-10, -10, 14, 4); ctx.restore(); }
+        ctx.restore();
+      });
+    },
+    update(k, dt, m) {
+      const f = k.f, o = k.o, K = f.def.K, d = marks(k, dt, m, 125), t = k.t; m.gradeT.dark = 0;
+      f.pup.fx.tool = t < 1.2 ? 'pan' : d.tool; o.pup.set(KNEEL, 20);
+      if (at(k, 0.4)) { o.kv.hide = true; Au().play('clang', 1.2); Au().play('heavy', 0.8); m.cam.shake(18); m.flash('255,240,210', 0.4); FX.ring(d.x, -90, { r0: 10, r1: 190, life: 0.3, color: '255,225,160', w: 8 }); FX.sparks(d.x, -90, 16, '255,225,170', -Math.PI / 2, 2.2, 620); say(d.x + d.dir * 165, -170, 'BONK!', '#ffe0a0', 50); }
+      if (t > 0.4) { const u = span(k, 0.4, 1.4); d.py = U.lerp(-70, -16, u) - Math.sin(u * Math.PI) * 330; d.rot = u * Math.PI * 5; for (const q of [0.6, 0.8, 1.0, 1.2]) if (at(k, q)) Au().play('whoosh', 0.35); }
+      if (at(k, 1.4)) { Au().play('thunk', 1.1); m.cam.shake(10); FX.dust(d.x, 0, 8); }
+      d.sq = t > 1.4 ? Math.max(0, 1 - (t - 1.4) / 0.25) : 0;
+      if (t > 1.45) d.butter = U.lerp(-420, 0, E.in(span(k, 1.45, 1.75)));
+      if (at(k, 1.75)) { Au().play('pop', 0.9); Au().play('chime', 0.7); say(d.x, -150, 'ORDER UP!', '#ffd76a', 40); for (let i = 0; i < 8; i++) FX.add({ type: 'star', x: d.x + U.rand(-80, 80), y: -40 + U.rand(-50, 10), life: U.rand(0.3, 0.5), size: U.rand(8, 16), color: '255,236,170', rot: Math.random() * 6 }); }
+      f.pose(t < 0.36 ? K.panA : t < 0.75 ? K.panB : t < 1.4 ? K.wokB : t < 1.8 ? K.serve : t < 2.1 ? K.kiss : K.kiss2, t < 0.75 ? 34 : 18);
+      focus(m, d.x - d.dir * 50, t > 0.45 && t < 1.3 ? -190 : -110, t > 0.45 && t < 1.3 ? 1.05 : 1.4, 6); return t >= 2.45;
+    },
+  };
+
+  // GLYPH: holds down backspace
+  KILLS.glyph.kill = {
+    start(k, m) {
+      const d = k.d; d.nm = (k.o.def.name || 'FOE').toLowerCase().replace(/\s+/g, '_');
+      stage(m, k, (ctx) => {
+        const G = SL.GlyphKit, t = k.t, fade = k.done ? Math.max(0, 1 - k.after * 1.5) : 1; if (!G || t < 0.3 || !fade) return; ctx.globalAlpha = fade;
+        // the line they've become, and the cursor at the end of it
+        const left = 1 - span(k, 0.85, 1.75), n = Math.ceil(d.nm.length * left), w = 300; ctx.fillStyle = '#050c08'; ctx.globalAlpha = fade * 0.92; ctx.lineWidth = 3; ctx.fillRect(d.x - w / 2, -258, w, 40); ctx.strokeRect(d.x - w / 2, -258, w, 40); ctx.globalAlpha = fade;
+        const s = '> ' + d.nm.slice(0, n) + (Math.floor(t * 6) % 2 || left > 0 && left < 1 ? '█' : ' '); G.termLine(ctx, s, d.x - w / 2 + 16, -231, 24, left < 1 && left > 0 ? '#ff6a5a' : '#57ff86', 99, false);
+        if (d.cells && left > 0) {
+          ctx.save(); ctx.translate(d.x, -6); G.drawCells(ctx, d.cells.slice(0, d.n), d.s, d.hue, d.dim, t, 0.08, false);
+          const c = d.cells[Math.max(0, d.n - 1)]; if (c && t > 0.85) { ctx.fillStyle = '#ff6a5a'; ctx.fillRect(c.i * G.CW * d.s - 3, c.j * G.CH * d.s - 4, G.CW * d.s + 6, G.CH * d.s + 8); } ctx.restore();
+        }
+      });
+    },
+    update(k, dt, m) {
+      const f = k.f, o = k.o, K = f.def.K, d = marks(k, dt, m, 190), t = k.t, G = SL.GlyphKit; m.gradeT.dark = t < 1.9 ? 0.35 : 0;
+      o.pup.set(t < 0.25 ? KNEEL : SPREAD, 24);
+      if (at(k, 0.4)) {
+        m.flash('87,255,134', 0.4); Au().play('zap', 0.8); m.cam.shake(8); d.s = 0.95; o.pup.snap(PANIC[0]); o.pup.solve(0); const q = 1.35, J = {};
+        for (const n of ['head', 'neck', 'sh', 'hip', 'eF', 'hF', 'eB', 'hB', 'kF', 'fF', 'kB', 'fB']) J[n] = { x: (o.pup.J[n].x - o.x) * q, y: (o.pup.J[n].y - o.y) * q }; J.s = d.s; J.facing = o.facing;
+        // read like a page: top to bottom, left to right. It goes from the other end
+        d.cells = G.raster(J, 'O_O').slice().sort((a, b) => a.j - b.j || a.i - b.i); d.n = d.cells.length; d.hue = tone(body(o), 0.45); d.dim = body(o); o.kv.hide = true;
+      }
+      if (t > 0.85 && d.cells && d.n > 0) {
+        const n = Math.ceil(d.cells.length * (1 - E.in(span(k, 0.85, 1.75))));
+        while (d.n > n) { const c = d.cells[--d.n]; if (Math.random() < 0.5) G.spray(d.x + c.i * G.CW * d.s, -6 + c.j * G.CH * d.s, 1, 240, undefined, c.c); if (d.n % 3 === 0) Au().play('tick', 0.5); }
+      }
+      if (at(k, 1.75)) { Au().play('boom', 0.5); Au().play('bell', 0.5); m.cam.shake(12); m.flash('255,106,90', 0.25); FX.ring(d.x, -70, { r0: 8, r1: 200, life: 0.35, color: '255,106,90', w: 6 }); say(d.x, -110, 'DELETED', '#ff8a7a', 46); }
+      f.pose(t < 0.35 ? K.point : t < 0.7 ? (Math.floor(t * 12) % 2 ? K.typeA : K.typeB) : t < 0.82 ? K.enter0 : t < 1.8 ? K.enter1 : K.victory, 24);
+      focus(m, d.x - d.dir * 60, -125, 1.3, 6); return t >= 2.45;
+    },
+  };
+
+  // PUTTY: the animator's own thumb
+  const SKIN = ['#eeb793', '#f8d0b0', '#cf8f6c'];
+  KILLS.putty.kill = {
+    start(k, m) {
+      const d = k.d, c = body(k.o); d.pal = [c, tone(c, 0.25), tone(c, -0.22)]; d.ty = -900;
+      stage(m, k, (ctx) => {
+        const G = SL.PuttyKit, t = k.t, b = Math.floor(t * 7); if (!G) return; const x = d.x;
+        if (d.flat) {
+          G.lump(ctx, x, -9, 84, 10, 0, d.pal, 141, 3, 1.4, true);
+          // the print it leaves
+          ctx.strokeStyle = tone(d.pal[0], -0.35); ctx.lineWidth = 1.8; for (let i = 1; i < 5; i++) { ctx.beginPath(); ctx.ellipse(x, -11, i * 10, i * 1.6, 0, 0, TAU); ctx.stroke(); } ctx.strokeStyle = 'rgba(52,26,38,0.9)'; xx(ctx, x, -14, 5, 58, 3.2);
+        }
+        if (d.ty > -880) {
+          const y = d.ty, tw = d.tw || 0; ctx.save(); ctx.translate(x, y); ctx.rotate(tw);
+          G.sausage(ctx, { x: 10, y: -330 }, { x: 0, y: -74 }, 90, 72, 0, SKIN, 152, b, 1.6);
+          // (in his good jumper)
+          G.lump(ctx, 14, -820, 122, 520, 0, ['#6f9be0', '#93b8f2', '#5681c6'], 153, b, 1.6); G.lump(ctx, 12, -322, 126, 34, 0, ['#93b8f2', '#b4cff8', '#6f9be0'], 154, b, 1.6);
+          ctx.strokeStyle = 'rgba(52,26,38,0.55)'; ctx.lineWidth = 3.5; for (const q of [0, 13, 25]) { ctx.beginPath(); ctx.moveTo(-54, -226 + q); ctx.quadraticCurveTo(8, -212 + q, 62, -230 + q); ctx.stroke(); }
+          ctx.fillStyle = '#fbe3d2'; ctx.strokeStyle = 'rgba(52,26,38,0.7)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-40, -112); ctx.quadraticCurveTo(-46, -36, 0, -26); ctx.quadraticCurveTo(46, -36, 40, -112); ctx.quadraticCurveTo(0, -132, -40, -112); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.ellipse(-20, -78, 7, 22, 0.1, 0, TAU); ctx.fill();
+          ctx.restore();
+        }
+        // its shadow, growing
+        if (t > 0.15 && t < 0.62) { ctx.globalAlpha = 0.3 * span(k, 0.15, 0.6); ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(x, -3, 30 + 70 * span(k, 0.15, 0.6), 9, 0, 0, TAU); ctx.fill(); }
+      });
+    },
+    update(k, dt, m) {
+      const f = k.f, o = k.o, K = f.def.K, d = marks(k, dt, m, 230), t = k.t, q = Math.floor(t * 14) / 14, G = SL.PuttyKit, x = d.x; f.pup.fx.fps = 7; m.gradeT.dark = 0;
+      o.pup.set(t < 0.25 ? KNEEL : PANIC[Math.floor(t * 9) % 2], 24);
+      if (at(k, 0.1)) Au().play('whoosh', 0.6);
+      if (t < 0.62) d.ty = U.lerp(-900, -4, E.in(U.clamp((q - 0.28) / 0.29, 0, 1)));
+      if (at(k, 0.6)) { d.ty = -4; o.kv.hide = true; d.flat = true; G.splat(x, -20, 26, 620); Au().play('thunk', 1.3); Au().play('boom', 0.7); m.cam.shake(24); m.flash('255,240,246', 0.35); FX.dust(x, 0, 14); say(x - d.dir * 150, -190, 'SQUISH!', '#f27aa6', 54); }
+      // a good press, and a twist to be sure
+      if (t > 0.62 && t < 1.25) { d.ty = -4; d.tw = Math.sin(q * 19) * 0.07; for (const s of [0.8, 1.02]) if (at(k, s)) { G.splat(x, -14, 7, 320); Au().play('thunk', 0.6); m.cam.shake(8); } }
+      if (t > 1.25) { d.tw = 0; d.ty = U.lerp(-4, -900, E.in(U.clamp((q - 1.3) / 0.42, 0, 1))); if (at(k, 1.3)) Au().play('pop', 1); }
+      f.pose(t < 0.6 ? K.command || K.wave : t < 1.25 ? (Math.floor(t * 7) % 2 ? K.smashA : K.lobB) : Math.floor(t * 7) % 2 ? K.wave : K.victory, 40);
+      focus(m, x - d.dir * 80, t < 1.7 ? -170 : -110, t < 1.7 ? 1.08 : 1.35, 6); return t >= 2.4;
+    },
+  };
+
+  // ENGINEER: rings for the wrecking ball
+  KILLS.engineer.kill = {
+    start(k, m) {
+      const d = k.d; d.a = -1.9;
+      const RL = 430, PY = -490; d.pos = () => ({ x: d.x + d.dir * Math.sin(d.a) * RL, y: PY + Math.cos(d.a) * RL });
+      stage(m, k, (ctx) => {
+        if (d.x === undefined || k.t < 0.3) return; const p = d.pos(), x0 = d.x, L = Math.hypot(p.x - x0, p.y - PY), n = Math.round(L / 19);
+        // the chain
+        ctx.lineWidth = 4; for (let i = 0; i < n; i++) { const u = (i + 0.5) / n; ctx.save(); ctx.translate(U.lerp(x0, p.x, u), U.lerp(PY, p.y, u)); ctx.rotate(Math.atan2(p.y - PY, p.x - x0)); ctx.fillStyle = '#8f949e'; ctx.beginPath(); ctx.ellipse(0, 0, 13, i % 2 ? 7 : 3.5, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore(); }
+        ctx.fillStyle = '#f0b429'; ctx.fillRect(x0 - 900, PY - 34, 1800, 30); ctx.strokeRect(x0 - 900, PY - 34, 1800, 30); ctx.fillStyle = '#26252b'; for (let i = -11; i < 11; i++) { ctx.beginPath(); ctx.moveTo(x0 + i * 80, PY - 4); ctx.lineTo(x0 + i * 80 + 34, PY - 34); ctx.lineTo(x0 + i * 80 + 62, PY - 34); ctx.lineTo(x0 + i * 80 + 28, PY - 4); ctx.closePath(); ctx.fill(); }
+        // the ball
+        const G = ctx.createRadialGradient(p.x - 22, p.y - 26, 6, p.x, p.y, 66); G.addColorStop(0, '#a9aeb9'); G.addColorStop(0.45, '#5c616c'); G.addColorStop(1, '#2d2f36'); ctx.fillStyle = G; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(p.x, p.y, 62, 0, TAU); ctx.fill(); ctx.stroke();
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(-d.dir * d.a); ctx.fillStyle = '#5c616c'; ctx.fillRect(-15, -76, 30, 18); ctx.strokeRect(-15, -76, 30, 18); ctx.restore();
+      }, 'back');
+    },
+    update(k, dt, m) {
+      const f = k.f, o = k.o, K = f.def.K, d = k.d, t = k.t, stuck = t > 0.92;
+      const ox = o.x, oy = o.y; marks(k, dt, m, 330); m.gradeT.dark = 0;
+      if (at(k, 0.05)) { Au().play('bell', 0.7); say(f.x, -200, 'TIMBER!', '#ffd76a', 34); }
+      // over his head, through them, up the far side, and back
+      if (t < 0.92) d.a = U.lerp(-1.9, 0, E.in(span(k, 0.35, 0.92))); else if (t < 1.4) d.a = 1.25 * E.out(span(k, 0.92, 1.4)); else if (t < 2.05) d.a = U.lerp(1.25, -0.8, E.inOut(span(k, 1.4, 2.05))); else d.a = U.lerp(-0.8, 0.1, E.inOut(span(k, 2.05, 2.6)));
+      if (at(k, 0.92)) { m.flash('255,236,200', 0.55); m.cam.shake(30); m.cam.zoomPunch(0.1); Au().play('boom', 1.2); Au().play('clang', 1.2); FX.ring(d.x, -70, { r0: 10, r1: 260, life: 0.4, color: '255,210,120', w: 10 }); FX.sparks(d.x, -70, 24, '255,210,120', d.dir > 0 ? 0 : Math.PI, 1.6, 820); say(d.x, -230, 'WHAM!', '#ffffff', 60); }
+      if (stuck) { const p = d.pos(), ps = SL.copyPose(new Array(14).fill(0), SPREAD); const q = Array.isArray(ps) ? ps : SPREAD.slice(); q[10] = -d.a * 0.9; o.x = p.x; o.y = p.y + 58; o.onGround = false; o.pup.set(q, 60); if (at(k, 1.4)) Au().play('whoosh', 0.9); if (Math.random() < dt * 14) FX.debris(p.x, p.y, 1, '150,150,158'); }
+      else o.pup.set(t < 0.45 ? KNEEL : PANIC[Math.floor(t * 9) % 2], 22);
+      f.pose(t < 0.35 ? K.command : t < 0.9 ? K.jackB : t < 1.5 ? K.think : K.thumbs, 20);
+      focus(m, d.x - d.dir * 90, -190, 0.98, 6); return t >= 2.3;
+    },
+  };
 })();

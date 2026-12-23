@@ -37,7 +37,7 @@
     /** the match a touch would control right now (null: touches are ordinary taps) */
     match() {
       const s = SL.Game && SL.Game.scene, m = s && s.match;
-      if (!m || !m.player || m.paused || !SL.Input.touchMode) return null;
+      if (!m || !m.player || m.paused || (m.room && m.room.open) || !SL.Input.touchMode) return null;
       if (m.phase !== 'fight' && m.phase !== 'ult' && m.phase !== 'intro') return null;
       return m;
     },
@@ -65,6 +65,7 @@
       if (!m) return false;
       // the pause and speed buttons stay ordinary taps
       if (p.y < 170 && Math.abs(p.x - 665) < 70) return false;
+      if (m.room && p.y < 200 && Math.abs(p.x - 640) < 170) return false;
       const b = this.hit(p, m.player);
       if (b) {
         this.held[id] = b;

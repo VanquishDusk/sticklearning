@@ -88,8 +88,8 @@
       this.canRetry = o.canRetry !== false;
       this.fighters.forEach((f, i) => {
         f.ctrl = f === this.player ? new SL.PlayerController(f) : this.training ? null : new SL.AIController(f, (o.levels && o.levels[i]) || 'showcase');
-        if (this.training && f === this.player) f.canUlt = function () { return !this.ultUsed && this.hp > 0 && this.m.phase === 'fight'; };
-        if (this.training && f === this.player) f.ultUnlocked = function () { return !this.ultUsed; };
+        if (this.training && f === this.player) f.canUlt = function () { return this.m.room && !this.m.room.o.ult ? SL.Fighter.prototype.canUlt.call(this) : !this.ultUsed && this.hp > 0 && this.m.phase === 'fight'; };
+        if (this.training && f === this.player) f.ultUnlocked = function () { return this.m.room && !this.m.room.o.ult ? SL.Fighter.prototype.ultUnlocked.call(this) : !this.ultUsed; };
         f.pup.place(f.x, f.y, f.facing, true);
         f.pup.update(1 / 60);
       });
@@ -133,6 +133,8 @@
       // the stickmen talk: a pre-fight exchange (the intro waits for it), then the odd line mid-fight
       this.talk = new SL.Talk(this);
       if (this.training || this.boss || o.champ) this.talk.on = false;
+      /** the training room: what the other one does, the numbers, the options (training.js) */
+      this.room = this.training && SL.Training ? new SL.Training.Room(this) : null;
       this.talkT = this.talk.prepIntro();
       if (this.boss) this.boss.def.boss.install(this.boss, this);
       // THE WORKSHOP: a fighter who builds before the fight (THE ENGINEER) gets a build phase first, and the intro waits for it.
@@ -514,6 +516,7 @@
     startKO(loser) {
       if (this.phase === 'ko' || this.phase === 'result') return;
       // training: nobody goes down for good, they just get back up full
+      if (this.room) this.room.floored(loser);
       if (this.training) { loser.hp = loser.hpGhost = loser.maxHp; if (loser.state === 'ko') loser.setState('down', true); return; }
       if (this.timeStop) { this.timeStop = null; this.gradeT.sat = 0; }
       this.phase = 'ko';
@@ -761,6 +764,7 @@
       if (this.phase === 'result') { this.updateResult(dt); return; }
       this.updateUnlocks(dt);
       if (this.paused) { this.pausedT += Math.min(dt, 0.25); this.updatePause(dt); return; }
+      if (this.room && this.room.update(dt)) return;
       // fight speed: 1x / 2x / 4x (the button beside pause; no hotkey). The scene runs the extra steps
       if ((this.phase === 'fight' || this.phase === 'ult') && I.mouse.clicked && Math.abs(I.mouse.x - 690) < 26 && Math.abs(I.mouse.y - 134) < 18) {
         I.mouse.clicked = false;
@@ -862,10 +866,12 @@
         this.timer = 99;
         // the dummy heals once you leave it alone for a moment; your ultimate comes back when it's over
         const dm = this.fighters.find((f) => f !== this.player);
-        dm.tHurt = dm.hp < dm.maxHp && (dm.state === 'idle' || dm.state === 'run') ? (dm.tHurt || 0) + dt : 0;
+        // (one who's really fighting keeps their bruises, or they'd never get to their ultimate)
+        dm.tHurt = dm.hp < dm.maxHp && !(this.room && this.room.fights()) && (dm.state === 'idle' || dm.state === 'run') ? (dm.tHurt || 0) + dt : 0;
         if (dm.tHurt > 1.2 || dm.hp <= 0) { dm.hp = dm.hpGhost = dm.maxHp; dm.tHurt = 0; if (dm.state === 'ko') dm.setState('down', true); }
         if (this.player.ultUsed && this.phase === 'fight' && !this.cine) this.player.ultUsed = false;
-        if (this.player.hp < this.player.maxHp * 0.3) this.player.hp = this.player.maxHp;
+        if (this.room) this.room.before(dt);
+        else if (this.player.hp < this.player.maxHp * 0.3) this.player.hp = this.player.maxHp;
       }
       if (!TS && !this.boss) this.timer -= dt * (this.timerRate || 1);
       if (this.timer <= 0) { this.timer = 0; this.timeUp(); }
@@ -879,6 +885,7 @@
       for (const f of this.fighters) {
         if (f.state === 'ko') { this.startKO(f); break; }
       }
+      if (this.room) this.room.after(dt);
       // combo resets when the victim recovers
       for (const f of this.fighters) {
         const o = this.opp(f);
@@ -1121,6 +1128,7 @@
       cam.world(ctx);
       FX.draw(ctx, 1);
       FX.drawOverlay(ctx);
+      if (this.room) { cam.world(ctx); this.room.boxes(ctx); }
       A.drawFront(ctx, cam, t, this.as);
       cam.screen(ctx);
       this.drawScreenFx(ctx);
@@ -1138,8 +1146,7 @@
       if (SL.Touch && SL.Touch.on() && this.phase !== 'intro') { this.cam.screen(ctx); SL.Touch.draw(ctx, this); }
       if ((this.phase === 'fight' || this.phase === 'ult') && !this.paused) this.drawPauseBtn(ctx);
       if (this.training && !this.paused) {
-        ctx.font = '700 15px ' + UI.FONT2; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(28,27,31,0.6)';
-        ctx.fillText('TRAINING · the dummy heals when you back off · ultimate any time · ESC menu', 640, 178);
+        if (this.room) this.room.draw(ctx);
       }
       if (this.phase === 'result') this.drawResult(ctx);
       if (this.paused) this.drawPause(ctx);

@@ -346,7 +346,7 @@
     if (m.phase === 'intro' || m.phase === 'build' || (m.phase === 'ult' && m.cut)) return;
     drawMeter(ctx, m, f, S);
     if (m.phase === 'fight' || m.phase === 'ult') { drawStyle(ctx, m, f, S); drawTip(ctx, m); }
-    if (m.training && !m.paused) OV.drawMoves(ctx, 890, 128, 372, true);
+    if (m.training && !m.paused && !(m.room && (m.room.open || !m.room.o.list))) OV.drawMoves(ctx, 890, 128, 372, true);
   });
 
   // ---------------- teaching it: one tip a fight, until you've done the thing ----------------

@@ -162,10 +162,11 @@
         { label: 'START TOURNAMENT', sub: Math.min(r.length, SL.TOURNEY_SIZE || 8) + ' of ' + r.length + ' fighters · drawn at random', id: 'tour' },
         { label: 'PLAY', sub: SL.Play.isTouch() ? 'Pick a stickman and fight · touch controls' : 'Pick a stickman and fight on the keyboard', id: 'play', disabled: !keys },
         { label: 'MISSIONS', sub: keys ? 'Bosses · Chaos Run · Last Stand · The Mixup' : 'Needs a keyboard · computer only', id: 'missions', disabled: !keys },
+        { label: 'TRAINING', sub: 'Learn a fighter · nothing counts', id: 'training', disabled: !keys },
         { label: 'FIGHTERS', sub: 'Bios, abilities & ultimates' + (nLock ? ' · ' + nLock + ' locked' : ''), id: 'fighters' },
         { label: 'ENDINGS', sub: n + ' / ' + total + ' unlocked', id: 'gallery' },
         { label: 'SETTINGS', sub: 'Show or hide HUD icons & battle text', id: 'settings' },
-      ], { x: 40, y: 270, w: 452, h: 45, gap: 5, size: 34, align: 'left' });
+      ], { x: 40, y: 266, w: 452, h: 42, gap: 3, size: 31, align: 'left' });
       this.menu.bare = true;
       FX.reset();
       if (this.ready) Au().playMusic('menu');
@@ -200,6 +201,7 @@
       if (it.id === 'tour') Flow.tournament();
       else if (it.id === 'play') go(new PlaySelect());
       else if (it.id === 'missions') go(new Missions());
+      else if (it.id === 'training') go(new PlaySelect({ train: true }));
       else if (it.id === 'fighters') go(new Fighters());
       else if (it.id === 'gallery') go(new Gallery());
       else if (it.id === 'settings') go(new Settings());
@@ -387,7 +389,8 @@
     constructor(o) { this.match = new SL.Match(o); }
     update(dt) {
       const m = this.match;
-      m.update(dt);
+      // (the training room can run slower than life)
+      m.update(m.room && !m.paused && !m.room.open ? dt * m.room.o.speed : dt);
       // 2x / 4x: run the fight extra steps per frame (not the intro, the pause menu or the result card)
       const sp = SL.Game.speed || 1;
       for (let i = 1; i < sp && !m.paused && (m.phase === 'fight' || m.phase === 'ult' || m.phase === 'ko'); i++) m.update(dt);
@@ -1109,6 +1112,8 @@
       this.chaos = !this.boss && !!(o && o.chaos);
       this.lastMode = !this.boss && !this.chaos && !!(o && o.last);
       this.mixMode = !this.boss && !this.chaos && !this.lastMode && !!(o && o.mix);
+      /** from TRAINING on the title menu: whoever you pick goes to the training room */
+      this.trainMode = !!(o && o.train);
       this.list = this.boss ? SL.Bosses.fighters() : SL.Unlocks.available();
       const P = playPrefs();
       const last = this.list.findIndex((d) => d.id === P.id);
@@ -1165,6 +1170,7 @@
     }
     start() {
       if (!this.keys || !this.list.length) { Au().play('back'); return; }
+      if (this.trainMode) { this.train(); return; }
       let d = this.def();
       if (!d) d = U.pick(this.list);
       if (this.boss) { Au().play('select'); Au().play('clash'); SL.Bosses.fight(this.boss, d); return; }
@@ -1194,7 +1200,8 @@
       if (!this.keys || this.boss || this.chaos) { Au().play('back'); return; }
       const d = this.def() || U.pick(this.list);
       Au().play('select');
-      Flow.training(d);
+      savePlayPrefs(Object.assign(playPrefs(), { id: this.sel < this.list.length ? d.id : null }));
+      Flow.training(d, this.trainMode);
     }
     update(dt) {
       this.t += dt;
@@ -1218,15 +1225,15 @@
       if (I.keyPressed('KeyF') && !this.chaos) { this.champion(); return; }
       if (I.keyPressed('KeyR') && !this.boss) { this.train(); return; }
       if (I.keyPressed('KeyL') && this.chaos) { this.last = !this.last; Au().play(this.last ? 'clang' : 'ui'); }
-      if (I.keyPressed('Tab') && !this.boss) { const L = SL.Play.LEVELS; this.level = L[(L.indexOf(this.level) + 1) % L.length]; Au().play('ui'); }
+      if (I.keyPressed('Tab') && !this.boss && !this.trainMode) { const L = SL.Play.LEVELS; this.level = L[(L.indexOf(this.level) + 1) % L.length]; Au().play('ui'); }
       if (I.mouse.moved) {
         for (let i = 0; i < this.n; i++) if (UI.inRect(I.mouse.x, I.mouse.y, this.rect(i)) && i !== this.sel) { this.sel = i; this.pick(); Au().play('ui', 0.5); }
       }
       if (I.mouse.clicked) {
         for (let i = 0; i < this.n; i++) if (UI.inRect(I.mouse.x, I.mouse.y, this.rect(i))) { I.mouse.clicked = false; if (i !== this.sel) { this.sel = i; this.pick(); Au().play('ui'); } else if (!this.touch) this.start(); return; }
-        if (!this.boss) SL.Play.LEVELS.forEach((lv, k) => { if (UI.inRect(I.mouse.x, I.mouse.y, this.levelRect(k))) { I.mouse.clicked = false; this.level = lv; Au().play('ui'); } });
+        if (!this.boss && !this.trainMode) SL.Play.LEVELS.forEach((lv, k) => { if (UI.inRect(I.mouse.x, I.mouse.y, this.levelRect(k))) { I.mouse.clicked = false; this.level = lv; Au().play('ui'); } });
         if (UI.inRect(I.mouse.x, I.mouse.y, this.fightRect)) { I.mouse.clicked = false; this.start(); return; }
-        if (!this.boss && !this.chaos && UI.inRect(I.mouse.x, I.mouse.y, this.trainRect)) { I.mouse.clicked = false; this.train(); return; }
+        if (!this.boss && !this.chaos && !this.trainMode && UI.inRect(I.mouse.x, I.mouse.y, this.trainRect)) { I.mouse.clicked = false; this.train(); return; }
         if (this.chaos && UI.inRect(I.mouse.x, I.mouse.y, this.lastRect)) { I.mouse.clicked = false; this.last = !this.last; Au().play(this.last ? 'clang' : 'ui'); }
       }
       if (this.t > 0.2 && I.hit('confirm')) this.start();
@@ -1238,6 +1245,7 @@
       else if (this.chaos) header(ctx, 'CHAOS RUN', 'no fighter to pick: the dice pick for you, every match · just choose how good the CPUs are');
       else if (this.lastMode) header(ctx, 'LAST STAND', 'no healing between fights · win it all on whatever you have left');
       else if (this.mixMode) header(ctx, 'THE MIXUP', 'nobody stays who they are · at half health every foe becomes someone else');
+      else if (this.trainMode) header(ctx, 'TRAINING', 'pick who you want to learn · nothing in here counts');
       else header(ctx, 'PICK YOUR FIGHTER', 'win a tournament on Normal or Hard: unlocks, their ending, and a shot at their champion skin');
       if (this.chaos) this.drawChaosPanel(ctx, t);
       // the grid
@@ -1328,7 +1336,7 @@
       FX.draw(ctx, 0);
       FX.draw(ctx, 1);
       if (this.boss) this.drawBossBits(ctx, t);
-      else this.drawPlayBits(ctx, t);
+      else if (!this.trainMode) this.drawPlayBits(ctx, t);
       // the keys, in short (the full card is on the pause screen)
       const L = SL.Play.LABEL;
       const lines = this.touch ? (this.chaos ? [] : ['TAP A FIGHTER TO CHOOSE THEM.', 'NOTHING STARTS UNTIL YOU TAP A BUTTON.']) : [
@@ -1346,7 +1354,7 @@
       ctx.scale(pulse, pulse);
       Dd.panel(ctx, -fr.w / 2 + 5, -fr.h / 2 + 5, fr.w, fr.h, 14, d ? d.colors.main : '#e3131c');
       Dd.panel(ctx, -fr.w / 2, -fr.h / 2, fr.w, fr.h, 14, this.keys ? INK : '#b8b8be', INK, 3);
-      Dd.title(ctx, this.keys ? 'FIGHT!' : 'NO KEYBOARD', 0, 12, this.keys ? 40 : 28, { color: '#fff', outer: false });
+      Dd.title(ctx, this.keys ? (this.trainMode ? 'TRAIN' : 'FIGHT!') : 'NO KEYBOARD', 0, 12, this.keys ? 40 : 28, { color: '#fff', outer: false });
       ctx.restore();
       if (!this.keys) {
         ctx.font = '700 14px ' + UI.FONT2;
@@ -1919,7 +1927,8 @@
       go(vs);
     },
     /** TRAINING: you against a dummy that just stands there. No timer, nobody stays down, the ultimate comes back */
-    training(def) {
+    training(def, menu) {
+      const TR = SL.Training, foe = TR && TR.foe();
       const b = SL.Roster.find((d) => d.id === 'shin') || SL.Roster[0];
       const dummy = Object.assign({}, b, {
         id: 'dummy', name: 'DUMMY', title: 'Training Dummy', kanji: '練', unlock: null, ending: null,
@@ -1930,8 +1939,8 @@
         stats: Object.assign({}, b.stats, { hp: 2000 }),
       });
       go(new Battle({
-        a: SL.Skins.forPlay(def), b: dummy, arena: 'plane', label: 'TRAINING', mode: 'tournament', training: true, player: 0, levels: ['normal', 'normal'],
-        onEnd(r) { if (r.action === 'retry') Flow.training(def); else go(new PlaySelect()); },
+        a: SL.Skins.forPlay(def), b: foe || dummy, arena: 'studio', flat: true, label: 'TRAINING', mode: 'tournament', training: true, player: 0, levels: ['normal', 'normal'],
+        onEnd(r) { if (r.action === 'retry') Flow.training(def, menu); else go(new PlaySelect(menu ? { train: true } : undefined)); },
       }));
     },
     /** a match was played to the end: tell the unlocks about it */

@@ -75,12 +75,19 @@
   function sprite(k) {
     if (cache[k]) return cache[k]; const d = J[k], c = document.createElement('canvas'); c.width = Math.ceil((d[0] + PAD * 2) * SC); c.height = Math.ceil((d[1] + PAD * 2) * SC); const x = c.getContext('2d'); x.scale(SC, SC); x.translate(d[0] / 2 + PAD, d[1] + PAD); x.lineJoin = x.lineCap = 'round'; d[2](x, 1); return (cache[k] = c);
   }
+  /** the ones that move: one picture between all of them, redrawn twelve times a second */
+  const live = {};
+  function moving(k, t) {
+    const d = J[k]; let q = live[k]; if (!q) { const c = document.createElement('canvas'); c.width = Math.ceil((d[0] + PAD * 2) * SC); c.height = Math.ceil((d[1] + PAD * 2) * SC); q = live[k] = { c, x: c.getContext('2d'), t: -9 }; }
+    if (Math.abs(t - q.t) > 0.08) { const x = q.x; q.t = t; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, q.c.width, q.c.height); x.setTransform(SC, 0, 0, SC, (d[0] / 2 + PAD) * SC, (d[1] + PAD) * SC); x.save(); x.lineJoin = x.lineCap = 'round'; d[2](x, t); x.restore(); }
+    return q.c;
+  }
   SL.Junk = {
     keys: Object.keys(J), size: (k) => [J[k][0], J[k][1]],
     /** draw piece k standing on (x, y), turned about its middle */
     draw(ctx, k, x, y, rot, s, t, still) {
       const d = J[k]; if (!d) return; s = s || 1; ctx.save(); ctx.translate(x, y - d[1] * s / 2); if (rot) ctx.rotate(rot); ctx.scale(s, s); ctx.translate(0, d[1] / 2);
-      if (d[3] && !still) { ctx.lineJoin = ctx.lineCap = 'round'; d[2](ctx, t || 0); } else ctx.drawImage(sprite(k), -d[0] / 2 - PAD, -d[1] - PAD, d[0] + PAD * 2, d[1] + PAD * 2);
+      ctx.drawImage(d[3] && !still ? moving(k, t || 0) : sprite(k), -d[0] / 2 - PAD, -d[1] - PAD, d[0] + PAD * 2, d[1] + PAD * 2);
       ctx.restore();
     },
     man, KICK,

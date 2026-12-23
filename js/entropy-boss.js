@@ -23,7 +23,7 @@
   /** something with nobody's name on it: its own update and drawing, gone when update says so */
   class Thing { constructor(o) { this.kind = 'fx'; this.layer = 'front'; this.dead = false; this.t = 0; this.owner = null; Object.assign(this, o); } update(dt, m) { this.t += dt; if (this.step && this.step(dt, m)) this.dead = true; } draw(ctx, m) { this.paint(ctx, m); } }
   /** the room hits you (or him): it counts as the other one's blow */
-  function smack(m, f, h, x, y) { const o = m.opp(f); if (!o || f.hp <= 0) return null; h.dmg *= f.entBoss ? 1.15 : 0.8; return f.takeHit(Object.assign({ element: 'chaos', clash: false, stun: 0.4, x, room: true }, h), o, f.x, y === undefined ? f.y - 60 : y); }
+  function smack(m, f, h, x, y) { const o = m.opp(f); if (!o || f.hp <= 0) return null; h.dmg = Math.round(h.dmg * (f.entBoss ? 1.15 : 0.8)); return f.takeHit(Object.assign({ element: 'chaos', clash: false, stun: 0.4, x, room: true }, h), o, f.x, y === undefined ? f.y - 60 : y); }
   /** a piece of furniture in four pieces */
   function smash(m, k, x, y, s, vx) {
     const [w, h] = J.size(k), Q = []; for (let i = 0; i < 4; i++) Q.push({ x: 0, y: 0, vx: (vx || 0) * 0.4 + (i % 2 ? 1 : -1) * U.rand(120, 340), vy: (i < 2 ? -1 : -0.55) * U.rand(320, 620), r: 0, vr: U.rand(-9, 9) });

@@ -129,6 +129,7 @@
     entropy: { mood: 'gasp', say: [['Y-YOU- HEY! GO BACK TO SEALING IT!', 3.4]] },
     bringer: { mood: 'dread', say: [['...Dear God.', 2.6]] },
     mixup: { mood: 'gasp', say: [['I- who took you out of your job, you don\'t even have a FACE!', 4]] },
+    kurtora: { mood: 'dread', say: [['...So that\'s where the rest of me went.', 3], ['Give it back.', 1.7]] },
     all: { mood: 'rage', say: [['YOU IDIOT, YOU KNOW WHAT YOU\'VE DONE BY KILLING ENTROPY!', 3.3], ['IT\'S ALL GONE TO NOTHING! EVERYTHING!', 2.7]] },
   };
   const SU = 5.0, RIP = 2.45;
@@ -262,5 +263,5 @@
     install(m, mode, acts) { if (mode === 'boss') m.mixer = new Court(m); else if (mode === 'twist') m.mixer = new Interloper(m, acts); },
     beaten() { try { return localStorage.getItem(BKEY) === '1'; } catch (e) { return false; } }, markBeaten() { try { localStorage.setItem(BKEY, '1'); } catch (e) { /* private mode */ } },
   });
-  if (SL.TalkData && SL.TalkData.fighters) SL.TalkData.fighters.kurtora = { temper: 'hot', dark: true, hello: ['...'], taunt: ['...'], reply: ['...'], hurt: ['...'], resolve: {}, stakes: {}, win: {} };
+
 })();

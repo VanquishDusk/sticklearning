@@ -1,12 +1,18 @@
 /* Stick Legends — KURTORA: a black stickman in a black cloak, with a crown and a temper, and royal purple magic she pulls out of thin air.
-   She's nobody you can pick. She's the one who breaks into every fight of THE RIFT mission, and she's waiting at the end of it.
+   She's the one who breaks into every fight of THE RIFT mission, and she's waiting at the end of it. (The one you can pick, afterwards: kurtora-play.js)
    This file is her: how she looks, how her magic looks (eyes in the air that fire ringed beams, beams that rain out of a torn sky,
    magic circles, bursts of cloud), her moves and her ultimate. What she does to a fight is in kurtora-boss.js, her place in arena-kurtora.js. */
 (function () {
   'use strict';
   const SL = window.SL, U = SL.U, FX = SL.FX, P = SL.P, PO = SL.POSES, TAU = Math.PI * 2, PI = Math.PI, INK = SL.INK || '#1c1b1f', sin = Math.sin, cos = Math.cos;
   const Au = () => SL.Audio, E = U.ease.out;
-  const C = { ink: '#0b0812', black: '#15111d', main: '#6a2fd6', rim: '#a06bff', l: '#dcc6ff', deep: '#2a1060', pink: '#ff6ad5', cyan: '#62e3ff', red: '#ff7a5c', rgb: '138,72,255', lrgb: '220,198,255', prgb: '255,106,213', crgb: '98,227,255' };
+  const BASE = { ink: '#0b0812', black: '#15111d', main: '#6a2fd6', rim: '#a06bff', l: '#dcc6ff', deep: '#2a1060', pink: '#ff6ad5', cyan: '#62e3ff', red: '#ff7a5c', rgb: '138,72,255', lrgb: '220,198,255', prgb: '255,106,213', crgb: '98,227,255',
+    inkA: 'rgba(20,8,48,0.75)', b0: '#ffe3f7', b2: '#e08bff', core: '#fff4fd', puff: '#f4ecff', puff2: '#d9c4ff', seat: '#24104f', hot: [255, 150, 225], ray2: '#8f6bff', body: '#5a22c0',
+    void: '#08050f', neb: ['106,47,214', '150,40,170', '40,80,190', '220,70,190'], star: ['#ff9ae4', '#9beaff', '#ffffff', '#ffc2f0'], lid: '#1b0838', glare: ['255,120,220', '138,72,255', '40,10,90'], iris: ['#0b0812', '#ff6ad5', '#6a2fd6', '#dcc6ff', '#4a189f', '#ff9ae4'], pupil: '#ffffff' };
+  /** the colours everything of hers is drawn in. Whoever's casting puts theirs on first (def.KC: a skin's own) and takes them off again after */
+  const C = Object.assign({}, BASE); let CUR = null;
+  const dress = (k) => { k = k || null; const was = CUR; if (k !== was) { Object.assign(C, BASE, k); CUR = k; } return was; };
+  const worn = (d, fn) => function (...a) { const was = dress(d(a, this)); try { return fn.apply(this, a); } finally { dress(was); } };
   const quiet = () => SL.Settings.get('hideCallouts');
   const say = (x, y, s, c, n) => { if (!quiet()) FX.text(x, y, s, c || '#ffffff', n || 28); };
 
@@ -30,13 +36,13 @@
   /** a magic circle, drawing itself: k 0..1 how much of it is there, flat < 1 lies it on the floor */
   function circle(ctx, x, y, r, t, k, o) {
     if (k <= 0.01) return; o = o || {}; const c1 = o.c1 || C.rim, c2 = o.c2 || C.pink, e = U.clamp(k, 0, 1); ctx.save(); ctx.translate(x, y); ctx.scale(1, o.flat || 1); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; const A = (o.a === undefined ? 1 : o.a);
-    const arc = (R, a0, a1, w, c) => { ctx.beginPath(); ctx.arc(0, 0, R, a0, a1); ctx.strokeStyle = o.ink || 'rgba(20,8,48,0.75)'; ctx.lineWidth = w + 4; ctx.stroke(); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(); };
+    const arc = (R, a0, a1, w, c) => { ctx.beginPath(); ctx.arc(0, 0, R, a0, a1); ctx.strokeStyle = o.ink || C.inkA; ctx.lineWidth = w + 4; ctx.stroke(); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(); };
     ctx.globalAlpha = A; const sp = t * 0.7, L = r / 100;
     arc(r, -PI / 2 + sp, -PI / 2 + sp + TAU * e, 4 * Math.min(1.6, L + 0.3), c1); arc(r * 0.87, PI / 2 - sp * 1.3 - TAU * e, PI / 2 - sp * 1.3, 2.4, C.l); arc(r * 0.46, sp * 2, sp * 2 + TAU * e, 3, c2);
     // the marks between the two outer rings
     ctx.strokeStyle = C.l; ctx.lineWidth = 2.4; ctx.beginPath(); for (let i = 0; i < 28 * e; i++) { const a = sp + i * TAU / 28, q = i % 7 === 0 ? 0.87 : 0.905; ctx.moveTo(cos(a) * r * q, sin(a) * r * q); ctx.lineTo(cos(a) * r * 0.965, sin(a) * r * 0.965); } ctx.stroke();
     // a seven-pointed star, one line at a time
-    const seg = 7 * e, V = (i) => [cos(-sp + i * 3 * TAU / 7 - PI / 2) * r * 0.86, sin(-sp + i * 3 * TAU / 7 - PI / 2) * r * 0.86]; for (const [w, c] of [[6, o.ink || 'rgba(20,8,48,0.75)'], [2.6, c1]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); for (let i = 0; i < seg; i++) { const a = V(i), b = V(i + 1), f = Math.min(1, seg - i); ctx.moveTo(a[0], a[1]); ctx.lineTo(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f); } ctx.stroke(); }
+    const seg = 7 * e, V = (i) => [cos(-sp + i * 3 * TAU / 7 - PI / 2) * r * 0.86, sin(-sp + i * 3 * TAU / 7 - PI / 2) * r * 0.86]; for (const [w, c] of [[6, o.ink || C.inkA], [2.6, c1]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); for (let i = 0; i < seg; i++) { const a = V(i), b = V(i + 1), f = Math.min(1, seg - i); ctx.moveTo(a[0], a[1]); ctx.lineTo(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f); } ctx.stroke(); }
     // crescents that ride round the edge, and one in the middle
     const moon = (R, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, R, 0.7, TAU - 0.7); ctx.arc(R * 0.5, 0, R * 0.74, TAU - 1.15, 1.15, true); ctx.closePath(); ctx.fill(); };
     if (e > 0.6) { ctx.globalAlpha = A * (e - 0.6) / 0.4; for (let i = 0; i < 7; i++) { const a = -sp + i * TAU / 7 - PI / 2; ctx.save(); ctx.translate(cos(a) * r * 0.66, sin(a) * r * 0.66); ctx.rotate(a); moon(r * 0.07, C.l); ctx.restore(); } ctx.save(); ctx.rotate(sp * 1.5); moon(r * 0.24, c2); ctx.restore(); }
@@ -54,7 +60,7 @@
     ctx.fillStyle = C.deep; ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.86, ry * 0.86, 0, 0, TAU); ctx.fill();
     ctx.strokeStyle = C.rim; ctx.lineWidth = r * 0.12; ctx.stroke(); ctx.strokeStyle = C.l; ctx.lineWidth = r * 0.045; ctx.stroke();
     // the crescent, and the light coming up in it
-    const cr = r * 0.52 * g; ctx.fillStyle = hot > 0.02 ? 'rgb(255,' + Math.round(150 + 90 * hot) + ',' + Math.round(225 + 25 * hot) + ')' : C.pink; ctx.beginPath(); ctx.ellipse(0, 0, cr * 0.8, cr, 0, 0.55, TAU - 0.55); ctx.ellipse(cr * 0.42, 0, cr * 0.56, cr * 0.7, 0, TAU - 1.0, 1.0, true); ctx.closePath(); ctx.fill();
+    const cr = r * 0.52 * g; ctx.fillStyle = hot > 0.02 ? 'rgb(' + C.hot.map((v) => Math.round(v + (255 - v) * 0.85 * hot)).join(',') + ')' : C.pink; ctx.beginPath(); ctx.ellipse(0, 0, cr * 0.8, cr, 0, 0.55, TAU - 0.55); ctx.ellipse(cr * 0.42, 0, cr * 0.56, cr * 0.7, 0, TAU - 1.0, 1.0, true); ctx.closePath(); ctx.fill();
     if (hot > 0.02) { ctx.globalAlpha = 0.35 + 0.65 * hot; ctx.fillStyle = C.pink; ctx.beginPath(); ctx.arc(cr * 0.1, 0, cr * (0.35 + 0.55 * hot), 0, TAU); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cr * 0.1, 0, cr * (0.18 + 0.36 * hot), 0, TAU); ctx.fill(); }
     ctx.restore(); ctx.globalAlpha = 1;
   }
@@ -64,10 +70,10 @@
     if (k <= 0.02) return; o = o || {}; const a0 = w0 * k, a1 = w1 * k, W = (u) => a0 + (a1 - a0) * u; ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.lineCap = ctx.lineJoin = 'round';
     const n = Math.max(3, Math.round(len / Math.max(64, w1 * 2.1))), loop = (front) => { for (let i = 0; i < n; i++) { const u = ((i + (t * 2.6) % 1) / n), px = u * len, R = W(u) * (1.32 + 0.12 * sin(i * 2 + t * 20)) + 5, a = Math.min(1, u * 6, (1 - u) * 5) * Math.min(1, k * 1.4); if (a <= 0) continue; ctx.globalAlpha = a; ctx.beginPath(); if (front) ctx.ellipse(px, 0, R * 0.34, R, 0.18, -PI * 0.42, PI * 0.62); else ctx.ellipse(px, 0, R * 0.34, R, 0.18, PI * 0.62, PI * 1.58); ctx.strokeStyle = C.ink; ctx.lineWidth = front ? 7 : 5; ctx.stroke(); ctx.strokeStyle = front ? (i % 2 ? C.rim : C.l) : C.main; ctx.lineWidth = front ? 3.4 : 2.6; ctx.stroke(); } ctx.globalAlpha = 1; };
     const cone = (f, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, -a0 * f); ctx.lineTo(len, -a1 * f); ctx.quadraticCurveTo(len + a1 * 0.7 * f, 0, len, a1 * f); ctx.lineTo(0, a0 * f); ctx.closePath(); ctx.fill(); };
-    loop(false); cone(1.12, 'rgba(' + C.rgb + ',0.38)'); const g = ctx.createLinearGradient(0, 0, len, 0); g.addColorStop(0, '#ffe3f7'); g.addColorStop(0.18, o.c || C.pink); g.addColorStop(1, o.c2 || '#e08bff'); cone(0.92, g);
+    loop(false); cone(1.12, 'rgba(' + C.rgb + ',0.38)'); const g = ctx.createLinearGradient(0, 0, len, 0); g.addColorStop(0, C.b0); g.addColorStop(0.18, o.c || C.pink); g.addColorStop(1, o.c2 || C.b2); cone(0.92, g);
     // scratchy purple edges
     const q = U.rng(boil(t * 2, o.seed || 1)); ctx.strokeStyle = C.main; ctx.lineWidth = 4.5; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(0, a0 * s); for (let i = 1; i <= 9; i++) ctx.lineTo(len * i / 9, s * (W(i / 9) + (q() - 0.5) * 9 * k)); ctx.stroke(); }
-    cone(0.42, '#fff4fd'); loop(true); ctx.restore(); ctx.globalAlpha = 1;
+    cone(0.42, C.core); loop(true); ctx.restore(); ctx.globalAlpha = 1;
   }
 
   /** one of the thin beams out of the sky: rings threaded on it like beads. k 0..1 how far down it is, a: how solid */
@@ -82,18 +88,18 @@
   const TEAR = (function () { const r = U.rng(41), n = 46, up = [], dn = []; for (let i = 0; i <= n; i++) { const u = i / n, e = Math.pow(sin(PI * u), 0.62) * (0.72 + 0.28 * sin(u * 9 + 1)); up.push(-e * (i % 2 ? 0.62 + r() * 0.42 : 0.42 + r() * 0.2)); dn.push(e * (i % 2 ? 0.44 + r() * 0.2 : 0.6 + r() * 0.44)); } return { n, up, dn }; })();
   function tearPath(ctx, w, h, g) { const n = TEAR.n; ctx.beginPath(); for (let i = 0; i <= n; i++) ctx.lineTo(-w / 2 + w * i / n, TEAR.up[i] * h / 2 - (i % n ? g || 0 : 0)); for (let i = n; i >= 0; i--) ctx.lineTo(-w / 2 + w * i / n, TEAR.dn[i] * h / 2 + (i % n ? g || 0 : 0)); ctx.closePath(); }
   /** what's behind the sky: black, full of stars. Four frames of it, so it can boil */
-  let SKY = null;
+  const SKIES = new Map();
   function skyFrames() {
-    if (SKY) return SKY; SKY = []; const W = 1100, H = 420;
+    let SKY = SKIES.get(CUR); if (SKY) return SKY; SKIES.set(CUR, (SKY = [])); const W = 1100, H = 420;
     for (let f = 0; f < 4; f++) {
       const c = document.createElement('canvas'); c.width = W + 120; c.height = H + 120; const x = c.getContext('2d'), r = U.rng(90 + f), r0 = U.rng(17); x.translate(W / 2 + 60, H / 2 + 60); x.lineJoin = 'round'; const j = () => (r() - 0.5) * 7;
       // charcoal rubbed along the top of it
       x.strokeStyle = 'rgba(11,8,18,0.5)'; for (let i = 0; i < 46; i++) { const u = r(), e = sin(PI * u); x.lineWidth = 2 + r() * 7; x.globalAlpha = 0.16 + r() * 0.3; x.beginPath(); const px = -W / 2 + u * W, py = -e * H * 0.36 - r() * 26; x.moveTo(px - 26, py + 9); x.lineTo(px + 30 + r() * 30, py - 6 - r() * 10); x.stroke(); } x.globalAlpha = 1;
       for (const [dx, dy, g, col] of [[-7, 5, 9, C.cyan], [8, -4, 9, C.pink], [0, 0, 6, '#ffffff']]) { x.save(); x.translate(dx + j() * 0.5, dy + j() * 0.5); x.fillStyle = col; tearPath(x, W, H, g); x.fill(); x.restore(); }
-      x.save(); tearPath(x, W, H, 0); x.fillStyle = '#08050f'; x.fill(); x.clip();
-      for (const [nx, ny, nr, col] of [[-250, 20, 210, '106,47,214'], [90, -30, 260, '150,40,170'], [330, 30, 190, '40,80,190'], [-60, 60, 160, '220,70,190']]) { const g = x.createRadialGradient(nx, ny, 0, nx, ny, nr); g.addColorStop(0, 'rgba(' + col + ',0.5)'); g.addColorStop(1, 'rgba(' + col + ',0)'); x.fillStyle = g; x.fillRect(nx - nr, ny - nr, nr * 2, nr * 2); }
-      for (let i = 0; i < 190; i++) { const px = (r0() - 0.5) * W, py = (r0() - 0.5) * H, s = 0.8 + r0() * 2, tw = (i + f) % 4 ? 1 : 0.35; x.globalAlpha = tw; x.fillStyle = i % 5 === 0 ? '#ff9ae4' : i % 7 === 0 ? '#9beaff' : '#ffffff'; x.beginPath(); x.arc(px, py, s, 0, TAU); x.fill(); }
-      for (let i = 0; i < 16; i++) { x.globalAlpha = (i + f) % 4 ? 1 : 0.4; spark4(x, (r0() - 0.5) * W * 0.9, (r0() - 0.5) * H * 0.6, 7 + r0() * 11, i % 3 ? '#ffffff' : '#ffc2f0'); } x.globalAlpha = 1; x.restore();
+      x.save(); tearPath(x, W, H, 0); x.fillStyle = C.void; x.fill(); x.clip();
+      for (const [nx, ny, nr, col] of [[-250, 20, 210, C.neb[0]], [90, -30, 260, C.neb[1]], [330, 30, 190, C.neb[2]], [-60, 60, 160, C.neb[3]]]) { const g = x.createRadialGradient(nx, ny, 0, nx, ny, nr); g.addColorStop(0, 'rgba(' + col + ',0.5)'); g.addColorStop(1, 'rgba(' + col + ',0)'); x.fillStyle = g; x.fillRect(nx - nr, ny - nr, nr * 2, nr * 2); }
+      for (let i = 0; i < 190; i++) { const px = (r0() - 0.5) * W, py = (r0() - 0.5) * H, s = 0.8 + r0() * 2, tw = (i + f) % 4 ? 1 : 0.35; x.globalAlpha = tw; x.fillStyle = i % 5 === 0 ? C.star[0] : i % 7 === 0 ? C.star[1] : C.star[2]; x.beginPath(); x.arc(px, py, s, 0, TAU); x.fill(); }
+      for (let i = 0; i < 16; i++) { x.globalAlpha = (i + f) % 4 ? 1 : 0.4; spark4(x, (r0() - 0.5) * W * 0.9, (r0() - 0.5) * H * 0.6, 7 + r0() * 11, i % 3 ? C.star[2] : C.star[3]); } x.globalAlpha = 1; x.restore();
       SKY.push(c);
     }
     return SKY;
@@ -107,12 +113,12 @@
   }
   /** what was sealed. k: how awake it is, look -1..1: where you are */
   function it(ctx, x, y, R, t, k, look) {
-    ctx.save(); ctx.translate(x, y); ctx.globalAlpha = Math.min(1, k * 1.5); const lid = U.clamp(k, 0.12, 1), W = R * 2.5; ctx.beginPath(); ctx.moveTo(-W, 0); ctx.quadraticCurveTo(0, -R * 2.1 * lid, W, 0); ctx.quadraticCurveTo(0, R * 1.9 * lid, -W, 0); ctx.closePath(); ctx.fillStyle = '#1b0838'; ctx.fill(); ctx.save(); ctx.clip();
-    const px = look * R * 1.05, py = R * 0.1; const g = ctx.createRadialGradient(px, py, R * 0.1, px, py, R * 1.7); g.addColorStop(0, 'rgba(255,120,220,0.95)'); g.addColorStop(0.45, 'rgba(138,72,255,0.75)'); g.addColorStop(1, 'rgba(40,10,90,0)'); ctx.fillStyle = g; ctx.fillRect(-W, -R * 2, W * 2, R * 4);
-    ctx.translate(px, py); for (let i = 0; i < 6; i++) { const r = R * (0.98 - i * 0.13) * (1 + 0.02 * sin(t * 3 + i)); ctx.fillStyle = ['#0b0812', '#ff6ad5', '#6a2fd6', '#dcc6ff', '#4a189f', '#ff9ae4'][i]; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); }
+    ctx.save(); ctx.translate(x, y); ctx.globalAlpha = Math.min(1, k * 1.5); const lid = U.clamp(k, 0.12, 1), W = R * 2.5; ctx.beginPath(); ctx.moveTo(-W, 0); ctx.quadraticCurveTo(0, -R * 2.1 * lid, W, 0); ctx.quadraticCurveTo(0, R * 1.9 * lid, -W, 0); ctx.closePath(); ctx.fillStyle = C.lid; ctx.fill(); ctx.save(); ctx.clip();
+    const px = look * R * 1.05, py = R * 0.1; const g = ctx.createRadialGradient(px, py, R * 0.1, px, py, R * 1.7); g.addColorStop(0, 'rgba(' + C.glare[0] + ',0.95)'); g.addColorStop(0.45, 'rgba(' + C.glare[1] + ',0.75)'); g.addColorStop(1, 'rgba(' + C.glare[2] + ',0)'); ctx.fillStyle = g; ctx.fillRect(-W, -R * 2, W * 2, R * 4);
+    ctx.translate(px, py); for (let i = 0; i < 6; i++) { const r = R * (0.98 - i * 0.13) * (1 + 0.02 * sin(t * 3 + i)); ctx.fillStyle = C.iris[i]; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); }
     ctx.strokeStyle = 'rgba(11,8,18,0.5)'; ctx.lineWidth = R * 0.025; ctx.beginPath(); for (let i = 0; i < 30; i++) { const a = i / 30 * TAU + t * 0.1; ctx.moveTo(cos(a) * R * 0.34, sin(a) * R * 0.34); ctx.lineTo(cos(a) * R * (0.7 + 0.12 * (i % 3)), sin(a) * R * (0.7 + 0.12 * (i % 3))); } ctx.stroke();
     // a crescent for a pupil
-    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(0, 0, R * 0.32, 0, TAU); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.rotate(-0.4 + 0.1 * sin(t)); ctx.beginPath(); ctx.arc(0, 0, R * 0.24, 0.6, TAU - 0.6); ctx.arc(R * 0.12, 0, R * 0.17, TAU - 1.05, 1.05, true); ctx.closePath(); ctx.fill(); ctx.restore();
+    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(0, 0, R * 0.32, 0, TAU); ctx.fill(); ctx.fillStyle = C.pupil; ctx.rotate(-0.4 + 0.1 * sin(t)); ctx.beginPath(); ctx.arc(0, 0, R * 0.24, 0.6, TAU - 0.6); ctx.arc(R * 0.12, 0, R * 0.17, TAU - 1.05, 1.05, true); ctx.closePath(); ctx.fill(); ctx.restore();
     ctx.strokeStyle = C.pink; ctx.lineWidth = R * 0.05; ctx.beginPath(); ctx.moveTo(-W, 0); ctx.quadraticCurveTo(0, -R * 2.1 * lid, W, 0); ctx.quadraticCurveTo(0, R * 1.9 * lid, -W, 0); ctx.closePath(); ctx.stroke(); ctx.restore(); ctx.globalAlpha = 1;
   }
 
@@ -133,7 +139,7 @@
   function conjure(x, y, r, n) { FX.ring(x, y, { r0: r * 1.5, r1: r * 0.3, life: 0.24, color: C.rgb, w: 4, add: false }); FX.add({ type: 'flare', x, y, life: 0.28, size: r * 0.9, rot: 0.4, color: C.prgb, add: false }); gather(x, y, r * 1.6, n || 10); }
 
   /** something with its own update and drawing, gone when step says so */
-  class Thing { constructor(o) { this.kind = 'fx'; this.layer = 'front'; this.dead = false; this.t = 0; this.owner = null; this.kur = true; Object.assign(this, o); } update(dt, m) { if (this.wait4 && m.phase === 'ult') return; this.t += dt; if (this.step && this.step(dt, m)) this.dead = true; } draw(ctx, m) { this.paint(ctx, m); } }
+  class Thing { constructor(o) { this.kind = 'fx'; this.layer = 'front'; this.dead = false; this.t = 0; this.owner = null; this.kur = true; this.pal = CUR; Object.assign(this, o); } update(dt, m) { if (this.wait4 && m.phase === 'ult') return; this.t += dt; if (this.step && this.step(dt, m)) this.dead = true; } draw(ctx, m) { this.paint(ctx, m); } }
 
   /** a burst of cloud with grass-blade spikes in it, cyan on one side and magenta on the other */
   function burst(m, x, y, s, o) {
@@ -142,7 +148,7 @@
     m.addEnt(new Thing({ layer: o.layer || 'front', life: 0.55, step() { return this.t >= this.life; }, paint(c) {
       const k = this.t / this.life, g = E(Math.min(1, k * 2.4)), f = k < 0.55 ? 1 : 1 - (k - 0.55) / 0.45; c.save(); c.translate(x, y); c.scale(s, s); if (o.air) c.scale(1, 1);
       for (const q of S) { const L = 118 * q.l * g * (k < 0.4 ? 1 : 1 - (k - 0.4) / 0.6); if (L < 4) continue; const cx = cos(q.a), sy = sin(q.a); c.fillStyle = q.c; c.beginPath(); c.moveTo(-sy * q.w, cx * q.w); c.lineTo(cx * L, sy * L); c.lineTo(sy * q.w, -cx * q.w); c.closePath(); c.fill(); }
-      for (const [dx, col, gr] of [[-6, C.cyan, 5], [6, C.pink, 5], [0, C.ink, 3], [0, '#f4ecff', 0], [0, '#d9c4ff', -9]]) { c.fillStyle = col; for (const q of Q) { const R = Math.max(0, (26 + 16 * q.r) * g * f + gr * f); if (R < 1) continue; const d = 64 * q.d * g; c.beginPath(); c.arc(dx * f + cos(q.a) * d, sin(q.a) * d * 0.8 - k * 26 * q.v - (gr < 0 ? 4 : 0), R, 0, TAU); c.fill(); } }
+      for (const [dx, col, gr] of [[-6, C.cyan, 5], [6, C.pink, 5], [0, C.ink, 3], [0, C.puff, 0], [0, C.puff2, -9]]) { c.fillStyle = col; for (const q of Q) { const R = Math.max(0, (26 + 16 * q.r) * g * f + gr * f); if (R < 1) continue; const d = 64 * q.d * g; c.beginPath(); c.arc(dx * f + cos(q.a) * d, sin(q.a) * d * 0.8 - k * 26 * q.v - (gr < 0 ? 4 : 0), R, 0, TAU); c.fill(); } }
       c.restore();
     } }));
   }
@@ -178,10 +184,10 @@
     }
   }
 
-  const RAYC = [C.pink, '#8f6bff', C.cyan, C.pink, C.rim, C.red];
+  const RAYC = (i) => [C.pink, C.ray2, C.cyan, C.pink, C.rim, C.red][i === undefined ? Math.floor(Math.random() * 6) : i % 6];
   /** one beam out of the sky on to a spot that's been marked. o: { x, wait, r, hits, hit(f, ray), slant, col, top } */
   class Ray extends Thing {
-    constructor(o) { super(Object.assign({ wait4: true, wait: 0.75, r: 60, slant: -0.42, top: -1150, col: U.pick(RAYC), w: 15 }, o)); this.done = new Set(); }
+    constructor(o) { super(Object.assign({ wait4: true, wait: 0.75, r: 60, slant: -0.42, top: -1150, col: RAYC(), w: 15 }, o)); this.done = new Set(); }
     update(dt, m) {
       if (m.phase === 'ult') return; const p0 = this.t; this.t += dt; const t = this.t, A = this.wait, on = (x) => p0 < x && t >= x; if (m.phase !== 'fight' && !this.show && t < A) { this.dead = true; return; }
       if (on(A - 0.09)) Au().play('laser', 0.6);
@@ -226,8 +232,9 @@
       if (on(A)) { Au().play('snap', 1); Au().play('bell', 0.4); FX.ring(this.x, 0, { r0: this.r, r1: this.r * 1.5, life: 0.25, color: C.lrgb, w: 6, flat: 0.17, add: false }); for (const f of this.hits) { const h = f.hurtbox(); if (f.hp > 0 && Math.abs(h.x - this.x) < this.r + h.hw * 0.4 && h.y + h.hh > -70) this.grab(f, m, this); } }
       if (t > A + 0.3) this.dead = true;
     }
-    draw(ctx) { const t = this.t, A = this.wait, k = U.clamp(t / A, 0, 1), a = t > A ? 1 - (t - A) / 0.3 : 1; ctx.globalAlpha = 0.28 * a * k; ctx.fillStyle = C.main; ctx.beginPath(); ctx.ellipse(this.x, 4, this.r, this.r * 0.17, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; circle(ctx, this.x, 4, this.r, t * 2, k, { flat: 0.17, a, ink: 'rgba(12,4,34,0.9)' }); }
+    draw(ctx) { const t = this.t, A = this.wait, k = U.clamp(t / A, 0, 1), a = t > A ? 1 - (t - A) / 0.3 : 1; ctx.globalAlpha = 0.28 * a * k; ctx.fillStyle = C.main; ctx.beginPath(); ctx.ellipse(this.x, 4, this.r, this.r * 0.17, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; circle(ctx, this.x, 4, this.r, t * 2, k, { flat: 0.17, a }); }
   }
+  for (const T of [Thing, Eye, Ray, Geyser, Seal]) for (const n of ['update', 'draw']) if (Object.prototype.hasOwnProperty.call(T.prototype, n)) T.prototype[n] = worn((a, th) => th.pal, T.prototype[n]);
   /** picked up by the circle: held in rings for a moment, then let go of, hard. hurt(f, h) does the damage */
   function bind(m, o, hurt, dmg) {
     if (o.hp <= 0 || hurt(o, { dmg: Math.round(dmg * 0.3), kb: [0, -320], launch: true, stun: 1.2, unblockable: true, noCombo: true }) !== 'hit') return false; const x0 = o.x; Au().play('charge', 0.7);
@@ -288,74 +295,84 @@
   }
   /** fingers of light, and whatever's gathering in her hands */
   function hands(ctx, pup, J, alpha) {
-    const s = J.s, t = pup.t; for (const [h, e, k] of [[J.hF, J.eF, pup.fx.hand || 0], [J.hB, J.eB, pup.fx.handB || 0]]) { if (k <= 0.02) continue; const a = Math.atan2(h.y - e.y, h.x - e.x); ctx.globalAlpha = alpha * Math.min(1, k * 1.5); ctx.lineCap = 'round'; for (const [w, c] of [[4.6, INK], [2.3, C.l]]) { ctx.strokeStyle = c; ctx.lineWidth = w * s; ctx.beginPath(); for (let i = -2; i <= 2; i++) { const b = a + i * 0.42; ctx.moveTo(h.x, h.y); ctx.lineTo(h.x + cos(b) * (11 - Math.abs(i)) * s, h.y + sin(b) * (11 - Math.abs(i)) * s); } ctx.stroke(); } rings(ctx, h.x + cos(a) * 4 * s, h.y + sin(a) * 4 * s, 34 * s * (0.6 + 0.4 * k), t, k * alpha); } ctx.globalAlpha = 1;
+    const s = J.s, t = pup.t, hd = pup.fx.held || 0;
+    // while nobody's looking: a small one, turning over above her open hand
+    if (hd > 0.04) { const x = J.hF.x + (J.facing || 1) * 3 * s, y = J.hF.y - (13 + 2 * sin(t * 2.6)) * s, r = 5.4 * s * hd; ctx.save(); ctx.globalAlpha = alpha * hd * 0.35; ctx.fillStyle = C.rim; ctx.beginPath(); ctx.arc(x, y, r * 2, 0, TAU); ctx.fill(); ctx.globalAlpha = alpha * hd; const ell = (a0, a1) => { for (const [w, c] of [[4, C.ink], [1.9, C.pink]]) { ctx.strokeStyle = c; ctx.lineWidth = w * s; ctx.beginPath(); ctx.ellipse(x, y, r * 1.9, r * 0.62, 0.35 + 0.25 * sin(t), a0, a1); ctx.stroke(); } }; ell(PI, TAU); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(x, y, r + 1.5 * s, 0, TAU); ctx.fill(); ctx.fillStyle = C.rim; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); spark4(ctx, x, y, r * 0.95, '#ffffff', t * 1.4); ell(0, PI); ctx.restore(); }
+    for (const [h, e, k] of [[J.hF, J.eF, pup.fx.hand || 0], [J.hB, J.eB, pup.fx.handB || 0]]) { if (k <= 0.02) continue; const a = Math.atan2(h.y - e.y, h.x - e.x); ctx.globalAlpha = alpha * Math.min(1, k * 1.5); ctx.lineCap = 'round'; for (const [w, c] of [[4.6, INK], [2.3, C.l]]) { ctx.strokeStyle = c; ctx.lineWidth = w * s; ctx.beginPath(); for (let i = -2; i <= 2; i++) { const b = a + i * 0.42; ctx.moveTo(h.x, h.y); ctx.lineTo(h.x + cos(b) * (11 - Math.abs(i)) * s, h.y + sin(b) * (11 - Math.abs(i)) * s); } ctx.stroke(); } rings(ctx, h.x + cos(a) * 4 * s, h.y + sin(a) * 4 * s, 34 * s * (0.6 + 0.4 * k), t, k * alpha); } ctx.globalAlpha = 1;
   }
   /** a seat for a queen, out of nothing (the way she wins) */
   function throne(ctx, pup, J, alpha) {
     const k = pup.fx.throne || 0; if (k <= 0.01) return; const s = J.s, f = J.facing || 1, x = pup.x - f * 12 * s, y = pup.y, t = pup.t; ctx.save(); ctx.translate(x, y); ctx.scale(f * s, s); ctx.globalAlpha = alpha; ctx.lineJoin = 'round';
     circle(ctx, 0, 0, 74, t, k, { flat: 0.2 }); const parts = [[-30, 0, -22, -168, -13, -176, -12, 0], [-34, 0, -34, -34, 26, -34, 26, 0], [-20, -58, 22, -58, 22, -50, -20, -50], [16, -34, 22, -34, 22, -56, 16, -56]];
-    ctx.beginPath(); ctx.rect(-160, -220 * E(U.clamp(k * 1.2, 0, 1)), 320, 260); ctx.clip(); for (const [w, c] of [[7, C.rim], [0, '#24104f']]) for (const p of parts) { ctx.beginPath(); for (let i = 0; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]); ctx.closePath(); if (w) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(); } else { ctx.fillStyle = c; ctx.fill(); } }
+    ctx.beginPath(); ctx.rect(-160, -220 * E(U.clamp(k * 1.2, 0, 1)), 320, 260); ctx.clip(); for (const [w, c] of [[7, C.rim], [0, C.seat]]) for (const p of parts) { ctx.beginPath(); for (let i = 0; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]); ctx.closePath(); if (w) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(); } else { ctx.fillStyle = c; ctx.fill(); } }
     ctx.save(); ctx.translate(-17, -186); ctx.rotate(-PI / 2); ctx.fillStyle = C.pink; ctx.beginPath(); ctx.arc(0, 0, 13, 0.7, TAU - 0.7); ctx.arc(6, 0, 9.6, TAU - 1.1, 1.1, true); ctx.closePath(); ctx.fill(); ctx.restore(); ctx.restore(); ctx.globalAlpha = 1;
   }
-  const decor = { back(ctx, pup, J, a) { throne(ctx, pup, J, a); if (pup.fx.halo > 0.01) { const x = (J.neck.x + J.hip.x) / 2, y = (J.neck.y + J.hip.y) / 2 - 10 * J.s; circle(ctx, x, y, (62 + 34 * pup.fx.halo) * J.s, pup.t, pup.fx.halo, { a }); } cloak(ctx, pup, J, a); }, hair: regalia, front: hands };
+  /** once she's hurt they come and look over her shoulder: how many of her spells come at once (fx.eyes: 0, 1 or 2) */
+  function watchers(ctx, pup, J, alpha) { const n = pup.fx.eyes || 0, s = J.s, f = J.facing || 1, t = pup.t; if (n <= 0.02) return; for (let i = 0; i < 2; i++) { const k = U.clamp(n - i, 0, 1); if (k > 0.02) { ctx.save(); eye(ctx, J.neck.x - f * (30 + i * 9) * s, J.neck.y - (18 - i * 40) * s + sin(t * 2 + i * 2) * 4 * s, 9.5 * s, f > 0 ? 0.1 * sin(t + i) : PI, k * (((t * 0.4 + i * 0.37) % 1) < 0.04 ? 0.3 : 1) * alpha, t, 40 + i * 9, 0); ctx.restore(); } } }
+  const decor = { back(ctx, pup, J, a) { throne(ctx, pup, J, a); if (pup.fx.halo > 0.01) { const x = (J.neck.x + J.hip.x) / 2, y = (J.neck.y + J.hip.y) / 2 - 10 * J.s; circle(ctx, x, y, (62 + 34 * pup.fx.halo) * J.s, pup.t, pup.fx.halo, { a }); } watchers(ctx, pup, J, a); cloak(ctx, pup, J, a); }, hair: regalia, front: hands };
 
   // =====================================================================
   // THE WAY SHE MOVES
   // =====================================================================
   const K = {
-    idle: P(0.03, -0.06, 0.52, 0.95, -0.4, -0.22, 0.16, -0.26, -0.2, -0.85),
-    glide: P(0.36, -0.3, -0.5, 0.25, -1.05, 0.2, -0.05, -0.55, -0.48, -0.75),
-    back: P(-0.2, 0.06, 1.0, 0.8, 0.35, 0.9, 0.55, -0.35, 0.18, -0.8),
-    raise: P(-0.16, -0.4, 2.78, 0.1, -0.75, -0.3, 0.22, -0.25, -0.3, -0.55),
-    open: P(-0.12, -0.45, 2.05, 0.35, -2.05, -0.35, 0.2, -0.18, -0.3, -0.45),
-    point: P(0.16, 0.06, 1.6, -0.04, -0.85, -0.55, 0.5, -0.4, -0.5, -0.25),
-    rant: P(0.34, 0.02, 1.75, 0.1, -0.6, -1.0, 0.62, -0.55, -0.5, -0.3),
+    idle: P(0.02, -0.08, 0.62, 1.55, -0.62, 1.62, 0.18, -0.28, -0.22, -0.8),
+    glide: P(0.38, -0.32, 0.3, 1.5, -1.15, 0.85, -0.05, -0.55, -0.48, -0.75),
+    back: P(-0.2, 0.06, 1.05, 1.1, -0.15, 1.7, 0.55, -0.35, 0.18, -0.8),
+    raise: P(-0.16, -0.4, 2.7, 0.25, -0.7, 1.75, 0.22, -0.25, -0.3, -0.55),
+    open: P(-0.12, -0.45, 1.75, 0.85, -1.75, -0.85, 0.2, -0.18, -0.3, -0.45),
+    point: P(0.16, 0.06, 1.6, -0.04, -0.75, 1.85, 0.5, -0.4, -0.5, -0.25),
+    rant: P(0.34, 0.02, 1.5, 0.55, -0.35, 2.1, 0.62, -0.55, -0.5, -0.3),
     fist: P(0.2, 0.32, 1.0, 1.75, 0.3, 1.9, 0.4, -0.5, -0.4, -0.35),
-    down: P(0.62, 0.3, 0.45, 0.12, -1.35, -0.3, 1.0, -1.35, -0.55, -0.7),
-    lift: P(-0.14, -0.3, 1.15, 1.25, 0.8, 1.45, 0.26, -0.3, -0.3, -0.35),
-    hush: P(0.1, 0.42, 0.35, 0.35, -0.35, -0.3, 0.1, -0.12, -0.12, -0.2),
-    w1: P(-0.14, 0.06, 0.75, 2.2, -0.5, -0.4, 0.4, -0.5, -0.45, -0.4), a1: P(0.26, -0.1, 1.72, -0.12, -1.1, -0.5, 0.75, -0.75, -0.6, -0.2),
-    w2: P(-0.24, 0.2, 0.7, 1.3, -0.8, -0.6, 1.5, -2.2, -0.2, -0.35), a2: P(-0.62, 0.35, 0.3, 0.6, -1.4, -0.4, 1.78, -0.04, -0.12, -0.12),
+    down: P(0.62, 0.3, 0.45, 0.12, -1.3, 0.9, 1.0, -1.35, -0.55, -0.7),
+    lift: P(-0.14, -0.3, 1.15, 1.25, 0.55, 1.75, 0.26, -0.3, -0.3, -0.35),
+    hush: P(0.06, 0.42, 0.42, 1.95, 0.1, 2.1, 0.1, -0.12, -0.12, -0.2),
+    w1: P(-0.16, 0.06, 0.15, 2.35, 0.75, 1.5, 0.4, -0.5, -0.45, -0.4), a1: P(0.3, -0.12, 1.72, -0.1, -0.85, 1.95, 0.78, -0.78, -0.62, -0.2),
+    w2: P(-0.24, 0.2, 0.7, 1.6, -0.35, 1.9, 1.5, -2.2, -0.2, -0.35), a2: P(-0.62, 0.35, 0.75, 1.35, -1.25, 0.8, 1.78, -0.04, -0.12, -0.12),
     w3: P(-0.3, 0.1, -0.5, 1.9, -0.8, 2.1, 0.5, -0.7, -0.5, -0.5), a3: P(0.42, -0.25, 1.5, 0.05, 1.32, 0.12, 0.95, -0.95, -0.75, -0.15),
-    w4: P(0.62, -0.1, -0.35, 0.4, -0.9, -0.2, 1.2, -1.95, -0.2, -1.5), a4: P(-0.26, -0.4, 2.95, 0.08, -1.0, -0.5, 0.35, -0.2, -0.5, -0.7),
-    b0: P(0.2, 0.1, 2.4, 0.5, 2.2, 0.6, 1.4, -2.2, 1.1, -2.1, 0.4), b1: P(0.5, 0.1, 1.3, 0.1, -1.7, -0.2, 0.9, -1.4, -0.7, -0.9, 3.4), b2: P(0.62, 0.1, 0.8, 0.05, -1.5, -0.2, 0.8, -1.3, -0.6, -0.7, TAU),
+    w4: P(0.62, -0.1, -0.45, 0.95, 0.55, 1.9, 1.2, -1.95, -0.2, -1.5), a4: P(-0.26, -0.4, 2.95, 0.08, -0.8, 1.7, 0.35, -0.2, -0.5, -0.7),
+    b0: P(0.2, 0.1, 2.4, 0.5, 2.2, 0.6, 1.4, -2.2, 1.1, -2.1, 0.4), b1: P(0.5, 0.1, 1.3, 0.1, -1.3, 0.8, 0.9, -1.4, -0.7, -0.9, 3.4), b2: P(0.62, 0.1, 0.8, 0.05, -1.25, 0.85, 0.8, -1.3, -0.6, -0.7, TAU),
+    victory: P(-0.13, -0.28, 2.05, 0.8, -0.8, 1.75, 0.24, -0.2, -0.32, -0.5),
     sit: P(-0.1, 0.22, 0.75, 2.05, -0.1, 1.1, 1.5, -1.45, 1.75, -1.25),
-    bow: P(0.75, 0.5, 0.2, 0.3, -0.5, 0.2, 1.35, -1.6, 0.0, -1.7),
+    bow: P(0.75, 0.5, 0.35, 2.0, -0.35, 1.1, 1.35, -1.6, 0.0, -1.7),
     reach: P(-0.2, -0.55, 2.55, 0.25, 2.2, 0.45, 0.12, -0.2, -0.22, -0.5),
-    fall: P(-0.5, -0.4, -1.1, 0.3, -1.7, 0.3, 0.6, -0.5, 0.1, -0.6),
+    fall: P(-0.5, -0.4, 1.9, 0.5, -1.7, -0.5, 0.6, -0.5, 0.1, -0.6),
   };
   /** she doesn't walk: a hand's breadth off the floor, and she goes where she's looking. (Wraps the puppet of a fighter who is her.) */
   function drift(p, f) {
-    const up = SL.Puppet.prototype.update; p.hov = 0;
+    if (p.drifts) return p; p.drifts = true; const up = SL.Puppet.prototype.update; p.hov = 0;
     p.update = function (dt) {
-      const s = f.state, T = this.t; let want = 0;
-      if (s === 'idle') { const a = K.idle, w = sin(T * 1.7), q = sin(T * 1.7 + 1.1); SL.copyPose(this.tgt, a); this.tgt[0] += 0.03 * w; this.tgt[1] -= 0.03 * w; this.tgt[2] += 0.1 * q; this.tgt[3] += 0.12 * w; this.tgt[4] -= 0.1 * w; this.tgt[7] -= 0.1 * q; this.tgt[9] += 0.14 * w; this.k = 9; want = 11 + 4 * w; }
+      if ((f.def.base || f.def).id !== 'kurtora') { up.call(this, dt); return; } const s = f.state, T = this.t; let want = 0, held = 0;
+      if (s === 'idle') { const a = K.idle, w = sin(T * 1.7), q = sin(T * 1.7 + 1.1); SL.copyPose(this.tgt, a); this.tgt[0] += 0.03 * w; this.tgt[1] -= 0.03 * w; this.tgt[2] += 0.1 * q; this.tgt[3] += 0.12 * w; this.tgt[4] -= 0.07 * w; this.tgt[5] += 0.1 * q; this.tgt[7] -= 0.1 * q; this.tgt[9] += 0.14 * w; this.k = 9; want = 11 + 4 * w; held = 1; }
       else if (s === 'run') { const b = U.sign(f.vx) !== f.facing; SL.copyPose(this.tgt, b ? K.back : K.glide); const w = sin(T * 5); this.tgt[4] += 0.12 * w; this.tgt[2] += 0.08 * sin(T * 5 + 1); this.tgt[9] += 0.16 * w; this.tgt[7] += 0.1 * w; this.k = 13; want = 9 + 2 * w; }
+      this.fx.held = U.damp(this.fx.held || 0, held, held ? 5 : 16, dt);
       this.hov = U.damp(this.hov, want, 9, dt); this.y -= this.hov * this.scale; up.call(this, dt); this.y += this.hov * this.scale;
     };
     return p;
   }
 
   // ---------------- the string: four, and the last one throws them up ----------------
+  /** three nails through the air. a0 → a1 the way they go round her, r how far out */
+  const claw = (f, y, r, a0, a1, n) => { for (let i = 0; i < (n || 3); i++) FX.slash(f.x + f.facing * (6 + i * 3), f.y - y + i * 7, { r: r - i * 13, a0: a0 + i * 0.07, a1: a1 + i * 0.07, dir: f.facing, color: i % 2 ? C.prgb : C.rgb, w: 13 - i * 2.4, life: 0.17 + i * 0.03 }); };
   const glint = (f, h, n) => { const J = f.pup.J[h]; pop(J.x, J.y, n || 5, 260); };
   const combo = [
-    { dur: 0.29, cancel: 0.14, lunge: 170, keys: [[0, K.w1], [0.05, K.w1], [0.085, K.a1, E], [0.2, K.a1], [0.29, K.idle]], hits: [{ t: 0.075, life: 0.06, ox: 60, oy: -78, hw: 50, hh: 34, dmg: 13, kb: [130, -20], stun: 0.34 }], trail: 'handF', trailT: [0.03, 0.18], fx(f) { f.pup.fx.hand = 0.7; if (f.at(0.08)) glint(f, 'hF'); } },
-    { dur: 0.33, cancel: 0.16, lunge: 190, keys: [[0, K.w2], [0.07, K.w2], [0.11, K.a2, E], [0.23, K.a2], [0.33, K.idle]], hits: [{ t: 0.1, life: 0.06, ox: 64, oy: -70, hw: 52, hh: 36, dmg: 16, kb: [150, -30], stun: 0.37 }], trail: 'footF', trailT: [0.05, 0.2], fx(f) { f.pup.fx.flare = 0.7; } },
+    { dur: 0.29, cancel: 0.14, lunge: 170, keys: [[0, K.w1], [0.05, K.w1], [0.085, K.a1, E], [0.2, K.a1], [0.29, K.idle]], hits: [{ t: 0.075, life: 0.06, ox: 60, oy: -78, hw: 50, hh: 34, dmg: 13, kb: [130, -20], stun: 0.34 }], trail: 'handF', trailT: [0.03, 0.18], fx(f) { f.pup.fx.hand = 0.7; if (f.at(0.075)) { glint(f, 'hF'); claw(f, 82, 84, -1.15, 0.55); Au().play('slice', 0.35); } } },
+    { dur: 0.33, cancel: 0.16, lunge: 190, keys: [[0, K.w2], [0.07, K.w2], [0.11, K.a2, E], [0.23, K.a2], [0.33, K.idle]], hits: [{ t: 0.1, life: 0.06, ox: 64, oy: -70, hw: 52, hh: 36, dmg: 16, kb: [150, -30], stun: 0.37 }], trail: 'footF', trailT: [0.05, 0.2], fx(f) { f.pup.fx.flare = 0.7; if (f.at(0.1)) { glint(f, 'fF', 7); FX.slash(f.x + f.facing * 4, f.y - 60, { r: 92, a0: 1.25, a1: -0.7, dir: f.facing, color: C.rgb, w: 24, life: 0.2 }); FX.slash(f.x + f.facing * 10, f.y - 60, { r: 72, a0: 1.05, a1: -0.55, dir: f.facing, color: C.prgb, w: 12, life: 0.17 }); } } },
     { dur: 0.38, cancel: 0.2, lunge: 120, keys: [[0, K.w3], [0.1, K.w3], [0.14, K.a3, E], [0.27, K.a3], [0.38, K.idle]], hits: [{ t: 0.13, life: 0.07, ox: 76, oy: -66, hw: 64, hh: 44, dmg: 19, kb: [170, -40], stun: 0.46 }], trail: 'hands', trailT: [0.09, 0.22], fx(f, t) { f.pup.fx.hand = f.pup.fx.handB = 0.9; if (f.at(0.02)) gather(f.x + f.facing * 34, f.y - 66, 70, 7); if (f.at(0.14)) { const x = f.x + f.facing * 74, y = f.y - 66; FX.ring(x, y, { r0: 10, r1: 74, life: 0.22, color: C.prgb, w: 7, add: false }); FX.ring(x, y, { r0: 4, r1: 46, life: 0.26, color: C.rgb, w: 5, add: false }); pop(x, y, 9, 420); Au().play('sonic', 0.6); } } },
-    { dur: 0.6, cancel: 0.38, lunge: 80, keys: [[0, K.w4], [0.13, K.w4], [0.18, K.a4, E], [0.42, K.a4], [0.6, K.idle]], hits: [{ t: 0.17, life: 0.09, ox: 56, oy: -92, hw: 62, hh: 80, dmg: 24, kb: [230, -860], launch: true, heavy: true }], trail: 'handF', trailT: [0.12, 0.3], fx(f) { f.pup.fx.hand = 1; f.pup.fx.flare = 0.8; if (f.at(0.17)) { burst(f.m, f.x + f.facing * 58, f.y, 0.85); f.m.cam.shake(7); Au().play('boom', 0.4); } } },
+    { dur: 0.6, cancel: 0.38, lunge: 80, keys: [[0, K.w4], [0.13, K.w4], [0.18, K.a4, E], [0.42, K.a4], [0.6, K.idle]], hits: [{ t: 0.17, life: 0.09, ox: 56, oy: -92, hw: 62, hh: 80, dmg: 24, kb: [230, -860], launch: true, heavy: true }], trail: 'handF', trailT: [0.12, 0.3], fx(f) { f.pup.fx.hand = 1; f.pup.fx.flare = 0.8; if (f.at(0.17)) { burst(f.m, f.x + f.facing * 58, f.y, 0.85); claw(f, 74, 118, 1.35, -1.55); f.m.cam.shake(7); Au().play('boom', 0.4); } } },
   ];
-  const air = { dur: 0.48, cancel: 0.3, grav: 0.5, keys: [[0, K.b0], [0.07, K.b0], [0.18, K.b1, (x) => x], [0.27, K.b2, (x) => x], [0.48, K.b2]], hits: [{ t: 0.12, life: 0.14, ox: 26, oy: -48, hw: 66, hh: 62, dmg: 20, kb: [190, 480], stun: 0.42, heavy: true }], trail: 'handF', trailT: [0.08, 0.28], fx(f, t) { f.pup.fx.flare = 1; f.pup.fx.hand = 0.7; if (f.at(0.13)) glint(f, 'hF', 7); } };
+  const air = { dur: 0.48, cancel: 0.3, grav: 0.5, keys: [[0, K.b0], [0.07, K.b0], [0.18, K.b1, (x) => x], [0.27, K.b2, (x) => x], [0.48, K.b2]], hits: [{ t: 0.12, life: 0.14, ox: 26, oy: -48, hw: 66, hh: 62, dmg: 20, kb: [190, 480], stun: 0.42, heavy: true }], trail: 'handF', trailT: [0.08, 0.28], fx(f, t) { f.pup.fx.flare = 1; f.pup.fx.hand = 0.7; if (f.at(0.12)) { glint(f, 'hF', 7); claw(f, 52, 98, -1.7, 1.15); } } };
 
   // ---------------- her moves ----------------
   const stage = (f) => (f.kStage || 1);
-  const from = (f) => (h) => Object.assign({ element: 'violet', clash: false, stun: 0.42 }, h);
+  /** (def.spell: the one you play hits harder with them than the boss does, who has a whole court to help her) */
+  const from = (f) => (h) => Object.assign({ element: f.def.element, clash: false, stun: 0.42 }, h, { dmg: Math.round(h.dmg * (f.def.spell || 1)) });
   /** what one of her spells does to whoever's across from her. x: where it came from */
   const strike = (f, h, x, y) => { const o = f.opp; if (!o || o.hp <= 0) return null; return o.takeHit(from(f)(Object.assign({ x: x === undefined ? f.x : x }, h)), f, o.x + U.clamp((x === undefined ? f.x : x) - o.x, -16, 16), y === undefined ? o.y - 60 : y); };
   const edge = (f, x) => U.clamp(x, 50, f.m.arena.width - 50);
   const seen = (r) => (f, o, dist) => dist < r;
   const abilities = [
     {
-      name: 'Evil Eye', cd: 3.3, desc: 'An eye opens over her shoulder, looks at you, and fires. Later on there are two of them, and then three.', ai: { range: [190, 900], w: 2.3 }, icon: 'eye',
+      name: 'Evil Eye', cd: 3.3, desc: 'An eye opens over her shoulder, looks at you, and fires. The more she\'s lost, the more of them there are.', ai: { range: [190, 900], w: 2.3 }, icon: 'eye',
       start(f) { f.d.n = stage(f); },
       update(f, t) {
         const n = f.d.n, D = f.facing; f.pup.fx.hand = 1; f.vx = U.damp(f.vx, 0, 10, 1 / 60); if (t < 0.5) f.face();
@@ -417,7 +434,7 @@
       }
       d.open = Math.max(d.open, 1);
       if (t < 2.75) {
-        while (d.n < 11 && t >= 1.0 + d.n * 0.155) { const i = d.n++, x1 = o.x + U.rand(-14, 14); d.R.push({ t, x0: d.x + ((i * 397) % 1000 - 500), x1, y1: o.y - 50, col: RAYC[i % 6] }); m.ultHit(c, 13, { stop: 0.02, shake: 7, sfx: i % 2 ? 'hit' : 'heavy' }); Au().play('laser', 0.6); if (i % 2 === 0) burst(m, o.x + U.rand(-40, 40), o.y - 20, 0.7); o.x += U.rand(-16, 16); d.kick = i % 2; }
+        while (d.n < 11 && t >= 1.0 + d.n * 0.155) { const i = d.n++, x1 = o.x + U.rand(-14, 14); d.R.push({ t, x0: d.x + ((i * 397) % 1000 - 500), x1, y1: o.y - 50, col: RAYC(i) }); m.ultHit(c, 13, { stop: 0.02, shake: 7, sfx: i % 2 ? 'hit' : 'heavy' }); Au().play('laser', 0.6); if (i % 2 === 0) burst(m, o.x + U.rand(-40, 40), o.y - 20, 0.7); o.x += U.rand(-16, 16); d.kick = i % 2; }
         o.y = U.damp(o.y, -140, 8, dt); o.x = U.damp(o.x, d.x, 5, dt); o.pup.set(d.kick ? PO.hurt : PO.launched, 26); f.pup.fx.handB = f.pup.fx.hand = 1; f.pose(sin(t * 11) > 0 ? K.open : K.lift, 14); m.focus = { x: d.x - D * 60, y: -260, z: 0.82, k: 4 }; return false;
       }
       if (t < 3.75) {
@@ -440,6 +457,8 @@
   for (const a of abilities) a.icon = ICON[a.icon]; ultimate.icon = ICON.sky; abilities.forEach((a, i) => { a.id = 'kur' + i; });
 
   // =====================================================================
+  const byF = (a) => a[0].def.KC, byC = (a) => a[0].f.def.KC, wear = (o, ks, d) => { for (const k of ks) if (typeof o[k] === 'function') o[k] = worn(d, o[k]); };
+  for (const h of combo.concat(air)) wear(h, ['fx'], byF); for (const a of abilities) wear(a, ['start', 'update', 'cancel'], byF); wear(ultimate, ['start', 'update'], byC);
   const KU = {
     id: 'kurtora', name: 'KURTORA', title: 'The One Who Wasn\'t Finished', kanji: '裂', element: 'violet', elementRGB: C.rgb, ghostColor: C.main, ghostA: 0.4, trailRGB: C.rgb, noRoster: true, unlock: null, ending: null, kurtora: true,
     bio: 'There was a hole in the sky, and something in the hole, and ENTROPY sitting on top of it making enough noise that it never once got a word in. She is the only person who knew what he was for.',
@@ -451,7 +470,7 @@
     dashFx(f) { conjure(f.x, f.y - 60, 46, 8); f.pup.fx.flare = 1; Au().play('teleport', 0.35); }, dashTrail(f, dt) { f.d.kT = (f.d.kT || 0) - dt; if (f.d.kT <= 0) { f.d.kT = 0.03; FX.add({ type: 'mote', x: f.x, y: f.y - U.rand(20, 100), vx: -f.vx * 0.08, life: 0.4, size: U.rand(3, 6), color: Math.random() < 0.4 ? C.prgb : C.rgb, add: false }); } f.ghost(0.05); },
     onDealHit(f) { f.pup.fx.rage = 1; },
     ambient(f, dt) {
-      const X = f.pup.fx, d = (k, v) => { if (X[k] > 0) X[k] = Math.max(0, X[k] - dt * v); }; d('hand', 4.5); d('handB', 4.5); d('flare', 1.8); d('rage', 0.7); if (f.state !== 'ability' && f.state !== 'ult' && !f.kin) d('halo', 3); if (f.state !== 'victory') d('throne', 3);
+      const X = f.pup.fx, d = (k, v) => { if (X[k] > 0) X[k] = Math.max(0, X[k] - dt * v); }; d('hand', 4.5); d('handB', 4.5); d('flare', 1.8); d('rage', 0.7); if (f.state !== 'ability' && f.state !== 'ult' && !f.kin) d('halo', 3); if (f.state !== 'victory') d('throne', 3); if (f.kStage) X.eyes = U.damp(X.eyes || 0, f.kStage - 1, 5, dt);
       if (Math.random() < dt * (f.kStage > 2 ? 11 : 5) && f.pup.alpha > 0.5) { const s = f.pup.scale || 1; FX.add({ type: Math.random() < 0.2 ? 'flare' : 'mote', x: f.pup.x + U.rand(-34, 34) * s, y: f.pup.y - U.rand(4, 120) * s, vy: U.rand(-60, -20) * s, life: U.rand(0.5, 0.9), size: U.rand(2.4, 5) * s, vr: 3, rot: Math.random() * 6, color: U.pick([C.rgb, C.lrgb, C.prgb]), add: false, layer: 0 }); }
     },
     /** she lets herself in: a slit in thin air, and out of it (f.kin: the start of the last fight has poses of its own) */
@@ -464,12 +483,14 @@
     victory(f, tmp, t, dt) { const X = f.pup.fx; if (f.at(0.3)) { conjure(f.x, f.y - 70, 90, 20); Au().play('charge', 0.7); } if (f.at(0.95)) { X.flare = 0.8; Au().play('thunk', 0.6); Au().play('chime', 0.8); } X.throne = U.clamp((t - 0.3) / 0.6, 0, 1); X.hand = t < 0.8 ? 1 : 0; SL.copyPose(tmp, t < 0.35 ? K.idle : t < 0.9 ? K.lift : K.sit); if (t > 0.9) { tmp[1] += 0.05 * sin(t * 1.4); tmp[9] += 0.12 * sin(t * 2.2); } },
   };
 
+  wear(KU, ['dashFx', 'dashTrail', 'ambient', 'intro', 'victory'], byF); wear(KU.ai, ['think'], (a) => a[1].def.KC);
+
   // =====================================================================
   // IF SHE WINS: the eye opens behind you, and then it shuts
   // =====================================================================
   const kat = (k, t) => k.pt < t && k.t >= t, span = (k, a, b) => U.clamp((k.t - a) / (b - a), 0, 1);
   function swallow(slow) {
-    const Z = slow ? 1.35 : 1; return {
+    const Z = slow ? 1.35 : 1, k9 = {
       start(k, m) { const f = k.f, o = k.o, d = k.d; d.D = U.sign(o.x - f.x) || f.facing; d.x = U.clamp(o.x, 380, m.arena.width - 380); d.k = 0; d.c = 0; d.s = o.pup.scale || 1; m.gradeT.dark = 0.5; m.addEnt(new Thing({ layer: 'back', step: () => m.kill !== k || k.done, paint: (c) => { if (d.k > 0.01) { c.save(); c.translate(d.x, -170); c.scale(1, Math.max(0.03, d.lid === undefined ? 1 : d.lid)); eye(c, 0, 0, 170, -d.D * 0.0, d.k, m.t, 6, d.hot || 0); c.restore(); } if (d.c > 0.01) circle(c, o.x, o.y - 50, 84, m.t * 2, d.c, {}); } })); Au().play('charge', 0.9); },
       update(k, dt, m) {
         const f = k.f, o = k.o, d = k.d, t = k.t / Z, was = k.pt / Z, on = (x) => was < x && t >= x, X = f.pup.fx; for (const q of [f, o]) q.vx = q.vy = 0; f.facing = d.D; f.y = U.damp(f.y, 0, 10, dt); if (f.y > -1) f.y = 0; f.onGround = f.y >= 0; f.x = U.damp(f.x, U.clamp(d.x - d.D * 270, 60, m.arena.width - 60), 5, dt); o.onGround = false; X.hand = 1; X.flare = Math.max(X.flare || 0, 0.5);
@@ -481,9 +502,9 @@
         if (on(2.15)) { o.kv.hide = o.kv.noShadow = true; Au().play('snap', 1.4); Au().play('boom', 0.8); m.cam.shake(14); pop(d.x, -170, 34, 760); FX.ring(d.x, -170, { r0: 30, r1: 330, life: 0.4, color: C.rgb, w: 14, add: false }); m.flash(C.lrgb, 0.3); }
         d.lid = 1 - U.clamp((t - 2.13) / 0.07, 0, 1); d.k = t < 2.24 ? 1 : 0; m.gradeT.dark = 0.15; f.pose(t < 2.6 ? K.fist : K.idle, 14); m.focus = { x: d.x - d.D * 130, y: -110, z: 1.1, k: 4 }; if (t < 2.85) return false; o.x = d.x; o.y = 0; o.kv.hide = true; return true;
       },
-    };
+    }; wear(k9, ['start', 'update'], byC); return k9;
   }
   (SL.Kills = SL.Kills || {}).kurtora = { kill: swallow(false), finale: swallow(true) };
 
-  SL.Kurtora = { def: KU, C, K, kit: { spark4, ragged, rings, circle, eye, beam, ray, rift, tearPath, TEAR, it, slit, gather, pop, conjure, burst, Thing, Eye, Ray, Geyser, Seal, bind, inBeam, drift, RAYC, say, span, kat } };
+  SL.Kurtora = { def: KU, C, K, dress, worn, cloth, hands, throne, watchers, CN, kit: { spark4, ragged, rings, circle, eye, beam, ray, rift, tearPath, TEAR, it, slit, gather, pop, conjure, burst, Thing, Eye, Ray, Geyser, Seal, bind, inBeam, drift, RAYC, say, span, kat } };
 })();

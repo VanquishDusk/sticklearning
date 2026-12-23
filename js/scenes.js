@@ -762,7 +762,7 @@
       Scenes.bg(ctx, t, on ? { c0: d.colors.main, c1: d.colors.main } : { c0: '#1c1b1f', c1: '#1c1b1f' });
       floorShadow(ctx, 860, 622, 110);
       FX.draw(ctx, 0);
-      if (on) this.sc.draw(ctx); else this.sc.p.draw(ctx, { sil: INK });
+      if (on) this.sc.draw(ctx); else if (d.unlock && d.unlock.orb && SL.Kurtora) SL.Kurtora.orb(ctx, 860, 470, 96, t); else this.sc.p.draw(ctx, { sil: INK });
       FX.draw(ctx, 1);
       // the flash as they step out of the dark
       if (t > REV && t < REV + 0.35) { ctx.globalAlpha = 1 - (t - REV) / 0.35; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 1280, 720); ctx.globalAlpha = 1; }
@@ -1032,7 +1032,7 @@
     /** a fighter not unlocked yet: an ink silhouette and how to earn them */
     drawLocked(ctx, d, show) {
       floorShadow(ctx, 1120, 602, 80);
-      show.p.draw(ctx, { sil: INK });
+      if (d.unlock.orb && SL.Kurtora) SL.Kurtora.orb(ctx, 1120, 470, 84, this.t); else show.p.draw(ctx, { sil: INK });
       Dd.title(ctx, 'LOCKED', 60, 250, 64, { align: 'left' });
       ctx.font = '700 18px ' + UI.FONT2;
       ctx.textAlign = 'left';
@@ -1658,7 +1658,7 @@
         if (MP && !SL.Unlocks.isLocked(MP)) return { text: 'MIXUP came with you', hot: false };
         return SL.Mixup && SL.Mixup.beaten() ? { text: 'MIXUP: BEATEN. for now', hot: false } : { text: 'beat what waits at the end: it joins you', hot: true };
       }
-      if (c.id === 'rift') return SL.Kurtora.beaten() ? { text: 'BEATEN', hot: false } : { text: 'something waits at the end', hot: true };
+      if (c.id === 'rift') { const KP = SL.Kurtora.play; return KP && !SL.Unlocks.isLocked(KP) ? { text: 'BEATEN. She came with you', hot: false } : SL.Kurtora.beaten() ? { text: 'BEATEN', hot: false } : { text: 'something waits at the end', hot: true }; }
       if (c.id === 'chaos') { const E = find('entropy'); return E && SL.Unlocks.isLocked(E) ? { text: 'beat what waits at the end on HARD...', hot: true } : { text: 'ENTROPY still wants a rematch', hot: false }; }
       const BR = find('bringer');
       return BR && SL.Unlocks.isLocked(BR) ? { text: 'something blue waits at the end', hot: true } : { text: 'BRINGER is still standing at the end', hot: false };
@@ -1824,7 +1824,7 @@
       ctx.textAlign = 'center';
       ctx.fillStyle = INK;
       const P = this.T.play, base = this.you.base || this.you;
-      if (P.kur && this.won) { const q = U.ease.outBack(U.clamp((t - 0.6) / 0.4, 0, 1)); if (q > 0) { SL.Kurtora.badge(ctx, 380, 562, 44 * q); ctx.fillText('THE RIFT: BEATEN', 380, 660); } }
+      if (P.kur && this.won && P.level !== 'easy') { const q = U.ease.outBack(U.clamp((t - 0.6) / 0.4, 0, 1)); if (q > 0) { SL.Kurtora.badge(ctx, 380, 562, 44 * q); ctx.fillText('THE RIFT: BEATEN', 380, 660); } }
       if (P.chaos) {
         ctx.fillText(this.won ? 'You won a CHAOS RUN: ' + (P.rolls || []).length + ' fighters, one trophy.' : 'Your CHAOS RUN is over.', 380, 320);
         ctx.font = '600 16px ' + UI.FONT2;
@@ -2027,7 +2027,7 @@
           else {
             T.record(m, r.winner, { hp: r.match ? Math.round(r.match.winner.hp) : 0 });
             if (mix === 'boss' && r0.winner === me) SL.Mixup.markBeaten();
-            if (kur === 'boss' && r0.winner === me) SL.Kurtora.markBeaten();
+            if (kur === 'boss' && r0.winner === me && T.play.level !== 'easy') SL.Kurtora.markBeaten();   // (Easy CPUs don't count)
             if (boss && r0.winner && r0.winner !== me) T.play.keeper = them;
             // LAST STAND: what you finish on is what you start the next one with (plus a little back)
             if (T.play.last && r.winner === you && r0.match) { const w = r0.match.fighters[0]; T.play.hp = Math.min(1, w.hp / w.maxHp + 0.25); }

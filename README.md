@@ -476,6 +476,20 @@ To run it locally, open `index.html` in a browser, or run any static server in t
 
 **The Mix, in practice**: a ground string, cut into **Quick Change** to launch, **Figure Eight** through them in the air, **Smash Cut** to catch them coming down, **Splice** to bring them back: five different moves, ∞, and every special is ready again. Or from across the stage: **Splice** drags them in, **Smash Cut** dazes them, and the string is free.
 
+| | **KURTORA**, The One Who Wasn't Finished 裂 *(unlockable)* |
+|---|---|
+| Unlock | Win **THE RIFT** (under **MISSIONS** on the title menu) on **NORMAL** or **HARD**. Its locked page doesn't say who it is |
+| Style | A black stickman in a torn black cloak lined with the night sky, with a floating crown, one crescent for an eye, and royal purple magic out of thin air. She drifts a hand's breadth off the floor with one arm folded across her waist and a tiny world turning over the other hand. The same moves as the boss, and like the boss she **gets more dangerous as she loses**: at three fifths of her health an eye comes to look over her shoulder and her spells come in **twos**, and near the end there are two of them, and it's **threes** |
+| Ability 1 | **Evil Eye**: an eye opens over her shoulder, looks at the foe, locks on, and fires a beam. Two of them, then three, as she loses health |
+| Ability 2 | **Five of Them**: five eyes open in a ring round the foe and take turns firing (seven at the last stage) |
+| Ability 3 | **Undertow**: the floor opens under the foe and lets everything out, straight up |
+| Ability 4 | **Threshold**: she steps out through a slit in the air and back in behind the foe, with an uppercut |
+| Ability 5 | **Royal Seal**: a magic circle draws itself on the floor under the foe. If they're still in it when it closes they're bound in rings and dropped, guard or no guard |
+| **Ultimate** | **The Sky Comes Open 裂**: she tears the sky from one side to the other. It rains light, every beam of it on the foe, and then what lives in there leans down to see what all the noise was |
+| Finishers | **Kill** and **Grand Final**: an eye bigger than both of them opens behind the foe, takes a good look, pulls them in, and shuts |
+| Ending | **One Stitch**: she goes home and checks the seam in the sky. Something on the other side knocks. So she undoes one stitch, just the one, and asks it what it wants |
+| Skin | **MADE WHOLE**: how she'd have turned out if anybody had finished her. White porcelain that's been broken and mended with gold, a veil, a **rose window** turning behind her head where the crown was, and a cloak that's a **stained-glass window** in four long panels that spread like wings. All her magic changes with it: gold, rose and jade, and behind the torn sky there's a morning |
+
 | | **BIGSWORD**, The Whole Weight 剣 *(unlockable)* |
 |---|---|
 | Unlock | In **PLAY** mode on **NORMAL** or **HARD**, end one of your matches **with your ultimate**: the ultimate itself has to be what knocks them out. Any fighter, any round |
@@ -571,7 +585,7 @@ The Grand Final finale is shown in letterbox and ends on a big **終 FINAL BLOW*
 
 ## How it works
 
-- **Start Tournament** always has **8 fighters**: it draws 8 at random from the whole roster (there are 55 stickmen right now, thirty-four of them unlockable) and seeds them into a random bracket, so each tournament has a different line-up. The limit is `SL.TOURNEY_SIZE` in `js/tournament.js`.
+- **Start Tournament** always has **8 fighters**: it draws 8 at random from the whole roster (there are 56 stickmen right now, thirty-five of them unlockable) and seeds them into a random bracket, so each tournament has a different line-up. The limit is `SL.TOURNEY_SIZE` in `js/tournament.js`.
 - **Make a pledge.** Straight after you press Start Tournament, the eight fighters line up as cards: click the one you're standing behind (or arrow keys + Enter, or NO PLEDGE to pass). It takes a second. Your pick wears a red **★** chip on the bracket, a pill in the corner tracks how they're doing (STILL IN IT / OUT IN THE SEMIFINALS / YOUR PLEDGE WINS!), the VS screen tags them as YOUR PICK, and you hear about it the moment they go out. Pledges are how some fighters get unlocked, and the pledge screen keeps count of how many you've kept.
 - Before each match, choose **WATCH** to see the fight or **SKIP** to have the result decided instantly. You can also pause mid-fight (Esc, P or the ❚❚ button) and skip from there.
 - **Fight speed**: the **1×** button beside the pause button switches a fight to **2×** or **4×** speed and back. It sticks for the following fights until you switch it back.
@@ -663,11 +677,11 @@ They hit you and the other one just the same, they're all marked before they lan
 By the Grand Final she's worked out who it was, so she's who you fight: **KURTORA** 裂, *The One Who Wasn't Finished*.
 
 - A black stickman in a black cloak with the night sky for a lining, a floating crown and a crescent for an eye. She drifts instead of walking, and all her magic comes out of thin air.
-- She has something to say to you first (and something else entirely if you're **ENTROPY**, **BRINGER** or **MIXUP**). Then she gathers it all up, opens five eyes, takes hold of the sky, and **tears the arena off**: behind it is **The Unsealed Court**, a palace falling down under a hole in the sky. You can skip it like any intro.
+- She has something to say to you first (and something else entirely if you're **ENTROPY**, **BRINGER**, **MIXUP** or herself). Then she gathers it all up, opens five eyes, takes hold of the sky, and **tears the arena off**: behind it is **The Unsealed Court**, a palace falling down under a hole in the sky. You can skip it like any intro.
 - She's still a stickman: she can be hit, stunned, knocked down and juggled. Her kit is **Evil Eye** (an eye opens over her shoulder, looks at you and fires), **Five of Them** (a ring of eyes that take turns), **Undertow** (the floor opens under you), **Threshold** (out of the room, and back into it on the other side of you) and **Royal Seal** (a circle you don't want to be standing in; a guard won't help). Her ultimate is **The Sky Comes Open**.
 - **At two thirds and at one third of her health the rift opens wider.** Her spells come in more pieces, the rift starts raining beams at wherever you're standing, and at the last third what ENTROPY was sitting on wakes up and joins in. She gets her ultimate back then, too.
 - **When she goes down** she doesn't get finished off. She sews the sky shut with the threads of her own cloak.
-- **Beat her** (any CPU level) and you get THE RIFT's badge: gold and purple with her crown on it, on the mission's card from then on. The menus don't say who's in there.
+- **Beat her on NORMAL or HARD** and you get THE RIFT's badge, gold and purple with her crown on it, on the mission's card from then on, and **she comes with you**: KURTORA joins the roster (see **KURTORA** under Fighters). Easy CPUs don't count for either. The menus don't say who's in there until you've met her.
 
 ### Boss battles (computer only)
 
@@ -765,6 +779,7 @@ There are thirty-four so far (two of them secrets: they keep quiet in the menus,
 - **ENGINEER**, who keeps everybody else's gear running: in **PLAY** mode, win a **HARD** tournament as **Rucket** and as **TechMaster** (two separate wins, any order; each one's hard-clear star counts). His locked page shows how many of the two you've done.
 - **BRINGER**, found standing in the crater a falling star of cobalt left in the hills: under **MISSIONS**, win a **LAST STAND** tournament (no healing between fights) on **NORMAL** or **HARD**. Whoever the bracket says, he's the one waiting in its Grand Final.
 - **MIXUP**, who could be anyone and is finally trying to be himself: under **MISSIONS**, play **THE MIXUP** and beat him in its Grand Final.
+- **KURTORA**, who sewed the sky shut with herself and walked out of the last stitch: under **MISSIONS**, win **THE RIFT** on **NORMAL** or **HARD**.
 - **BIGSWORD**, who's been carrying it for eleven years and answers to whatever people call it: in **PLAY** mode, on **NORMAL** or **HARD**, end one of your matches with your **ultimate** (the ultimate has to land the knockout; you don't have to win the tournament).
 
 **Skipping forfeits unlocks.** Skipping any match in a tournament, from the bracket or from the pause menu, stamps that match with a small red cancel mark on the bracket. Nothing more can be unlocked for the rest of that tournament (anything already unlocked stays unlocked), and its results don't count towards lifetime stats (titles won, wins, and so on). The SKIP button warns you before the first skip. Quitting a tournament also throws away anything it would have unlocked.
@@ -850,6 +865,8 @@ js/arena-bosses.js    where BRINGER, MIXUP and ENTROPY wait at the end of the mi
 js/kurtora.js         KURTORA: her look, her magic, her moves
 js/arena-kurtora.js   the Unsealed Court, and the tearing-off of whatever was in front of it
 js/kurtora-boss.js    THE RIFT: the interruptions, her entrance, her stages and how she goes
+js/kurtora-play.js    KURTORA as a fighter you can pick: her unlock, her numbers, what she says
+js/kurtora-skin.js    her champion skin, MADE WHOLE
 js/training.js        the training room: the other one's behaviour, the options, the damage numbers, the drawing board
 js/entropy-look.js    ENTROPY's body: every part of him
 js/junk.js            the furniture in the Spare Room

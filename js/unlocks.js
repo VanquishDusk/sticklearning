@@ -200,7 +200,7 @@
   /** in PLAY mode: who the player is (you), at what level, and whether it's a CHAOS RUN */
   function playInfo(T) {
     const P = T.play;
-    if (!P) return { level: null, you: null, chaos: false, last: false, mix: false };
-    return { level: P.level || null, you: id(P.you && (P.you.base || P.you)), chaos: !!P.chaos, last: !!P.last, mix: !!P.mix };
+    if (!P) return { level: null, you: null, chaos: false, last: false, mix: false, kur: false };
+    return { level: P.level || null, you: id(P.you && (P.you.base || P.you)), chaos: !!P.chaos, last: !!P.last, mix: !!P.mix, kur: !!P.kur };
   }
 })();

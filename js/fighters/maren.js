@@ -311,7 +311,7 @@
     update(dt, m) {
       this.t += dt;
       const o = this.o;
-      if (o.state !== 'strung' || o.hp <= 0 || m.phase !== 'fight') { this.pop(m, false); return; }
+      if (o.state !== 'strung' || o.hp <= 0 || m.phase !== 'fight') { this.pop(m, !!o.noStag); return; }
       o.vx = o.vy = 0;
       o.y = U.damp(o.y, -170, 1.6, dt);
       o.x = U.clamp(o.x + Math.sin(this.t * 2.6) * 26 * dt, 40, m.arena.width - 40);

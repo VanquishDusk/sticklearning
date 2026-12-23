@@ -846,7 +846,7 @@
       if (P0.shN <= 0) { P0.shN = 0; FX.debris(f.x + f.facing * 26, f.y - 58, 14, '93,120,150'); Au().play('shatter', 0.7); if (h.guardBreak) return undefined; }
       f.vx = -side * 190; f.inv = Math.max(f.inv, 0.08);
       FX.sparks(px, py, 10, '255,236,170', side > 0 ? 0 : Math.PI, 1.4, 600); Au().play('clang', 0.6); m.hitstop = Math.max(m.hitstop, 0.03);
-      if (h.kind !== 'proj') src.vx = side * 220;
+      if (h.kind !== 'proj' && !src.noStag) src.vx = side * 220;
       return 'block';
     },
     onDealHit(f, o, h, dmg, m) {

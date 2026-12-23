@@ -527,14 +527,16 @@
         shatter = true;
         this.frozen = 0;
       }
-      const inCombo = HIT[this.state] && this.state !== 'blockstun';
+      // (somebody who can't be staggered (steady.js) is never in hitstun: it's a combo for as long as you keep at them)
+      const steady = this.noStag, inCombo = steady ? m.t - (this.sore || -9) < 0.9 : HIT[this.state] && this.state !== 'blockstun';
+      if (steady) this.sore = m.t;
       // noCombo: a light rapid-fire round. It flinches, but it isn't a blow of the string: it doesn't
       // add to the combo (so it can't set off a BREAK) and isn't scaled down by one
       if (!h.noCombo || !inCombo) src.combo = inCombo ? src.combo + 1 : 1;
       if (src.combo > src.maxCombo) src.maxCombo = src.combo;
       src.comboShow = 1.4;
       const trapped = this.inLoop(src, h);
-      const scale = h.noCombo ? 1 : Math.max(0.55, 1 - (src.combo - 1) * 0.05);
+      const scale = h.noCombo || steady ? 1 : Math.max(0.55, 1 - (src.combo - 1) * 0.05);
       dmg = Math.max(1, Math.round(dmg * scale * (this.def.stats.toughness || 1) * (src.dmgMult || 1) * (this.takeMult || 1) * SL.moodK(src, 'dmg') * SL.moodK(this, 'take')));
       this.hp -= dmg;
       src.dmgDealt += dmg;
@@ -557,6 +559,10 @@
         this.koLaunch(dirX * Math.max(Math.abs(kbx), 650), Math.min(kby, -650));
         m.onHit(src, this, h, px, py, dmg, 'ko', shatter);
         return 'ko';
+      }
+      if (steady) {
+        m.onHit(src, this, h, px, py, dmg, 'armor', false);
+        return 'hit';
       }
       if (h.freeze) {
         this.interrupt();

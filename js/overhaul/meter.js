@@ -105,7 +105,7 @@
     if (!free) S.meter -= OV.cost(f) * BURST;
     S.burstCd = 12; S.bursts++;
     for (const o of m.crowd ? m.foes() : [m.opp(f)]) {
-      if (!o.def.boss) {
+      if (!o.def.boss && !o.noStag) {
         if (o.state === 'ability' || o.state === 'attack' || o.state === 'dash') { o.interrupt(); o.toFree(); }
         o.inv = Math.min(o.inv, 0);
       } else if (f.state === 'strung' || f.state === 'frozen') o.interrupt();

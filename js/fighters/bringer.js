@@ -162,7 +162,7 @@
 
   // ---------------- grabbing ----------------
   function grabbable(o, m) {
-    return m.phase === 'fight' && o.hp > 0 && o.inv <= 0 && o.state !== 'ko' && o.state !== 'ultVictim' && o.state !== 'strung' && o.state !== 'frozen' && o.state !== 'down';
+    return !o.noStag && m.phase === 'fight' && o.hp > 0 && o.inv <= 0 && o.state !== 'ko' && o.state !== 'ultVictim' && o.state !== 'strung' && o.state !== 'frozen' && o.state !== 'down';
   }
   function letGo(o) {
     if (!o) return;
@@ -466,6 +466,7 @@
           if (!d.tried) {
             d.tried = true;
             const dx = (o.x - f.x) * f.facing;
+            if (dx > -20) SL.Steady.shrug(f, o, m, 24, 620, 320);
             if (grabbable(o, m) && dx > -20 && dx < 600 && Math.abs(o.y - f.y) < 320) {
               d.held = true; d.ht = t; d.sx = o.x; d.sy = o.y;
               o.interrupt(); o.setState('strung', true); o.vx = o.vy = 0; o.grav = 0; o.facing = -f.facing;
@@ -553,6 +554,7 @@
             f.pose(K.claw, 30);
             f.vx = f.facing * 820;
             f.ghost(0.05);
+            SL.Steady.shrug(f, o, m, 50, 80, 120);
             if (grabbable(o, m) && Math.abs(o.x - f.x) < 80 && Math.abs(o.y - f.y) < 120) {
               d.held = true; d.ht = t;
               o.interrupt(); o.setState('strung', true); o.vx = o.vy = 0; o.grav = 0; o.facing = -f.facing;
@@ -1038,7 +1040,7 @@
 
   SL.Roster = SL.Roster || [];
   SL.Roster.push(BRINGER);
-  SL.BringerKit = { K, pal, cobaltBurst, blood, bone, beam, reticle, haloRing, skull, looseHead };
+  SL.BringerKit = { def: BRINGER, K, pal, cobaltBurst, blood, bone, beam, reticle, haloRing, skull, looseHead, Prop, Crystals, knuckle, crackle };
 
   // =====================================================================
   // THE KILLS

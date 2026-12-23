@@ -1997,7 +1997,7 @@
       // LAST STAND: BRINGER is the one waiting in the Grand Final
       let them = foe;
       const last = m.r === T.R - 1, isMe = (d) => (me.base || me).id === d.id;
-      const BR = SL.Roster.find((d) => d.id === 'bringer'), EB = SL.EntropyBoss && SL.EntropyBoss.def, MX = SL.Mixup && SL.Mixup.def;
+      const BR = SL.BringerBoss ? SL.BringerBoss.def : SL.Roster.find((d) => d.id === 'bringer'), EB = SL.EntropyBoss && SL.EntropyBoss.def, MX = SL.Mixup && SL.Mixup.def;
       if (last && T.play.last && BR && !isMe(BR)) them = BR;
       // THE MIXUP: whoever the bracket says, it's MIXUP waiting in the Grand Final
       if (last && T.play.mix && MX) them = MX;
@@ -2005,11 +2005,11 @@
       if (last && T.play.chaos && EB) them = EB;
       const chaosBoss = !!EB && them === EB;
       // THE RIFT: she's been in every fight so far. This one's hers
-      const KU = T.play.kur && SL.Kurtora && SL.Kurtora.def;
+      const KU = T.play.kur && SL.Kurtora && (SL.Kurtora.boss || SL.Kurtora.def);
       if (last && KU) them = KU;
       // each of them has a place of their own, and only here
       const lair = { bringer: 'laststand', mixup: 'deadair', entropy: 'spareroom', kurtora: 'unsealed' }[them.id];
-      const boss = last && lair && (chaosBoss || (MX && them === MX) || (KU && them === KU) || (T.play.last && them === BR));
+      const stand = !!T.play.last && last && them === BR, boss = last && lair && (chaosBoss || (MX && them === MX) || (KU && them === KU) || stand);
       if (boss) arena = lair;
       const mix = T.play.mix && MX ? (them === MX ? 'boss' : 'twist') : null, kur = KU ? (them === KU ? 'boss' : 'twist') : null;
       // the match is played by `me` against `them`, but the bracket (and the unlocks) only know `you` and `foe`
@@ -2019,7 +2019,7 @@
         a: me, b: them, arena, label, mode: 'tournament', tour: T, player: 0,
         levels: [lvl, lvl],
         hpK: T.play.last ? [T.play.hp, 1] : null,
-        mix, chaosBoss, kur, kurActs: kur === 'twist' ? T.play.kurActs.slice(m.r) : null, flat: !!boss,
+        mix, chaosBoss, stand, kur, kurActs: kur === 'twist' ? T.play.kurActs.slice(m.r) : null, flat: !!boss,
         canRetry: !m.retried,
         onEnd(r0) {
           const r = back(r0);

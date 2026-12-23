@@ -147,6 +147,8 @@
       if (o.mix && SL.Mixup) SL.Mixup.install(this, o.mix);
       // CHAOS RUN's last fight: ENTROPY, and whatever the rules are this time
       if (o.chaosBoss && SL.EntropyBoss) SL.EntropyBoss.install(this);
+      // LAST STAND's last fight: BRINGER, with the whole field on his side
+      if (o.stand && SL.BringerBoss) SL.BringerBoss.install(this);
       // THE RIFT: KURTORA breaks in half way through, or it's KURTORA herself
       if (o.kur && SL.Kurtora) SL.Kurtora.install(this, o.kur, o.kurActs);
       Au().playMusic('battle');
@@ -409,8 +411,8 @@
       const o = this.opp(f);
       this.talk.interrupt();
       f.ultUsed = true;
-      f.interrupt();
-      o.interrupt();
+      f.interrupt(true);
+      o.interrupt(true);
       // the victim is held for the whole cinematic: a float they had going would otherwise
       // resume after the final blow and carry them off the top of the screen
       o.floatT = 0;

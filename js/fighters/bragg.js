@@ -323,7 +323,7 @@
   // ---------------- abilities ----------------
   /** the foe can be caught right now */
   function grabbable(o, m) {
-    return m.phase === 'fight' && o.hp > 0 && o.inv <= 0 && o.state !== 'ko' && o.state !== 'ultVictim' && o.state !== 'strung' && o.state !== 'frozen' && o.state !== 'down';
+    return !o.noStag && m.phase === 'fight' && o.hp > 0 && o.inv <= 0 && o.state !== 'ko' && o.state !== 'ultVictim' && o.state !== 'strung' && o.state !== 'frozen' && o.state !== 'down';
   }
   function letGo(o) {
     if (!o) return;
@@ -390,6 +390,7 @@
             f.pose(K.wide, 30);
             f.vx = f.facing * 860;
             if (Math.random() < 0.6) FX.dust(f.x - f.facing * 10, f.y, 1, -f.facing);
+            SL.Steady.shrug(f, o, m, 44, 52 * k + 26, 90 * k);
             if (grabbable(o, m) && Math.abs(o.x - f.x) < 52 * k + 26 && Math.abs(o.y - f.y) < 90 * k) {
               d.held = true; d.ht = t;
               o.interrupt();

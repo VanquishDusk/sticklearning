@@ -1,5 +1,5 @@
-/* Stick Legends — KURTORA, once you've seen THE RIFT through to the end (on Normal or Hard): the same moves, the same temper, on your side.
-   The boss is in kurtora-boss.js; everything they share (her look, her magic, every spell) is in kurtora.js.
+/* Stick Legends — KURTORA, once you've seen THE RIFT through to the end (on Normal or Hard): the same temper, on your side.
+   Her look, her magic and the spells she has here are in kurtora.js. The boss has moves of her own (kurtora-spells.js) and rules of her own (kurtora-boss.js).
    Like the boss, she gets more dangerous as she loses: at three fifths of her health an eye comes to look over her shoulder and her spells
    start to come in twos, and near the end there are two of them, and it's threes. */
 (function () {

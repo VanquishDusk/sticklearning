@@ -656,10 +656,11 @@
         const tg = d.caught, k = U.clamp((t - d.at - 0.05) / 0.13, 0, 1), e = k * k * (3 - 2 * k), tx = U.clamp(f.x + f.facing * 74, 30, m.arena.width - 30);
         if (tg.hp <= 0) return true;
         if (!d.got) {
-          tg.x = U.lerp(d.x0, tx, e); tg.vx = 0; tg.y = U.lerp(d.y0, Math.min(d.y0, f.onGround ? 0 : f.y), e); if (!tg.onGround || tg.y < -2) { tg.vy = 0; }
+          if (tg.noStag) f.x = U.lerp(f.x, U.clamp(tg.x - f.facing * 74, 30, m.arena.width - 30), e);   // (they won't come, so he does)
+          else { tg.x = U.lerp(d.x0, tx, e); tg.vx = 0; tg.y = U.lerp(d.y0, Math.min(d.y0, f.onGround ? 0 : f.y), e); if (!tg.onGround || tg.y < -2) { tg.vy = 0; } }
           if (tg.state === 'hurt') tg.st = 0; tg.pup.redraw = true;
           d.w = Math.max(4, Math.abs(tg.x - f.x) - 50);
-          if (k >= 1) { d.got = t; d.w = 0; if (!tg.onGround) tg.vy = -330; m.cam.shake(9); mpuff(f, tx, tg.y - 60, 16, 480); FX.ring((f.x + tx) / 2, f.y - 64, { r0: 8, r1: 110, life: 0.22, color: pal(f).glowRGB, w: 8 }); Au().play('clap', 1); Au().play('thunk', 0.7); }
+          if (k >= 1) { d.got = t; d.w = 0; if (!tg.onGround && !tg.noStag) tg.vy = -330; m.cam.shake(9); mpuff(f, tx, tg.y - 60, 16, 480); FX.ring((f.x + tx) / 2, f.y - 64, { r0: 8, r1: 110, life: 0.22, color: pal(f).glowRGB, w: 8 }); Au().play('clap', 1); Au().play('thunk', 0.7); }
         }
         f.pose(d.got ? K.rip : K.grab, 999);
         if (d.got) { const g = cut(f, d.got + 0.05); if (g) return g === 2; return t > d.got + 0.16; }

@@ -20,12 +20,12 @@ To run it locally, open `index.html` in a browser, or run any static server in t
 | | **FLARIS**, The Blazing Fist 炎 | **CRYONYX**, The Frozen Edge 氷 |
 |---|---|---|
 | Style | Hot-blooded rushdown brawler who runs on **HEAT**: three flame pips over his head fill as he lands hits (and a little when he takes them) and drain when he stops fighting. The hotter he is, the harder and faster he fights; at full Heat he goes **BLAZING** for 8 seconds (his whole body alight, every hit burns) and every special comes out bigger | Silent katana zoner |
-| Ability 1 | **Flame Wave**: a low sweeping kick that sends a wall of fire rolling along the floor at the foe; it can't be ducked, only jumped, and it knocks them up. BLAZING: a towering wave that leaves the floor burning behind it | **Frost Shards**: rapid icicle volley that chills |
-| Ability 2 | **Rising Phoenix**: an invincible flaming uppercut that goes through anything jumping at him. BLAZING: higher, harder, with a column of fire | **Glacial Rupture**: a wave of ice spikes tears along the ground |
-| Ability 3 | **Blaze Rush**: he charges in fist first (shrugging off a jab on the way), and if it lands he keeps going: a flurry of burning punches and a rising uppercut that sends them flying. BLAZING: a longer flurry and a column of fire under them at the end | **Cryo Prison**: homing orb that freezes the foe solid (hit the ice to SHATTER it) |
-| Ability 4 | **Volcano Slam**: a lunging grab that beats a guard; he leaps up with the foe overhead and drives them into the floor, which erupts. BLAZING: harder, with walls of fire | **Mirror Step**: exploding ice clone, then teleport behind the foe for a rising iaido slash |
-| Ability 5 | **Meteor Drop Kick**: a hop and an instant flaming drop kick (at once from the air); on a hit he bounces off, ready to go again. BLAZING: a crater and walls of fire | **Hailstorm Requiem**: a storm cloud follows the foe and rains icicles |
-| **Ultimate** | **Phoenix Ascension 鳳凰天翔**: rise on phoenix wings, dive, burning flurry, final uppercut | **Absolute Zero 絶対零度**: freeze the arena, stop time, cut the frozen foe eight ways, sheathe, shatter |
+| Ability 1 | **Comet Fist**: he winds up and throws a fist of fire as big as he is; it flies across the arena and goes off on whatever it hits (in the air he throws it down at them). BLAZING: twice the size, and the blast catches everything round it | **Frost Shards**: rapid icicle volley that chills |
+| Ability 2 | **Sunrise Kick**: a backflip kick that throws a crescent of fire up over his head. Nothing can touch him as it starts, and it launches anyone who jumped at him. BLAZING: the sun comes up behind it and he goes round twice | **Glacial Rupture**: a wave of ice spikes tears along the ground |
+| Ability 3 | **Cinder Wheel**: he rolls himself into a wheel of fire, goes straight through the middle of them dragging the foe along, and comes out of it heel first. BLAZING: a bigger wheel that goes further and leaves the floor burning | **Cryo Prison**: homing orb that freezes the foe solid (hit the ice to SHATTER it) |
+| Ability 4 | **Dragon Breath**: a deep breath, then a roaring stream of fire; the last of it blows a guard apart. BLAZING: a torrent half as long again | **Mirror Step**: exploding ice clone, then teleport behind the foe for a rising iaido slash |
+| Ability 5 | **Backdraft**: he snaps his fingers, the air round the foe is sucked in, taking them with it, and then it all goes off. Dash out of it or get caught. BLAZING: three of them, one after another, following the foe | **Hailstorm Requiem**: a storm cloud follows the foe and rains icicles |
+| **Ultimate** | **Heart of the Caldera 炎龍**: the fire comes up out of the ground as a dragon. It takes the foe in its jaws, carries them up through the sky and brings them down into his fist | **Absolute Zero 絶対零度**: freeze the arena, stop time, cut the frozen foe eight ways, sheathe, shatter |
 
 | | **VOLT**, The Thunder Flash 雷 | **GRUDU**, The Living Mountain 岩 |
 |---|---|---|
@@ -479,7 +479,7 @@ To run it locally, open `index.html` in a browser, or run any static server in t
 | | **KURTORA**, The One Who Wasn't Finished 裂 *(unlockable)* |
 |---|---|
 | Unlock | Win **THE RIFT** (under **MISSIONS** on the title menu) on **NORMAL** or **HARD**. Its locked page doesn't say who it is |
-| Style | A black stickman in a torn black cloak lined with the night sky, with a floating crown, one crescent for an eye, and royal purple magic out of thin air. She drifts a hand's breadth off the floor with one arm folded across her waist and a tiny world turning over the other hand. The same moves as the boss, and like the boss she **gets more dangerous as she loses**: at three fifths of her health an eye comes to look over her shoulder and her spells come in **twos**, and near the end there are two of them, and it's **threes** |
+| Style | A black stickman in a torn black cloak lined with the night sky, with a floating crown, one crescent for an eye, and royal purple magic out of thin air. She drifts a hand's breadth off the floor with one arm folded across her waist and a tiny world turning over the other hand. These are the moves she uses when she breaks into other people's fights; what she does at the end of THE RIFT she keeps for the end of THE RIFT. She **gets more dangerous as she loses**: at three fifths of her health an eye comes to look over her shoulder and her spells come in **twos**, and near the end there are two of them, and it's **threes** |
 | Ability 1 | **Evil Eye**: an eye opens over her shoulder, looks at the foe, locks on, and fires a beam. Two of them, then three, as she loses health |
 | Ability 2 | **Five of Them**: five eyes open in a ring round the foe and take turns firing (seven at the last stage) |
 | Ability 3 | **Undertow**: the floor opens under the foe and lets everything out, straight up |
@@ -649,6 +649,13 @@ The Grand Final of a CHAOS RUN is always against **ENTROPY** 乱, *The Whole Mes
 
 BRINGER waits at the end of every LAST STAND in a place of his own, **The Last Stand**: a drowned battlefield under his halo, with everyone who ever made one still standing in it. The water turns red as his health goes down.
 
+He doesn't fight there the way he does when you pick him:
+
+- **He can't be staggered.** No flinching, no launching, no knocking down, nothing that freezes, stuns, grabs or ties him up; he takes the damage and keeps coming. So everything he does is marked before it lands (**white** while there's time, **red** when there isn't), and after every one of them he stands still for a moment. That's your turn.
+- **Crown of Teeth**: his halo comes off his head, grows teeth and rolls down the floor at you, and then it rolls back. **Deadfall**: he goes straight up out of sight, a crosshair looks for you on the floor, and he comes down on it. **Firing Line**: lances hang in the sky over every other step, then over the steps you ran to. **The Hand That Follows**: he throws a punch, and one of the giants throws it with him, out of a halo big enough to climb through. **Line of Sight**: the crosshair on his face opens and burns a line down the whole floor.
+- His ultimate is **Last One Standing 終滅**: he puts out his own halo, fourteen lances light up in a ring round you, the giants' fists close, and then he cuts everything there is in half.
+- **At two thirds and at one third of his health another halo lights over his head**, and there's more of everything: a second saw, a third row of lances, the beam comes back. Near the end the giants start joining in by themselves.
+
 ### THE MIXUP
 
 The fourth card under **MISSIONS**. You pick a fighter and a CPU level, and it's an ordinary play-mode tournament with one difference: **nobody stays who they are**. When a CPU you're fighting drops to half health, the world goes to TV static for a moment and they come back as **someone else**, with that fighter's moves and kit but still on their own health bar (a little white ∞ hangs over their head for a few seconds afterwards). The bracket still counts them as who they started as.
@@ -678,8 +685,9 @@ By the Grand Final she's worked out who it was, so she's who you fight: **KURTOR
 
 - A black stickman in a black cloak with the night sky for a lining, a floating crown and a crescent for an eye. She drifts instead of walking, and all her magic comes out of thin air.
 - She has something to say to you first (and something else entirely if you're **ENTROPY**, **BRINGER**, **MIXUP** or herself). Then she gathers it all up, opens five eyes, takes hold of the sky, and **tears the arena off**: behind it is **The Unsealed Court**, a palace falling down under a hole in the sky. You can skip it like any intro.
-- She's still a stickman: she can be hit, stunned, knocked down and juggled. Her kit is **Evil Eye** (an eye opens over her shoulder, looks at you and fires), **Five of Them** (a ring of eyes that take turns), **Undertow** (the floor opens under you), **Threshold** (out of the room, and back into it on the other side of you) and **Royal Seal** (a circle you don't want to be standing in; a guard won't help). Her ultimate is **The Sky Comes Open**.
-- **At two thirds and at one third of her health the rift opens wider.** Her spells come in more pieces, the rift starts raining beams at wherever you're standing, and at the last third what ENTROPY was sitting on wakes up and joins in. She gets her ultimate back then, too.
+- **She can't be staggered**: hits hurt her and that's all they do. Nothing launches her, knocks her down, freezes, stuns or grabs her, so watch for the marks (**white** while there's time, **red** when there isn't) and hit her in the gaps.
+- Her moves here aren't the ones she has when you pick her. **Waxing Moons** (two crescents, out one way and back the other, one high when the other's low), **Dead Star** (it pulls you in, and then it goes off), **Constellation** (she joins the dots, and you're one of the dots), **Procession** (she leaves the room and a few of her come through it one after another; the last one's real) and **The Long Arm** (a hand comes down out of the sky, looking for you). Up close she doesn't lift a finger: her cloak does it. Her ultimate is **Totality 蝕**: something goes in front of the sun, and eight hands reach out of the dark.
+- **At two thirds and at one third of her health the rift opens wider.** More moons, more stars, more of her, and a hand that tries again; the rift starts raining beams at wherever you're standing, and at the last third what ENTROPY was sitting on wakes up and joins in. She gets her ultimate back then, too.
 - **When she goes down** she doesn't get finished off. She sews the sky shut with the threads of her own cloak.
 - **Beat her on NORMAL or HARD** and you get THE RIFT's badge, gold and purple with her crown on it, on the mission's card from then on, and **she comes with you**: KURTORA joins the roster (see **KURTORA** under Fighters). Easy CPUs don't count for either. The menus don't say who's in there until you've met her.
 
@@ -862,7 +870,10 @@ js/core/              engine: math, audio synth, settings, menu input, particles
 js/arenas.js          the stage: a plain plane with a black ground line
 js/arena-champion.js  the Hall of Champions: the stage for champion fights
 js/arena-bosses.js    where BRINGER, MIXUP and ENTROPY wait at the end of the missions
-js/kurtora.js         KURTORA: her look, her magic, her moves
+js/bringer-boss.js    BRINGER at the end of a LAST STAND: his own moves, his halos, his ultimate
+js/steady.js          the bosses that can't be staggered
+js/kurtora.js         KURTORA: her look, her magic, the moves she has when you pick her
+js/kurtora-spells.js  KURTORA's moves in the last fight of THE RIFT
 js/arena-kurtora.js   the Unsealed Court, and the tearing-off of whatever was in front of it
 js/kurtora-boss.js    THE RIFT: the interruptions, her entrance, her stages and how she goes
 js/kurtora-play.js    KURTORA as a fighter you can pick: her unlock, her numbers, what she says
@@ -882,7 +893,7 @@ js/kills.js           every fighter's kill animation and Grand Final finale
 js/kills-late.js      kills and finales for CHEF, GLYPH, PUTTY and ENGINEER
 js/talk.js            fight dialogue: speech bubbles, when the fighters talk, and moods
 js/talk-lines.js      what every stickman says, and every matchup's exchanges
-js/fighters/          one file per stickman
+js/fighters/          one file per stickman (flaris-fire.js is how FLARIS's fire is drawn)
 js/cutscene.js        ending player + cinematic drawing helpers
 js/endings/           one ending per stickman
 js/tournament.js      auto-built bracket (byes, simulation) and drawing

@@ -12,10 +12,7 @@
   const EN = SL.Roster.find((d) => d.id === 'entropy'), L = SL.EntropyLook, J = SL.Junk, KIT = SL.EntropyKit, PO = SL.POSES; if (!EN || !SL.Mixup) return;
   const Au = () => SL.Audio, K = KIT.K, COL = ['#ff5fa2', '#ffcf3a', '#4cc2d9', '#8a4be0', '#7ee04a', '#ff7a3a'];
   const BIG = 1.16, AT = [2 / 3, 1 / 3];
-  const STAGE = [{ dmg: 0.72, take: 1.2, cd: 1 }, { dmg: 0.77, take: 1.16, cd: 1.08 }, { dmg: 0.84, take: 1.12, cd: 1.18 }];
-
-  const mk0 = SL.moodK;
-  SL.moodK = function (f, k) { const c = f && f.chaosK, z = f && f.chaosZ; return mk0(f, k) * (c && c[k] !== undefined ? c[k] : 1) * (z && z[k] !== undefined ? z[k] : 1); };
+  const STAGE = [{ dmg: 1, take: 1, cd: 1 }, { dmg: 1, take: 1, cd: 1.08 }, { dmg: 1, take: 1, cd: 1.18 }];
 
   // ---------------- bits and pieces ----------------
   const say = (x, y, s, c, n) => FX.text(x, y, s, c || '#ffffff', n || 28);

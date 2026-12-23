@@ -295,7 +295,7 @@
     f.inv = Math.max(f.inv, 0.3); f.facing = dir; f.vx = -dir * 60; f.pup.flash = 0.1;
     if (f.state === 'blockstun') f.toFree();
     S.counter = 1.5; S.counterK = 1.5;
-    if (h.kind === 'proj') { h.dead = true; bolt(f, h, src, dir); } else if (!src.def.boss && Math.abs(src.x - f.x) < 330) S.reel = { src, dir };
+    if (h.kind === 'proj') { h.dead = true; bolt(f, h, src, dir); } else if (!src.def.boss && !src.noStag && Math.abs(src.x - f.x) < 330) S.reel = { src, dir };
     const x = f.x + dir * 30, y = f.y - 64;
     FX.add({ type: 'star', x, y, size: 58, life: 0.18, color: '255,255,255', rot: 0.2, add: false });
     FX.ring(x, y, { r0: 14, r1: 150, life: 0.3, color: '255,255,255', w: 8 });

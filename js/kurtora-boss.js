@@ -10,7 +10,7 @@
   'use strict';
   const SL = window.SL, U = SL.U, FX = SL.FX, UI = SL.UI, TAU = Math.PI * 2, PI = Math.PI, INK = SL.INK || '#1c1b1f', PO = SL.POSES, sin = Math.sin, cos = Math.cos; if (!SL.Kurtora) return;
   const { def: KU, C, K, kit: Q } = SL.Kurtora, { Thing, Eye, Ray, Seal, conjure, gather, pop, burst, kat, span } = Q, Au = () => SL.Audio;
-  const BKEY = 'sl_kurtora', AT = [2 / 3, 1 / 3], STAGE = [{ dmg: 0.6, take: 1.18, cd: 1 }, { dmg: 0.54, take: 1.18, cd: 1 }, { dmg: 0.48, take: 1.2, cd: 1 }];
+  const BKEY = 'sl_kurtora', AT = [2 / 3, 1 / 3], STAGE = [{ dmg: 0.97, take: 1.28, cd: 1 }, { dmg: 0.93, take: 1.28, cd: 1 }, { dmg: 0.89, take: 1.28, cd: 1 }];
   const quiet = (m) => m.phase === 'fight' && !m.cine && !m.lock && !m.timeStop && !m.kill, base = (f) => (f.origDef || f.def).base || f.origDef || f.def;
 
   /** her spells, when she's hitting both of you: it counts as the other one's blow, and it can't be the last one */
@@ -137,7 +137,7 @@
 
   class Court {
     constructor(m) {
-      this.m = m; const b = (this.b = m.fighters.find((f) => f.def.kurtora) || m.fighters[1]), p = (this.p = m.opp(b)), st = (this.st = m.as || {}); b.kStage = 1; b.chaosK = Object.assign({}, STAGE[0]); Q.drift(b.pup, b); this.stage = 1; this.next = 6; this.n = 0; this.t = 0; this.noHUD = true; this.eyes = []; this.done = false; Object.assign(st, { rev: 0, crack: 0, rx: b.x, ry: -300 });
+      this.m = m; const b = (this.b = m.fighters.find((f) => f.def.kurtora) || m.fighters[1]), p = (this.p = m.opp(b)), st = (this.st = m.as || {}); SL.Steady.on(b); b.kStage = 1; b.chaosK = Object.assign({}, STAGE[0]); Q.drift(b.pup, b); this.stage = 1; this.next = 6; this.n = 0; this.t = 0; this.noHUD = true; this.eyes = []; this.done = false; Object.assign(st, { rev: 0, crack: 0, rx: b.x, ry: -300 });
       // she gets to say it even with the dialogue switched off: it's what the fight's about
       const W = (this.words = WORDS[base(p).id] || WORDS.all), T = m.talk; T.on = true; T.q.length = 0; T.cur = null; T.pops.length = 0; T.pair = null; T.say(W.say.map(([text, life]) => ({ f: b, text, life }))); this.L = W.say.reduce((n, s) => n + s[1] + 0.14, 0) + 0.1; m.talkT = this.L + SU;
       m.addEnt(new Thing({ layer: 'back', step: () => false, paint: (c) => { for (const e of this.eyes) Q.eye(c, e.x, e.y, 34, Math.atan2(-70 - e.y, p.x - e.x), U.clamp(e.k, 0, 1), m.t, e.i, 0.25); } }));
@@ -197,7 +197,7 @@
     /** two thirds, one third: she lets go of it a little */
     wider() {
       const { m, b, p, st } = this; while (this.stage < 3 && b.hp / b.maxHp <= AT[this.stage - 1]) this.stage++; const last = this.stage === 3, x = b.x, y = b.y - 60; b.kStage = this.stage; Object.assign(b.chaosK, STAGE[this.stage - 1]); st.openT = last ? 1 : 0.72; st.eyeT = last ? 1 : 0.5; st.hype = 1;
-      if (b.state === 'frozen') { const E = SL.Encase && SL.Encase[b.encase]; if (E && E.out) E.out(b); } b.interrupt(); b.frozen = b.daze = b.floatT = b.crushT = b.mire = b.blind = b.sealed = b.chill = b.shock = 0; b.buf = null; b.spin = 0; b.toFree(); b.vx = 0; b.inv = Math.max(b.inv, 1.1); if (last) b.ultUsed = false; for (let i = 0; i < b.cds.length; i++) b.cds[i] = Math.min(b.cds[i], 1);
+      if (b.state === 'frozen') { const E = SL.Encase && SL.Encase[b.encase]; if (E && E.out) E.out(b); } b.interrupt(true); b.frozen = b.daze = b.floatT = b.crushT = b.mire = b.blind = b.sealed = b.chill = b.shock = 0; b.buf = null; b.spin = 0; b.toFree(); b.vx = 0; b.inv = Math.max(b.inv, 1.1); if (last) b.ultUsed = false; for (let i = 0; i < b.cds.length; i++) b.cds[i] = Math.min(b.cds[i], 1);
       if (p.state === 'attack' || p.state === 'dash' || p.state === 'ability') { p.interrupt(); p.toFree(); } b.hitbox({ life: 0.1, flip: false, ox: 0, oy: -56, hw: 220, hh: 150, dmg: 6, kb: [780, -260], stun: 0.35, heavy: true, unblockable: true, kbDir: undefined, noSize: true }); Object.assign(b.pup.fx, { flare: 1, rage: 1, hand: 1, handB: 1 });
       [C.rgb, C.prgb, C.crgb, '255,255,255'].forEach((c, i) => FX.ring(x, y, { r0: 14 + i * 8, r1: 360 - i * 50, life: 0.5 - i * 0.05, color: c, w: 13 - i * 2, add: false })); pop(x, y, 46, 900); st.wave = { x, amp: 18, ph: 0, speed: 18, len: 600, decay: 2.6 }; m.hitstop = Math.max(m.hitstop, 0.1); m.cam.shake(18); m.cam.zoomPunch(0.09); m.announce(last ? 'IT\'S AWAKE' : 'THE RIFT OPENS WIDER', { size: last ? 96 : 74, life: 1.6, y: 330, grad: [[0, '#ffffff'], [0.5, '#ffb0ea'], [1, C.rim]] });
       Au().play('boom', 1.1); Au().play('shatter', 0.8); Au().play('screech', last ? 0.6 : 0.35); Au().play('taiko', 1); this.next = 1; this.n = 0;

@@ -757,6 +757,7 @@
         f.vx = 0;
         d.n = S.n;
         if (!d.n) { d.fizzle = true; f.cds[f.abI] = 1.5; return; }
+        if (f.opp.noStag) { d.tug = true; return; }   // (somebody who can't be danced: every string gets one good pull)
         d.jerks = 2 + d.n;
         d.T1 = 0.24; d.T2 = d.T1 + d.jerks * 0.2; d.T3 = d.T2 + 0.46; d.T4 = d.T3 + 0.34;
         d.ji = -1;
@@ -768,6 +769,12 @@
           f.pose(t < 0.25 ? K.work : K.idle, 16);
           if (f.at(0.12)) FX.text(f.x, f.y - 160, 'NO STRINGS...', GOLD_HEX, 24);
           return t >= 0.5;
+        }
+        if (d.tug) {
+          if (m.phase !== 'fight' || o.hp <= 0) return true;
+          const i = Math.floor((t - 0.2) / 0.17); f.face(); f.pose(i < 0 ? K.work : i % 2 ? K.workL : K.workR, 30);
+          if (i >= 0 && i < d.n + 1 && i !== d.ji) { d.ji = i; const J = o.pup.J[LIMBS[i % 4]], end = i === d.n; pupHit(f, o, end ? 14 + 8 * d.n : 11, { px: J.x, py: J.y, heavy: end, keep: false }); f.pup.fx.barA = i % 2 ? 0.45 : -0.45; S.jerk = 1; Au().play('pluck', 0.9); if (end) { S.snap(); m.cam.shake(6); } }
+          return t >= 0.2 + (d.n + 1) * 0.17 + 0.25;
         }
         if (m.phase !== 'fight' || !o || o.hp <= 0 || o.state === 'ko') { letGo(f, o); return true; }
         const dir = U.sign(o.x - f.x) || f.facing;

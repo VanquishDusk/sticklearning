@@ -12,12 +12,9 @@
   const Au = () => SL.Audio;
   SL.AI_LEVELS.champion = { react: 0.15, block: 0.42, dodge: 0.32, aggr: 0.9, combo: 0.92, ult: 1, abil: 0.92, read: 0.8 };
   /** stage by stage: how hard he hits, how much he takes, how fast his moves come back */
-  const STAGE = [{ dmg: 0.94, take: 1.08, cd: 1 }, { dmg: 1, take: 1.05, cd: 1.12 }, { dmg: 1.08, take: 1, cd: 1.3 }];
+  const STAGE = [{ dmg: 1, take: 1, cd: 1 }, { dmg: 1, take: 1, cd: 1.12 }, { dmg: 1, take: 1, cd: 1.3 }];
   const AT = [2 / 3, 1 / 3];   // where the next stage starts
   const BREAK_N = 9, BREAK_CD = 18;
-
-  const mk0 = SL.moodK;
-  SL.moodK = function (f, k) { const c = f && f.champ; return mk0(f, k) * (c && c[k] !== undefined ? c[k] : 1); };
 
   /** a CPU that remembers what you like to do */
   class ChampAI extends SL.AIController {

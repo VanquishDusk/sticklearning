@@ -126,7 +126,7 @@
           if (U.sign(o.vx) === -this.side) o.vx = this.side * Math.min(v * 0.3, 200);
           this.fl = 0.35;
           // the first time they walk into it at speed: BONK
-          if (!this.bonked && o.isFree() && o.onGround && v > 200) {
+          if (!this.bonked && !o.noStag && o.isFree() && o.onGround && v > 200) {
             this.bonked = true;
             o.interrupt(); o.setState('hurt', true); o.stun = 0.45; o.vx = this.side * 160;
             stars(o.x - this.side * 10, o.y - 110, 3);
@@ -158,7 +158,7 @@
   const PAT_B = P(0.05, -0.1, 2.5, 0.35, 2.05, 0.5, 0.2, -0.2, -0.2, -0.2);
   const PAT_C = P(0.1, 0.1, 1.2, 0.3, 2.6, 0.3, 0.22, -0.25, -0.18, -0.2);
   function boxFoe(f, o, m, T) {
-    if (!o || o.hp <= 0 || o.state === 'ko') return;
+    if (!o || o.hp <= 0 || o.state === 'ko' || o.noStag) return;
     o.interrupt();
     o.setState('strung', true);
     o.vx = o.vy = 0;

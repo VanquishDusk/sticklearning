@@ -1,7 +1,8 @@
 /* Stick Legends — KURTORA: a black stickman in a black cloak, with a crown and a temper, and royal purple magic she pulls out of thin air.
    She's the one who breaks into every fight of THE RIFT mission, and she's waiting at the end of it. (The one you can pick, afterwards: kurtora-play.js)
    This file is her: how she looks, how her magic looks (eyes in the air that fire ringed beams, beams that rain out of a torn sky,
-   magic circles, bursts of cloud), her moves and her ultimate. What she does to a fight is in kurtora-boss.js, her place in arena-kurtora.js. */
+   magic circles, bursts of cloud), and the moves and ultimate she has when you pick her. What she does as the boss is in kurtora-spells.js,
+   what she does to a fight is in kurtora-boss.js, and her place is in arena-kurtora.js. */
 (function () {
   'use strict';
   const SL = window.SL, U = SL.U, FX = SL.FX, P = SL.P, PO = SL.POSES, TAU = Math.PI * 2, PI = Math.PI, INK = SL.INK || '#1c1b1f', sin = Math.sin, cos = Math.cos;
@@ -506,5 +507,5 @@
   }
   (SL.Kills = SL.Kills || {}).kurtora = { kill: swallow(false), finale: swallow(true) };
 
-  SL.Kurtora = { def: KU, C, K, dress, worn, cloth, hands, throne, watchers, CN, kit: { spark4, ragged, rings, circle, eye, beam, ray, rift, tearPath, TEAR, it, slit, gather, pop, conjure, burst, Thing, Eye, Ray, Geyser, Seal, bind, inBeam, drift, RAYC, say, span, kat } };
+  SL.Kurtora = { def: KU, C, K, dress, worn, cloth, hands, throne, watchers, CN, kit: { boil, from, strike, edge, spark4, ragged, rings, circle, eye, beam, ray, rift, tearPath, TEAR, it, slit, gather, pop, conjure, burst, Thing, Eye, Ray, Geyser, Seal, bind, inBeam, drift, RAYC, say, span, kat } };
 })();

@@ -14,10 +14,11 @@
     rattled: { label: 'RATTLED', color: '#8a64c8', rgb: '138,100,200', dur: 7, dmg: 0.88, take: 1.1, react: 1.4, block: 0.6, aggr: -0.12 },
     resolve: { label: 'RESOLVE', color: '#e3a114', rgb: '240,180,40', dur: 12, dmg: 1.18, take: 0.8, react: 0.75, block: 1.3, aggr: 0.1 },
   });
-  /** a fighter's current mood multiplier for k (1 when calm) */
+  /** what multiplies k ('dmg' dealt, 'take' damage taken, ...) for a fighter right now: their mood, times a champion's
+      stage (champ), a boss's stage (chaosK) and a rule somebody has put on the fight (chaosZ). 1 when there's nothing on them */
   SL.moodK = function (f, k) {
-    const md = f && f.mood && MOODS[f.mood.id];
-    return md && md[k] !== undefined ? md[k] : 1;
+    if (!f) return 1; let r = 1; for (const q of [f.mood && MOODS[f.mood.id], f.champ, f.chaosK, f.chaosZ]) if (q && q[k] !== undefined) r *= q[k];
+    return r;
   };
 
   const DATA = () => SL.TalkData || { fighters: {}, pairs: {} };

@@ -116,7 +116,7 @@
 
   // ---------------- grabs ----------------
   function grabbable(o, m) {
-    return m.phase === 'fight' && o.hp > 0 && o.inv <= 0 && o.state !== 'ko' && o.state !== 'ultVictim' && o.state !== 'strung' && o.state !== 'frozen' && o.state !== 'down';
+    return !o.noStag && m.phase === 'fight' && o.hp > 0 && o.inv <= 0 && o.state !== 'ko' && o.state !== 'ultVictim' && o.state !== 'strung' && o.state !== 'frozen' && o.state !== 'down';
   }
   function letGo(o) {
     if (!o) return;
@@ -236,6 +236,7 @@
           if (t < 0.36) {
             f.pose(K.grab, 36);
             f.vx = f.facing * 1150;
+            SL.Steady.shrug(f, o, m, 42, 90, 120);
             if (grabbable(o, m) && Math.abs(o.x - f.x) < 90 && Math.abs(o.y - f.y) < 120) {
               d.held = true; d.ht = t; d.dir = f.facing;
               catchIt(f, o, m, 'GOT YOU!');
@@ -340,6 +341,7 @@
             f.pose(K.grab, 36);
             f.vx = f.facing * 800;
             if (!f.onGround) { f.vy = Math.min(f.vy, 0); f.grav = 0.3; }
+            SL.Steady.shrug(f, o, m, 48, 100, 140);
             if (grabbable(o, m) && Math.abs(o.x - f.x) < 100 && Math.abs(o.y - f.y) < 140) {
               d.held = true; d.ht = t; d.y0 = f.y;
               catchIt(f, o, m, 'UP WE GO!');

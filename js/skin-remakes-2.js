@@ -235,26 +235,66 @@
   });
 
   // =====================================================================
-  // ENTROPY — EVENT HORIZON: the noise finally stopped, because nothing gets out any more. A black hole for a head, its disc
-  // of light bent up and over the top, and the rest of him slowly falling in
+  // ENTROPY — STRANGE ATTRACTOR: the first shape he ever had, wound up tighter. An ink-black stickman with a cracked white shell
+  // for a head, a spiral turning inside it, and great pink, green and blue loops pouring out of it and falling back in
   // =====================================================================
   D.entropy = (def) => {
-    const ring = (ctx, s, t, a0, a1, front) => { for (let i = 0; i < 7; i++) { const rx = (15 + i * 2.7) * s, c = ['#ffffff', '#fff0c4', '#ffd27a', '#ffab4a', '#f77a34', '#c94a5c', '#6d2f86'][i]; ctx.beginPath(); ctx.ellipse(0, 0, rx, rx * 0.24, 0, a0, a1); ctx.strokeStyle = c; ctx.lineWidth = 2.9 * s; ctx.stroke(); } ctx.setLineDash([5 * s, 9 * s]); for (let i = 0; i < 3; i++) { ctx.lineDashOffset = -t * (70 - i * 14) * s; ctx.beginPath(); ctx.ellipse(0, 0, (18 + i * 5) * s, (18 + i * 5) * 0.24 * s, 0, a0, a1); ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.2 * s; ctx.stroke(); } ctx.setLineDash([]); };
+    const PINK = '#ff3d9a', GREEN = '#35ec7c', BLUE = '#3a9dff', C3 = [PINK, GREEN, BLUE], PALE = ['#ffc4e0', '#c6ffda', '#c4e2ff'];
+    // the rings: which side (1 behind him, -1 in front), how big, colour. Each one passes through the middle of his head
+    const LOOPS = [[1, 40, 0], [-1, 32, 2], [1, 28, 1], [-1, 21.5, 0], [1, 17.5, 2], [-1, 13, 1]];
+    /** a point on ring i: it leaves the middle of his head at u = 0 and is back there at u = 1. They turn, tip and wobble, each a little behind the last */
+    const at = (i, u, t, f, s, off) => {
+      const [d, R0] = LOOPS[i], R = R0 * (1 + 0.05 * sin(t * 2.3 + i * 1.7)) * s, a = u * TAU, wob = 1 + 0.018 * sin(a * 3 + t * 3 + i * 2);
+      const x = (1 - cos(a)) * R * (0.86 + 0.14 * cos(t * 0.9 + i * 0.5)) * wob, y = sin(a) * R * wob, q = 0.42 + sin(t * 0.7 + (d > 0 ? 0 : 1.6)) * 0.2 + sin(t * 1.5 + i * 0.8) * 0.1 + off;
+      return [-f * d * (x * cos(q) + y * sin(q)), -x * sin(q) + y * cos(q)];
+    };
+    const trace = (ctx, i, t, f, s, off, u0, u1, n) => { ctx.beginPath(); for (let k = 0; k <= n; k++) { const q = at(i, u0 + (u1 - u0) * k / n, t, f, s, off); if (k) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); } };
     return {
-      skinName: 'EVENT HORIZON', fx: ['80,30,90', '255,154,62', '255,244,214'], fxFilter: 'sepia(0.6) saturate(2.2) hue-rotate(-15deg)',
-      style: st(def, { bodyless: false, sil: null, color: '#0d0b16', colorBack: '#08070e', glowRGB: '255,154,62', rim: '#4c2f74', rimW: 1.2, width: 6 }), colors: { main: '#d8622a', light: '#fff0d4', dark: '#0d0b16' },
+      skinName: 'STRANGE ATTRACTOR',
+      style: st(def, { bodyless: false, sil: null, color: '#121018', colorBack: '#1f1b29', glowRGB: '255,61,154', rim: '#6d6192', rimW: 1.1, width: 7 }), colors: { main: '#e0267e', light: '#e6fff0', dark: '#121018' },
       decor: layers(def, {
-        keep: [], tex: (ctx, l, s, pup, k, i, b) => twinkle(ctx, l, s, pup, k.charCodeAt(3) + i * 3 + (b ? 7 : 0), 4), torso: (ctx, l, s, pup) => twinkle(ctx, l, s, pup, 21, 4),
-        back(ctx, pup, J, s) {
-          const t = T(pup), f = J.facing || 1, hx = J.head.x, hy = J.head.y; glow(ctx, hx, hy, 48 * s, '255,140,60', 0.4);
-          ctx.save(); ctx.translate(hx, hy); ctx.rotate(-0.26 * f); ctx.lineCap = 'butt'; ring(ctx, s, t, Math.PI, TAU); for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(0, 0, (13.4 + i * 2) * s, Math.PI, TAU); ctx.strokeStyle = ['#ffffff', '#ffe2a0', '#ff9a3e', 'rgba(201,74,92,0.7)'][i]; ctx.lineWidth = 2.2 * s; ctx.stroke(); } ctx.restore();
+        keep: [],
+        back(ctx, pup, J, s, alpha) {
+          const t = T(pup), f = J.facing || 1, fast = pup.fx && pup.fx.unravel, w = pup.style.width + 1, still = pup.flash > 0;
+          // pink one side of him, blue the other: he never quite lines up with himself
+          const jit = (sin(t * 37) > 0.85 || fast ? 4 : 2) * s;
+          for (const [c, d] of [[PINK, -jit], [BLUE, jit]]) { ctx.save(); ctx.translate(d, 0); SL.drawSil(ctx, J, c, w, alpha * 0.8, false); ctx.restore(); }
+          ctx.globalAlpha = alpha; if (still) return;
+          ctx.save(); ctx.translate(J.head.x, J.head.y); ctx.lineCap = ctx.lineJoin = 'round';
+          LOOPS.forEach((L, i) => {
+            const c = C3[L[2]];
+            // its twin, started a hair apart
+            trace(ctx, i, t - 0.22, f, s, 0.13, 0, 1, 34); ctx.globalAlpha = alpha * 0.5; ctx.strokeStyle = c; ctx.lineWidth = 1.5 * s; ctx.stroke(); ctx.globalAlpha = alpha;
+            trace(ctx, i, t, f, s, 0, 0, 1, 40); ctx.strokeStyle = INK; ctx.lineWidth = 5.2 * s; ctx.stroke(); ctx.strokeStyle = c; ctx.lineWidth = 3.1 * s; ctx.stroke();
+            // and something bright running round it
+            const u = (t * (fast ? 1.1 : 0.55) + i * 0.37) % 1, u0 = Math.max(0, u - 0.24); trace(ctx, i, t, f, s, 0, u0, u, 10); ctx.strokeStyle = PALE[L[2]]; ctx.lineWidth = 2.2 * s; ctx.stroke();
+            const q = at(i, u, t, f, s, 0); disc(ctx, q[0], q[1], 3.3 * s, '#ffffff', 1.4 * s);
+          });
+          ctx.restore();
         },
-        head(ctx, s) { disc(ctx, 0, 0, 12 * s, '#000000'); ctx.beginPath(); ctx.arc(0, 0, 12.2 * s, 0, TAU); ctx.strokeStyle = '#fff0c4'; ctx.lineWidth = 1.5 * s; ctx.stroke(); },
-        over(ctx, pup, J, s) {
-          const t = T(pup), f = J.facing || 1, hx = J.head.x, hy = J.head.y;
-          // bits of him coming off the ends and spiralling up into it
-          [J.hF, J.hB, J.fF, J.fB, J.eF, J.kF].forEach((q, i) => { for (let j = 0; j < 3; j++) { const u = (t * 0.55 + j / 3 + i * 0.17) % 1, e = u * u, a = u * 5 + i, r = sin(u * Math.PI) * 15 * s, x = U.lerp(q.x, hx, e) + cos(a) * r, y = U.lerp(q.y, hy, e) + sin(a) * r * 0.6, z = (3.4 - u * 2.4) * s; ctx.save(); ctx.translate(x, y); ctx.rotate(a * 2); ctx.fillStyle = INK; ctx.fillRect(-z / 2 - 0.7 * s, -z / 2 - 0.7 * s, z + 1.4 * s, z + 1.4 * s); ctx.fillStyle = u > 0.6 ? '#ffd27a' : u > 0.3 ? '#f77a34' : '#8a5ac0'; ctx.fillRect(-z / 2, -z / 2, z, z); ctx.restore(); } });
-          ctx.save(); ctx.translate(hx, hy); ctx.rotate(-0.26 * f); ctx.lineCap = 'butt'; ring(ctx, s, t, 0, Math.PI, true); ctx.restore();
+        // the same three colours wound through the rest of him
+        tex(ctx, l, s, pup, k, i, b) {
+          const t = T(pup), n = (k.charCodeAt(0) + (b ? 1 : 0)) % 3; ctx.save(); if (b) ctx.globalAlpha *= 0.6;
+          for (let q = 0; q < 2; q++) { const p = []; for (let j = 0; j <= 10; j++) { const u = j / 10, e = i ? 1 - u : 1; p.push(l * (0.04 + u * 0.86), sin((u + i) * 5 - t * 3 + q * Math.PI) * 2.4 * e * s); } line(ctx, p, C3[(n + q) % 3], 1.4 * s); } ctx.restore();
+        },
+        torso(ctx, l, s, pup) { const t = T(pup); C3.forEach((c, i) => { const p = []; for (let j = 0; j <= 14; j++) { const u = j / 14; p.push(l * (0.06 + u * 0.86), sin(u * 7 - t * 3 + i * TAU / 3) * 2.7 * s); } line(ctx, p, c, 1.4 * s); }); },
+        head(ctx, s, pup) {
+          if (pup.flash > 0) return; const t = T(pup), R = 13.4 * s;
+          disc(ctx, 0, 0, R, '#0b0a10'); ctx.lineCap = 'round';
+          // the spiral
+          for (let a = 0; a < 3; a++) { ctx.beginPath(); for (let j = 0; j <= 20; j++) { const u = j / 20, q = -t * 4 + a * TAU / 3 + u * 4.6, r = u * 9.6 * s; if (j) ctx.lineTo(cos(q) * r, sin(q) * r); else ctx.moveTo(0, 0); } ctx.strokeStyle = C3[a]; ctx.lineWidth = 2.5 * s; ctx.stroke(); }
+          // the shell: five uneven plates that won't stay put
+          ctx.lineCap = 'butt'; let a = 0.35 + sin(t * 0.7) * 0.12;
+          [1.5, 0.95, 1.35, 0.8, 1.68].forEach((w, i) => { const out = Math.max(0, sin(t * 1.7 + i * 2.4)) * 1.7 * s, m = a + w / 2, x = cos(m) * out, y = sin(m) * out; for (const [c, lw, g] of [[INK, 5.4, 0.05], ['#f7f4ee', 3.2, 0.13]]) { ctx.beginPath(); ctx.arc(x, y, 12 * s, a + g, a + w - g); ctx.strokeStyle = c; ctx.lineWidth = lw * s; ctx.stroke(); } a += w; });
+          // two eyes that can't settle
+          const j = Math.floor(t * 3.3), ex = 4.4 + (j % 3) * 0.7, ey = 1 + ((j * 7) % 3) * 0.6;
+          disc(ctx, ex * s, ey * s, 2.5 * s, '#ffffff', 1.2 * s); disc(ctx, (ex - 6) * s, (ey + (j % 2 ? 1 : -0.8)) * s, 1.8 * s, '#ffffff', 1.1 * s);
+        },
+        // now and then a slice of him slips sideways
+        over(ctx, pup, J, s, alpha) {
+          const t = T(pup); if (pup.flash > 0 || (sin(t * 13.1) + sin(t * 7.7) < 1.6 && !(pup.fx && pup.fx.unravel))) return;
+          const n = Math.floor(t * 11), y = J.head.y + (n * 37 % 90) * s, d = (n % 2 ? 1 : -1) * (6 + n % 3 * 3) * s;
+          ctx.beginPath(); ctx.rect(J.hip.x - 120 * s, y, 240 * s, (5 + n % 3 * 3) * s); ctx.clip(); ctx.translate(d, 0); SL.drawSil(ctx, J, INK, pup.style.width + 2.6, alpha, false); SL.drawSil(ctx, J, C3[n % 3], pup.style.width, alpha, false);
         },
       }),
     };

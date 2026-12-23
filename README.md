@@ -586,7 +586,7 @@ The Grand Final finale is shown in letterbox and ends on a big **終 FINAL BLOW*
 
 1. Pick any fighter you've unlocked (or **RANDOM**) and how good the CPUs are: **EASY**, **NORMAL** or **HARD** (Tab cycles it). The pick is remembered.
 
-**MISSIONS** (on the title menu, where BOSSES used to be) holds the special ways to play, each a card: **BOSSES**, **CHAOS RUN**, **LAST STAND** and **THE MIXUP**. A **CHAOS RUN** (乱) has no fighter to pick, just the CPU level: you're the **YOU?!** in the bracket, and before each of your matches you're rolled into a different random fighter (never the one you just were, never a mirror; a TRY AGAIN keeps the roll). Win the whole thing and the result card lists who you were. A CHAOS RUN can unlock fighters like any other, but it earns no skin, star or ending. A **LAST STAND** is a fighter pick like PLAY's, with **no healing between fights** (a CHAOS RUN can switch it on too: press **L** there). You start each match on the health you finished the last one with, plus a quarter back, and the bracket shows how much you're carrying. Something blue is waiting at the end of it.
+**MISSIONS** (on the title menu, where BOSSES used to be) holds the special ways to play, each a card: **BOSSES**, **CHAOS RUN**, **LAST STAND**, **THE MIXUP** and **THE RIFT**. A **CHAOS RUN** (乱) has no fighter to pick, just the CPU level: you're the **YOU?!** in the bracket, and before each of your matches you're rolled into a different random fighter (never the one you just were, never a mirror; a TRY AGAIN keeps the roll). Win the whole thing and the result card lists who you were. A CHAOS RUN can unlock fighters like any other, but it earns no skin, star or ending. A **LAST STAND** is a fighter pick like PLAY's, with **no healing between fights** (a CHAOS RUN can switch it on too: press **L** there). You start each match on the health you finished the last one with, plus a quarter back, and the bracket shows how much you're carrying. Something blue is waiting at the end of it.
 2. You're dropped into a normal 8-fighter tournament as one of the eight. The bracket tags you with a red **YOU** chip and the corner pill tracks how you're doing.
 3. In your own matches you're always on the left. Everyone else's matches can be watched, skipped, or skipped in one go with **TO MY FIGHT** (or **TO THE END** once you're out).
 4. Lose and you can **TRY AGAIN** (once per fight), carry on as a spectator, or quit. Esc pauses, and the pause menu has the full list of keys for your fighter, and a **MOVE LIST** that shows what each of their abilities does (the same cards as their fighter page; training has it too).
@@ -648,6 +648,25 @@ At the end it isn't who the bracket says. The Grand Final is always against **MI
 - **When he goes down** he doesn't get finished off. He hangs in the air and turns into everyone, one after another, faster and faster, with each one peeling off him and drifting away. Then he's himself again, cracks spread across him, and he shatters, and every piece falls back in on him until only the ∞ is left, folding up into nothing.
 - **He fights you in Dead Air**, a dump of old televisions under one endless loop of film. Every screen flashes whoever he's just become, and the closer he is to losing, the more flowers come up through the static.
 - **Beat him and he comes with you**: MIXUP joins the roster as a playable fighter, with a kit of his own (see **MIXUP** under Fighters). The one you fight at the end of the mission is still the boss version, turning into anyone.
+
+### THE RIFT
+
+The fifth card under **MISSIONS**. You pick a fighter and a CPU level and play an ordinary tournament, except that **somebody keeps walking in on it**. Part way through every one of your fights (once in the quarter-final, twice in the semi-final) the air cracks open, both of you are held where you stand, and **KURTORA** steps out over the top of you. She says her piece, does one of four things about it, and lets herself out:
+
+- **The Sky Comes Open**: a rift tears across the sky and beams rain out of it. Stay off the rings on the floor.
+- **Eyes On You**: six eyes open round the pair of you, twice. They lock on, then they fire, one after another.
+- **Stay Where You Are**: circles draw themselves under both of you, three times over. Be out of them when they close; a guard won't help.
+- **Come Here**: a black star pulls you both in, and then it goes off.
+
+They hit you and the other one just the same, they're all marked before they land, and they never finish anybody off. A run never shows you the same one twice.
+
+By the Grand Final she's worked out who it was, so she's who you fight: **KURTORA** 裂, *The One Who Wasn't Finished*.
+
+- A black stickman in a black cloak with the night sky for a lining, a floating crown and a crescent for an eye. She drifts instead of walking, and all her magic comes out of thin air.
+- She has something to say to you first (and something else entirely if you're **ENTROPY**, **BRINGER** or **MIXUP**). Then she gathers it all up, opens five eyes, takes hold of the sky, and **tears the arena off**: behind it is **The Unsealed Court**, a palace falling down under a hole in the sky. You can skip it like any intro.
+- She's still a stickman: she can be hit, stunned, knocked down and juggled. Her kit is **Evil Eye** (an eye opens over her shoulder, looks at you and fires), **Five of Them** (a ring of eyes that take turns), **Undertow** (the floor opens under you), **Threshold** (out of the room, and back into it on the other side of you) and **Royal Seal** (a circle you don't want to be standing in; a guard won't help). Her ultimate is **The Sky Comes Open**.
+- **At two thirds and at one third of her health the rift opens wider.** Her spells come in more pieces, the rift starts raining beams at wherever you're standing, and at the last third what ENTROPY was sitting on wakes up and joins in. She gets her ultimate back then, too.
+- **When she goes down** she doesn't get finished off. She sews the sky shut with the threads of her own cloak.
 
 ### Boss battles (computer only)
 
@@ -827,6 +846,9 @@ js/core/              engine: math, audio synth, settings, menu input, particles
 js/arenas.js          the stage: a plain plane with a black ground line
 js/arena-champion.js  the Hall of Champions: the stage for champion fights
 js/arena-bosses.js    where BRINGER, MIXUP and ENTROPY wait at the end of the missions
+js/kurtora.js         KURTORA: her look, her magic, her moves
+js/arena-kurtora.js   the Unsealed Court, and the tearing-off of whatever was in front of it
+js/kurtora-boss.js    THE RIFT: the interruptions, her entrance, her stages and how she goes
 js/training.js        the training room: the other one's behaviour, the options, the damage numbers, the drawing board
 js/entropy-look.js    ENTROPY's body: every part of him
 js/junk.js            the furniture in the Spare Room

@@ -180,12 +180,12 @@
         if (f.mood.t <= 0 || f.hp <= 0) { f.mood = null; continue; }
         if (Math.random() < dt * 14) this.aura(f, MOODS[f.mood.id], f.mood.id);
       }
-      if (m.timeStop || m.lock) return;
+      if (m.timeStop || m.lock || (m.mixer && m.mixer.scene)) return;
       this.direct(dt);
     }
     next() {
       const it = this.q.shift();
-      this.cur = { f: it.f, text: it.text, t: 0, life: lifeOf(it.text), act: /^\*.*\*$/.test(it.text) };
+      this.cur = { f: it.f, text: it.text, t: 0, life: it.life || lifeOf(it.text), act: /^\*.*\*$/.test(it.text) };
       if (this.cur.act) this.cur.text = this.cur.text.slice(1, -1);
       if (it.mood) this.applyMoods(it.mood);
       Au().play('tick', 0.35);

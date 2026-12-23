@@ -43,8 +43,8 @@
   /** the name a fighter goes by on screen (MIXUP stays MIXUP, whoever he's being) */
   SL.nameOf = (f) => (f.hudName ? f.hudName + (f.origDef && f.def !== f.origDef ? ' · ' + f.def.name : '') : f.def.name);
 
-  /** the two who don't get finished off by anybody: they go their own way */
-  const ownDeath = (f) => (f.mixup && SL.Mixup ? SL.Mixup.death : f.entBoss && SL.EntropyBoss ? SL.EntropyBoss.death : null);
+  /** the three who don't get finished off by anybody: they go their own way */
+  const ownDeath = (f) => (f.mixup && SL.Mixup ? SL.Mixup.death : f.entBoss && SL.EntropyBoss ? SL.EntropyBoss.death : f.def.kurtora && SL.Kurtora ? SL.Kurtora.death : null);
 
   class Match {
     /**
@@ -147,6 +147,8 @@
       if (o.mix && SL.Mixup) SL.Mixup.install(this, o.mix);
       // CHAOS RUN's last fight: ENTROPY, and whatever the rules are this time
       if (o.chaosBoss && SL.EntropyBoss) SL.EntropyBoss.install(this);
+      // THE RIFT: KURTORA breaks in half way through, or it's KURTORA herself
+      if (o.kur && SL.Kurtora) SL.Kurtora.install(this, o.kur, o.kurActs);
       Au().playMusic('battle');
     }
 
@@ -833,6 +835,7 @@
       const TT = this.talkT || 0;
       if ((I.hit('confirm') || I.click()) && this.pt < 2.9 + TT) {
         if (this.pt < 2.9) { this.pt = 2.9; a.setState('idle', true); b.setState('idle', true); }
+        else if (this.mixer && this.mixer.skip) this.pt = this.mixer.skip(this.pt);
         else { this.pt = 2.9 + TT; this.talk.skipAll(); }
       }
       const pt = this.pt;
@@ -844,6 +847,8 @@
       if (pt < 1.45) this.focus = { x: a.x + 40, y: a.y - 85, z: 1.55, k: 5 };
       else if (pt < 2.85) this.focus = b.def.boss ? { x: b.x, y: b.y - 60, z: 1.0, k: 4 } : { x: b.x - 40, y: b.y - 85, z: 1.55, k: 5 };
       else this.focus = null;
+      // (a boss with an entrance to make)
+      if (this.mixer && this.mixer.intro) this.mixer.intro(dt, pt);
       if (cross(2.95 + TT)) { this.announce(this.o.label || 'READY', { size: 76, life: 0.95, grad: [[0, '#ffffff'], [1, '#9ad8ff']] }); Au().play('taiko', 0.6); }
       if (cross(3.75 + TT)) {
         this.announce('FIGHT!', { size: 170, life: 1.0 });
@@ -860,6 +865,8 @@
     }
 
     updateFight(dt) {
+      // somebody's walked in on it: nothing moves until they've had their say
+      if (this.mixer && this.mixer.scene) { this.mixer.play(dt); return; }
       this.fightT = (this.fightT || 0) + dt;
       const TS = this.timeStop;
       if (this.training) {
@@ -1136,7 +1143,7 @@
       this.drawKillOverlay(ctx);
       const finale = this.kill && this.kill.epic && (!this.kill.done || this.kill.after < 2);
       if (this.phase === 'build') { if (this.shop) { this.shop.drawHUD(ctx); if (SL.Touch && SL.Touch.shop()) SL.Touch.drawShop(ctx, this.shop); } }
-      else if ((this.phase !== 'intro' || this.pt > 2.85) && !finale) this.drawHUD(ctx);
+      else if ((this.phase !== 'intro' || this.pt > 2.85) && !finale && !(this.mixer && this.mixer.noHUD)) this.drawHUD(ctx);
       if (this.phase === 'intro') this.drawIntro(ctx);
       if (this.cut) this.drawCutIn(ctx);
       if (this.phase !== 'result' && !this.cut && !finale) { this.cam.screen(ctx); this.talk.draw(ctx); }

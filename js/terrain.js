@@ -3,8 +3,8 @@
    Platforms to fight on and under, props that break, and a stage with no
    walls: the plane runs on forever in both directions, and new terrain is
    laid out ahead of the camera as the fight moves.
-   Everything is drawn in the plane's own style: paper and pale stone, with
-   a black ink line wherever you can stand.
+   Everything is drawn in the page's own style (arena-page.js): white paper
+   and ink lines, with solid black ink wherever you can stand.
    ===================================================================== */
 (function () {
   'use strict';
@@ -17,7 +17,7 @@
   const CH = 1400;
   /** how far apart the two fighters can get (they both stay on screen) */
   const LEASH = 1850;
-  const STONE = '#e1dbd0', STONE_D = '#cfc8bc', STONE_L = '#ece7de', LINE = '#b9b2a6', FLOOR = '#efeae2';
+  const STONE = '#ffffff', STONE_D = '#dcdce2', STONE_L = '#f1f1f4', LINE = '#a9a9b3', RED = '#e3131c';
 
   // ---------------- the props ----------------
   // w, h: size; hp: how much punishment it takes; top: you can stand on it
@@ -28,7 +28,7 @@
     pillar: { w: 44, h: 210, hp: 130, mat: 'stone', top: true, cap: 64 },
   };
   const MAT = {
-    wood: { fill: ['#e3d3b2', '#cdb78c'], snd: 'crunch' },
+    wood: { fill: ['#ffffff', '#dcdce2'], snd: 'crunch' },
     stone: { fill: [STONE, STONE_D], snd: 'crumble' },
   };
 
@@ -394,21 +394,18 @@
     }
     drawSlab(ctx, pl) {
       const th = pl.type === 'gate' ? 20 : 15;
-      ctx.fillStyle = FLOOR;
-      ctx.strokeStyle = LINE;
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.rect(pl.x, pl.y, pl.w, th); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = 'rgba(28,27,31,0.07)';
-      ctx.fillRect(pl.x, pl.y + th - 5, pl.w, 5);
+      // one swipe of a loaded brush: flat on top (you stand on it), ragged underneath, dry at the ends
+      const rn = SL.Doodle.rnd, n = Math.max(4, Math.round(pl.w / 26)), sd = Math.round(pl.x * 0.13 + pl.y);
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(pl.x - 3, pl.y - 2); ctx.lineTo(pl.x + pl.w + 3, pl.y - 2);
+      for (let i = 0; i < 3; i++) { const e = rn(sd + i, 3) * 7; ctx.lineTo(pl.x + pl.w + 3 + e, pl.y + i * 4); ctx.lineTo(pl.x + pl.w - 7 + e * 0.4, pl.y + 2 + i * 4); }
+      for (let i = n; i >= 0; i--) ctx.lineTo(pl.x + (pl.w * i) / n, pl.y + th - 4 + rn(sd + i, 7) * 2.6);
+      for (let i = 2; i >= 0; i--) { const e = rn(sd + i, 9) * 7; ctx.lineTo(pl.x - 3 + e, pl.y + 2 + i * 4); ctx.lineTo(pl.x + 6 + e * 0.4, pl.y + i * 4); }
+      ctx.fill();
       if (pl.type === 'gate') {
         // the lintel overhangs its posts a little, with carved ends
-        ctx.fillStyle = STONE_D;
-        ctx.fillRect(pl.x - 4, pl.y + th - 6, 10, 6);
-        ctx.fillRect(pl.x + pl.w - 6, pl.y + th - 6, 10, 6);
+        ctx.fillRect(pl.x - 6, pl.y + th - 7, 12, 8);
+        ctx.fillRect(pl.x + pl.w - 6, pl.y + th - 7, 12, 8);
       }
-      // the ink line you stand on, just like the ground
-      ctx.fillStyle = INK;
-      ctx.fillRect(pl.x - 2, pl.y - 2, pl.w + 4, 4);
     }
     drawProp(ctx, p, t) {
       const sh = p.shake > 0 ? Math.sin(t * 90) * p.shake * 14 * p.kick : 0;
@@ -418,19 +415,21 @@
       ctx.strokeStyle = INK;
       switch (p.kind) {
         case 'crate': case 'bigcrate': {
-          ctx.fillStyle = '#e3d3b2';
+          ctx.fillStyle = STONE;
           ctx.fillRect(L, T, W, H);
-          ctx.strokeStyle = '#b89f74'; ctx.lineWidth = 2.2;
+          ctx.strokeStyle = LINE; ctx.lineWidth = 2.2;
           const b = p.kind === 'bigcrate' ? 9 : 7;
           ctx.strokeRect(L + b, T + b, W - b * 2, H - b * 2);
           ctx.beginPath(); ctx.moveTo(L + b, T + H - b); ctx.lineTo(L + W - b, T + b); ctx.stroke();
           for (let i = 1; i < 3; i++) { ctx.beginPath(); ctx.moveTo(L + b, T + (H * i) / 3); ctx.lineTo(L + W - b, T + (H * i) / 3); ctx.globalAlpha = 0.35; ctx.stroke(); ctx.globalAlpha = 1; }
+          // a dab of red: this one breaks
+          ctx.fillStyle = RED; ctx.fillRect(L + W / 2 - 4, T + H * 0.3, 8, H * 0.24); ctx.fillRect(L + W / 2 - 4, T + H * 0.62, 8, 8);
           ctx.strokeStyle = INK; ctx.lineWidth = 3;
           ctx.strokeRect(L, T, W, H);
           break;
         }
         case 'block': {
-          ctx.fillStyle = '#dcd5c8';
+          ctx.fillStyle = '#e6e6eb';
           ctx.fillRect(L, T, W, H);
           ctx.fillStyle = STONE_L;
           ctx.fillRect(L + 3, T + 3, W - 6, 7);

@@ -675,7 +675,7 @@
         if (d.type === 'crack') {
           // jagged ground cracks radiating from the impact
           ctx.globalAlpha = 0.8 * a;
-          ctx.strokeStyle = '#1c1b1f';
+          ctx.strokeStyle = this.darkFloor ? '#d9d9df' : '#1c1b1f'; // (ink cracks don't show on an ink floor)
           ctx.lineWidth = 2.5;
           ctx.lineJoin = 'round';
           ctx.beginPath();

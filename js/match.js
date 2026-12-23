@@ -1119,6 +1119,7 @@
       const cam = this.cam, A = this.arena, t = this.t;
       if (this.impactT > 0) { this.renderImpact(ctx); this.drawHUD(ctx); return; }
       A.drawBg(ctx, cam, t, this.as);
+      FX.darkFloor = false; // (a stage with a black floor says so when it's drawn)
       A.drawStage(ctx, cam, t, this.as);
       cam.world(ctx);
       if (this.terrain) { this.terrain.draw(ctx); cam.world(ctx); }

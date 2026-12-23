@@ -2,7 +2,7 @@
 
 A 2D stickman tournament **simulation** that runs in the browser. Mostly you watch (or, on a computer, pick a stickman and fight in **PLAY** mode yourself, and take the fighters you've won tournaments with into **BOSS** battles; see below). Eight fighters are drawn at random from the roster into an automatically drawn bracket, the CPU stickmen fight it out with their elemental powers, and the champion gets an animated ending showing what happens to them afterwards.
 
-It's drawn in a minimalist, old-school flash-stickman style: flat-coloured stick figures with round heads and a thin black outline, fighting on an empty paper plane with a single black line for the ground, with flat comic-style effects.
+It's drawn in a minimalist, old-school flash-stickman style: flat-coloured stick figures with round heads and a thin black outline, fighting on a white page somebody is still in the middle of drawing, with flat comic-style effects.
 
 There's no build step, no dependencies and no server code. It's plain HTML5 canvas and JavaScript, so it runs on **GitHub Pages** as-is.
 
@@ -818,15 +818,15 @@ How a taunt lands depends on who hears it: hot-heads (Flaris, Volt, Rucket, Keni
 
 ## The arena
 
-Every fight happens on **The Plane**: a paper world with one black line for the ground, so the fighters and their powers are what you see. Pale monoliths, slabs and posts sit on three parallax layers behind the fight, and the floor has faint perspective lines, so the stage has depth without getting busy. (Big sound attacks make the ground line itself ripple like a waveform.) The Plane dresses for the occasion: the **Grand Final** is fought at sunset, with a huge setting sun, turning god rays, burning braziers on the posts, embers rising and the edges of the screen darkened. Playing on **Hard**, every arena turns a rose-and-lavender dusk with birds crossing it, and a Hard **Grand Final** is fought under a blood moon, among black spires, with ash on the wind and red lightning far off. Its finale is different too: the world bleeds red while the final blow plays out, crimson-and-gold letterbox bars close in, and instead of 終 a red slash splits the screen and the fight ends on a gold **極** and **NO MERCY**.
+Every fight happens on **The Plane**: a page somebody is still in the middle of drawing, in the same ink as the menus. The two fighters' characters hang huge and faint behind the fight, and the ink runs out of them as their health does. There's a city roughed in on three parallax layers, with little stickmen on the roofs and in the street who wave flags for whoever they came to see and go wild when it's getting good, and the artist's pencil, brush and ink are stuck in the floor. The floor is the animation's timeline, and it keeps a record: whoever stood on a frame last has their colour on it, every attack is a white key and every wound is a red one. (Big sound attacks make the ground line itself ripple like a waveform.) Hard mode and the finals have looks of their own: the **Grand Final** is fought at sunset, with a huge setting sun, turning god rays, burning braziers on the posts, embers rising and the edges of the screen darkened. Playing on **Hard**, every arena turns a rose-and-lavender dusk with birds crossing it, and a Hard **Grand Final** is fought under a blood moon, among black spires, with ash on the wind and red lightning far off. Its finale is different too: the world bleeds red while the final blow plays out, crimson-and-gold letterbox bars close in, and instead of 終 a red slash splits the screen and the fight ends on a gold **極** and **NO MERCY**.
 
 ### Stage terrain
 
 **STAGE TERRAIN** (on by default; switch it off in **Settings** for the classic flat stage) turns the Plane into a bigger, rougher place to fight:
 
 - **It never ends.** There are no walls: the plane runs on forever both ways and new terrain is laid out ahead of the fight as it moves. The camera keeps both fighters in shot, so a fighter running away is held at the edge of the screen like they would be at a wall.
-- **Platforms.** Floating stone slabs, stepping stones up to higher ledges, and stone gates you can stand on top of, drawn in the same pale stone as the monoliths in the background, with the black ground line along every top you can stand on. Fighters jump up through them from below and drop back down through them. The fighters use them: they climb after a foe who went up, drop down after one below, and don't swing at someone on another level they can't reach.
-- **Props that break.** Wooden crates (some stacked), stone blocks and tall pillars stand around the floor. You can stand on any of them, and blows, projectiles and fighters break them: send someone flying into one and they **CRASH!** through it (it hurts a little, and counts as the other fighter's damage), slam them down onto one and they go straight through. A broken pillar topples over and leaves a jagged stump.
+- **Platforms.** Swipes of black ink hanging in the air, stepping stones up to higher ledges, and gates you can stand on top of: if it's solid black, you can stand on it. Fighters jump up through them from below and drop back down through them. The fighters use them: they climb after a foe who went up, drop down after one below, and don't swing at someone on another level they can't reach.
+- **Props that break.** Crates with a red ! on them (some stacked), stone blocks and tall pillars stand around the floor. You can stand on any of them, and blows, projectiles and fighters break them: send someone flying into one and they **CRASH!** through it (it hurts a little, and counts as the other fighter's damage), slam them down onto one and they go straight through. A broken pillar topples over and leaves a jagged stump.
 - **Kills still happen on the floor.** When a finishing blow lands, whatever the fighters are standing on gives way, so every kill animation and Grand Final finale plays out on the ground as usual.
 
 When two **weapon** fighters (Cryonyx's katana, Sikle's knives, Orbit's staff) swing into each other at the same moment, they go into a **BLADE LOCK**: the camera closes in while they push and trade blows, then one breaks through (the healthier fighter is more likely to win it).
@@ -867,7 +867,8 @@ The tournament draw, HUD, AI, Fighters page and Endings gallery all pick up new 
 ```
 index.html            entry point (loads the scripts in order)
 js/core/              engine: math, audio synth, settings, menu input, particles, stickman skeleton, camera, painting helpers
-js/arenas.js          the stage: a plain plane with a black ground line
+js/arenas.js          the stage, and its looks for hard mode and the finals
+js/arena-page.js      the everyday look: the page, the crowd and the timeline floor
 js/arena-champion.js  the Hall of Champions: the stage for champion fights
 js/arena-bosses.js    where BRINGER, MIXUP and ENTROPY wait at the end of the missions
 js/bringer-boss.js    BRINGER at the end of a LAST STAND: his own moves, his halos, his ultimate

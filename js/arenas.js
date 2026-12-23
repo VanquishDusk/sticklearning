@@ -127,6 +127,8 @@
     }
   }
 
+  /** the everyday look is drawn in the menus' ink (arena-page.js) */
+  const onPage = (st) => !!(st && st.page && (st.look || 'base') === 'base');
   Arenas.add({
     id: 'plane',
     name: 'The Plane',
@@ -134,13 +136,15 @@
     width: 2800,
     platforms: [],
     theme: ['#bdb8ae', '#1c1b1f'],
-    init() { return { hype: 0.2 }; },
+    init(m) { return Object.assign({ hype: 0.2 }, Arenas.Page && Arenas.Page.init(m)); },
     ambient(dt, cam, st) {
       st.hype = Math.max(0.15, (st.hype || 0) - dt * 0.08);
+      if (st.page) Arenas.Page.tick(st, dt);
       const wv = st.wave;
       if (wv) { wv.ph += dt * (wv.speed || 14); wv.amp = U.damp(wv.amp, 0, wv.decay || 2.5, dt); }
     },
     drawBg(ctx, cam, t, st) {
+      if (onPage(st)) { Arenas.Page.bg(ctx, cam, t, st); return; }
       const L = LOOKS[(st && st.look) || 'base'] || LOOKS.base;
       cam.screen(ctx);
       const g = ctx.createLinearGradient(0, 0, 0, 720);
@@ -211,6 +215,8 @@
       if (L.ash) { motes(ctx, t, '60,50,54', true); motes(ctx, t * 0.7 + 9, '255,120,80', false); }
     },
     drawStage(ctx, cam, t, st) {
+      SL.FX.darkFloor = onPage(st);
+      if (onPage(st)) { Arenas.Page.stage(ctx, cam, t, st, this.width); return; }
       cam.world(ctx);
       const W = this.width, wv = st && st.wave;
       // only the stretch of floor that's on screen (the stage may be endless)

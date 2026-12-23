@@ -554,7 +554,7 @@
   // diamond ring of light sliding round the edge, and a cape of the night it brought
   // =====================================================================
   D.nyx = (def) => ({
-    skinName: 'TOTAL ECLIPSE', fx: ['80,50,20', '255,206,110', '255,250,230'], fxFilter: null,
+    skinName: 'TOTAL ECLIPSE', fx: ['80,50,20', '255,206,110', '255,250,230'], fxFilter: 'sepia(1) saturate(2.6) hue-rotate(-6deg)',
     style: st(def, { color: '#0e0c15', colorBack: '#08070d', glowRGB: '255,214,130', rim: '#ffd98a', rimW: 1.3 }), colors: { main: '#b07a26', light: '#fff4d6', dark: '#0e0c15' },
     decor: layers(def, {
       keep: ['weapon'], filter: 'sepia(0.9) saturate(1.8)', tex: (ctx, l, s, pup, k, i, b) => twinkle(ctx, l, s, pup, k.charCodeAt(0) + i * 3 + (b ? 4 : 0), 2),

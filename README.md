@@ -29,13 +29,13 @@ To run it locally, open `index.html` in a browser, or run any static server in t
 
 | | **VOLT**, The Thunder Flash 雷 | **GRUDU**, The Living Mountain 岩 |
 |---|---|---|
-| Style | Blindingly fast hit-and-run teleporter (double air dash) | Armoured geomancer with stone gauntlets; slow but takes less damage |
-| Ability 1 | **Raijin Lance**: an instant spear of lightning across the arena that shocks | **Boulder Toss**: stomp a boulder out of the ground and punch it at the foe (crushes guards, shatters into shrapnel) |
-| Ability 2 | **Thousand Flashes**: blink through the foe again and again, striking from every side, then a launching kick | **Tectonic Spikes**: a racing line of stone spikes; the first one that connects calls up a giant spike under the foe |
-| Ability 3 | **Heaven's Judgement**: a thundercloud tracks the foe and calls down a colossal bolt, then two more | **Quake Stomp**: leap and hammer the ground; a shockwave crushes guards and rubble rains down |
-| Ability 4 | **Ball Lightning**: a homing orb that zaps the foe when close and bursts on contact | **Stone Bulwark**: a rock wall that swallows projectiles and blocks the foe, then gets punched across the arena |
-| Ability 5 | **Overcharge**: a lightning burst, then 5s charged: faster, quicker dashes, every hit shocks | **Earthen Grasp**: a giant stone hand erupts under the foe, PETRIFIES them in its fist, then crushes them |
-| **Ultimate** | **Raijin Descent 雷神降臨**: vanish, a storm of strikes from every direction, kick the foe skyward, then ride a sky-splitting bolt down onto them | **Tectonic Cataclysm 天地崩壊**: a rock pillar launches the foe, two mountain slabs clap them midair, then a titan punch drives everything into the ground |
+| Style | Blindingly fast hit-and-run teleporter (double air dash) | Armoured geomancer with stone gauntlets; slow, and never backs up. **PLATES**: every blow he lands, and every one he takes, grows more of the mountain on him: a shoulder, a chestplate, a brow with an eye in it. Each plate takes the edge off what hits him, and with all three on, his next special is a **MOUNTAIN** one, and spends them |
+| Ability 1 | **Raijin Lance**: an instant spear of lightning across the arena that shocks | **Standing Stone**: he heaves an ancient carved stone out of the floor and swings it all the way round and down on them, straight through a guard. MOUNTAIN: twice the stone, and it comes back up again |
+| Ability 2 | **Thousand Flashes**: blink through the foe again and again, striking from every side, then a launching kick | **Skipping Stone**: he skims a flat one along the floor; it goes up off whoever it hits and comes back down on their head. MOUNTAIN: a millstone that goes through guards and doesn't stop for them |
+| Ability 3 | **Heaven's Judgement**: a thundercloud tracks the foe and calls down a colossal bolt, then two more | **Landslide**: the floor gets up behind him like a wave, turf and all, and he rides it through them until it breaks. MOUNTAIN: a bigger wave that goes further |
+| Ability 4 | **Ball Lightning**: a homing orb that zaps the foe when close and bursts on contact | **Summit**: a mountain comes up under his feet and throws whoever's too close; he takes in the view, then jumps off it onto them, elbow first. MOUNTAIN: a real one, with snow on it |
+| Ability 5 | **Overcharge**: a lightning burst, then 5s charged: faster, quicker dashes, every hit shocks | **Let Sleeping Mountains Lie**: he sits down and goes to sleep as a boulder with a flower on it. Shots break on it, blows hardly hurt and put more stone on him, and the more he's hit the harder he gets up. MOUNTAIN: the pieces go everywhere |
+| **Ultimate** | **Raijin Descent 雷神降臨**: vanish, a storm of strikes from every direction, kick the foe skyward, then ride a sky-splitting bolt down onto them | **The Old Man of Mount Kog 山神**: he asks the ground, politely, and the mountain he came from stands up behind him with trees on its head. It picks the foe up for a look, claps, throws them into the sky, and brings its fist down on them together with his |
 
 | | **ECHO**, The Living Song 響 | **SIKLE**, The Red Afterimage 刃 |
 |---|---|---|
@@ -228,13 +228,13 @@ To run it locally, open `index.html` in a browser, or run any static server in t
 | | **NYX**, The Black Ice 影 *(unlockable)* |
 |---|---|
 | Unlock | Pledge to Cryonyx before the bracket and watch him win the whole tournament |
-| Style | Cryonyx's shadow, black all over with one pale line round the edge. It got up off the floor one night and walked out of the Frozen North on its own, and it took everything he never says with it: same face, same blade, same footwork, but it talks, and it's snide about everything. Only a katana. **Cuts**: every blow he lands leaves a pale cut hanging in the foe for a few seconds, up to nine. **Shadows**: two pips over his head. Once any move of his lands, he can drop into the floor out of it, come up behind the foe and go straight into another move, so he strings his own specials into combos (a pip comes back every few seconds). On the ground he cuts twice and lunges with a thrust; in the air, a spinning cut |
-| Ability 1 | **Black Shards**: a flick of the blade throws three shards of black ice. Every one that sticks is a cut. Works in the air |
-| Ability 2 | **Shadow Sink**: melts into his own shadow and slides along the floor where nothing can touch him, under the foe, and comes up behind them with a rising cut (or, when he sinks out of a move, with the next move) |
-| Ability 3 | **Black Ice**: drives the blade into the floor and black ice runs out across it. Anyone standing on it slips and goes down (a guard doesn't help on ice); he skates on it |
-| Ability 4 | **Nobody Home**: stands perfectly still, hand on the hilt. Hit him and all you hit is his shadow: he's already behind you, cutting four times. Shots sink into the shadow and are gone |
-| Ability 5 | **Sheathe**: one more draw-cut straight through the foe, and he puts the blade away behind them. *Click.* Every cut he left in them opens at once: three or more throw them, six or more leave them frozen in black ice |
-| **Ultimate** | **Lights Out 暗転**: *click*, and the lights go out. In the dark you can only see the pale line round him, everywhere at once, and every time it shows up there's another cut. The lights come back on. He's behind them, putting the blade away. *Click.* Twelve cuts open at once |
+| Style | Cryonyx's shadow, black all over with one pale line round the edge. It got up off the floor one night and walked out of the Frozen North on its own, and it took everything he never says with it: same face, same blade, same footwork, but it talks, and it's snide about everything. Only a katana. **Cuts**: every blow he lands leaves a pale cut hanging in the foe for a few seconds, up to nine. **Shadows**: two pips over his head. Once any move of his lands, he can drop into the floor out of it, come up behind the foe and go straight into another move, so he strings his own specials into combos (a pip comes back every few seconds). On the ground: a reverse-grip cut, a low turn, a thrust his shadow does again half a beat later, and a cleave; in the air, a cut all the way round |
+| Ability 1 | **Unkindness**: he flicks the ink off his blade and it turns into four ravens that hunt the foe down. Every one that gets there is a cut. Works in the air |
+| Ability 2 | **Two of Him**: his shadow runs ahead along the floor and stands up on the far side of the foe. They both draw, both come through, and the two cuts cross in the middle |
+| Ability 3 | **Through the Ice**: the floor under the foe turns out to be black ice, and thin. They go through it and drop out of the sky, and he's standing there. A guard doesn't help on ice |
+| Ability 4 | **New Moon**: a circle of night opens round him. Shots thrown into it don't come out, and anybody standing in it is cut from every side before it shuts |
+| Ability 5 | **Nightfall**: he holds the blade straight up and its shadow keeps going, as tall as a tree. Then he lets it fall, and every cut he left in them opens at once: three or more throw them, six or more leave them frozen in black ice |
+| **Ultimate** | **The Long Night 極夜**: the sun goes out, and the floor is a frozen lake with the northern lights in it. He walks down into it. Up on the ice there's nobody there, but somebody is cutting the foe's reflection. Then he puts the blade away, down there, and everything opens |
 
 | | **RUMBLE**, The Late Thunder 轟 *(unlockable)* |
 |---|---|
@@ -893,7 +893,7 @@ js/kills.js           every fighter's kill animation and Grand Final finale
 js/kills-late.js      kills and finales for CHEF, GLYPH, PUTTY and ENGINEER
 js/talk.js            fight dialogue: speech bubbles, when the fighters talk, and moods
 js/talk-lines.js      what every stickman says, and every matchup's exchanges
-js/fighters/          one file per stickman (flaris-fire.js is how FLARIS's fire is drawn)
+js/fighters/          one file per stickman (flaris-fire.js, grudu-stone.js and nyx-night.js are how FLARIS's fire, GRUDU's stone and NYX's night are drawn)
 js/cutscene.js        ending player + cinematic drawing helpers
 js/endings/           one ending per stickman
 js/tournament.js      auto-built bracket (byes, simulation) and drawing

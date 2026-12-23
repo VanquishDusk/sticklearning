@@ -3,6 +3,8 @@
    hand-made in skin-designs.js, or a new colourway) is yours to wear. Saved in the browser */
 (function () {
   'use strict';
+  /** see Skins.layers */
+  let sheet = null;
   const SL = window.SL, U = SL.U;
   const KEY = 'sl_play_wins_v1';
   const GOLD = '#f2b81f', INK = SL.INK || '#1c1b1f';
@@ -200,6 +202,21 @@
       const f = who && (who.def ? who : who.owner || who.f);
       const T = f && f.def && this.tintOf(f.def);
       return T ? T.filter : null;
+    },
+    /**
+     * Draw a list of { flt, draw(ctx) } in order. Whatever shares a filter is drawn onto a sheet of its own first and the
+     * sheet is filtered once: filtering every brush stroke by itself costs half a second a frame on a slow machine.
+     */
+    layers(ctx, list) {
+      const cv = ctx.canvas; let i = 0;
+      while (i < list.length) {
+        const flt = list[i].flt; if (!flt) { list[i++].draw(ctx); continue; }
+        const S = sheet || (sheet = document.createElement('canvas')), c = S.getContext('2d');
+        if (S.width !== cv.width || S.height !== cv.height) { S.width = cv.width; S.height = cv.height; } else { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, S.width, S.height); }
+        c.setTransform(ctx.getTransform());
+        for (; i < list.length && list[i].flt === flt; i++) { c.save(); list[i].draw(c); c.restore(); }
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = flt; ctx.drawImage(S, 0, 0); ctx.restore();
+      }
     },
     /** the skin's name, for the select screen */
     nameOf(def, key) {

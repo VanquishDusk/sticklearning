@@ -1171,11 +1171,12 @@
       return 1;
     }
     drawEnts(ctx, layer) {
+      const list = [];
       for (const e of this.ents) {
         if ((e.layer || 'front') !== layer || e.dead) continue;
-        const flt = SL.Skins.filterOf(e.owner || e.f);
-        if (flt) { ctx.save(); ctx.filter = flt; e.draw(ctx, this); ctx.restore(); } else e.draw(ctx, this);
+        list.push({ flt: SL.Skins.filterOf(e.owner || e.f), draw: (c) => e.draw(c, this) });
       }
+      SL.Skins.layers(ctx, list);
     }
     /** flat ink ellipse under each fighter on whatever surface is below them */
     drawShadows(ctx) {

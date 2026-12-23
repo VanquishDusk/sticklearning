@@ -475,13 +475,12 @@
       }
     }
     drawEnts(ctx, layer) {
+      const list = [];
       for (const e of this.ents) {
         if ((e.layer || 'front') !== layer || e.dead) continue;
-        this.ctxT = (e.owner || e.f) === this.player && e.ovT ? e.ovT : null;
-        const flt = SL.Skins.filterOf(e.owner || e.f);
-        if (flt) { ctx.save(); ctx.filter = flt; e.draw(ctx, this); ctx.restore(); } else e.draw(ctx, this);
+        list.push({ flt: SL.Skins.filterOf(e.owner || e.f), draw: (c) => { this.ctxT = (e.owner || e.f) === this.player && e.ovT ? e.ovT : null; e.draw(c, this); this.ctxT = null; } });
       }
-      this.ctxT = null;
+      SL.Skins.layers(ctx, list);
     }
 
     // ---------------- blows ----------------

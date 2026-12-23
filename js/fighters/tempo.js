@@ -31,6 +31,8 @@
   const SQ = 84;
   /** her clock: one move every TICK seconds */
   const TICK = 0.38;
+  /** against a person: a slower clock, a longer look at the square that's about to be taken, and fewer pieces */
+  const SLOW = { tick: 0.46, warn: 0.38, max: 4 };
   /** most pieces she keeps on the board at once */
   const MAXP = 5;
   const RANKS = 5;
@@ -180,7 +182,7 @@
         if (!this.occupied(ff, r)) { f = ff; break; }
       }
       const live = this.live();
-      if (!nolimit && live.length >= MAXP) this.retire(live.filter((p) => p.type !== 'k')[0] || live[0]);
+      if (!nolimit && live.length >= (SL.vsHuman(this.f) ? SLOW.max : MAXP)) this.retire(live.filter((p) => p.type !== 'k')[0] || live[0]);
       const pc = new Piece(type, f, r, dir);
       this.pieces.push(pc);
       Au().play('clack', 0.9);
@@ -205,7 +207,7 @@
       const o = this.f.opp, C = cellsOf(o), live = this.live().filter((p) => !p.mv && p.type !== 'k');
       if (!live.length) { this.plan = null; return; }
       const takers = this.takers(C);
-      if (takers.length) { this.plan = { check: takers.length >= 2, list: takers }; return; }
+      if (takers.length) { if (SL.vsHuman(this.f)) takers.length = Math.min(2, takers.length); this.plan = { check: takers.length >= 2, list: takers }; return; }
       // a quiet move: the next piece in turn goes to the square that threatens the foe next, or failing that, the nearest one to them
       const pc = live[this.turn++ % live.length];
       let best = null, bd = 1e9;
@@ -227,7 +229,9 @@
     /** the clock ticks: the planned moves happen (but a capture is worked out again from where the foe is now) */
     go(m) {
       const o = this.f.opp;
-      if (o && m.phase === 'fight') { const tk = this.takers(cellsOf(o)); if (tk.length) this.plan = { check: tk.length >= 2, list: tk }; }
+      // (against a person she's committed: step off the square and the piece takes nothing)
+      const slow = SL.vsHuman(this.f);
+      if (o && m.phase === 'fight' && !slow) { const tk = this.takers(cellsOf(o)); if (tk.length) this.plan = { check: tk.length >= 2, list: tk }; }
       const P = this.plan;
       this.plan = null;
       if (!P) return;
@@ -243,7 +247,7 @@
           const H = HIT[pc.type];
           const dir = U.sign(cx(tg.f) - pc.x) || pc.dir;
           pc.hb = m.addHitbox(Object.assign({ owner: this.f, attach: pc, flip: false, ox: 0, oy: -SQ * 0.5, hw: SQ * 0.42, hh: SQ * 0.5, life: dur + 0.06, element: 'chess', kbDir: dir, clash: false, noSize: true, piece: true },
-            H, { dmg: Math.round(H.dmg * (P.check ? 1.3 : 1)), unblockable: !!P.check }));
+            H, { dmg: Math.round(H.dmg * (P.check && !slow ? 1.3 : 1)), unblockable: !!P.check && !slow }));
         }
       }
       if (P.check) { const o = this.f.opp; FX.ring(o.x, o.y - 60, { r0: 10, r1: 110, life: 0.3, color: RED_RGB, w: 6 }); this.f.m.cam.shake(6); }
@@ -264,11 +268,13 @@
       if (dead) for (const p of live) this.retire(p);
       // her clock only runs while the fight does
       if (m.phase === 'fight' && !dead && !this.ult) {
-        this.clock += dt * (f.spdMult || 1);
+        // against a person it stops while she's being hit, and while they're on the floor
+        const slow = SL.vsHuman(f), tick = slow ? SLOW.tick : TICK;
+        if (!slow || !(f.isHit() || o.state === 'down')) this.clock += dt * (f.spdMult || 1);
         // the next move shows on the board a moment before it's made
-        if (this.clock >= TICK - 0.22 && !this.plan) this.choose(m);
-        if (this.clock >= TICK) {
-          this.clock -= TICK;
+        if (this.clock >= tick - (slow ? SLOW.warn : 0.22) && !this.plan) this.choose(m);
+        if (this.clock >= tick) {
+          this.clock -= tick;
           this.pulse = 1;
           this.go(m);
           if (live.length) Au().play('tick', 0.35);
@@ -667,7 +673,7 @@
     const B = f.board && !f.board.dead ? f.board : null, n = B ? B.live().length : 0;
     const W = f.m.arena.width, cornered = f.x < 200 || f.x > W - 200;
     // rushed: castle out of it
-    if (dist < 150 && !o.isHit() && ai.ok(4) && r < 0.6) { ai.press('ab', 4); return true; }
+    if (dist < 150 && !o.isHit() && ai.ok(4) && r < (SL.vsHuman(f) ? 0.4 : 0.6)) { ai.press('ab', 4); return true; }
     // a foe flying about gets a bishop, a foe on the floor a rook or a knight
     if (n < 3) {
       if (!o.onGround && ai.ok(2) && r < 0.5) { ai.press('ab', 2); return true; }
@@ -711,7 +717,7 @@
     K,
     decor: { hair },
     ambient(f, dt) {
-      f.dmgMult = KIT;
+      f.dmgMult = SL.vsHuman(f) ? 1.5 : KIT;   // against a person she lands far less, so what lands counts
       if (!f.m) return;
       const B = boardOf(f);
       // the king she sets down to say hello leaves the board when the fight starts

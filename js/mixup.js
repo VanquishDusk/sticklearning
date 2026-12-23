@@ -156,7 +156,7 @@
     f.maxJumps = def.stats.jumps || 2;
     f.jumps = Math.min(f.jumps, f.maxJumps);
     f.hoverY = def.fly ? def.fly.y : 0;
-    f.spdMult = 1; f.takeMult = 1; f.armor = 0; f.grav = 1; f.passThrough = false; f.decoy = null;
+    f.spdMult = 1; f.takeMult = 1; f.dmgMult = 1; f.armor = 0; f.grav = 1; f.passThrough = false; f.decoy = null;
     f.ghosts = []; f.ghosting = 0; f.d = {}; f.ab = null; f.abI = -1; f.atk = null; f.buf = null; f.flipT = 0; f.spin = 0;
     f.dashCd = 0.2;
     f.inv = Math.max(f.inv, 0.2);

@@ -29,6 +29,7 @@
   const FINGER_T = 0.14, FINGER_R = 500;              // aim time, farthest the finger stretches
   const HAMMER_T = 0.18, HAMMER_R = 380;              // wind-up, farthest from him the hammer can come down
   const TETHER_R = 400;                                // SOVEREIGN can never stray farther than this from him
+  const AIM_SLOW = 0.3;                                // the same, against a person
   const STOP_T = 0.35, STOP_DUR = 1.3;                 // the clock (skipped when it's chained), the stopped time
 
   // ---------------- element ----------------
@@ -293,7 +294,8 @@
   function drawTells(ctx, f) {
     if (f.state !== 'ability' || !f.ab) return;
     const id = f.ab.id, t = f.st;
-    if (id === 'finger' && t < FINGER_T + 0.05) drawAim(ctx, f, t < FINGER_T ? 1 : 1 - (t - FINGER_T) * 20);
+    const aim = SL.vsHuman(f) ? AIM_SLOW : FINGER_T;
+    if (id === 'finger' && t < aim + 0.05) drawAim(ctx, f, t < aim ? 1 : 1 - (t - aim) * 20);
     else if (id === 'hammer' && t < HAMMER_T + 0.05) drawMark(ctx, f, Math.min(1, t / HAMMER_T));
   }
   /** a few drops of sweat flicked off his head */
@@ -523,11 +525,13 @@
       },
       cancel(f) { f.grav = 1; },
       update(f, t, dt, m) {
-        if (chain(f, FINGER_T + 0.05)) return false;
+        // against a person the finger takes aim for longer
+        const aim = SL.vsHuman(f) ? AIM_SLOW : FINGER_T;
+        if (chain(f, aim + 0.05)) return false;
         f.pose(K.point, 30);
-        const s = outFront(f, 50, -4, t < 0.08 ? S.wind : S.finger, 40);
+        const s = outFront(f, 50, -4, t < aim - 0.06 ? S.wind : S.finger, 40);
         if (f.at(0.06)) stand(f).eye = 0.7;
-        if (f.at(FINGER_T)) {
+        if (f.at(aim)) {
           const J = s.pup.J, x0 = J.hF.x, y0 = J.hF.y, dir = f.facing, sp = 2300, a = f.d.aimA || 0, d = f.d;
           f.proj({
             x: x0, y: y0, vx: dir * Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 15, life: FINGER_R / sp, dmg: 13, kb: [0, 0], stun: 0.7, clashable: false, element: 'spirit',
@@ -547,7 +551,7 @@
           Au().play('whoosh', 1);
           Au().play('slash', 0.5);
         }
-        return t >= FINGER_T + 0.3;
+        return t >= aim + 0.3;
       },
     },
     {
@@ -643,20 +647,21 @@
       id: 'stop', name: 'Stopped Time', cd: 15,
       desc: 'A clock swells behind him (hit him before it strikes twelve to break it). Chained from a blow that lands, time stops at once. For a second and a half he is free: everything he lands hits all at once when time resumes.',
       icon: ICONS.stop,
-      ai: { setup: true, range: [0, 300], w: 0.6, ground: false, cond: (f, o, d) => d < 260 && (o.isHit() || !busy(o)) },
+      ai: { setup: true, range: [0, 300], w: 0.6, ground: false, cond: (f, o, d) => d < 260 && (SL.vsHuman(f) ? !o.isHit() : o.isHit() || !busy(o)) },
       warn: { t: STOP_T, range: 420, interrupt: true },
       start(f, m) {
         f.vx = 0;
         if (!f.onGround) { f.vy = 0; f.grav = 0.1; }
-        f.d.fast = !!f.chained;
+        // against a person he always has to wind the clock, and it takes longer
+        f.d.fast = !!f.chained && !SL.vsHuman(f); f.d.wind = SL.vsHuman(f) ? 0.7 : STOP_T;
         f.d.charge = f.d.fast ? 0 : 0.001;
         f.clock = { a: f.d.fast ? 1 : 0, k: f.d.fast ? 1 : 0, broken: false };
         Au().play('charge', 0.5);
       },
       update(f, t, dt, m) {
         const d = f.d, c = f.clock;
-        if (!d.fast && t < STOP_T) {
-          d.charge = Math.max(0.001, t / STOP_T);
+        if (!d.fast && t < d.wind) {
+          d.charge = Math.max(0.001, t / d.wind);
           if (c) c.k = U.ease.inOut(d.charge);
           f.pose(K.pose3, 10);
           outFront(f, -14, -20, S.guard, 14);
@@ -939,7 +944,7 @@
       const proj = h.kind === 'proj', from = proj ? h.x - h.vx * 0.05 : src.x;
       if (U.sign(from - f.x) !== f.facing && Math.abs(from - f.x) > 10) return undefined;
       // it swats shots out of the air half the time, and catches a blow now and then
-      if (Math.random() > (proj ? 0.5 : 0.3)) return undefined;
+      if (Math.random() > (proj ? 0.5 : 0.3) * (SL.vsHuman(f) ? 0.4 : 1)) return undefined;
       if (proj) h.dead = true;
       const s = out(f, f.x + f.facing * 30, f.y - 20, S.guard, 60);
       s.pup.snap(S.guard);
@@ -997,7 +1002,9 @@
       // the chain: each link adds to his damage, until it drops
       if (f.chainT > 0) f.chainT -= dt;
       if ((f.chainT || 0) <= 0 && f.state !== 'ability' && f.state !== 'attack') f.chainN = 0;
-      f.dmgMult = 1 + CHAIN_K * Math.min(CHAIN_MAX, f.chainN || 0);
+      const slow = SL.vsHuman(f);
+      f.dmgMult = (1 + (slow ? 0.02 : CHAIN_K) * Math.min(CHAIN_MAX, f.chainN || 0)) * (slow ? 0.88 : 1);
+      f.takeMult = slow ? 1.18 : 1;
       if (f.state !== 'attack') f._airN = 0;
       spikeBounce(f);
       if ((f.state === 'intro' || f.state === 'victory') && Math.random() < dt * 4) menace(f, f.x, f.y - 140, 1);

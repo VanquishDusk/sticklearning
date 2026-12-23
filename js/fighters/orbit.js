@@ -152,11 +152,11 @@
   // ---------------- entities ----------------
   /** a violet column that marks where gravity is about to slam down */
   class Column {
-    constructor(f, x) { this.kind = 'hazard'; this.layer = 'back'; this.f = f; this.x = x; this.t = 0; this.dead = false; this.hitT = 0.5; this.hit = false; }
+    constructor(f, x) { this.kind = 'hazard'; this.layer = 'back'; this.f = f; this.x = x; this.t = 0; this.dead = false; this.slow = SL.vsHuman(f); this.hitT = this.slow ? 0.72 : 0.5; this.hit = false; }
     update(dt, m) {
       this.t += dt;
       const o = this.f.opp;
-      if (this.t < this.hitT) this.x = U.damp(this.x, o.x, 3, dt);
+      if (this.t < this.hitT - (this.slow ? 0.3 : 0)) this.x = U.damp(this.x, o.x, 3, dt);
       if (!this.hit && this.t >= this.hitT) {
         this.hit = true;
         m.addHitbox({ owner: this.f, x: this.x, y: -260, hw: 62, hh: 270, life: 0.08, dmg: 34, kb: [60, 1200], stun: 0.6, crush: 3.2, guardBreak: true, element: 'gravity', clash: false, heavy: true, kbDir: 'away' });
@@ -281,7 +281,7 @@
               p.vx *= Math.pow(0.45, dt2);
               const tc = o.center();
               const dx = p.x - tc.x, dy = p.y - tc.y, d = Math.hypot(dx, dy);
-              if (d < 380) tug(o, p.x, p.y, 520 * (1 - d / 420), dt2, true);
+              if (d < 380) tug(o, p.x, p.y, (SL.vsHuman(p.owner) ? 330 : 520) * (1 - d / 420), dt2, true);
               if (Math.random() < 0.5) inflow(p.x, p.y, 1, 90);
               if (p.t > 1.2 || (p.t > 0.35 && d < 70)) p.die(m, 'implode');
             },
@@ -392,10 +392,17 @@
       update(f, t, dt, m) {
         const o = f.opp;
         f.face();
-        if (t < 0.16) { f.pose(K.pull0, 30); return false; }
-        if (f.at(0.16)) {
+        // against a person the wind-up is longer, with the line of it showing, so a jump or a dash beats it
+        const lag = SL.vsHuman(f) ? 0.22 : 0;
+        if (t < 0.16 + lag) {
+          f.pose(K.pull0, 30); f.pup.fx.glow = 1;
+          if (lag && Math.random() < 0.6) { const J = f.pup.J, u = Math.random(), c = o.center(); FX.add({ type: 'glow', x: U.lerp(J.tip.x, c.x, u), y: U.lerp(J.tip.y, c.y, u), vx: (J.tip.x - c.x) * 0.6, vy: 0, life: 0.25, size: 7, size1: 1, color: VIO }); }
+          return false;
+        }
+        f.pup.fx.glow = 0; t -= lag;
+        if (f.at(0.16 + lag)) {
           const d = Math.abs(o.x - f.x);
-          if (d < 700 && Math.abs(o.y - f.y) < 280) {
+          if (d < (lag ? 600 : 700) && Math.abs(o.y - f.y) < (lag ? 90 : 280)) {
             const c = o.center();
             f.d.hooked = true;
             m.addEnt(new Tether(f, 0.32));
@@ -412,13 +419,14 @@
         }
         if (t < 0.36) { f.pose(K.pull1, 26); return false; }
         f.pose(K.s2b, 40);
-        if (f.at(0.38)) {
+        if (f.at(0.38 + lag)) {
           f.hitbox({ ox: 58, oy: -70, hw: 64, hh: 56, life: 0.08, dmg: f.d.hooked ? 30 : 20, kb: [520, -520], launch: true, heavy: true, clash: false });
           FX.slash(f.x + f.facing * 30, f.y - 74, { r: 80, a0: -1.9, a1: 1.0, dir: f.facing, color: VIO, w: 18, life: 0.26 });
           Au().play('swing');
         }
         return t >= 0.62;
       },
+      cancel(f) { f.pup.fx.glow = 0; },
     },
   ];
 
@@ -623,6 +631,7 @@
     decor: { weapon: drawStaff },
     ambient(f, dt) {
       const p = f.pup;
+      f.dmgMult = SL.vsHuman(f) ? 0.8 : 1;
       if (f.state !== 'intro' && p.bladeA < 1) p.bladeA = Math.min(1, p.bladeA + dt * 3);
       // Orbit's feet never quite touch the floor
       if (Math.random() < dt * 3 && f.onGround) FX.add({ type: 'glow', x: f.x + U.rand(-14, 14), y: f.y - 2, vy: U.rand(-40, -15), life: 0.6, size: 4, size1: 1, color: VIO_L });

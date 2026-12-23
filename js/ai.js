@@ -12,6 +12,8 @@
     showcase: { react: 0.16, block: 0.34, dodge: 0.42, aggr: 0.95, combo: 0.9, ult: 1, abil: 1, read: 0.9 },
   };
   SL.AI_LEVELS = LEVELS;
+  /** a CPU up against a person at the controls. Some kits only a CPU can keep up with are slowed to something a person can read */
+  SL.vsHuman = (f) => { const o = f && f.opp; return !!(o && o.ctrl && o.ctrl.human && !(f.ctrl && f.ctrl.human)); };
 
   // a knockdown (fighter.js hitUpdate): on the floor for DOWN_T, under almost every blow, then a get-up
   // that is untouchable for GETUP_INV

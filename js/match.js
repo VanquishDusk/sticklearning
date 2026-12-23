@@ -43,6 +43,9 @@
   /** the name a fighter goes by on screen (MIXUP stays MIXUP, whoever he's being) */
   SL.nameOf = (f) => (f.hudName ? f.hudName + (f.origDef && f.def !== f.origDef ? ' · ' + f.def.name : '') : f.def.name);
 
+  /** the two who don't get finished off by anybody: they go their own way */
+  const ownDeath = (f) => (f.mixup && SL.Mixup ? SL.Mixup.death : f.entBoss && SL.EntropyBoss ? SL.EntropyBoss.death : null);
+
   class Match {
     /**
      * o: { a: def, b: def, arena: id, levels: [lvl,lvl], label, mode, onEnd(res), player? }
@@ -140,6 +143,8 @@
       if (this.shopQ.length) this.nextShop();
       // THE MIXUP: a foe who breaks into someone else at half health, or MIXUP himself
       if (o.mix && SL.Mixup) SL.Mixup.install(this, o.mix);
+      // CHAOS RUN's last fight: ENTROPY, and whatever the rules are this time
+      if (o.chaosBoss && SL.EntropyBoss) SL.EntropyBoss.install(this);
       Au().playMusic('battle');
     }
 
@@ -520,7 +525,8 @@
       // the winner finishes them off with their own kill animation (a fatal one in the Grand Final)
       const KD = SL.Kills && SL.Kills[this.winner.def.id];
       // MIXUP doesn't get finished off: he goes his own way (everyone at once, then nothing)
-      const own = this.loser.mixup && SL.Mixup && SL.Mixup.death;
+      const own = ownDeath(this.loser);
+      if (this.mixer && this.mixer.stop) this.mixer.stop();
       const kd = own || (KD && !this.boss && (this.grand && KD.finale ? KD.finale : KD.kill));
       if (kd && this.winner.hp > 0 && this.winner.state !== 'ko') { this.startKill(kd); return; }
       this.koHit();
@@ -744,7 +750,8 @@
       this.announce('TIME!', { size: 160, life: 2 });
       Au().play('taiko');
       Au().stopMusic(1.5);
-      if (loser.mixup && SL.Mixup && this.winner.hp > 0) this.startKill(SL.Mixup.death);
+      if (this.mixer && this.mixer.stop) this.mixer.stop();
+      if (ownDeath(loser) && this.winner.hp > 0) this.startKill(ownDeath(loser));
     }
 
     // ---------------- main update ----------------
@@ -1125,6 +1132,7 @@
       if (this.phase === 'intro') this.drawIntro(ctx);
       if (this.cut) this.drawCutIn(ctx);
       if (this.phase !== 'result' && !this.cut && !finale) { this.cam.screen(ctx); this.talk.draw(ctx); }
+      if (this.mixer && this.mixer.drawHUD && this.phase === 'fight' && !this.cut) { this.cam.screen(ctx); this.mixer.drawHUD(ctx); }
       this.drawAnns(ctx);
       if (!this.paused && !SL.Input.touchMode) this.drawKeysHint(ctx);
       if (SL.Touch && SL.Touch.on() && this.phase !== 'intro') { this.cam.screen(ctx); SL.Touch.draw(ctx, this); }

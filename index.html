@@ -40,7 +40,7 @@
   </div>
   <script>
     // how much of the game has arrived (every script in the page below, counted as it runs)
-    (function () { var n = 0, T = 1, e = document.getElementById('loading'), b = e.querySelector('b'), s = e.querySelector('span'); document.addEventListener('load', function (v) { if (v.target.tagName !== 'SCRIPT') return; n++; var k = Math.min(99, Math.round(n / T * 100)); b.style.width = k + '%'; s.textContent = 'LOADING ' + k + '%'; }, true); T = 158; })();
+    (function () { var n = 0, T = 1, e = document.getElementById('loading'), b = e.querySelector('b'), s = e.querySelector('span'); document.addEventListener('load', function (v) { if (v.target.tagName !== 'SCRIPT') return; n++; var k = Math.min(99, Math.round(n / T * 100)); b.style.width = k + '%'; s.textContent = 'LOADING ' + k + '%'; }, true); T = 159; })();
   </script>
   <noscript>Stick Legends needs JavaScript to run.</noscript>
 
@@ -129,6 +129,7 @@
   <script src="js/mixup-kit.js?v=115"></script>
   <script src="js/mixup.js?v=115"></script>
   <script src="js/arena-bosses.js?v=115"></script>
+  <script src="js/entropy-boss.js?v=115"></script>
   <script src="js/talk.js?v=115"></script>
   <script src="js/talk-lines.js?v=115"></script>
   <script src="js/cutscene.js?v=115"></script>

@@ -131,7 +131,7 @@
     if (o && (o.state === 'ultVictim' || o.state === 'strung')) return false;
     return true;
   }
-  function morph(f, def) {
+  function morph(f, def, plain) {
     const m = f.m, old = f.def, oldPup = f.pup;
     f.interrupt();
     m.clearHitboxes(f);
@@ -164,6 +164,7 @@
     f.toFree();
     if (f.ctrl && f !== m.player) f.ctrl = new SL.AIController(f, f.mxLevel);
     // the change itself: the world goes to static for a moment
+    if (plain) return;   // (somebody else's doing: they make their own fuss about it)
     const c = f.center();
     fuzz(m, f.mixup ? 0.7 : 0.85, f.mixup ? 0.55 : 0.65);
     puff(c.x, c.y, 18, 460, ['#ffffff', '#111114', old.colors.main, def.colors.main]);

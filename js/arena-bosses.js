@@ -226,6 +226,8 @@
   const now = (o) => { const u = U.ease.inOut(U.clamp((o.u - (o.d || 0)) / 0.6, 0, 1)), p = o.p, q = o.q; return { x: U.lerp(p.x, q.x, u), y: U.lerp(p.y, q.y, u) - sin(u * Math.PI) * 90, r: U.lerp(p.r, q.r, u) + sin(u * Math.PI) * 0.8, s: U.lerp(p.s, q.s, u), fl: q.fl, up: q.up }; };
   function thing(ctx, st, o, i, p, cx, t) {
     const J = SL.Junk, a = now(o), or = st.order || 0; let x = a.x, y = a.y, r = a.r, s = a.s; if (a.fl) { y += sin(t * 0.8 + i * 1.7) * 14; r += sin(t * 0.5 + i) * 0.16 + t * 0.05 * (i % 2 ? 1 : -1); } if (a.up || a.fl) r += (st.tilt || 0) * 4; else x += (st.tilt || 0) * 900 * p;
+    // no weight: up it all goes
+    const lf = st.lift || 0; if (lf > 0.01) { y += (a.up ? 1 : -1) * lf * (40 + (i * 37 % 90)) + sin(t * 1.1 + i * 2) * 12 * lf; r += sin(t * 0.7 + i * 1.3) * 0.35 * lf; }
     // in the end it's all put away: straight, level, and evenly spaced
     if (or > 0) { const e = U.ease.inOut(or), row = a.up ? 0 : a.fl ? 1 : 2, W2 = p > 0.6 ? 620 : p > 0.3 ? 240 : 150, n = p > 0.6 ? 6 : p > 0.3 ? 30 : 13, tx = p > 0.3 && p < 0.6 ? (i % 10 - 4.5) * W2 : (i - (n - 1) / 2) * W2, ty = p > 0.3 && p < 0.6 ? [552, 372, 204][Math.floor(i / 10) % 3] : p < 0.3 ? 330 : 566; const R = Math.round(r / TAU) * TAU; x = U.lerp(x, tx, e); y = U.lerp(y, ty, e); r = U.lerp(r, R, e); s = U.lerp(s, p > 0.6 ? 1.2 : p > 0.3 ? 0.86 : 0.7, e); }
     if (!st.cam || seen(st.cam, p, cx + x, 170)) J.draw(ctx, o.k, cx + x, ly(y, p), r, s, t);
@@ -235,7 +237,7 @@
     id: 'spareroom', name: 'The Spare Room', sub: 'Everything you ever lost is in here somewhere', width: W, platforms: [], theme: ['#8a78c4', INK], noShow: true, boss: true,
     init(m) { const S = place(U.rng(14)), I = (K, s) => K.map((k, i) => ({ k, p: s[i], q: s[i], u: 9 })); return base(m, { wall: wall(), it: { w: I(ON_WALL, S.w), m: I(LOOSE, S.m), n: I(NEARBY, S.n) }, order: 0, orderT: 0, tilt: 0, tiltT: 0, seed: 3, hot: 0 }); },
     shuffle,
-    ambient(dt, cam, st) { tick(dt, st); for (const k of ['w', 'm', 'n']) for (const o of st.it[k]) if (o.u < 2) o.u += dt; st.tilt = U.damp(st.tilt, st.tiltT || 0, 3, dt); st.order = U.damp(st.order, st.orderT || 0, 2.6, dt); },
+    ambient(dt, cam, st) { tick(dt, st); for (const k of ['w', 'm', 'n']) for (const o of st.it[k]) if (o.u < 2) o.u += dt; st.tilt = U.damp(st.tilt, st.tiltT || 0, 3, dt); st.order = U.damp(st.order, st.orderT || 0, 2.6, dt); st.lift = U.damp(st.lift || 0, st.liftT || 0, 1.8, dt); st.hot = U.damp(st.hot, st.hotT || 0, 4, dt); },
     drawBg(ctx, cam, t, st) {
       const or = st.order || 0; st.cam = cam; cam.screen(ctx); ctx.fillStyle = grad(ctx, 0, 620, [[0, '#1a0f33'], [1, '#54307e']]); ctx.fillRect(-10, -10, 1300, 740);
       // what's outside: it goes round, and it looks in

@@ -754,7 +754,7 @@
     f.x = A.x; f.y = A.y; f.vx = 0; f.vy = 0;
     if (f.state !== 'ability') { f.setState(f.y < -2 ? 'air' : 'idle', true); f.stun = 0; }
     f.inv = Math.max(f.inv, 0.35);
-    const back = A.hp > f.hp ? Math.round((A.hp - f.hp) * 0.5) : 0;
+    const back = A.hp > f.hp ? Math.round((A.hp - f.hp) * (f.def.entBoss ? 0.12 : 0.5)) : 0;
     if (back > 0) { f.hp = Math.min(f.maxHp, f.hp + back); say(f.x, f.y - 200, 'REWIND +' + back, '#c9a6ff', 28); }
     else say(f.x, f.y - 200, 'REWIND', '#c9a6ff', 26);
     chroma(f.x, f.y - 60, 14, 300);

@@ -1620,7 +1620,7 @@
       this.keys = SL.Play.hasKeyboard();
       this.cards = [
         { id: 'bosses', name: 'BOSSES', kanji: '鬼', col: '#7a5cff', title: 'ONE LIFE · NO CLOCK', blurb: 'One wakes for every ' + ((SL.Bosses && SL.Bosses.STEP) || 5) + ' fighters you\'ve won a tournament with. Take one of them in and put it back to sleep.' },
-        { id: 'chaos', name: 'CHAOS RUN', kanji: '乱', col: '#e8384f', title: 'WHO ARE YOU THIS TIME?', blurb: 'A whole tournament, and you\'re a different random fighter in every match. You find out who you are at the VS screen. No endings, no skins.' },
+        { id: 'chaos', name: 'CHAOS RUN', kanji: '乱', col: '#e8384f', title: 'WHO ARE YOU THIS TIME?', blurb: 'A whole tournament, and you\'re a different random fighter in every match. You find out who you are at the VS screen. And all that noise is coming from somewhere: he\'s at the end of it.' },
         { id: 'last', name: 'LAST STAND', kanji: '背', col: '#2f7bff', title: 'NO HEALING', blurb: 'Pick a fighter and win the whole bracket on whatever health you have left. A little comes back after each win, and the bracket shows what you\'re carrying.' },
         { id: 'mix', name: 'THE MIXUP', kanji: '混', col: '#3a3a44', title: 'NOBODY STAYS WHO THEY ARE', blurb: 'Pick a fighter and win the bracket, but nobody stays who they are: at half health every foe breaks into static and comes back as someone else. And at the very end, someone is waiting who could be anyone.' },
       ];
@@ -1639,9 +1639,9 @@
         if (MP && !SL.Unlocks.isLocked(MP)) return { text: 'MIXUP came with you', hot: false };
         return SL.Mixup && SL.Mixup.beaten() ? { text: 'MIXUP: BEATEN. for now', hot: false } : { text: 'beat what waits at the end: it joins you', hot: true };
       }
-      if (c.id === 'chaos') { const E = find('entropy'); return E && SL.Unlocks.isLocked(E) ? { text: 'something is listening to the noise on HARD...', hot: true } : { text: 'ENTROPY heard you', hot: false }; }
+      if (c.id === 'chaos') { const E = find('entropy'); return E && SL.Unlocks.isLocked(E) ? { text: 'beat what waits at the end on HARD...', hot: true } : { text: 'ENTROPY still wants a rematch', hot: false }; }
       const BR = find('bringer');
-      return BR && SL.Unlocks.isLocked(BR) ? { text: 'something blue waits at the end', hot: true } : { text: 'BRINGER answered the call', hot: false };
+      return BR && SL.Unlocks.isLocked(BR) ? { text: 'something blue waits at the end', hot: true } : { text: 'BRINGER is still standing at the end', hot: false };
     }
     go() {
       const c = this.cards[this.sel];
@@ -1945,28 +1945,34 @@
     /** your own match in a play-mode tournament: you're always on the left */
     playMatch(T, m) {
       const you = T.play.you, foe = m.a === you ? m.b : m.a;
-      const label = T.roundName(m.r), arena = T.arenaFor(m), lvl = T.play.level;
+      const label = T.roundName(m.r), lvl = T.play.level;
+      let arena = T.arenaFor(m);
       // CHAOS RUN: roll who you are for this match (a retry keeps the roll; nobody twice in a row, never a mirror)
       let me = you;
       if (T.play.chaos) {
         if (!m.chaosDef) {
           const last = T.play.rolls[T.play.rolls.length - 1];
-          const pool = SL.Unlocks.available().filter((d) => d !== foe && d !== last && d.id !== (foe.base || foe).id);
+          const pool = SL.Unlocks.available().filter((d) => d !== foe && d !== last && d.id !== (foe.base || foe).id && !(m.r === T.R - 1 && d.id === 'entropy'));
           const pick = U.pick(pool.length ? pool : SL.Unlocks.available().filter((d) => d !== foe));
           T.play.rolls.push(pick);
           m.chaosDef = SL.Skins.forPlay(pick);
         }
         me = m.chaosDef;
       }
-      // LAST STAND: while BRINGER is still locked away, he is the one waiting in the Grand Final
+      // LAST STAND: BRINGER is the one waiting in the Grand Final
       let them = foe;
-      if (T.play.last && m.r === T.R - 1) {
-        const BR = SL.Roster.find((d) => d.id === 'bringer');
-        if (BR && SL.Unlocks.isLocked(BR) && foe !== BR && (me.base || me) !== BR) them = BR;
-      }
+      const last = m.r === T.R - 1, isMe = (d) => (me.base || me).id === d.id;
+      const BR = SL.Roster.find((d) => d.id === 'bringer'), EB = SL.EntropyBoss && SL.EntropyBoss.def, MX = SL.Mixup && SL.Mixup.def;
+      if (last && T.play.last && BR && !isMe(BR)) them = BR;
       // THE MIXUP: whoever the bracket says, it's MIXUP waiting in the Grand Final
-      const MX = SL.Mixup && SL.Mixup.def;
-      if (T.play.mix && MX && m.r === T.R - 1) them = MX;
+      if (last && T.play.mix && MX) them = MX;
+      // CHAOS RUN: all that noise had to be coming from somewhere
+      if (last && T.play.chaos && EB) them = EB;
+      const chaosBoss = !!EB && them === EB;
+      // each of them has a place of their own, and only here
+      const lair = { bringer: 'laststand', mixup: 'deadair', entropy: 'spareroom' }[them.id];
+      const boss = last && lair && (chaosBoss || (MX && them === MX) || (T.play.last && them === BR));
+      if (boss) arena = lair;
       const mix = T.play.mix && MX ? (them === MX ? 'boss' : 'twist') : null;
       // the match is played by `me` against `them`, but the bracket (and the unlocks) only know `you` and `foe`
       const swap = (x) => (x === me ? you : x === them ? foe : x);
@@ -1975,7 +1981,7 @@
         a: me, b: them, arena, label, mode: 'tournament', tour: T, player: 0,
         levels: [lvl, lvl],
         hpK: T.play.last ? [T.play.hp, 1] : null,
-        mix,
+        mix, chaosBoss, flat: !!boss,
         canRetry: !m.retried,
         onEnd(r0) {
           const r = back(r0);

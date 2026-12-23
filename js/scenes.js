@@ -902,9 +902,10 @@
         { key: 'hideClash', label: 'CLASH TEXT', sub: '"CLASH!" when two attacks collide' },
         { key: 'hideTalk', label: 'FIGHT DIALOGUE', sub: 'Fighters talk before and during matches (what they say changes the fight)' },
         { key: 'noTerrain', label: 'STAGE TERRAIN', sub: 'Platforms, props that break, and an endless stage with no walls', words: ['ON', 'OFF'] },
+        { key: 'noGore', label: 'BLOOD', sub: 'Blood, wounds, and people coming apart', words: ['ON', 'OFF'] },
       ];
     }
-    rect(i) { return { x: 290, y: 158 + i * 94, w: 700, h: 82 }; }
+    rect(i) { return { x: 290, y: 124 + i * 90, w: 700, h: 80 }; }
     flip(i) { SL.Settings.toggle(this.opts[i].key); Au().play('select'); }
     update(dt) {
       this.t += dt;
@@ -931,10 +932,10 @@
         ctx.textAlign = 'left';
         ctx.fillStyle = INK;
         ctx.font = '30px ' + UI.HAND;
-        ctx.fillText(o.label, r.x + 34, r.y + 38);
+        ctx.fillText(o.label, r.x + 34, r.y + r.h * 0.46);
         ctx.font = '700 15px ' + UI.FONT2;
         ctx.fillStyle = '#606068';
-        ctx.fillText(o.sub, r.x + 34, r.y + 63);
+        ctx.fillText(o.sub, r.x + 34, r.y + r.h * 0.78);
         const wd = o.words || ['SHOW', 'HIDE'], fy = r.y + r.h - 12, m = (this.men = this.men || [])[i] || (this.men[i] = new SL.Puppet({ style: { color: INK, colorBack: INK, glowRGB: '0,0,0', width: 7.4 }, poses: {} }, 0.5));
         m.set(on ? (sel && Math.floor(this.t * 5) % 2 ? SL.POSES.idle : SL.POSES.stand) : SL.POSES.down, 16); m.place(r.x + r.w - 62, fy, -1, true); m.update(1 / 60);
         ctx.strokeStyle = on ? INK : '#c4c4ca'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(r.x + r.w - 104, fy + 2); ctx.lineTo(r.x + r.w - 22, fy + 2); ctx.stroke();

@@ -665,7 +665,7 @@
         // a bomber's bomb goes off wherever it lands
         if (e.lit && (e.koGround || e.fellT > 0.9)) { e.lit = false; blow(e, true); continue; }
         const T = e.rival ? 1.5 : 0.9;
-        if (e.fellT > T - 0.3 && !(e.kv && e.kv.hide)) e.kv = { alpha: U.clamp((T - e.fellT) / 0.3, 0, 1) };
+        if (e.fellT > T - 0.3 && !(e.kv && e.kv.hide)) e.kv = Object.assign({}, e.kv, { alpha: U.clamp((T - e.fellT) / 0.3, 0, 1) });
         if (e.fellT > T) { FX.dust(e.x, e.y - 10, 5); this.fighters.splice(this.fighters.indexOf(e), 1); for (const h of this.hitboxes) if (h.owner === e) h.dead = true; }
       }
     }

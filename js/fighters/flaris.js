@@ -81,7 +81,7 @@
     portrait: P(0.08, -0.05, 0.35, 2.3, 0.15, 2.3, 0.1, -0.05, -0.1, -0.05),
   };
   /** onHit for a blow made of more than one box: whichever lands first, the rest of them are spent */
-  const once = (f, tok) => ({ tok, onHit: () => { for (const h of f.m.hitboxes) if (h.owner === f && h.tok === tok) h.life = 0; } });
+  const once = (f, tok) => ({ tok, onHit: () => { for (const h of f.m.hitboxes) if (h.owner === f && h.tok === tok) h.dead = true; } });
   /** a pose with the whole body turned by a (+ is a front flip) */
   function spun(f, p, a, k) { const q = SL.copyPose(f._tmp2, p); q[10] = a; f.pup.set(q, k || 60); }
 
@@ -329,7 +329,7 @@
         const d = f.d, J = f.pup.J;
         if (t < 0.2) { f.vx = U.damp(f.vx, 0, 12, dt); f.pose(K.wind, 24); gather(J.hB.x, J.hB.y, 40, 90, 1); return false; }
         if (f.at(0.2)) {
-          f.grav = 1; f.pup.snap(K.throw); const air = !f.onGround, x = f.x + f.facing * 66, y = f.y - 80;
+          f.grav = 1; f.pup.snap(K.throw); const air = !f.onGround, dx = (f.opp.x - f.x) * f.facing, x = f.x + f.facing * (dx > -20 ? U.clamp(dx, 10, 66) : 66), y = f.y - 80;   // (right on top of them it starts where they are, not out the other side)
           cometFist(f, m, d.ex, x, y, air ? U.clamp((f.opp.center().y - y) / Math.max(120, Math.abs(f.opp.x - f.x)) * 1000, 0, 900) : 0);
           FX.ring(x, y, { r0: 14, r1: d.ex ? 130 : 88, life: 0.24, color: '255,190,90', w: 6 }); FX.fireBurst(x, y, d.ex ? 20 : 12, 320, 0.9);
           f.vx = -f.facing * (d.ex ? 260 : 150); if (air) f.vy = -260; m.cam.shake(d.ex ? 8 : 5); Au().play('fireball'); Au().play('whoosh', 0.6);
@@ -350,8 +350,8 @@
         if (d.n < N && t >= 0.06 + d.n * per) {
           const last = d.n === N - 1, R = d.ex ? 128 : 104; f.vy = d.n ? -640 : d.ex ? -1010 : -980; f.vx = f.facing * 150; f.onGround = false; f.plat = null; f.grav = 0.86;
           arc(f, { oy: -66, R, w: d.ex ? 74 : 58, a0: 1.75, a1: -2.7, life: 0.4 }); if (!d.n) { arc(f, { oy: -66, R: R * 0.62, w: 26, a0: 1.5, a1: -2.3, life: 0.3, layer: 'back' }); FX.fireBurst(f.x + f.facing * 30, f.y - 8, 14, 300, 0.9); FX.dust(f.x, f.y, 8); if (d.ex) { m.addEnt(new Sun(f, f.x + f.facing * 40, 170, 0.9)); m.cam.zoomPunch(0.04); } }
-          f.hitbox(Object.assign({ ox: 52, oy: -78, hw: d.ex ? 78 : 66, hh: 84, life: 0.13, dmg: last ? (d.ex ? 32 : 38) : 20, kb: last ? [240, -1000] : [60, -900], launch: true, heavy: true, stun: 0.5, burn: 2, clash: false }, once(f, d.n)));
-          f.hitbox(Object.assign({ ox: 0, oy: -150, hw: 74, hh: 56, life: 0.16, dmg: last ? (d.ex ? 32 : 38) : 20, kb: [180, -900], launch: true, heavy: true, stun: 0.5, burn: 2, clash: false }, once(f, d.n)));
+          f.hitbox(Object.assign({ ox: 52, oy: -78, hw: d.ex ? 78 : 66, hh: 84, life: 0.13, dmg: last ? (d.ex ? 38 : 48) : 24, kb: last ? [240, -1000] : [60, -900], launch: true, heavy: true, stun: 0.5, burn: 2, clash: false }, once(f, d.n)));
+          f.hitbox(Object.assign({ ox: 0, oy: -150, hw: 74, hh: 56, life: 0.16, dmg: last ? (d.ex ? 38 : 48) : 24, kb: [180, -900], launch: true, heavy: true, stun: 0.5, burn: 2, clash: false }, once(f, d.n)));
           Au().play('swing'); Au().play('fire', 0.9); Au().play('whoosh', 0.7); m.cam.shake(6); d.n++;
         }
         const u = Math.min(1, (t - 0.06) / (N * per + 0.04)); spun(f, K.flip, -U.ease.inOut(u) * TAU * N, 90); f.pup.trailOn = 'footF';

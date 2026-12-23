@@ -20,6 +20,7 @@
       hint: 'See THE RIFT through to the end (MISSIONS on the title menu), on Normal or Hard.',
       tease: 'The sky is shut. Somebody is still standing under it...',
       note: 'Easy CPUs don\'t count, and skipping any match forfeits that tournament\'s unlocks.', orb: true,
+      owed: () => KZ.beaten(),   // anybody with the badge has her
       when: (ev) => ev.type === 'match' && ((!!ev.kur && !!ev.final && !!ev.you && ev.winner === ev.you) || KZ.beaten()),
     },
     spell: 1.25, stats: { hp: 1260, speed: 530, jump: 1080 },

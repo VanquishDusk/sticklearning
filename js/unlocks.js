@@ -28,6 +28,8 @@
 
    An unlock can also have live: (match) => true/false, checked every frame of a watched match: it is
    handed out the instant it comes true (a banner says so mid-fight).
+   An unlock can have owed: () => true/false too, for something the save already shows was done (a badge): it is
+   handed out on the title screen.
    Match conditions are handed out as soon as that match ends; tournament and lifetime ones when the
    tournament finishes. Once a match in a tournament has been skipped (from the bracket or the pause
    menu), nothing more can be earned for the rest of that run. */
@@ -60,6 +62,13 @@
     hint(d) {
       const h = d.unlock.hint, p = typeof d.unlock.progress === 'function' ? safe(() => d.unlock.progress()) : '';
       return (h || '? ? ?') + (p ? '  (' + p + ')' : '');
+    },
+
+    /** anybody the save has already earned but who was never handed over: unlocks them and returns them */
+    owed() {
+      const got = this.locked().filter((d) => typeof d.unlock.owed === 'function' && safe(() => d.unlock.owed()));
+      for (const d of got) this.give(d.id);
+      return got;
     },
 
     // ---------------- one tournament run ----------------

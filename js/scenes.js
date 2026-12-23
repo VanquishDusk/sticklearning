@@ -147,6 +147,7 @@
       this.ready = !!SL.Game.started;
       this.showFull = true; // the FULLSCREEN button (js/ui.js) answers presses on this screen
       this.fullT = 0;
+      this.owed = SL.Unlocks.owed(); // earned already, never handed over: they get their reveal now
       const r = SL.Unlocks.available(), nLock = SL.Unlocks.locked().length;
       // one of them against everybody, and a new one every few seconds
       this.pool = U.shuffle(r.slice());
@@ -194,6 +195,7 @@
         }
         return;
       }
+      if (this.owed.length) { const L = this.owed; this.owed = []; Flow.reveal(L, () => go(new Title())); return; }
       // (you can poke the ones in the fight)
       if (I.mouse.clicked && I.mouse.x > 520 && this.brawl.poke(I.mouse.x, I.mouse.y)) { I.mouse.clicked = false; Au().play('punch'); }
       const it = this.menu.update(dt);

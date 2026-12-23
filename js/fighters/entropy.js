@@ -1,7 +1,7 @@
 /* Stick Legends — ENTROPY, The Noise.
-   An ink-black stickman who never quite holds still: his outline splits into red and cyan, slices of him
-   slip sideways, two strange-attractor ribbons orbit him (start them a hair apart and watch them part ways),
-   and his head is a cracked white shell with a spinning void inside.
+   What the noise made when it tried to make a person: somebody's arm, a crab's claw, a chicken's leg, an odd sock, a hole
+   with ribs round it, a die for a heart and two halves of two different heads. Every few seconds a part of him rolls again
+   and comes back as something else (js/entropy-look.js). The boss version, at the end of a CHAOS RUN, is js/entropy-boss.js.
    ENTROPY: a meter that fills as he uses his moves and takes hits. At 100 he UNRAVELS for six seconds:
    cooldowns run twice as fast, the dice always come up six, and three coloured copies of him trail behind.
    Moves: a butterfly whose hit grows the longer it flies (and brings a storm after it), a tear in the
@@ -202,6 +202,7 @@
   function unravel(f) {
     const E = ed(f), m = f.m;
     E.unravel = 6; E.meter = 100;
+    SL.EntropyLook.reroll(f.pup);
     say(f.x, f.y - 210, 'UNRAVEL!', '#ffffff', 40);
     m.flash(VOID_RGB, 0.3); m.cam.shake(8);
     FX.ring(f.x, f.y - 60, { r0: 10, r1: 220, life: 0.4, color: RED, w: 8 });
@@ -494,6 +495,7 @@
     if (!o || m.phase !== 'fight') return;
     const x = die.x;
     E.rolls++;
+    SL.EntropyLook.reroll(f.pup, U.pick(['armF', 'armB', 'legF', 'legB', 'head', 'top']));
     if (face === 1) {
       // snake eyes: it bites him, but the noise loves it
       f.hp = Math.max(1, f.hp - Math.round(f.maxHp * 0.035));
@@ -549,77 +551,7 @@
   const YEL_HEX = '#ffd428';
   const UTMP = new Array(14).fill(0);
 
-  // ---------------- art ----------------
-  function inHead(ctx, J) { ctx.transform(J.fw.x, J.fw.y, J.up.x, J.up.y, J.head.x, J.head.y); }
-  /** the attractor ribbons orbit him (kept on the puppet, so they run on menus too) */
-  function ribbons(pup) {
-    const fx = pup.fx;
-    if (!fx.rib) { fx.rib = newRibbons(2); fx.ribT = pup.t || 0; }
-    const dt = U.clamp((pup.t || 0) - fx.ribT, 0, 0.05);
-    fx.ribT = pup.t || 0;
-    if (dt > 0) stepRibbons(fx.rib, dt, 60);
-    return fx.rib;
-  }
-  /** behind him: his red and cyan echoes, and the ribbons */
-  function back(ctx, pup, J, alpha) {
-    const s = J.s, t = pup.t || 0, w = pup.style.width + 1;
-    const jit = Math.sin(t * 37) > 0.85 ? 4 : 1.6;
-    ctx.save();
-    ctx.translate(-jit * s, 0); SL.drawSil(ctx, J, 'rgb(' + RED + ')', w, alpha * 0.7, false);
-    ctx.translate(2 * jit * s, 0); SL.drawSil(ctx, J, 'rgb(' + CYAN + ')', w, alpha * 0.7, false);
-    ctx.restore();
-    const rs = ribbons(pup), cx = (J.neck.x + J.hip.x) / 2, cy = (J.neck.y + J.hip.y) / 2;
-    ctx.save();
-    drawRibbons(ctx, rs, cx, cy, 2.1 * s, t * 0.8, alpha * 0.85, 2.2 * s);
-    ctx.restore();
-  }
-  /** his head: a cracked white shell round a spinning void, and two eyes that can't settle */
-  function hair(ctx, pup, J, alpha) {
-    if (pup.flash > 0) return;
-    const s = J.s, R = SL.SK.head * s, t = pup.t || 0;
-    ctx.save(); ctx.globalAlpha = alpha; inHead(ctx, J);
-    ctx.fillStyle = '#0b0a10'; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill();
-    ctx.save();
-    ctx.beginPath(); ctx.arc(0, 0, R - 0.5 * s, 0, TAU); ctx.clip();
-    // the void: a spiral that never stops turning
-    ctx.lineCap = 'round';
-    for (let arm = 0; arm < 3; arm++) {
-      ctx.strokeStyle = hsl(t * 120 + arm * 120, 60); ctx.lineWidth = 1.6 * s;
-      ctx.beginPath();
-      for (let i = 0; i <= 24; i++) { const u = i / 24, a = -t * 5 + arm * TAU / 3 + u * 5, r = u * R; if (i) ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); else ctx.moveTo(0, 0); }
-      ctx.stroke();
-    }
-    ctx.restore();
-    // the shell: three plates with cracks between
-    ctx.strokeStyle = SHELL; ctx.lineWidth = 3.2 * s;
-    for (let i = 0; i < 3; i++) {
-      const a0 = i * TAU / 3 + 0.35 + Math.sin(t * 1.3 + i) * 0.05;
-      ctx.beginPath(); ctx.arc(0, 0, R - 1.4 * s, a0, a0 + TAU / 3 - 0.55); ctx.stroke();
-    }
-    ctx.strokeStyle = INK; ctx.lineWidth = 1.1 * s;
-    ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke();
-    // eyes: two white points that jump about
-    const j = Math.floor(t * 3.3);
-    const ex = 3.5 + (j % 3) * 0.8, ey = 1.5 + ((j * 7) % 3) * 0.6;
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(ex * s, ey * s, 1.5 * s, 0, TAU); ctx.fill();
-    ctx.beginPath(); ctx.arc((ex - 4.5) * s, (ey + ((j % 2) ? 0.8 : -0.6)) * s, 1.1 * s, 0, TAU); ctx.fill();
-    ctx.restore();
-  }
-  /** now and then a slice of him slips sideways */
-  function front(ctx, pup, J, alpha) {
-    const t = pup.t || 0, s = J.s;
-    const g = Math.sin(t * 13.1) + Math.sin(t * 7.7);
-    if (g < 1.55 && !pup.fx.unravel) return;
-    const y0 = J.head.y + ((Math.floor(t * 23) * 37) % 90) * s, h = (8 + (Math.floor(t * 17) % 3) * 6) * s;
-    const dx = (Math.floor(t * 29) % 2 ? 1 : -1) * (5 + (Math.floor(t * 31) % 3) * 3) * s;
-    ctx.save();
-    ctx.beginPath(); ctx.rect(J.hip.x - 120 * s, y0, 240 * s, h); ctx.clip();
-    ctx.translate(dx, 0);
-    SL.drawSil(ctx, J, pup.style.color, pup.style.width + 2.6, alpha, false);
-    SL.drawSil(ctx, J, 'rgb(' + (dx > 0 ? CYAN : RED) + ')', pup.style.width, alpha * 0.8, false);
-    ctx.restore();
-  }
+  // ---------------- art: his body is in js/entropy-look.js ----------------
   /** over the fight: his ENTROPY meter as a ring round his feet, and the UNRAVEL copies */
   function overlay(ctx, f) {
     if (!f.m || f.state === 'ko' || (f.kv && f.kv.hide)) return;
@@ -1001,7 +933,7 @@
       tease: 'Somewhere in the static, something is waiting for a winner who is nobody in particular...',
       when: (ev) => ev.type === 'tourney' && ev.level === 'hard' && !!ev.chaos && ev.champion === ev.you,
     },
-    style: { color: BODY, colorBack: BODY_B, glowRGB: VOID_RGB, width: 5.6 },
+    style: { color: BODY, colorBack: BODY_B, glowRGB: VOID_RGB, width: 7, bodyless: true, sil: SL.EntropyLook.sil },
     colors: { main: '#6c4bd6', light: '#efeaff', dark: '#120f18' },
     stats: { hp: 1060, speed: 620, jump: 1180 },
     dash: { speed: 1600, dur: 0.16, cd: 0.5, air: 1 },
@@ -1012,7 +944,7 @@
     abilities,
     ultimate,
     K,
-    decor: { back, hair, front },
+    decor: SL.EntropyLook.decor,
     overlay,
     onDealHit(f, o, h) {
       if (f.state === 'attack') addMeter(f, 4);

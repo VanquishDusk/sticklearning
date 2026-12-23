@@ -527,6 +527,7 @@
       ctx.lineJoin = 'round';
       // style.bodyless: the decor draws the whole body itself (a real 3D model, say), so no lines at all
       if (st.bodyless && !o.noDecor) {
+        this.noHead = !!o.noHead;
         for (const k of ['back', 'mid', 'hair', 'weapon', 'front']) if (decor[k]) { ctx.globalAlpha = alpha; decor[k](ctx, this, J, alpha); }
         ctx.globalAlpha = 1;
         return;

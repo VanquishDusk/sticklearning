@@ -242,7 +242,7 @@
     const ring = (ctx, s, t, a0, a1, front) => { for (let i = 0; i < 7; i++) { const rx = (15 + i * 2.7) * s, c = ['#ffffff', '#fff0c4', '#ffd27a', '#ffab4a', '#f77a34', '#c94a5c', '#6d2f86'][i]; ctx.beginPath(); ctx.ellipse(0, 0, rx, rx * 0.24, 0, a0, a1); ctx.strokeStyle = c; ctx.lineWidth = 2.9 * s; ctx.stroke(); } ctx.setLineDash([5 * s, 9 * s]); for (let i = 0; i < 3; i++) { ctx.lineDashOffset = -t * (70 - i * 14) * s; ctx.beginPath(); ctx.ellipse(0, 0, (18 + i * 5) * s, (18 + i * 5) * 0.24 * s, 0, a0, a1); ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.2 * s; ctx.stroke(); } ctx.setLineDash([]); };
     return {
       skinName: 'EVENT HORIZON', fx: ['80,30,90', '255,154,62', '255,244,214'], fxFilter: 'sepia(0.6) saturate(2.2) hue-rotate(-15deg)',
-      style: st(def, { color: '#0d0b16', colorBack: '#08070e', glowRGB: '255,154,62', rim: '#4c2f74', rimW: 1.2, width: 6 }), colors: { main: '#d8622a', light: '#fff0d4', dark: '#0d0b16' },
+      style: st(def, { bodyless: false, sil: null, color: '#0d0b16', colorBack: '#08070e', glowRGB: '255,154,62', rim: '#4c2f74', rimW: 1.2, width: 6 }), colors: { main: '#d8622a', light: '#fff0d4', dark: '#0d0b16' },
       decor: layers(def, {
         keep: [], tex: (ctx, l, s, pup, k, i, b) => twinkle(ctx, l, s, pup, k.charCodeAt(3) + i * 3 + (b ? 7 : 0), 4), torso: (ctx, l, s, pup) => twinkle(ctx, l, s, pup, 21, 4),
         back(ctx, pup, J, s) {

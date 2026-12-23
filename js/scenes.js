@@ -1246,7 +1246,7 @@
       else if (this.chaos) header(ctx, 'CHAOS RUN', 'no fighter to pick: the dice pick for you, every match · just choose how good the CPUs are');
       else if (this.lastMode) header(ctx, 'LAST STAND', 'no healing between fights · win it all on whatever you have left');
       else if (this.mixMode) header(ctx, 'THE MIXUP', 'nobody stays who they are · at half health every foe becomes someone else');
-      else if (this.riftMode) header(ctx, 'THE RIFT', 'somebody keeps walking in on your fights · and she\'s not happy with you');
+      else if (this.riftMode) header(ctx, 'THE RIFT', 'win the tournament · something about it isn\'t right');
       else if (this.trainMode) header(ctx, 'TRAINING', 'pick who you want to learn · nothing in here counts');
       else header(ctx, 'PICK YOUR FIGHTER', 'win a tournament on Normal or Hard: unlocks, their ending, and a shot at their champion skin');
       if (this.chaos) this.drawChaosPanel(ctx, t);
@@ -1455,14 +1455,13 @@
         ctx.font = '600 12px ' + UI.FONT2; ctx.fillStyle = '#4a4a55';
         ctx.fillText(SL.Mixup && SL.Mixup.beaten() ? 'foes change at half health · MIXUP waits at the end' : 'foes change at half health · something waits at the end', lr.x + lr.w / 2, lr.y - 6);
       }
-      // THE RIFT: the sky, torn, with a pair of eyes in it
+      // THE RIFT: a purple orb, and nothing else said about it
       if (this.riftMode) {
         Dd.panel(ctx, lr.x, lr.y, lr.w, lr.h, 10, '#1a0a3c', INK, 3);
         ctx.font = '20px ' + UI.HAND; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
         ctx.fillText('THE RIFT', lr.x + lr.w / 2 + 14, lr.y + 26);
-        if (SL.Kurtora) SL.Kurtora.kit.eye(ctx, lr.x + 34, lr.y + lr.h / 2, 9, 0, 1, t, 3, 0.4);
-        ctx.font = '600 12px ' + UI.FONT2; ctx.fillStyle = '#5a16b8';
-        ctx.fillText(SL.Kurtora && SL.Kurtora.beaten() ? 'every fight gets interrupted · KURTORA waits at the end' : 'every fight gets interrupted · she\'s waiting at the end', lr.x + lr.w / 2, lr.y - 6);
+        SL.Kurtora.orb(ctx, lr.x + 34, lr.y + lr.h / 2, 11, t);
+        if (SL.Kurtora.beaten()) SL.Kurtora.badge(ctx, lr.x + lr.w - 26, lr.y + lr.h / 2, 13);
       }
       // training
       if (this.chaos) return;
@@ -1643,7 +1642,7 @@
         { id: 'last', name: 'LAST STAND', kanji: '背', col: '#2f7bff', title: 'NO HEALING', blurb: 'Pick a fighter and win the whole bracket on whatever health you have left. A little comes back after each win, and the bracket shows what you\'re carrying.' },
         { id: 'mix', name: 'THE MIXUP', kanji: '混', col: '#3a3a44', title: 'NOBODY STAYS WHO THEY ARE', blurb: 'Pick a fighter and win the bracket, but nobody stays who they are: at half health every foe breaks into static and comes back as someone else. And at the very end, someone is waiting who could be anyone.' },
       ];
-      if (SL.Kurtora) this.cards.push({ id: 'rift', name: 'THE RIFT', kanji: '裂', col: '#5a16b8', title: 'EXCUSE ME, I\'M NOT DONE', blurb: 'Pick a fighter and win the bracket. Half way through every fight KURTORA lets herself in, stops the pair of you where you stand, and does something about it. She\'s looking for whoever got rid of ENTROPY, and by the final she\'s worked out who it was.' });
+      if (SL.Kurtora) this.cards.push({ id: 'rift', name: 'THE RIFT', kanji: '裂', col: '#5a16b8', title: 'WHAT\'S BEHIND IT?', blurb: 'Pick a fighter and win the bracket. Something\'s wrong with the sky.' });
       this.sel = Math.max(0, this.cards.findIndex((c) => c.id === sel));
       this.roll = SL.Unlocks.available();
       FX.reset();
@@ -1659,7 +1658,7 @@
         if (MP && !SL.Unlocks.isLocked(MP)) return { text: 'MIXUP came with you', hot: false };
         return SL.Mixup && SL.Mixup.beaten() ? { text: 'MIXUP: BEATEN. for now', hot: false } : { text: 'beat what waits at the end: it joins you', hot: true };
       }
-      if (c.id === 'rift') return SL.Kurtora.beaten() ? { text: 'KURTORA: she sewed it shut', hot: false } : { text: 'somebody\'s coming to shout at you', hot: true };
+      if (c.id === 'rift') return SL.Kurtora.beaten() ? { text: 'BEATEN', hot: false } : { text: 'something waits at the end', hot: true };
       if (c.id === 'chaos') { const E = find('entropy'); return E && SL.Unlocks.isLocked(E) ? { text: 'beat what waits at the end on HARD...', hot: true } : { text: 'ENTROPY still wants a rematch', hot: false }; }
       const BR = find('bringer');
       return BR && SL.Unlocks.isLocked(BR) ? { text: 'something blue waits at the end', hot: true } : { text: 'BRINGER is still standing at the end', hot: false };
@@ -1719,15 +1718,8 @@
         ctx.restore();
         if (SL.Mixup) SL.Mixup.inf(ctx, cx, cy - 86, 18, 4, 0, '#ffffff', true, 0.9);
       } else if (c.id === 'rift') {
-        // the page is torn, and she's on the other side of it (or already half way out)
-        const Q = SL.Kurtora.kit;
         ctx.font = '900 170px ' + UI.JP; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(90,22,184,0.1)'; ctx.fillText('裂', cx, cy + 66);
-        Q.rift(ctx, cx, cy - 58, 262, 92, 0.94 + 0.06 * Math.sin(t * 2), -0.16, t, { eyeK: on ? 0.75 : 0.28, look: Math.sin(t * 0.7) });
-        for (let i = 0; i < 4; i++) { const u = (t * 0.55 + i * 0.27) % 1; if (u < 0.5) Q.ray(ctx, cx - 60 + i * 44, cy - 40 + i * -5, cx - 92 + i * 54, cy + 104, 4, Q.RAYC[i], Math.min(1, u * 6), u < 0.2 ? 1 : 1 - (u - 0.2) / 0.3, t); }
-        if (!this.her) { this.her = new SL.Puppet(SL.Kurtora.def, 1.05); this.her.t = 0; this.her0 = t; }
-        const p = this.her, dt = U.clamp(t - this.her0, 0, 0.05), w = Math.sin(t * 1.7); this.her0 = t;
-        SL.copyPose(p.tgt, on ? SL.Kurtora.K.open : SL.Kurtora.K.idle); p.tgt[2] += 0.08 * w; p.k = 8; p.fx.hand = on ? 0.8 : 0; p.fx.flare = on ? 0.45 : 0.05;
-        p.place(cx, cy + 104 + 4 * w, 1, false); p.update(dt); p.draw(ctx);
+        SL.Kurtora.orb(ctx, cx, cy + 4, on ? 62 : 56, t);
       } else {
         // a heart monitor running out
         const w = this.cards.length > 4 ? 184 : 210, x0 = cx - w / 2, y0 = cy + 30, life = 1 - ((t * 0.18) % 1) * 0.85;
@@ -1764,6 +1756,7 @@
         ctx.beginPath(); ctx.rect(r.x + 14, y + 20, r.w - 28, 222); ctx.clip();
         this.art(ctx, c, r.x + r.w / 2, y + 120, t + i, on);
         ctx.restore();
+        if (c.id === 'rift' && SL.Kurtora.beaten()) SL.Kurtora.badge(ctx, r.x + r.w - 38, y + 50, 22);
         let ns = 36; while (ns > 22 && Dd.width(c.name, ns) > r.w - 30) ns--;
         Dd.title(ctx, c.name, r.x + r.w / 2, y + 286, ns, { color: on ? c.col : INK });
         let ts = 15; ctx.font = '700 15px ' + UI.FONT2; while (ts > 10 && ctx.measureText(c.title).width > r.w - 24) { ts -= 0.5; ctx.font = '700 ' + ts + 'px ' + UI.FONT2; }
@@ -1831,6 +1824,7 @@
       ctx.textAlign = 'center';
       ctx.fillStyle = INK;
       const P = this.T.play, base = this.you.base || this.you;
+      if (P.kur && this.won) { const q = U.ease.outBack(U.clamp((t - 0.6) / 0.4, 0, 1)); if (q > 0) { SL.Kurtora.badge(ctx, 380, 562, 44 * q); ctx.fillText('THE RIFT: BEATEN', 380, 660); } }
       if (P.chaos) {
         ctx.fillText(this.won ? 'You won a CHAOS RUN: ' + (P.rolls || []).length + ' fighters, one trophy.' : 'Your CHAOS RUN is over.', 380, 320);
         ctx.font = '600 16px ' + UI.FONT2;

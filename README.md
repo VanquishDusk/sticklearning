@@ -667,6 +667,7 @@ By the Grand Final she's worked out who it was, so she's who you fight: **KURTOR
 - She's still a stickman: she can be hit, stunned, knocked down and juggled. Her kit is **Evil Eye** (an eye opens over her shoulder, looks at you and fires), **Five of Them** (a ring of eyes that take turns), **Undertow** (the floor opens under you), **Threshold** (out of the room, and back into it on the other side of you) and **Royal Seal** (a circle you don't want to be standing in; a guard won't help). Her ultimate is **The Sky Comes Open**.
 - **At two thirds and at one third of her health the rift opens wider.** Her spells come in more pieces, the rift starts raining beams at wherever you're standing, and at the last third what ENTROPY was sitting on wakes up and joins in. She gets her ultimate back then, too.
 - **When she goes down** she doesn't get finished off. She sews the sky shut with the threads of her own cloak.
+- **Beat her** (any CPU level) and you get THE RIFT's badge: gold and purple with her crown on it, on the mission's card from then on. The menus don't say who's in there.
 
 ### Boss battles (computer only)
 

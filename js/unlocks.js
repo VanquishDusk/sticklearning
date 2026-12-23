@@ -39,6 +39,20 @@
 
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
+  // fighters who have been replaced: whatever was earned with the old one belongs to the new one now (done once, in place)
+  const NOW = { mio: 'masque' };
+  (function () {
+    const is = (id) => Object.prototype.hasOwnProperty.call(NOW, id), nm = (id) => (is(id) ? NOW[id] : id);
+    const list = (a) => (Array.isArray(a) ? a.map(nm).filter((id, i, l) => l.indexOf(id) === i) : a);
+    /** { id: value }: numbers add up, anything else the new name keeps */
+    const keys = (o, name) => { if (!o || typeof o !== 'object') return; for (const k of Object.keys(o)) { const n = name(k); if (n === k) continue; o[n] = typeof o[k] === 'number' ? (o[n] || 0) + o[k] : o[n] === undefined ? o[k] : o[n]; delete o[k]; } };
+    const fix = (k, fn) => { let raw = null; try { raw = localStorage.getItem(k); } catch (e) { return; } if (!raw || !Object.keys(NOW).some((id) => raw.indexOf(id) >= 0)) return; let v; try { v = JSON.parse(raw); } catch (e) { return; } if (!v) return; v = fn(v) || v; if (JSON.stringify(v) !== raw) save(k, v); };
+    fix('sl_unlocks', list); fix('sl_endings', list);
+    fix('sl_stats', (v) => { keys(v.titles, nm); keys(v.wins, nm); keys(v.beats, (k) => k.split('>').map(nm).join('>')); v.last = nm(v.last); });
+    fix('sl_play_wins_v1', (v) => { for (const k in v) keys(v[k], nm); });
+    for (const q of ['sl_play', 'sl-training']) fix(q, (v) => { for (const k in v) if (typeof v[k] === 'string') v[k] = nm(v[k]); });
+  })();
+
   const blankStats = () => ({ tourneys: 0, titles: {}, wins: {}, beats: {}, bets: 0, betWins: 0, last: null });
 
   SL.Unlocks = {

@@ -6193,164 +6193,72 @@
   };
 
   // =====================================================================
-  // MIO — tag, you're out
+  // MASQUE — the part of "somebody else" is now taken
   // =====================================================================
-  /** LATER (or a few of them), drawn by a kill: a light copy of a pose */
-  function spiritPup(def, sc) { const p = new SL.Puppet(def, sc); p.snap(def.K.idle); return p; }
-  function drawSpirit(ctx, pup, a) {
-    const MK = SL.MioKit, J = pup.J;
-    SL.drawSil(ctx, J, MK.SPIRIT_HEX, 10, 0.2 * a);
-    SL.drawSil(ctx, J, MK.SPIRIT_HEX, 5, 0.75 * a);
-    SL.drawSil(ctx, J, '#ffffff', 2, 0.6 * a);
-  }
-  /** grey stone chips flying off a statue */
-  function chips(x, y, n, sp) {
-    for (let i = 0; i < n; i++) FX.add({ type: 'hot', x: x + U.rand(-30, 30), y: y + U.rand(-50, 20), vx: U.rand(-sp, sp), vy: -U.rand(sp * 0.3, sp), ay: 2000, floor: 0, life: U.rand(0.6, 1.0), size: U.rand(4, 8), size1: 3, color: Math.random() < 0.5 ? '150,150,158' : '110,110,118', add: false });
-  }
-  KILLS.mio = {
+  /** SOLILOQUY, for a kill: { x, y, s, dir, a, mood, pose (where it's going), k (how fast) } */
+  function curtain(o) { const A = SL.MasqueArt; return Object.assign({ x: 0, y: 0, s: 1, dir: 1, a: 0, ta: 0, t: Math.random() * 5, mood: undefined, p: A.copyPose(A.PO.float), pose: A.PO.float, k: 8, sq: 0 }, o); }
+  function curtainMove(q, dt) { q.t += dt; q.a = U.damp(q.a, q.ta, 9, dt); q.sq = U.damp(q.sq, 0, 9, dt); SL.MasqueArt.mixTo(q.p, q.pose, 1 - Math.exp(-q.k * dt)); }
+  function curtainDraw(ctx, q, pal) { if (q.a < 0.02) return; ctx.save(); ctx.translate(q.x, q.y); ctx.scale(1 + q.sq * 0.09, 1 - q.sq * 0.07); q.H = SL.MasqueArt.other(ctx, 0, 0, { s: q.s, dir: q.dir, a: Math.min(1, q.a), mood: q.mood, t: q.t, pose: q.p, pal }); ctx.restore(); }
+  /** the loser's face, as she'd carve it: blank, in their colours */
+  function faceOf(o) { const c = o.def.colors || {}; return { id: 'blank', c: c.main || '#999999', d: c.dark || '#333333', l: c.light || '#ffffff' }; }
+  function cutFace(ctx, x, y, r, rot, M, gold) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); for (const d of [-1, 1]) { ctx.strokeStyle = INK; ctx.lineWidth = r * 0.26; ctx.beginPath(); ctx.moveTo(d * r * 0.6, -r * 0.1); ctx.quadraticCurveTo(d * r * 1.2, r * 0.5, d * r * 0.95, r * 1.5); ctx.stroke(); ctx.strokeStyle = gold; ctx.lineWidth = r * 0.13; ctx.stroke(); } SL.MasqueArt.mask(ctx, r, -1, { m: M }); ctx.restore(); }
+  KILLS.masque = {
     kill: {
       update(k, dt, m) {
-        const f = k.f, o = k.o, MK = SL.MioKit, K = f.def.K, d = k.d, sd = k.sd;
+        const f = k.f, o = k.o, A = SL.MasqueArt, OP = A.PO, K = f.def.K, d = k.d, sd = k.sd, pal = f.def.mqPal || A.PAL;
         if (at(k, 0.01)) {
-          faceVictim(k);
-          const M = f.mio; if (M && M.ball) M.ball.hide = true;
-          f.pup.fx.echo = null; f.pup.fx.inMatch = 0;
-          d.L = spiritPup(f.def, MK.SIZE); d.la = 0; d.rot = 0;
-          m.addEnt(new Prop((ctx) => { if (d.la > 0.01) drawSpirit(ctx, d.L, d.la); }, (p, pdt) => { d.L.update(pdt); if (k.done && k.after > 3) p.dead = true; }, 'front'));
+          faceVictim(k); f.pup.fx.mood = 4; f.pup.fx.open = 1; d.x = U.clamp(o.x, 160, m.arena.width - 160); d.q = curtain({ x: d.x + sd * 26, dir: -sd, s: 1.12 }); d.M = faceOf(o); d.mk = null; d.front = false;
+          const mk = (front) => new Prop((ctx) => { if (d.front === front) curtainDraw(ctx, d.q, f.def.mqPal); if (front && d.mk) cutFace(ctx, d.mk.x, d.mk.y, 15, d.mk.r, d.M, pal.gold); }, (p, pdt) => { if (!front) curtainMove(d.q, pdt); if (k.done && k.after > 3) p.dead = true; }, front ? 'front' : 'back'); m.addEnt(mk(false)); m.addEnt(mk(true));
         }
-        // ---- they go down; she skips over with her ball ----
-        if (k.t < 0.8) {
-          victim(k, dt, m, KNEEL, 10);
-          const tx = o.x - sd * 120;
-          if (Math.abs(f.x - tx) > 8 && k.t < 0.7) { f.x += Math.sign(tx - f.x) * Math.min(Math.abs(tx - f.x), 320 * dt); SL.walkPose(TMP, k.t * 10); f.pup.set(TMP, 16); fall(f, dt, m); }
-          else winner(k, dt, m, K.hold, 10);
-          focus(m, (f.x + o.x) / 2, -80, 1.5, 4);
-          return false;
+        // ---- it's behind them ----
+        if (k.t < 1.25) {
+          if (k.t < 0.75) { victim(k, dt, m, KNEEL, 10); o.x = U.damp(o.x, d.x, 6, dt); } else { o.pup.set(PO.look || KNEEL, 9); const q = U.ease.inOut(span(k, 0.75, 1.2)); o.y = -34 * q; o.onGround = false; o.x = U.lerp(o.x, d.x + sd * 24, q); o.kv.sx = o.kv.sy = 1 - 0.3 * q; o.kv.cx = o.x; o.kv.cy = o.y - 58; o.kv.sil = '#0b262c'; o.kv.silA = q * 0.75; }
+          f.x = U.damp(f.x, U.clamp(d.x - sd * 165, 60, m.arena.width - 60), 5, dt); winner(k, dt, m, k.t < 0.55 ? K.idle : K.cue, 12);
+          if (k.t > 0.2) d.q.ta = 1; if (at(k, 0.6)) { d.q.pose = OP.show; d.q.k = 12; Au().play('whoosh', 0.8); say(f.x, -176, 'You\'re on.', '#ffe6b8', 26); }
+          focus(m, d.x - sd * 40, -130, 1.35, 4); return false;
         }
-        // ---- STOP! ----
-        if (k.t < 1.4) {
-          if (at(k, 0.85)) { say(f.x, -170, 'STOP!', '#ffffff', 40); Au().play('timestop', 0.9); m.flash('255,255,255', 0.5); }
-          if (k.t > 0.85) { m.gradeT.sat = 1; o.kv.sil = '#9a9aa2'; o.kv.silA = Math.min(0.9, (k.t - 0.85) * 4); }
-          o.pup.set(KNEEL, 30);
-          winner(k, dt, m, K.stop, 16);
-          return false;
+        // ---- and closes ----
+        if (k.t < 2.3) {
+          if (at(k, 1.25)) { d.front = true; d.q.pose = OP.clapB; d.q.k = 40; } if (at(k, 1.36)) { o.kv.hide = true; m.hitstop = 0.05; m.cam.shake(12); Au().play('clack', 1.3); Au().play('heavy', 0.8); A.paper(d.x, -90, 26, 460, -1, 140); d.q.sq = 1; }
+          for (const t of [1.62, 1.82, 2.0]) if (at(k, t)) { d.q.sq = 1; Au().play('thunk', 0.7); m.cam.shake(4); } winner(k, dt, m, K.away, 10); f.facing = sd; focus(m, d.x - sd * 30, -120, 1.45, 4); return false;
         }
-        // ---- LATER comes round the other side; she walks up and taps them ----
-        if (k.t < 2.5) {
-          if (at(k, 1.4)) { d.L.place(o.x + sd * 90, 0, -sd, true); d.L.snap(K.idle); MK.glints(o.x + sd * 90, -50, 10, 160); Au().play('chime', 0.5); }
-          d.la = Math.min(1, d.la + dt * 4);
-          d.L.place(o.x + sd * 90, 0, -sd, true);
-          const tx = o.x - sd * 60;
-          if (k.t < 2.0) { f.x += Math.sign(tx - f.x) * Math.min(Math.abs(tx - f.x), 220 * dt); SL.walkPose(TMP, k.t * 9); f.pup.set(TMP, 16); }
-          else { f.pup.set(K.cutin, 24); d.L.set(K.cutin, 24); }
-          if (at(k, 2.15)) { say(o.x, -170, 'Tag.', '#fff2b0', 30); Au().play('tick', 1); MK.stars(o.x, o.y - 70, 4, 80); }
-          o.pup.set(KNEEL, 30);
-          focus(m, o.x, -80, 1.7, 3);
-          return false;
-        }
-        // ---- and over they go, like a statue ----
-        if (k.t < 3.0) {
-          d.rot = U.ease.in(span(k, 2.5, 2.95)) * 1.45 * sd;
-          o.kv.cx = o.x + sd * 20; o.kv.cy = o.y; o.kv.rot = d.rot;
-          if (at(k, 2.95)) { o.kv.hide = true; chips(o.x + sd * 60, -20, 40, 360); Au().play('shatter', 1); Au().play('crumble', 0.8); m.cam.shake(8); }
-          winner(k, dt, m, K.look, 14);
-          return false;
-        }
-        // ---- time again ----
-        if (at(k, 3.15)) { m.gradeT.sat = 0; Au().play('timeresume', 0.8); m.flash('255,255,255', 0.4); }
-        d.la = Math.max(0, d.la - dt * 1.5);
-        winner(k, dt, m, Math.floor(k.t * 3) % 2 ? K.victory : K.hold, 12);
-        d.L.set(K.victory, 12);
-        if (at(k, 3.4)) say(f.x, -170, 'You\'re out!', '#ffe3d8', 28);
-        focus(m, f.x + sd * 40, -90, 1.4, 3);
-        return k.t >= 4.6;
+        // ---- there was a part going ----
+        if (at(k, 2.3)) { d.front = false; d.q.pose = OP.waltz; d.q.k = 9; d.q.mood = 1; Au().play('chime', 0.8); d.mk = { x: d.x, y: -120, r: 0 }; f.pup.fx.mood = 1; }
+        const q = U.ease.inOut(span(k, 2.6, 3.05)), J = f.pup.J; if (d.mk) { const H = d.q.H && d.q.H.F ? { x: d.q.x + d.q.H.F.x, y: d.q.y + d.q.H.F.y } : { x: d.x, y: -120 }; d.mk.x = U.lerp(H.x, J.hB.x + sd * 8, q); d.mk.y = U.lerp(H.y + 6, J.hB.y - 6, q) - Math.sin(q * Math.PI) * 60; d.mk.r = q * TAU * -sd + Math.sin(k.t * 5) * 0.06; }
+        if (at(k, 3.2)) { say(f.x, -176, 'Thank you. That was lovely.', '#ffe6b8', 24); d.q.pose = OP.bow; d.q.k = 6; Au().play('applause', 0.7); } winner(k, dt, m, k.t < 3.2 ? K.cutin : K.bow, 8); focus(m, (f.x + d.x) / 2, -115, 1.35, 3); return k.t >= 4.5;
       },
     },
     finale: {
       update(k, dt, m) {
-        const f = k.f, o = k.o, MK = SL.MioKit, K = f.def.K, d = k.d, sd = k.sd, W = m.arena.width;
+        const f = k.f, o = k.o, A = SL.MasqueArt, OP = A.PO, MS = A.MOODS, K = f.def.K, d = k.d, sd = k.sd, W = m.arena.width, pal = f.def.mqPal || A.PAL;
         if (at(k, 0.01)) {
-          faceVictim(k); epicStart(k, m, 0.3);
-          const M = f.mio; if (M && M.ball) M.ball.hide = true;
-          f.pup.fx.echo = null; f.pup.fx.inMatch = 0;
-          d.cx = U.clamp(o.x, 420, W - 420);
-          d.Ls = []; d.la = 0; d.balls = []; d.marks = [];
-          for (let i = 0; i < 5; i++) d.Ls.push({ p: spiritPup(f.def, MK.SIZE), x: d.cx });
-          d.sov = SL.StandKit ? new SL.Puppet(SL.StandKit.STAND_DEF, 1.6) : null; d.sa = 0;
-          if (d.sov) { d.sov.snap(SL.StandKit.S.float); d.sp = SL.StandKit.S.float.slice(); }
+          faceVictim(k); epicStart(k, m, 0.62); f.pup.fx.mood = 4; f.pup.fx.open = 1; d.cx = U.clamp(o.x, 460, W - 460); d.M = faceOf(o); d.lamp = 0; d.wh = 0; d.spin = 0; d.mk = null; d.bow = 0;
+          d.Q = [0, 1, 2, 3].map((i) => curtain({ x: d.cx + [-330, 330, -165, 165][i], y: 0, s: i < 2 ? 1.25 : 1.05, dir: i % 2 ? -1 : 1, mood: i, ta: 0 })); d.big = curtain({ x: d.cx + 30, y: 30, s: 2.5, dir: -sd, mood: undefined });
           m.addEnt(new Prop((ctx) => {
-            if (d.sov && d.sa > 0.01) { SL.drawSil(ctx, d.sov.J, 'rgb(150,190,255)', 16, 0.2 * d.sa); d.sov.draw(ctx, { alpha: 0.85 * d.sa }); }
-            if (d.la > 0.01) for (const L of d.Ls) drawSpirit(ctx, L.p, d.la);
-            for (const b of d.balls) MK.drawBall(ctx, b.x, b.y, 13, b.t * 12);
-            for (const q of d.marks) {
-              ctx.beginPath();
-              for (let j = 0; j < 12; j++) { const a = q.i * 1.7 + (j / 12) * TAU, r = j % 2 ? 6 : 13; ctx.lineTo(q.x + Math.cos(a) * r, q.y + Math.sin(a) * r); }
-              ctx.closePath(); ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.fill(); ctx.stroke();
-            }
-          }, (p, pdt) => {
-            for (const L of d.Ls) { L.p.place(L.x, 0, U.sign(d.cx - L.x) || 1, true); L.p.update(pdt); }
-            if (d.sov) { d.sov.place(f.x - sd * 70, -40 + Math.sin(k.t * 2) * 5, sd, false); d.sov.update(pdt); }
-            if (k.done && k.after > 3) p.dead = true;
-          }, 'front'));
+            if (d.lamp > 0.01) { ctx.save(); ctx.globalAlpha = 0.32 * d.lamp; ctx.fillStyle = '#ffe7ae'; ctx.beginPath(); ctx.moveTo(d.cx - 26, -900); ctx.lineTo(d.cx + 26, -900); ctx.lineTo(d.cx + 128, 0); ctx.lineTo(d.cx - 128, 0); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 0.75 * d.lamp; ctx.beginPath(); ctx.ellipse(d.cx, 0, 128, 13, 0, 0, TAU); ctx.fill(); ctx.restore(); }
+            if (d.wh > 0.01) { ctx.save(); ctx.translate(d.cx, -190); A.wheel(ctx, 470 * d.wh, d.spin, { n: 16, a: pal.cloth, b: pal.clothD, band: pal.gold, hub: pal.gold, lw: 5 }); ctx.restore(); }
+            curtainDraw(ctx, d.big, f.def.mqPal); for (const i of [2, 3, 0, 1]) if (!d.shut) curtainDraw(ctx, d.Q[i], f.def.mqPal);
+          }, (p, pdt) => { for (const q of d.Q) curtainMove(q, pdt); curtainMove(d.big, pdt); d.spin += pdt * 0.5; if (k.done && k.after > 3) p.dead = true; }, 'back'));
+          m.addEnt(new Prop((ctx) => { if (d.shut) for (const i of [2, 3, 0, 1]) curtainDraw(ctx, d.Q[i], f.def.mqPal); if (d.mk) cutFace(ctx, d.mk.x, d.mk.y, d.mk.s, d.mk.r, d.M, pal.gold); }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'front'));
         }
-        // ---- STOP ----
-        if (k.t < 1.0) {
-          victim(k, dt, m, KNEEL, 10);
-          o.x = U.damp(o.x, d.cx, 6, dt);
-          f.x = U.damp(f.x, d.cx - sd * 330, 5, dt); f.facing = sd;
-          winner(k, dt, m, k.t > 0.5 ? K.stop : K.hold, 14);
-          if (at(k, 0.55)) { say(f.x, -190, 'STOP!', '#ffffff', 46); Au().play('timestop', 1); m.flash('255,255,255', 0.6); }
-          if (k.t > 0.55) { m.gradeT.sat = 1; o.kv.sil = '#9a9aa2'; o.kv.silA = Math.min(0.9, (k.t - 0.55) * 4); }
-          focus(m, d.cx - sd * 100, -120, 1.0, 4);
-          return false;
+        // ---- the lamp finds them ----
+        if (k.t < 1.2) {
+          victim(k, dt, m, KNEEL, 10); o.x = U.damp(o.x, d.cx, 6, dt); f.x = U.damp(f.x, d.cx - sd * 250, 5, dt); f.facing = sd; winner(k, dt, m, k.t > 0.6 ? K.cue : K.idle, 11); if (at(k, 0.6)) { Au().play('click', 1.2); Au().play('gong', 0.7); } if (k.t > 0.6) d.lamp = Math.min(1, d.lamp + dt * 8); if (at(k, 0.8)) say(f.x, -186, 'From the top.', '#ffe6b8', 28); focus(m, d.cx - sd * 90, -130, 1.2, 4); return false;
         }
-        // ---- five of LATER, five balls, all at once ----
-        if (k.t < 3.2) {
-          o.pup.set(KNEEL, 30);
-          if (at(k, 1.0)) { d.Ls.forEach((L, i) => { L.x = d.cx + [-260, -150, 170, 280, 390][i] * sd; L.p.snap(K.idle); MK.glints(L.x, -50, 8, 160); }); Au().play('chime', 0.7); }
-          d.la = Math.min(1, d.la + dt * 3);
-          for (let i = 0; i < 5; i++) {
-            const t0 = 1.5 + i * 0.3;
-            const L = d.Ls[i];
-            if (at(k, t0 - 0.15)) L.p.set(K.kick0, 30);
-            if (at(k, t0)) { L.p.set(K.kick1, 30); d.balls.push({ x0: L.x + U.sign(d.cx - L.x) * 20, x: L.x, y: -16, t: 0, i }); Au().play('boing', 0.7); }
-          }
-          for (const b of d.balls) {
-            if (b.hit) continue;
-            b.t += dt; const u = Math.min(1, b.t / 0.3);
-            b.x = U.lerp(b.x0, o.x, u); b.y = U.lerp(-16, -60 - b.i * 10, u) - Math.sin(u * Math.PI) * 80;
-            if (u >= 1) { b.hit = true; d.marks.push({ x: o.x + U.rand(-18, 18), y: -60 - b.i * 10, i: b.i }); Au().play('thunk', 0.8); say(o.x, -200 - b.i * 12, String(b.i + 1) + '!', '#fff2b0', 32); }
-          }
-          d.balls = d.balls.filter((b) => !b.hit);
-          winner(k, dt, m, K.hold, 12);
-          focus(m, d.cx, -120, 0.85, 3);
-          return false;
+        // ---- one at a time, and each of them has something to say ----
+        if (k.t < 3.5) {
+          winner(k, dt, m, K.away, 9); o.pup.set(Math.floor((k.t - 1.2) / 0.55) % 2 ? PO.hurt : PO.hurt2 || PO.hurt, 9); fall(o, dt, m);
+          for (let i = 0; i < 4; i++) { const a = 1.25 + i * 0.55, q = d.Q[i]; if (at(k, a)) { q.ta = 1; q.k = 18; q.pose = [OP.over, OP.wings, OP.pray, OP.waltz][i]; f.pup.fx.mood = i; Au().play('whoosh', 0.6); } if (at(k, a + 0.26)) { q.k = 34; q.pose = [OP.slam, OP.show, OP.weep, OP.upper][i]; FX.ring(d.cx, -70, { r0: 14, r1: 170, life: 0.36, color: MS[i].rgb, w: 9, add: false }); A.paper(d.cx, -70, 18, 520, i, 160); Au().play(['punch', 'zip', 'splash', 'tinkle'][i], 1); m.cam.shake(7); o.pup.snap(i % 2 ? PO.hurt : PO.hurt2 || PO.hurt); } if (at(k, a + 0.5)) { q.k = 8; q.pose = OP.float; } }
+          focus(m, d.cx, -150, 0.95, 3); return false;
         }
-        // ---- someone very tall, behind her ----
-        if (k.t < 4.6) {
-          o.pup.set(KNEEL, 30);
-          d.sa = Math.min(1, (k.t - 3.2) / 0.5);
-          if (at(k, 3.25)) { MK.glints(f.x - sd * 70, -200, 18, 260); Au().play('shimmer', 0.6); }
-          if (d.sp) { d.sp[1] = k.t > 3.9 && k.t < 4.4 ? 0.75 : 0; d.sov.set(d.sp, 8); }
-          f.facing = k.t > 3.4 ? -sd : sd;
-          winner(k, dt, m, k.t > 3.6 ? K.wave : K.look, 12);
-          if (at(k, 3.8)) say(f.x, -230, 'This one\'s for you, mister.', '#ffffff', 24);
-          focus(m, f.x - sd * 20, -180, 1.05, 3);
-          return false;
+        // ---- they draw in, like a curtain does ----
+        if (k.t < 4.5) {
+          if (at(k, 3.5)) { d.shut = true; Au().play('whoosh', 1.1); for (const q of d.Q) { q.pose = OP.waltz; q.k = 10; } f.pup.fx.mood = 4; } const q = U.ease.in(span(k, 3.5, 4.05)); d.Q.forEach((Q, i) => { Q.x = d.cx + [-330, 330, -165, 165][i] * (1 - q * 0.88); }); if (at(k, 4.05)) { o.kv.hide = true; for (const Q of d.Q) { Q.pose = OP.clapB; Q.k = 40; Q.sq = 1; } m.hitstop = 0.06; m.cam.shake(16); Au().play('clack', 1.4); Au().play('heavy', 1.2); Au().play('gong', 1); } winner(k, dt, m, K.charge, 12); focus(m, d.cx, -170, 1.0, 3); return false;
         }
-        // ---- time comes back: all of it at once ----
-        if (at(k, 4.6)) {
-          m.gradeT.sat = 0; o.kv.hide = true; d.marks.length = 0; d.sa = 0;
-          Au().play('timeresume', 1); Au().play('boom', 0.8); m.flash('255,255,255', 0.8); m.cam.shake(12);
-          MK.stars(o.x, -80, 40, 520); MK.glints(o.x, -80, 24, 420);
-          f.facing = sd;
-        }
-        d.la = Math.max(0, d.la - dt * 0.8);
-        for (const L of d.Ls) L.p.set(K.victory, 10);
-        winner(k, dt, m, Math.floor(k.t * 3) % 2 ? K.victory : K.hold, 12);
-        if (at(k, 5.0)) say(f.x, -180, 'Best. Day. Ever!', '#ffe3d8', 28);
-        focus(m, (f.x + d.cx) / 2, -110, 0.95, 2);
-        return k.t >= 6.4;
+        // ---- there's only one of it, and it's enormous. And there's a new face on the wall ----
+        if (at(k, 4.5)) { for (const Q of d.Q) { Q.ta = 0; Q.pose = OP.wings; } d.big.ta = 1; d.big.pose = OP.show; d.big.mood = 1; d.big.k = 7; d.mk = { x: d.cx, y: -90, s: 20, r: 0 }; m.gradeT.dark = 0.3; for (let i = 0; i < 4; i++) A.paper(d.cx + U.rand(-160, 160), -150, 28, 900, i, 300); Au().play('applause', 1.1); Au().play('cheer', 0.7); f.pup.fx.mood = 1; }
+        d.wh = Math.min(1, U.ease.outBack(span(k, 4.45, 4.95))); const u = U.ease.out(span(k, 4.5, 5.2)); if (d.mk) { d.mk.y = -90 - 160 * u; d.mk.s = 20 + 34 * u; d.mk.r = Math.sin(k.t * 2.2) * 0.12 * u; } if (Math.random() < 0.6) FX.add({ type: 'petal', x: d.cx + U.rand(-480, 480), y: -620, vx: U.rand(-40, 40), vy: U.rand(90, 200), life: 2.4, size: U.rand(5, 9), rot: Math.random() * 6, vr: U.rand(-6, 6), color: U.pick(MS).rgb, add: false });
+        if (at(k, 5.5)) { say(f.x, -186, 'Thank you. Goodnight.', '#ffe6b8', 30); d.big.pose = OP.wings; } winner(k, dt, m, k.t < 5.4 ? K.victory : K.bow, 8); focus(m, U.lerp(f.x, d.cx, 0.7), -265, 0.7, 2.5); return k.t >= 7;
       },
     },
   };

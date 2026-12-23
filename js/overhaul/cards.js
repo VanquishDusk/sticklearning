@@ -110,7 +110,7 @@
 
   /** three different ones you can still use. good: nothing common in it */
   OV.deal = function (m, good) {
-    const own = m.player.def.id, pool = CARDS.filter((c) => (m.deck[c.id] || 0) < c.max && !(good && c.rar === 'common') && !(c.id === 'giant' && (own === 'bragg' || own === 'mio' || (own === 'mixup')))), out = [];
+    const own = m.player.def.id, pool = CARDS.filter((c) => (m.deck[c.id] || 0) < c.max && !(good && c.rar === 'common') && !(c.id === 'giant' && (own === 'bragg' || own === 'mixup'))), out = [];
     while (out.length < 3 && pool.length) {
       let r = Math.random() * pool.reduce((s, c) => s + RARE[c.rar].w, 0), i = 0;
       while (i < pool.length - 1 && (r -= RARE[pool[i].rar].w) > 0) i++;

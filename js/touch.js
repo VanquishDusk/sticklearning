@@ -66,6 +66,9 @@
       // the pause and speed buttons stay ordinary taps
       if (p.y < 170 && Math.abs(p.x - 665) < 70) return false;
       if (m.room && p.y < 200 && Math.abs(p.x - 640) < 170) return false;
+      // a screen of their own is up: whatever you touch is a tap on that
+      const scr = m.player.def.screen;
+      if (scr && scr.on(m.player) && scr.tap(m.player, p)) return true;
       const b = this.hit(p, m.player);
       if (b) {
         this.held[id] = b;

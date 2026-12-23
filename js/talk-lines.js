@@ -919,25 +919,25 @@
     },
   };
 
-  F.mio = {
-    temper: 'hot',
-    hello: ['Hi! Wanna play?', '*Mio bounces her ball three times. One second later, LATER bounces his three times too.*', 'I\'m Mio! That\'s LATER! Say hi, LATER!'],
-    taunt: ['Too slow, {o}! Again!', 'You\'re IT, {o}!', '*Mio sticks her tongue out. A second later, so does LATER.*', 'Bet you can\'t catch it, {o}!'],
-    reply: ['Nuh-UH!', 'That doesn\'t count!', '*Mio stamps her foot. One second later, LATER stamps his.*'],
-    hurt: ['Ow! That\'s a foul!', '*Mio rubs her knee plaster and gets right back up.*', 'I\'m fine! I\'m FINE!'],
+  F.masque = {
+    temper: 'cool',
+    hello: ['Sorry. Am I in the light? I\'ll... no. I\'m supposed to be, aren\'t I.', '*Masque bows. Behind her, SOLILOQUY bows a great deal lower.*', 'Places, everyone.'],
+    taunt: ['You dropped your line, {o}.', '*SOLILOQUY yawns. It takes the whole sleeve.*', 'That was your cue, {o}. That was. There it went.', 'I have seen this scene done better. By furniture.'],
+    reply: ['Noted.', '*Masque writes it down. SOLILOQUY tears out the page.*', 'I\'ll pass that on to the back row.'],
+    hurt: ['Ow. ...No, keep going. It\'s good.', '*Masque straightens her mask. SOLILOQUY straightens Masque.*', 'I used to only get hit by scenery.'],
     resolve: {
-      QF: ['Okay! Let\'s play properly!', '*Mio spins the ball on one finger. It falls off. She laughs.*'],
-      SF: ['Mister\'s watching. I have to be really good.'],
-      GF: ['Mister stopped the whole world just to put me on the curb. Then he went back to being by himself.', '*Mio holds the ball very tight, for once.*'],
+      QF: ['Second act, then.', '*Masque closes her parasol, very quietly.*'],
+      SF: ['I know everybody\'s lines but mine.'],
+      GF: ['Eleven years I pulled that rope. Not one person ever looked up to see who was on the other end.', '*SOLILOQUY puts one enormous glove on her shoulder.*'],
     },
     stakes: {
-      SF: ['If I win this, I\'m in the final! The FINAL!'],
-      GF: ['If I win, I can give Mister back all the seconds he spent alone.'],
+      SF: ['One more, and it\'s the closing night.'],
+      GF: ['If I win, a theatre opens again. That\'s all. Somebody just has to put the light on.'],
     },
     win: {
-      QF: ['Good game! Again tomorrow?', 'You\'re out, {o}!'],
-      SF: ['One more! Just one more!'],
-      GF: ['*Mio kicks the ball so high it doesn\'t come down for a whole second. LATER catches it.*', 'BEST. DAY. EVER!'],
+      QF: ['And... scene.', 'Lovely. You were lovely, {o}.'],
+      SF: ['*Masque looks at the crowd for one whole second before she remembers to hide.*'],
+      GF: ['They\'re standing up. Why are they... oh.', '*SOLILOQUY takes eleven curtain calls. Masque takes one.*'],
     },
   };
   F.digby = {
@@ -3737,133 +3737,133 @@
   P('birert', 'chroma',
     [['chroma', 'You\'re GREY! Do you want some colours? I\'ve got LOADS!'], ['birert', 'No, thank you. I like being grey.']], null,
     [['chroma', 'How are you behind me?! Nobody\'s faster than me!'], ['birert', 'Not faster. Deeper.']], { chroma: 'enraged' });
-  // ---- Mio ----
-  P('mio', 'flaris',
-    [['mio', 'Are you the fire guy? Can you make the ball go WHOOSH?'], ['flaris', 'Kid, I can make ANYTHING go whoosh!']], null,
-    [['flaris', 'Hey, who\'s the glowing one behind you?!'], ['mio', 'That\'s LATER! He copies me, a second late. He\'s not very good at it.']], { flaris: 'rattled' });
-  P('mio', 'cryonyx',
-    [['mio', 'Hi! Wanna play tag? You\'re it!'], ['cryonyx', '...']], null,
-    [['mio', 'You\'re a bad sport, mister ice.'], ['cryonyx', '*He kicks the ball back to her. Gently.*']], { cryonyx: 'focused' });
-  P('mio', 'volt',
-    [['volt', 'Race you! Race you right now!'], ['mio', 'Okay! Ready, set... ONE SECOND LATER!']], null,
-    [['volt', 'Your ghost thing keeps hitting me AFTER I dodge!'], ['mio', 'Yeah! That\'s the trick!']], { volt: 'rattled' });
-  P('mio', 'grudu',
-    [['mio', 'You\'re SO big. Can I climb you after?'], ['grudu', '...The mountain allows it.']], null,
-    [['grudu', 'You bounce off the mountain.'], ['mio', 'Everything bounces if you kick it hard enough!']], null);
-  P('mio', 'echo',
-    [['echo', 'Your heart beats twice. Once now, and once a second later.'], ['mio', 'The second one\'s LATER\'s! He borrowed it.']], null,
-    [['echo', 'You hum when you play.'], ['mio', '*Mio hums louder. One second later, so does something else.*']], { echo: 'focused' });
-  P('mio', 'sikle',
-    [['sikle', 'Don\'t blink.'], ['mio', 'I blinked! ...Do-over?']], null,
-    [['sikle', 'You were standing there a second ago.'], ['mio', 'No, that was LATER. I\'m over HERE!']], { sikle: 'rattled' });
-  P('mio', 'rucket',
-    [['rucket', 'Step back, kid. I\'ve got a rocket launcher.'], ['mio', 'I\'ve got a BALL.']], null,
-    [['rucket', 'How is a ball doing more damage than my ordnance?!'], ['mio', 'You have to kick it really, really hard.']], { rucket: 'enraged' });
-  P('mio', 'orbit',
-    [['orbit', 'Everything falls toward me, eventually.'], ['mio', 'Not my ball! It bounces back!']], null,
-    [['mio', 'Make the ball go round you! Like a moon!'], ['orbit', '*The ball circles Orbit twice, and drops back at Mio\'s feet.*']], null);
-  P('mio', 'dimmi',
-    [['dimmi', 'Ten chips says you don\'t last a minute, sprout.'], ['mio', 'I don\'t have chips. I have a sticker. It\'s a dinosaur.']], null,
-    [['dimmi', 'Alright, the sticker, then. Double or nothing.'], ['mio', 'NO. Not the dinosaur.']], { dimmi: 'rattled' });
-  P('mio', 'juko',
-    [['mio', 'MISTER! It\'s me! From the road!'], ['juko', '*Juko looks at her for a long moment. Then he nods.*']], null,
-    [['mio', 'You stopped everything to put me on the curb. Now I\'m gonna stop YOU.'], ['juko', '*Behind him, SOVEREIGN raises one enormous hand, and waves.*']], { juko: 'focused' });
-  P('mio', 'marrow',
-    [['marrow', 'Little ones make the best little bones.'], ['mio', 'That\'s gross and you\'re gross.']], null,
-    [['marrow', 'Stay down, child. Stay still.'], ['mio', 'I don\'t DO still!']], { marrow: 'enraged' });
-  P('mio', 'shin',
-    [['shin', 'Your stance is wrong.'], ['mio', 'I don\'t have a stance. I have a ball.']], null,
-    [['shin', '...Your stance is working.'], ['mio', 'Told you!']], { shin: 'rattled' });
-  P('mio', 'valkyan',
-    [['valkyan', 'A child, on my field?'], ['mio', 'I\'m not a child, I\'m NINE.']], null,
-    [['valkyan', 'You fight like a whole squad.'], ['mio', 'Me and LATER ARE a squad! A squad of two!']], { valkyan: 'focused' });
-  P('mio', 'keni',
-    [['keni', 'The ground moves when I say.'], ['mio', 'Ooh, do a bump! Do a bump for the ball!']], null,
-    [['keni', 'Stop using my rocks as a ramp!'], ['mio', 'It\'s a GOOD ramp!']], { keni: 'enraged' });
-  P('mio', 'solis',
-    [['solis', 'High noon, little one.'], ['mio', 'It\'s playtime, actually. That\'s later than noon.']], null,
-    [['solis', 'Your shadow\'s a second behind you.'], ['mio', 'Everyone\'s is! Mine just glows.']], null);
-  P('mio', 'kari',
-    [['kari', 'Careful. The chain swings wide.'], ['mio', 'Like a jump rope! Swing it! I\'ll jump!']], null,
-    [['kari', '...You actually jumped it.'], ['mio', 'Every time! Again!']], { kari: 'rattled' });
-  P('mio', 'reva',
-    [['reva', 'VROOOM! Outta the way, shorty!'], ['mio', 'You\'re LOUD! I like you!']], null,
-    [['reva', 'Quit kicking that ball at my engine!'], ['mio', 'Then quit revving at LATER!']], { reva: 'enraged' });
-  P('mio', 'robyn',
-    [['robyn', 'Bet I can hit that ball out of the air.'], ['mio', 'Bet you can\'t hit it TWICE.']], null,
-    [['robyn', 'How\'d it change direction?!'], ['mio', 'LATER kicked it. You have to watch both of us!']], { robyn: 'rattled' });
-  P('mio', 'ringo',
-    [['ringo', 'I keep three in the air at once. You?'], ['mio', 'One ball, one LATER. That\'s two!']], null,
-    [['mio', 'Can you juggle my ball?'], ['ringo', 'Kid, I can juggle ANYTHING. ...Ow. It\'s heavier than it looks.']], null);
-  P('mio', 'giz',
-    [['giz', 'HONK! Wanna see a trick?'], ['mio', 'Yes! Then I\'ll show you mine!']], null,
-    [['giz', 'Your ghost stole my bit!'], ['mio', 'He copies EVERYONE. It\'s rude. I love him.']], { giz: 'rattled' });
-  P('mio', 'chroma',
-    [['chroma', 'Hi! Are you fast? Please be fast!'], ['mio', 'I\'m fast AND I\'m twice!']], null,
-    [['chroma', 'Tag! You\'re it!'], ['mio', 'No, YOU\'RE it! LATER, get him!']], null);
-  P('mio', 'spindle',
-    [['spindle', 'Strings on everything. Even you.'], ['mio', 'Nuh-uh. I play on my own.']], null,
-    [['spindle', 'Your shadow doesn\'t have strings either.'], ['mio', 'He\'s not a shadow. He\'s my friend.']], { spindle: 'rattled' });
-  P('mio', 'maren',
-    [['maren', 'The tide always comes back, little one.'], ['mio', 'So does my ball!']], null,
-    [['mio', 'Can we play in the water after?'], ['maren', '*Maren smiles, and a small wave rolls the ball back to Mio.*']], null);
-  P('mio', 'null',
-    [['null', 'I am the ninth seed. I am not here.'], ['mio', 'You ARE here. I can see you. You\'re right there.']], { null: 'rattled' },
-    [['null', 'Your copy is one second old. Mine are older.'], ['mio', 'Then yours are SLOW.']], null);
-  P('mio', 'zephra',
-    [['zephra', 'The wind is going to carry that ball away.'], ['mio', 'Then the wind can be on my team!']], null,
-    [['zephra', 'You kick into the wind on purpose.'], ['mio', 'It makes it CURVE! Watch!']], null);
-  P('mio', 'sumi',
-    [['sumi', 'Stand still. I want to paint you.'], ['mio', 'I don\'t stand still. Paint LATER, he\'s slower.']], null,
-    [['sumi', 'Two of you. One brushstroke.'], ['mio', 'Nope! We\'re one second apart. You\'ll miss!']], { sumi: 'focused' });
-  P('mio', 'somni',
-    [['somni', '*yawn* ...is it bedtime?'], ['mio', 'NO. It is NEVER bedtime.']], null,
-    [['somni', 'You\'re in my dream now.'], ['mio', 'Then I\'m kicking the ball in your dream!']], { somni: 'rattled' });
-  P('mio', 'hush',
-    [['hush', '*Hush puts a finger to his lips.*'], ['mio', 'Okay! I\'ll be quiet! ...BALL!']], null,
-    [['mio', 'You\'re really good at being quiet.'], ['hush', '*Hush mimes kicking a ball. One second later, LATER mimes it back.*']], null);
-  P('mio', 'duko',
-    [['duko', 'Two halves. One fight.'], ['mio', 'Me too! Me, and LATER!']], null,
-    [['duko', 'Your other half is behind you.'], ['mio', 'He\'s always behind me. That\'s the whole point.']], null);
-  P('mio', 'bragg',
-    [['bragg', 'The GREAT BRAGG does not fight children!'], ['mio', 'Then you lose by forfeit!']], { bragg: 'rattled' },
-    [['bragg', 'I once kicked a ball to the MOON!'], ['mio', 'Liar. Kick this one, then.']], { bragg: 'enraged' });
-  P('mio', 'tempo',
-    [['tempo', 'You\'re a pawn, little one.'], ['mio', 'Pawns turn into queens if they get to the end! I read it!']], null,
-    [['tempo', 'Your move. And then your move again, a second later.'], ['mio', 'That\'s two moves! Is that allowed?']], { tempo: 'focused' });
-  P('mio', 'superior',
-    [['superior', 'Run home, little girl. Heroes are busy.'], ['mio', 'You\'re not a hero. Heroes don\'t say that.']], { superior: 'enraged' },
-    [['superior', 'You can\'t beat me with a TOY.'], ['mio', 'It\'s not a toy. It\'s a ball.']], null);
-  P('mio', 'nyx',
-    [['nyx', '...'], ['mio', 'You look like the ice guy, but sadder.']], null,
-    [['nyx', 'Your light is very bright.'], ['mio', 'Yours could be too! You just have to play more.']], null);
-  P('mio', 'rumble',
-    [['rumble', 'BOOOOM.'], ['mio', 'The thunder\'s LATE! Just like LATER!']], null,
-    [['mio', 'You hit after you hit! Same as me!'], ['rumble', '...Same. One second behind.']], null);
-  P('mio', 'fern',
-    [['fern', 'Please don\'t kick the ball at my flowers.'], ['mio', 'I won\'t! ...On purpose.']], null,
-    [['fern', 'You stepped on a daisy.'], ['mio', 'LATER did! He\'s sorry! Probably!']], { fern: 'rattled' });
-  P('mio', 'vesper',
-    [['vesper', 'I sing, and the world sings back.'], ['mio', 'I kick, and the world kicks back!']], null,
-    [['vesper', 'Your echo comes back as a whole person.'], ['mio', 'He\'s a whole person. Just a second late.']], null);
-  P('mio', 'techmaster',
-    [['techmaster', 'I can hack anything. Even a kid\'s game.'], ['mio', 'You can\'t hack tag. Tag doesn\'t have a password.']], null,
-    [['techmaster', 'Why isn\'t your ghost responding to my signal?!'], ['mio', 'He only listens to me.']], { techmaster: 'enraged' });
-  P('mio', 'shutter',
-    [['shutter', 'Hold still, I want the shot.'], ['mio', 'Take it a second LATE! Then you get LATER too!']], null,
-    [['shutter', 'Every photo of you has two of you in it.'], ['mio', 'Can I have a copy? Two copies!']], { shutter: 'focused' });
-  P('mio', 'aster',
-    [['aster', 'I can draw you in the stars, if you like.'], ['mio', 'Draw me with a BALL!']], null,
-    [['aster', 'There. You and your friend, side by side.'], ['mio', '*Mio stares up at the stars with her mouth open, and forgets to block.*']], { mio: 'rattled' });
-  P('mio', 'queenie',
-    [['queenie', 'Find the lady, sweet pea?'], ['mio', 'She\'s under the middle one! ...No, she\'s under LATER.']], null,
-    [['queenie', 'You cheated.'], ['mio', 'I did NOT. LATER did.']], { queenie: 'rattled' });
-  P('mio', 'birert',
-    [['birert', 'Hello. I have depth.'], ['mio', 'I have a SECOND! A second me!']], null,
-    [['birert', 'Your copy is not rendered.'], ['mio', 'He\'s made of light! That\'s better!']], null);
-  P('mio', 'digby',
-    [['digby', 'Bit late for you to be out, isn\'t it, little miss?'], ['mio', 'It\'s never too late! It\'s just LATER!']], null,
-    [['digby', 'Mind the hole.'], ['mio', 'I jumped it! LATER didn\'t!']], { digby: 'focused' });
+  // ---- Masque ----
+  P('masque', 'flaris',
+    [['flaris', 'Whoa, is the curtain ALIVE?!'], ['masque', 'It\'s also flammable. Please.']], null,
+    [['flaris', 'Your ghost keeps clapping at me!'], ['masque', 'It liked the bit where you were on fire.']], { flaris: 'rattled' });
+  P('masque', 'cryonyx',
+    [['masque', 'You don\'t show anything. You\'d be a wonderful understudy.'], ['cryonyx', 'I show nothing because there is nothing.']], null,
+    [['masque', 'There. Your eyebrow moved. SOLILOQUY saw it.'], ['cryonyx', '...']], { cryonyx: 'rattled' });
+  P('masque', 'volt',
+    [['volt', 'Can we go NOW? Is it now?'], ['masque', 'There are seven lines before now.']], null,
+    [['volt', 'You stopped everything! That\'s CHEATING!'], ['masque', 'That\'s called a pause. Good actors use them.']], { volt: 'enraged' });
+  P('masque', 'grudu',
+    [['grudu', 'Your spirit is made of cloth.'], ['masque', 'Yours is made of rock. They\'d look well together.']], null,
+    [['masque', 'You make very good scenery. I mean that as high praise.'], ['grudu', '...The mountain is pleased.']], null);
+  P('masque', 'echo',
+    [['echo', 'You speak so quietly. I can still hear all of you.'], ['masque', 'All four?']], null,
+    [['echo', 'Your other self has no voice.'], ['masque', 'It does all its talking with its hands.']], { echo: 'focused' });
+  P('masque', 'sikle',
+    [['sikle', 'You\'ll be dead before the curtain falls.'], ['masque', 'The curtain\'s standing right there. Ask it.']], null,
+    [['sikle', 'I cut it. It didn\'t bleed.'], ['masque', 'It\'s velvet. It sulks.']], { sikle: 'rattled' });
+  P('masque', 'rucket',
+    [['rucket', 'Nice brolly. Mine explodes.'], ['masque', 'Mine opens.']], null,
+    [['rucket', 'Your curtain just caught a ROCKET.'], ['masque', 'It\'s been wanting a bigger part.']], { rucket: 'enraged' });
+  P('masque', 'orbit',
+    [['orbit', 'Everything is drawn to the centre.'], ['masque', 'I\'d rather stay near the edge, if that\'s all right.']], null,
+    [['orbit', 'And yet here you are. Centre stage.'], ['masque', '...Oh no.']], { masque: 'rattled' });
+  P('masque', 'dimmi',
+    [['dimmi', 'Four faces and not one of \'em\'s a poker face.'], ['masque', 'This one is. The blank one.']], null,
+    [['dimmi', 'Which one\'s the real you, doll?'], ['masque', 'You could put money on it. I wouldn\'t.']], { dimmi: 'rattled' });
+  P('masque', 'juko',
+    [['masque', 'The day you stopped the world, I didn\'t stop. I saw who was standing behind you.'], ['juko', '*Juko says nothing. SOVEREIGN tips its head.*']], null,
+    [['masque', 'I looked behind me afterwards. So, thank you. I think.'], ['juko', '*For one second, two very tall somebodies wave at each other.*']], { juko: 'focused', masque: 'focused' });
+  P('masque', 'marrow',
+    [['marrow', 'I\'ll wear your pretty masks when you\'re gone.'], ['masque', 'They only fit one person. They checked.']], null,
+    [['marrow', 'Feel FEAR, little stagehand!'], ['masque', 'I open the show every night. I know what fear is.']], { marrow: 'enraged' });
+  P('masque', 'shin',
+    [['shin', 'You hide behind a mask.'], ['masque', 'No. I stand next to it.']], null,
+    [['shin', 'Your ghost fights better than you.'], ['masque', 'It\'s had better reviews.']], { shin: 'focused' });
+  P('masque', 'valkyan',
+    [['valkyan', 'Who commands here, you or the drapery?'], ['masque', 'We take turns.']], null,
+    [['valkyan', 'You retreat like one who has rehearsed it.'], ['masque', 'Twice daily. Three times on Saturdays.']], null);
+  P('masque', 'keni',
+    [['keni', 'The floor\'s mine. Every inch.'], ['masque', 'Then mind the trapdoor.']], null,
+    [['keni', 'There\'s no trapdoor!'], ['masque', '*SOLILOQUY looks very disappointed.*']], { keni: 'rattled' });
+  P('masque', 'solis',
+    [['solis', 'High noon, miss.'], ['masque', 'That\'s a matinee. We can do a matinee.']], null,
+    [['solis', 'You\'re standin\' in my light.'], ['masque', 'Sorry. Force of... no. Not sorry. I\'m staying.']], { masque: 'focused' });
+  P('masque', 'kari',
+    [['kari', 'I grew up with ropes and hooks. You?'], ['masque', 'Ropes, hooks, and forty sandbags.']], null,
+    [['masque', 'That\'s a proper knot, on your chain.'], ['kari', '...You\'re the first one who ever noticed.']], { kari: 'focused' });
+  P('masque', 'reva',
+    [['reva', 'VRRRRRROOM!'], ['masque', 'There is a sign. It says quiet backstage.']], null,
+    [['reva', 'I\'m gonna SAW that curtain in HALF!'], ['masque', 'People have tried. There\'s a trick to it.']], { reva: 'enraged' });
+  P('masque', 'robyn',
+    [['robyn', 'I could split that parasol from here.'], ['masque', 'You\'d have to pay for it. It\'s a prop.']], null,
+    [['robyn', 'Your friend caught my arrow in its teeth!'], ['masque', 'Only the angry one has teeth.']], { robyn: 'rattled' });
+  P('masque', 'ringo',
+    [['ringo', 'I\'ve got two rings. You\'ve got... four moods?'], ['masque', 'And I only ever drop one of them.']], null,
+    [['masque', 'You throw it and it comes back. That\'s a good act.'], ['ringo', 'It\'s not an act! ...Okay, it\'s a bit of an act.']], null);
+  P('masque', 'giz',
+    [['giz', 'HONK! A fellow professional!'], ['masque', 'You\'re the one who got custard on my ropes.']], null,
+    [['giz', 'Your curtain laughed at my bit!'], ['masque', 'It\'s got one face that laughs at anything.']], { giz: 'focused' });
+  P('masque', 'chroma',
+    [['chroma', 'Four colours! I\'ve got ALL of them!'], ['masque', 'Then I\'d like to see you light a show.']], null,
+    [['chroma', 'Your friend changed colour!'], ['masque', 'It\'s had an idea. You should run.']], null);
+  P('masque', 'spindle',
+    [['spindle', 'Someone always pulls the strings, my dear.'], ['masque', 'I know. It was me. For eleven years.']], null,
+    [['spindle', 'Your puppet has no strings.'], ['masque', 'It isn\'t a puppet. I asked.']], { spindle: 'rattled' });
+  P('masque', 'maren',
+    [['maren', 'You\'ve salt on that mask. Tears?'], ['masque', 'That one always does. It isn\'t sad. It\'s just built that way.']], null,
+    [['maren', 'The sea has more moods than you.'], ['masque', 'The sea doesn\'t have to do two shows a day.']], null);
+  P('masque', 'null',
+    [['null', 'THERE IS NO AUDIENCE.'], ['masque', 'There\'s one in the back row. There always is.']], null,
+    [['null', 'I DELETED YOUR LINE.'], ['masque', 'Then I\'ll make something up.']], { masque: 'focused' });
+  P('masque', 'zephra',
+    [['zephra', 'The wind\'s going to have that parasol off you.'], ['masque', 'It has tried. We came to an arrangement.']], null,
+    [['masque', 'Do that again. The curtain likes it.'], ['zephra', '*SOLILOQUY billows. It is having a lovely time.*']], null);
+  P('masque', 'sumi',
+    [['sumi', 'Your face is a blank page.'], ['masque', 'This one is. I keep it for guests.']], null,
+    [['sumi', 'I painted your other self. It came out crying.'], ['masque', 'You caught it on a Tuesday.']], { sumi: 'focused' });
+  P('masque', 'somni',
+    [['somni', '*yawn* ...am I dreaming your curtain?'], ['masque', 'If you are, please dream it a new hem.']], null,
+    [['somni', 'It\'s sleepy, your big friend. The green one.'], ['masque', 'That\'s not sleepy. That\'s content. I had to look it up.']], null);
+  P('masque', 'hush',
+    [['masque', '*Masque nods. Hush nods.*'], ['hush', '*It is the best conversation either of them has had in years.*']], null,
+    [['hush', '*Hush mimes a curtain going up.*'], ['masque', '*SOLILOQUY, deeply moved, goes up.*']], { hush: 'focused' });
+  P('masque', 'duko',
+    [['duko', 'Two halves in one body.'], ['masque', 'Two bodies in one half. Hello.']], null,
+    [['duko', 'Which of you do I hit?'], ['masque', 'It\'s four, some nights. Good luck.']], { duko: 'rattled' });
+  P('masque', 'bragg',
+    [['bragg', 'The stage was BUILT for BRAGG!'], ['masque', 'I built it. It wasn\'t.']], { bragg: 'enraged' },
+    [['bragg', 'I\'m the STAR here!'], ['masque', 'You\'re standing on my mark, star.']], { bragg: 'enraged' });
+  P('masque', 'tempo',
+    [['tempo', 'I\'ve already read your ending.'], ['masque', 'That\'s the first draft.']], null,
+    [['tempo', 'Four pieces, one player. Interesting.'], ['masque', 'Five. You\'re forgetting the parasol.']], { tempo: 'focused' });
+  P('masque', 'superior',
+    [['superior', 'People came here to see ME.'], ['masque', 'Yes. They\'d like their money back.']], { superior: 'enraged' },
+    [['superior', 'You\'re NOBODY!'], ['masque', 'I was. I was very good at it.']], { masque: 'focused' });
+  P('masque', 'nyx',
+    [['nyx', 'I am what stands behind him.'], ['masque', 'Then you\'ll know mine. It\'s the one waving.']], null,
+    [['nyx', 'Shadows do not take a bow.'], ['masque', 'That\'s because nobody ever told you that you could.']], { nyx: 'rattled' });
+  P('masque', 'rumble',
+    [['rumble', 'BOOOOM.'], ['masque', 'We had a sheet of tin that did that.']], null,
+    [['rumble', '...Was it good?'], ['masque', 'It was very good. You\'re better.']], { rumble: 'focused' });
+  P('masque', 'fern',
+    [['fern', 'Is that a real flower on your sleeve?'], ['masque', 'It\'s paper. The real ones never last the run.']], null,
+    [['fern', 'I could grow you a real one.'], ['masque', '*SOLILOQUY nods so hard its collar comes loose.*']], null);
+  P('masque', 'vesper',
+    [['vesper', 'I\'m only ever out at night.'], ['masque', 'Eight o\'clock sharp. Same here.']], null,
+    [['vesper', 'Your curtain\'s got a lot of dark in it.'], ['masque', 'There\'s room. Mind the lamps.']], { vesper: 'focused' });
+  P('masque', 'techmaster',
+    [['techmaster', 'Your show\'s been hijacked. My channel now.'], ['masque', 'It\'s live theatre. There isn\'t a channel.']], { techmaster: 'rattled' },
+    [['techmaster', 'Why can\'t I PAUSE it?!'], ['masque', 'Because that\'s my move.']], { techmaster: 'enraged' });
+  P('masque', 'shutter',
+    [['shutter', 'Turn round, I want your good side.'], ['masque', 'They\'re all behind me. Get the tall one in.']], null,
+    [['shutter', 'No flash?'], ['masque', 'No flash in the theatre. There\'s a sign.']], null);
+  P('masque', 'aster',
+    [['aster', 'I could put the four of them in the sky for you.'], ['masque', 'Could you do it without telling anyone it was me?']], null,
+    [['aster', 'They\'ll be up there every night.'], ['masque', 'That\'s a very long run.']], { masque: 'rattled' });
+  P('masque', 'queenie',
+    [['queenie', 'Pick a mask, sugar. Any mask.'], ['masque', 'That\'s... my line.']], null,
+    [['queenie', 'You peeked behind the curtain.'], ['masque', 'I live behind the curtain.']], { queenie: 'rattled' });
+  P('masque', 'birert',
+    [['birert', 'Hello. I am a neutral expression.'], ['masque', 'So is this one. Shall we begin?']], null,
+    [['birert', 'I do not have a feeling to be weak to.'], ['masque', 'Everybody says that. It\'s usually the blue one.']], { birert: 'rattled' });
+  P('masque', 'digby',
+    [['digby', 'Evening, miss. Bit of a chill.'], ['masque', 'There\'s always a draught backstage.']], null,
+    [['masque', 'You bury them. I just bring the curtain down.'], ['digby', 'Same job, near enough.']], null);
   // ---- Digby ----
   P('digby', 'flaris',
     [['flaris', 'Hey, old man! Ready to get burned?'], ['digby', 'Cremation\'s your trade, lad. Mine\'s the other sort.']], null,
@@ -4111,9 +4111,9 @@
   P('mano', 'birert',
     [['birert', 'Hello. I have depth.'], ['mano', 'Hello! I have gloves!']], null,
     [['birert', 'Your hands are higher-poly than the rest of you.'], ['mano', 'I don\'t know what that means, but THANK you!']], null);
-  P('mano', 'mio',
-    [['mio', 'Mister! Your hands are HUGE!'], ['mano', 'I know! Want to see them clap?']], null,
-    [['mio', 'Can LATER have gloves too?'], ['mano', '*One glove pats Mio on the head. One second later, LATER pats it back.*']], null);
+  P('mano', 'masque',
+    [['masque', 'Those are very good hands. We could use hands.'], ['mano', 'I know! They\'re all I\'ve got!']], null,
+    [['mano', 'Can your big friend do shadow puppets?'], ['masque', 'It can do ONE shadow puppet. It\'s a bird. Say it\'s a bird.']], null);
   P('mano', 'digby',
     [['digby', 'Those gloves were somebody\'s, once. Rest easy.'], ['mano', 'They\'re not gone! They\'re just between hands!']], null,
     [['digby', 'You clap at funerals as well?'], ['mano', 'For the life they had! Somebody has to!']], { digby: 'focused' });
@@ -4240,9 +4240,9 @@
   P('piper', 'birert',
     [['birert', 'Hello. I have depth.'], ['piper', 'So does the floor. Want to see?']], null,
     [['birert', 'The snake is very smooth-shaded.'], ['piper', 'I\'ll tell him. He likes compliments.']], null);
-  P('piper', 'mio',
-    [['mio', 'Can I pet the snake?!'], ['piper', 'Gently. Pip, be nice. ...Pip.']], null,
-    [['mio', 'LATER wants to play with the snake!'], ['piper', '*Pip and LATER look at each other for a long moment, and decide not to.*']], null);
+  P('piper', 'masque',
+    [['masque', 'Your basket\'s got a curtain-raiser in it.'], ['piper', 'Pip. His name\'s Pip.']], null,
+    [['masque', 'SOLILOQUY would like to know if the snake sings.'], ['piper', 'He hums. When he\'s in the mood.']], null);
   P('piper', 'digby',
     [['digby', 'Something\'s moving under the floor. I know a dig when I hear one.'], ['piper', 'Not a dig. A swim.']], null,
     [['digby', 'Mind my graves.'], ['piper', 'He goes round them. He\'s polite like that.']], { digby: 'focused' });
@@ -4372,9 +4372,9 @@
   P('doodle', 'birert',
     [['birert', 'Hello. I have depth.'], ['doodle', 'I have NO depth! I\'m completely flat! Look!']], null,
     [['birert', 'You turned sideways and disappeared.'], ['doodle', 'Flat on the edge. Best hiding spot there is.']], null);
-  P('doodle', 'mio',
-    [['mio', 'You\'re SO cute!'], ['doodle', 'I know! It\'s the eyes. They\'re pie-shaped.']], null,
-    [['mio', 'LATER wants a mallet too!'], ['doodle', 'Here. It\'s a small one. Don\'t tell anybody.']], null);
+  P('doodle', 'masque',
+    [['masque', 'You pulled a mallet out of nowhere. Who\'s your prop master?'], ['doodle', 'I just reach behind me!']], null,
+    [['doodle', 'I drew your curtain a moustache!'], ['masque', '*SOLILOQUY keeps the moustache.*']], null);
   P('doodle', 'digby',
     [['digby', 'I\'ve buried a lot of things.'], ['doodle', 'You can\'t bury me. I\'d just pop up somewhere else.']], null,
     [['digby', 'I dug a grave and you came out of it holding a rose.'], ['doodle', 'Portable hole. Rose was extra.']], { digby: 'rattled' });
@@ -4507,9 +4507,9 @@
   P('tetra', 'birert',
     [['birert', 'Hello. You have four sides.'], ['tetra', 'And a middle. Do you have a middle?']], null,
     [['birert', 'You froze one side of me and burned the other.'], ['tetra', 'Steam. It got into your joints, didn\'t it.']], null);
-  P('tetra', 'mio',
-    [['mio', 'You\'re like a rainbow but only four!'], ['tetra', 'The four that count.']], null,
-    [['mio', 'LATER wants to learn lightning!'], ['tetra', 'Volt stance. Move first, think after. Don\'t tell anyone I said that.']], null);
+  P('tetra', 'masque',
+    [['tetra', 'Four elements. Four moods. Coincidence?'], ['masque', 'I only lose my temper with one of mine.']], null,
+    [['tetra', 'Fire beats cloth.'], ['masque', 'Water beats fire. Mine cries. Shall we go on?']], { tetra: 'focused' });
   P('tetra', 'digby',
     [['digby', 'I can bury you in your own earth.'], ['tetra', 'I can bury you in mine.']], null,
     [['digby', 'Your stone pillar came up through MY grave!'], ['tetra', 'Sorry. Bedrock goes where it wants.']], { digby: 'rattled' });
@@ -4645,9 +4645,9 @@
   P('entropy', 'birert',
     [['birert', 'Hello. I am well-defined.'], ['entropy', 'Not for long.']], { birert: 'rattled' },
     [['birert', 'My polygons went everywhere.'], ['entropy', 'You looked better like that. More interesting angles.']], null);
-  P('entropy', 'mio',
-    [['mio', 'You\'re SO weird! I love it!'], ['entropy', 'Thank you. You\'re the first.']], null,
-    [['mio', 'LATER wants a die too!'], ['entropy', '*ENTROPY hands one over. It has seven sides.*']], null);
+  P('entropy', 'masque',
+    [['entropy', 'I NEVER DO THE SAME SHOW TWICE.'], ['masque', 'That sounds exhausting for the crew.']], null,
+    [['entropy', 'YOUR LINES ARE ON MY DIE.'], ['masque', 'Then I hope you roll a good one.']], null);
   P('entropy', 'digby',
     [['digby', 'Everything ends up in the ground.'], ['entropy', 'Everything ends up as noise. The ground\'s just a stop on the way.']], null,
     [['digby', 'I buried you and you came up behind me.'], ['entropy', 'I rewound to before you started digging.']], { digby: 'rattled' });
@@ -4786,9 +4786,9 @@
   P('chef', 'birert',
     [['birert', '*BIRERT\'s grey surface reflects the copper pots.*'], ['chef', 'A blank plate. My favourite.']], null,
     [['birert', '*BIRERT tilts its head at the smell of onions.*'], ['chef', 'Smells real, doesn\'t it?']], null);
-  P('chef', 'mio',
-    [['mio', 'One second late and the dish is ruined.'], ['chef', 'Exactly! Finally, somebody who understands kitchens.']], null,
-    [['mio', 'Your timing is perfect.'], ['chef', 'So is yours. Come work the pass.']], { mio: 'focused' });
+  P('chef', 'masque',
+    [['chef', 'Dinner and a show! Now we\'re talking!'], ['masque', 'The show\'s at eight. Don\'t rattle the plates.']], null,
+    [['chef', 'Order up! One stage fright, well done!'], ['masque', 'Send it back. I had that yesterday.']], { chef: 'rattled' });
   P('chef', 'digby',
     [['digby', 'I dig. You cook. We both bury things.'], ['chef', 'I bury the potatoes in coals. It\'s called roasting.']], null,
     [['digby', 'Smells like a wake.'], ['chef', 'Food for a wake is the most important food there is.']], null);
@@ -4924,9 +4924,9 @@
   P('glyph', 'birert',
     [['birert', '*BIRERT turns slowly. Every face of it catches the light.*'], ['glyph', 'Wow. Polygons. Fancy.']], null,
     [['birert', '*For a moment BIRERT\'s wireframe flickers into view.*'], ['glyph', 'We\'re both just lines underneath, aren\'t we.']], null);
-  P('glyph', 'mio',
-    [['mio', 'Frame-perfect timing. Can you keep up?'], ['glyph', 'I am the frames.']], null,
-    [['mio', 'Your input lag is zero!'], ['glyph', 'No mouse. Keyboard only.']], { mio: 'focused' });
+  P('glyph', 'masque',
+    [['glyph', '>_ LOAD CHARACTER.TXT'], ['masque', 'Blank. Sorry. I\'m between parts.']], null,
+    [['glyph', '>_ YOU HAVE 4 FACES AND 0 FONTS'], ['masque', 'You\'ve got one face, and it\'s a bracket.']], { glyph: 'rattled' });
   P('glyph', 'digby',
     [['digby', 'I bury what\'s finished.'], ['glyph', 'I just delete it. Faster.']], null,
     [['digby', 'Deleted things come back, you know.'], ['glyph', 'From the recycle bin. I know.']], null);
@@ -5068,9 +5068,9 @@
   P('putty', 'birert',
     [['birert', '*BIRERT turns its polished grey head toward PUTTY.*'], ['putty', 'You\'re so smooth! Can I give you some fingerprints?']], null,
     [['birert', '*There is a perfect clay handprint on BIRERT\'s chest.*'], ['putty', 'There! Now you\'re handmade too!']], null);
-  P('putty', 'mio',
-    [['mio', 'Your timing\'s off. Twelve frames a second?'], ['putty', 'It\'s called character!']], null,
-    [['mio', 'You land a beat late every time.'], ['putty', 'And hit just as hard!']], null);
+  P('putty', 'masque',
+    [['putty', 'I can do faces too! Look! Look at this one!'], ['masque', 'That\'s... actually, hold that. That\'s perfect.']], null,
+    [['putty', 'You just SWAP them? You don\'t have to squash?'], ['masque', 'I squash a bit. Inside.']], null);
   P('putty', 'digby',
     [['digby', 'Clay ends up in the ground, eventually.'], ['putty', 'Not me! I go back in the tub!']], null,
     [['digby', 'You keep popping back up. Like a weed.'], ['putty', 'Like a flower!']], null);
@@ -5176,9 +5176,9 @@
   P('engineer', 'marrow',
     [['marrow', 'A fine frame. Very well jointed.'], ['engineer', 'Ta. You\'ve got a good frame on you too. Bit bendy.']], null,
     [['marrow', 'I could set that bent axle for you.'], ['engineer', 'You stay away from my axle.']], null);
-  P('engineer', 'mio',
-    [['mio', 'Can I ride on your machine?!'], ['engineer', 'After the fight. With a helmet on.']], null,
-    [['mio', 'LATER says your machine is cute!'], ['engineer', 'It\'s not cute. It\'s got a saw on it.']], null);
+  P('engineer', 'masque',
+    [['engineer', 'Who does your rigging?'], ['masque', 'Me. Hemp and sandbags. Nothing\'s ever fallen.']], { engineer: 'focused' },
+    [['engineer', 'That curtain\'s rated for how much?'], ['masque', 'It hasn\'t said, and I don\'t like to ask.']], null);
   P('engineer', 'null',
     [['null', 'Your machine has more parts than I have frames.'], ['engineer', 'I could fix your frames. Bit of solder. Bit of patience.']], null,
     [['null', 'I lagged your turret!'], ['engineer', 'You WHAT my turret?']], { engineer: 'rattled' });
@@ -5276,9 +5276,9 @@
   P('mixup', 'null',
     [['null', 'Y0U AR3 AN 1NF1N1T3 L00P.'], ['mixup', 'And you\'re a missing file. We\'d get on.']], null,
     [['null', 'WH1CH 0N3 1S Y0U?'], ['mixup', 'Ask me again in a second.']], { null: 'rattled' });
-  P('mixup', 'mio',
-    [['mio', 'Can you be me? Do me! Do me!'], ['mixup', '*For one frame there are two Mios. One of them has an ∞ for a face.*']], null,
-    [['mio', 'LATER says you\'re weird.'], ['mixup', 'LATER does what you did a second ago. I do what everyone did, ever.']], null);
+  P('mixup', 'masque',
+    [['mixup', '*MIXUP puts on her mask. It has an ∞ where the face goes.*'], ['masque', 'That one isn\'t mine. Where did you get that?']], { masque: 'rattled' },
+    [['masque', 'You do everybody. Who does you?'], ['mixup', '...Fast-forward this bit.']], { mixup: 'rattled' });
   P('mixup', 'techmaster',
     [['techmaster', 'Nice static. Real old-school. Love that for you.'], ['mixup', 'You\'re the third person who\'s said that today. You said it best.']], null,
     [['techmaster', 'I could hijack whatever channel you\'re on.'], ['mixup', 'Which one? I\'m on all of them.']], { techmaster: 'rattled' });
@@ -5307,9 +5307,9 @@
   P('bringer', 'flaris',
     [['flaris', 'Blue fire? That\'s not even real fire!'], ['bringer', 'It\'s hotter than yours.']], { flaris: 'enraged' },
     [['flaris', 'Say something! Anything!'], ['bringer', 'No.']], { flaris: 'enraged' });
-  P('bringer', 'mio',
-    [['mio', 'Mister, your hat is floating.'], ['bringer', '...It\'s not a hat.']], null,
-    [['mio', 'Can I touch the halo?'], ['bringer', 'No. It would burn you.']], null);
+  P('bringer', 'masque',
+    [['bringer', 'I bring the end.'], ['masque', 'I bring the curtain down. After you.']], null,
+    [['masque', 'You\'ve got a light over your head and you\'ve never once stood in it.'], ['bringer', '...It isn\'t that sort of light.']], { bringer: 'rattled' });
   P('bringer', 'owner',
     [['owner', 'Ooh, a laser pointer! Do you do parties?'], ['bringer', 'Hold still.']], null,
     [['owner', 'You can\'t lock on to a cartoon, pal!'], ['bringer', '*The crosshair finds CARTOON anyway.*']], { owner: 'rattled' });
@@ -5329,9 +5329,9 @@
   P('bigsword', 'shin',
     [['shin', 'You carry too much.'], ['bigsword', 'You carry nothing. We\'ll see.']], { shin: 'focused' },
     [['shin', '*SHIN looks at the sword, then at the hands holding it.* The hands are the weapon.'], ['bigsword', 'They\'re the tired part.']], null);
-  P('bigsword', 'mio',
-    [['mio', 'Mister, can I hold it?'], ['bigsword', 'No. It would hold you.']], null,
-    [['mio', 'Does it have a name?'], ['bigsword', '...You\'re the first one to ask that.']], { bigsword: 'rattled' });
+  P('bigsword', 'masque',
+    [['masque', 'That\'s a very big prop.'], ['bigsword', 'It\'s not a prop.']], null,
+    [['masque', 'Does it come apart, for touring?'], ['bigsword', 'No. ...Does yours?']], null);
   P('bigsword', 'nyx',
     [['nyx', 'My blade talks to me.'], ['bigsword', 'Mine just gets heavier.']], null,
     [['nyx', 'It says yours is tired.'], ['bigsword', 'That makes two of us.']], { bigsword: 'focused' });

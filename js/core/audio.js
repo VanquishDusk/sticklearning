@@ -477,6 +477,19 @@
       T(t, 0.2, { type: 'sawtooth', f0: 120, f1: 95, gain: 0.07 * v, lp: 900 });
       T(t + 0.13, 0.24, { type: 'sawtooth', f0: 92, f1: 128, gain: 0.06 * v, lp: 800 });
     },
+    /** water, a lot of it, landing */
+    splash(t, v) {
+      v = v || 1;
+      N(t, 0.32, { type: 'lowpass', f0: 2600, f1: 300, q: 0.6, gain: 0.3 * v });
+      N(t + 0.03, 0.22, { type: 'bandpass', f0: 3400, f1: 1500, q: 1.1, gain: 0.14 * v });
+      T(t, 0.16, { type: 'sine', f0: 240, f1: 70, gain: 0.2 * v });
+    },
+    /** a big flat gong, struck once */
+    gong(t, v) {
+      v = v || 1;
+      for (const [f, g, d] of [[98, 0.24, 1.5], [147, 0.14, 1.2], [211, 0.1, 0.9], [327, 0.06, 0.7], [523, 0.03, 0.4]]) T(t, d, { type: 'sine', f0: f, f1: f * 0.985, gain: g * v, verb: 0.3 });
+      N(t, 0.09, { type: 'bandpass', f0: 1800, q: 0.8, gain: 0.16 * v });
+    },
     /** wood knocking on wood */
     clack(t, v) {
       v = v || 1;

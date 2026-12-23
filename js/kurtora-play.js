@@ -85,9 +85,9 @@
   P('kurtora', 'nyx',
     [['nyx', 'My blade says it knows your dark.'], ['kurtora', 'Tell it to keep its voice down. So does mine.']], null,
     [['nyx', 'It wants to go home. Up there.'], ['kurtora', 'It would NOT like what\'s changed.']], { nyx: 'rattled' });
-  P('kurtora', 'mio',
-    [['mio', 'Are you a princess?'], ['kurtora', 'I am the last lock on the- ...Yes. Fine. Yes.']], { kurtora: 'rattled' },
-    [['mio', 'LATER waved at your eye and it waved back!'], ['kurtora', 'It hasn\'t got HANDS.']], { kurtora: 'rattled' });
+  P('kurtora', 'masque',
+    [['masque', 'You talk to everyone through the ceiling. I know the feeling.'], ['kurtora', 'I am the last lock on the- ...What feeling?']], { kurtora: 'rattled' },
+    [['kurtora', 'Your shade insists on waving at my eye.'], ['masque', 'It thinks it\'s a spotlight. Please wave back.']], { kurtora: 'rattled' });
   P('kurtora', 'giz',
     [['giz', 'Knock knock!'], ['kurtora', 'DON\'T. You do not say that to someone with my job.']], { kurtora: 'enraged' },
     [['giz', 'It knocked back! Ha! ...It knocked back?'], ['kurtora', 'I TOLD you.']], { giz: 'rattled' });

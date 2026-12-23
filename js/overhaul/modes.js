@@ -53,7 +53,7 @@
   /** who can turn up: everybody you've got, minus the one you're playing and the ones who don't work as a crowd */
   function rivals(m, big) {
     const own = m.player.def.base ? m.player.def.base.id : m.player.def.id, no = { mixup: 1 };
-    if (big) { no.bragg = 1; no.mio = 1; }
+    if (big) no.bragg = 1;
     return U.shuffle(SL.Unlocks.available().filter((d) => d.id !== own && !no[d.id]));
   }
   const LV = { easy: 0, normal: 1, hard: 2 };

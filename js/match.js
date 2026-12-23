@@ -1153,8 +1153,11 @@
       if (this.mixer && this.mixer.drawHUD && this.phase === 'fight' && !this.cut) { this.cam.screen(ctx); this.mixer.drawHUD(ctx); }
       this.drawAnns(ctx);
       if (!this.paused && !SL.Input.touchMode) this.drawKeysHint(ctx);
-      if (SL.Touch && SL.Touch.on() && this.phase !== 'intro') { this.cam.screen(ctx); SL.Touch.draw(ctx, this); }
-      if ((this.phase === 'fight' || this.phase === 'ult') && !this.paused) this.drawPauseBtn(ctx);
+      // a fighter can put a screen of their own up (MASQUE's commands): over everything, and the touch buttons make way for it
+      const own = this.phase === 'fight' ? this.fighters.find((f) => f.def.screen && f.def.screen.on(f)) : null;
+      for (const f of this.fighters) if (f.def.screen && this.phase === 'fight' && !this.cut) { this.cam.screen(ctx); f.def.screen.draw(ctx, f, this); }
+      if (!own && SL.Touch && SL.Touch.on() && this.phase !== 'intro') { this.cam.screen(ctx); SL.Touch.draw(ctx, this); }
+      if ((this.phase === 'fight' || this.phase === 'ult') && !this.paused && !own) this.drawPauseBtn(ctx);
       if (this.training && !this.paused) {
         if (this.room) this.room.draw(ctx);
       }

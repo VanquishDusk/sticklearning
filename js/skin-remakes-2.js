@@ -73,37 +73,36 @@
   };
 
   // =====================================================================
-  // MIO — DINO DAY: she won't take the costume off. A felt dinosaur with a stuffed tail, spikes down the back, and her face
-  // looking out of its mouth
+  // MASQUE — LIMELIGHT: she finally stood in front of it, and it took. Her head's the stage lamp, doors and all; there are
+  // bulbs running round the edge of everything; and SOLILOQUY has had itself done in plum velvet
   // =====================================================================
-  D.mio = (def) => {
-    const G = '#58b868', GD = '#3f924e', Y = '#ffd45c', OR = '#ff8f4a';
+  D.masque = (def) => {
+    const PL = '#7a2c68', PD = '#4a1a45', PLT = '#a94a8c', BR = '#d9a441', LM = '#d6f06a', CRM = '#f6f8dc';
+    /** a row of bulbs along a line: every third one's out, and they walk */
+    const bulbs = (ctx, x0, y0, x1, y1, n, r, t, s) => { const w = Math.floor(t * 4); for (let i = 0; i < n; i++) { const u = n > 1 ? i / (n - 1) : 0.5, on = (i + w) % 3; disc(ctx, x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, r * s, on ? LM : '#7d8a3c', 0.9 * s); } };
     return {
-      skinName: 'DINO DAY', fx: ['30,90,50', '255,164,74', '255,244,206'], fxFilter: 'hue-rotate(30deg) saturate(1.1)',
-      style: st(def, { color: G, colorBack: GD, glowRGB: '255,164,74', width: 7.4 }), colors: { main: '#3f924e', light: '#f1ffd9', dark: '#1e4a28' },
+      skinName: 'LIMELIGHT', fx: ['74,26,69', '196,224,84', '246,248,220'], fxFilter: null,
+      mqPal: { cloth: PL, clothD: PD, clothL: PLT, gold: BR, goldD: '#8a5f1c', ivory: CRM, ivoryD: '#d5dba6', paperA: '#c4e054', paperB: CRM, band: PL, lining: '#7f9a2c', liningB: '#cdd59c', inside: '#1f0a1f', star: LM, hair: PD, glove: '#ffffff' },
+      style: st(def, { color: '#3a2340', colorBack: '#26162b', glowRGB: '196,224,84', width: 6.8 }), colors: { main: PL, light: '#eef7b4', dark: PD },
       decor: layers(def, {
-        keep: ['back', 'front'],
-        tex: (ctx, l, s, pup, k, i, b) => { disc(ctx, l * (0.35 + 0.2 * i), 1 * s, 1.7 * s, b ? '#327a40' : '#7ed487'); if (i) for (const y of [-3, 0, 3]) disc(ctx, l + 2.6 * s, y * s, 1.9 * s, '#fff6dc', 1 * s); },
-        back(ctx, pup, J, s) {
-          // the tail, with its own spikes
-          const t = T(pup), f = J.facing || 1, P = []; for (let i = 0; i < 9; i++) { const u = i / 8; P.push([J.hip.x - f * (2 + u * 42) * s, J.hip.y + (-3 + u * 17 - u * u * 20 + sin(t * 4 - i * 0.55) * 7 * u) * s, (9.5 - u * 7.6) * s]); }
-          P.forEach((p, i) => { if (i % 2 === 1) shape(ctx, [p[0] - 5 * s, p[1] - p[2] * 0.4, p[0] + 5 * s, p[1] - p[2] * 0.4, p[0] - f * 3 * s, p[1] - p[2] - 7 * s], OR, 1.6 * s); });
-          for (const p of P) disc(ctx, p[0], p[1], p[2] + 1.7 * s, INK); for (const p of P) disc(ctx, p[0], p[1], p[2], G); for (const p of P) disc(ctx, p[0], p[1] + p[2] * 0.42, p[2] * 0.55, Y);
+        keep: ['back', 'mid', 'weapon', 'front'],
+        tex: (ctx, l, s, pup, k, i) => { if (k[0] === 'l') bulbs(ctx, l * 0.16, 0, l * 0.86, 0, 4, 1.5, T(pup) + i * 0.75, s); },
+        torso(ctx, l, s, pup) {
+          // a tailcoat with a lit edge
+          ctx.beginPath(); ctx.moveTo(-1.5 * s, 3 * s); ctx.lineTo(2 * s, 7.6 * s); ctx.lineTo(l + 5 * s, 9.6 * s); ctx.lineTo(l + 7 * s, 0); ctx.lineTo(l + 4 * s, -7.6 * s); ctx.lineTo(3 * s, -6.6 * s); ctx.lineTo(-1.5 * s, -2.8 * s); ctx.closePath(); fillInk(ctx, pup.flash > 0 ? '#ffffff' : PL, 1.9 * s);
+          shape(ctx, [0, -3.4 * s, l * 0.55, -6.6 * s, l * 0.3, 1.6 * s], CRM, 1.2 * s); bulbs(ctx, 1.5 * s, 1.6 * s, l + 4 * s, -3 * s, 6, 1.7, T(pup), s); bulbs(ctx, l + 5.6 * s, -5.6 * s, l + 5.8 * s, 7.4 * s, 4, 1.5, T(pup) + 0.5, s);
         },
-        torso(ctx, l, s) { for (let i = 0; i < 4; i++) shape(ctx, [l * (0.02 + i * 0.24), 4 * s, l * (0.22 + i * 0.24), 4 * s, l * (0.13 + i * 0.24), 11.5 * s], OR, 1.6 * s); shape(ctx, [l * 0.08, -4 * s, l * 0.96, -4.6 * s, l * 0.96, 0.6 * s, l * 0.08, 0], Y, 1.1 * s); for (let i = 1; i < 5; i++) line(ctx, [l * (0.08 + i * 0.17), -4 * s, l * (0.08 + i * 0.17), 0], '#d9a52e', 1 * s); },
-        head(ctx, s, pup) {
-          const t = T(pup), blink = (t % 3.2) < 0.12;
-          for (const [a, r] of [[1.9, 7], [2.45, 8], [3, 7], [3.5, 6]]) shape(ctx, [cos(a - 0.22) * 14 * s, sin(a - 0.22) * 14 * s, cos(a + 0.22) * 14 * s, sin(a + 0.22) * 14 * s, cos(a) * (14 + r) * s, sin(a) * (14 + r) * s], OR, 1.6 * s);
-          // the hood is the dinosaur's head: jaw below, snout above, her in between
-          ctx.beginPath(); ctx.moveTo(-3 * s, -14 * s); ctx.quadraticCurveTo(-17 * s, -11 * s, -15 * s, 4 * s); ctx.quadraticCurveTo(-12 * s, 19 * s, 2 * s, 19 * s); ctx.quadraticCurveTo(9 * s, 21 * s, 21 * s, 14 * s); ctx.quadraticCurveTo(26 * s, 9 * s, 19 * s, 6.4 * s); ctx.lineTo(10 * s, 6.4 * s); ctx.quadraticCurveTo(-3 * s, 6 * s, -2 * s, -3 * s); ctx.lineTo(4 * s, -9 * s); ctx.lineTo(17 * s, -8.4 * s); ctx.quadraticCurveTo(19 * s, -14 * s, 10 * s, -15 * s); ctx.closePath();
-          const hood = () => fillInk(ctx, G, 2.2 * s);
-          ctx.save(); disc(ctx, 4.4 * s, -1 * s, 9.6 * s, '#ffb59a', 1.6 * s); ctx.restore();
-          line(ctx, [2 * s, 6.6 * s, 4 * s, 2.6 * s, 6.5 * s, 6 * s, 9 * s, 3 * s], '#4a2c22', 3 * s);
-          if (blink) { line(ctx, [3 * s, -0.6 * s, 6 * s, -0.6 * s], INK, 1.3 * s); line(ctx, [9 * s, -0.6 * s, 12 * s, -0.6 * s], INK, 1.3 * s); } else { oval(ctx, 4.6 * s, -0.4 * s, 1.5 * s, 2.3 * s, 0, INK); oval(ctx, 10.4 * s, -0.4 * s, 1.4 * s, 2.3 * s, 0, INK); disc(ctx, 5.1 * s, 0.5 * s, 0.6 * s, '#fff'); disc(ctx, 10.9 * s, 0.5 * s, 0.6 * s, '#fff'); }
-          disc(ctx, 2 * s, -3.6 * s, 1.7 * s, 'rgba(235,80,80,0.5)'); ctx.beginPath(); ctx.arc(7.8 * s, -3 * s, 2.4 * s, Math.PI, TAU); ctx.closePath(); ctx.fillStyle = '#a02c3a'; ctx.fill();
-          ctx.beginPath(); ctx.moveTo(-3 * s, -14 * s); ctx.quadraticCurveTo(-17 * s, -11 * s, -15 * s, 4 * s); ctx.quadraticCurveTo(-12 * s, 19 * s, 2 * s, 19 * s); ctx.quadraticCurveTo(9 * s, 21 * s, 21 * s, 14 * s); ctx.quadraticCurveTo(26 * s, 9 * s, 19 * s, 6.4 * s); ctx.lineTo(8 * s, 6.4 * s); ctx.quadraticCurveTo(-4 * s, 5 * s, -3 * s, -3 * s); ctx.quadraticCurveTo(-1 * s, -9 * s, 4 * s, -9 * s); ctx.lineTo(16 * s, -8.4 * s); ctx.quadraticCurveTo(19 * s, -14 * s, 9 * s, -15 * s); ctx.closePath(); hood();
-          for (let i = 0; i < 4; i++) shape(ctx, [(8 + i * 3.2) * s, 6.8 * s, (11 + i * 3.2) * s, 6.8 * s, (9.5 + i * 3.2) * s, 2.8 * s], '#ffffff', 1 * s); for (let i = 0; i < 3; i++) shape(ctx, [(5.4 + i * 3.4) * s, -9 * s, (8.4 + i * 3.4) * s, -9 * s, (6.9 + i * 3.4) * s, -5.6 * s], '#ffffff', 1 * s);
-          disc(ctx, 3 * s, 14.6 * s, 3.8 * s, '#ffffff', 1.5 * s); disc(ctx, 4.2 * s, 14.6 * s, 1.9 * s, INK); disc(ctx, 19 * s, 11.8 * s, 1.1 * s, INK); disc(ctx, -8 * s, 6 * s, 2 * s, '#7ed487'); disc(ctx, -10 * s, 0, 1.4 * s, '#7ed487');
+        head(ctx, s, pup, J, alpha) {
+          // +x is the way she's looking: the housing, the lens, the four doors, and the light coming out
+          const t = T(pup), g = 0.8 + 0.2 * sin(t * 2.6);
+          ctx.save(); ctx.globalAlpha = alpha * 0.2 * g; ctx.fillStyle = LM; ctx.beginPath(); ctx.moveTo(12 * s, 8 * s); ctx.lineTo(62 * s, 22 * s); ctx.lineTo(62 * s, -26 * s); ctx.lineTo(12 * s, -9 * s); ctx.closePath(); ctx.fill(); ctx.restore();
+          line(ctx, [-4 * s, 0, -4 * s, -16 * s], INK, 5 * s); line(ctx, [-4 * s, 0, -4 * s, -15 * s], BR, 2.6 * s);
+          rbox(ctx, -17 * s, -12 * s, 25 * s, 24 * s, 6 * s); fillInk(ctx, '#3a2340', 2.2 * s); for (let i = 0; i < 3; i++) line(ctx, [(-12 + i * 5) * s, 7 * s, (-12 + i * 5) * s, -7 * s], '#241428', 2 * s); line(ctx, [-15 * s, 13.4 * s, 6 * s, 13.4 * s], INK, 4.4 * s); line(ctx, [-15 * s, 13.4 * s, 6 * s, 13.4 * s], BR, 2.2 * s);
+          shape(ctx, [8 * s, 11 * s, 20 * s, 19 * s, 21 * s, 15 * s, 9 * s, 6 * s], PLT, 1.7 * s); shape(ctx, [8 * s, -11 * s, 20 * s, -20 * s, 21 * s, -16 * s, 9 * s, -6 * s], PD, 1.7 * s);
+          oval(ctx, 8.6 * s, 0, 5.4 * s, 12.4 * s, 0, BR, 2 * s); oval(ctx, 9.6 * s, 0, 4 * s, 9.8 * s, 0, LM, 1.2 * s); oval(ctx, 10 * s, 0, 2.4 * s, 6.2 * s, 0, '#ffffff'); 
+          // the face she isn't wearing is clipped to the side
+          ctx.save(); ctx.translate(-7 * s, 1.5 * s); ctx.scale(1, -1); ctx.rotate(-0.3); SL.MasqueArt.mask(ctx, 9.6 * s, pup.fx.mood, { lw: 1.3 * s, t }); ctx.restore();
+          bulbs(ctx, -16 * s, -15 * s, 5 * s, -15 * s, 5, 1.7, t, s);
         },
       }),
     };

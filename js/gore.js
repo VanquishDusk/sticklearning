@@ -8,7 +8,7 @@
   const RED = ['#cf101d', '#8d0a14'];
   // not everybody is full of the same stuff: [fresh, dried]
   const INSIDE = { glyph: ['#25d45c', '#128238'], sumi: ['#1b1a22', '#0c0b10'], doodle: ['#1b1a22', '#0c0b10'], owner: ['#1b1a22', '#0c0b10'] };
-  const juice = (f) => { const d = f && f.def, id = d && ((d.base && d.base.id) || d.id); return INSIDE[id] || RED; };
+  const juice = (f) => { const d = f && f.def, id = d && ((d.base && d.base.id) || d.id); return (d && d.inside) || INSIDE[id] || RED; };
   const on = () => !SL.Settings.get('noGore');
 
   let drops = [], gibs = [], stains = [], pools = [], lens = [];
@@ -116,16 +116,16 @@
   // ---------------- when things happen ----------------
   const oh0 = M.onHit;
   M.onHit = function (src, tgt, h, px, py, dmg, kind, sh) {
-    oh0.call(this, src, tgt, h, px, py, dmg, kind, sh); if (!on() || !tgt || !tgt.def) return; const col = juice(tgt), dir = U.sign(tgt.x - src.x) || 1, boss = !!tgt.def.boss;
+    oh0.call(this, src, tgt, h, px, py, dmg, kind, sh); if (!on() || !tgt || !tgt.def || tgt.def.mark) return; const col = juice(tgt), dir = U.sign(tgt.x - src.x) || 1, boss = !!tgt.def.boss;
     if (kind === 'chip') { if (Math.random() < 0.4) spray(px, py, dir, 1, 0.5, col); return; }
     const heavy = dmg >= 50 || h.heavy, ko = kind === 'ko', pow = U.clamp(dmg / 45, 0.55, 1.8); spray(px, py, dir, Math.round(U.clamp(4 + dmg * 0.26, 5, 24) * (ko ? 1.7 : 1)), pow, col);
     if (heavy) { bits(px, py, dir, dmg > 80 ? 4 : 2, col); if (!boss && Math.random() < 0.5) { const H = tgt.pup.J.head; bits(H.x, H.y, dir, U.pick([1, 2, 2]), col, true); } Au().play('splat', 0.4); }
     // in a crowd there's nobody to stop and finish them off, so the last blow does it all
-    if (ko && this.foes && tgt !== this.player && !(tgt.kv && tgt.kv.hide)) { const r = Math.random(); if (r < (heavy || tgt.rival ? 0.6 : 0.34)) burst(this, tgt, dir, 1); else if (r < 0.78) behead(tgt, dir); }
+    if (ko && this.foes && tgt !== this.player && !tgt.keep && !(tgt.kv && tgt.kv.hide)) { const r = Math.random(); if (r < (heavy || tgt.rival ? 0.6 : 0.34)) burst(this, tgt, dir, 1); else if (r < 0.78) behead(tgt, dir); }
   };
   const uh0 = M.ultHit;
   M.ultHit = function (c, dmg, o) {
-    uh0.call(this, c, dmg, o); if (!on()) return; const p = c.o.center(), col = juice(c.o), fin = o && o.final; spray(p.x + U.rand(-14, 14), p.y + U.rand(-24, 20), fin || Math.random() < 0.6 ? U.sign(c.o.x - c.f.x) || 1 : 0, fin ? 34 : Math.round(U.clamp(5 + dmg * 0.15, 5, 14)), fin ? 1.7 : 1, col);
+    uh0.call(this, c, dmg, o); if (!on() || c.o.def.mark) return; const p = c.o.center(), col = juice(c.o), fin = o && o.final; spray(p.x + U.rand(-14, 14), p.y + U.rand(-24, 20), fin || Math.random() < 0.6 ? U.sign(c.o.x - c.f.x) || 1 : 0, fin ? 34 : Math.round(U.clamp(5 + dmg * 0.15, 5, 14)), fin ? 1.7 : 1, col);
     if (fin) { bits(p.x, p.y, U.sign(c.o.x - c.f.x) || 1, 5, col); glass(7, col); Au().play('splat', 0.8); }
   };
   // nobody with a finisher of their own to do it: they just come apart
@@ -145,7 +145,7 @@
   // badly hurt people leave a trail, and lying in it makes a puddle
   const vi0 = F.visual;
   F.visual = function (dt) {
-    vi0.call(this, dt); if (!on() || this.def.boss) return; const w = NECK.get(this); const kv = this.kv, p = this.hp / this.maxHp;
+    vi0.call(this, dt); if (!on() || this.def.boss || this.def.mark) return; const w = NECK.get(this); const kv = this.kv, p = this.hp / this.maxHp;
     if (w && w.neck > 0) { w.neck -= dt; const n = this.pup.J.neck; if (Math.random() < dt * 60) spray(n.x, n.y, 0, 2, 0.75, juice(this)); if (this.onGround) pool(this.x, 52, juice(this)); }
     if (kv && kv.hide) return; if (p < 0.35 && Math.random() < dt * (p < 0.15 ? 9 : 4)) { const c = this.center(); drops.push({ x: c.x + U.rand(-8, 8), y: c.y + U.rand(-10, 24), vx: U.rand(-25, 25), vy: 0, r: U.rand(1.3, 2.4), z: U.rand(0, 14), col: juice(this), t: 0 }); }
     if (this.state === 'ko' && this.koGround && this.y > -14) pool(this.x, 66, juice(this)); else if (this.state === 'down' && p < 0.5 && this.y > -14 && Math.random() < dt * 5) stain(this.x + U.rand(-26, 26), U.rand(0, 12), U.rand(5, 12), juice(this));

@@ -266,6 +266,11 @@
     S.snd('zap', 0.6, 1.5); ST.ent(m, { T: 1.3, draw(ctx) { const k = U.ease.out(Math.min(1, this.t / 0.26)), W = U.lerp(480, 122, k), H = U.lerp(540, 178, k), al = U.clamp((1.3 - this.t) * 3, 0, 1); ctx.save(); ctx.globalAlpha = al; ctx.fillStyle = 'rgba(41,211,211,0.13)'; ctx.fillRect(x - W / 2, 2 - H, W, H); pen(ctx, 4, CY); ctx.strokeRect(x - W / 2, 2 - H, W, H); if (this.t > 0.3) { const u = this.t - 0.3; for (const [X, Y, s, r] of bits) { ctx.globalAlpha = al * U.clamp(1.2 - u * (1 + r), 0, 1); ctx.fillStyle = r < 0.6 ? a.def.style.color || INK : CY; ctx.fillRect(X - s / 2 + sin(r * 40) * u * 20, Y - s / 2 - u * (60 + r * 150), s, s); } } ctx.restore(); } }); void w;
     yield* S.wait(0.3); S.snd('crackle', 0.8, 1.2); S.snd('tick', 1); if (a.fighter) S.out(id); else a.hide(); yield* S.wait(T === undefined ? 0.6 : T);
   };
+  ST.Run.prototype.boxed = function* (id, T) { yield* save(this, id, T); };
+  /** and the other way about: a box, and then there's somebody in it */
+  ST.Run.prototype.unboxed = function* (id, x, f, T) {
+    const a = this.a(id); a.at(x, 0, f || 1); if (this.skipping) { a.show(); return; } this.snd('tick', 1, 1.3); this.snd('zap', 0.5, 1.7); ST.ent(this.m, { T: 1, draw(ctx) { const k = U.ease.out(Math.min(1, this.t / 0.22)), W = 122 * k, al = U.clamp((1 - this.t) * 2.4, 0, 1); ctx.save(); ctx.globalAlpha = al; ctx.fillStyle = 'rgba(41,211,211,0.13)'; ctx.fillRect(x - W / 2, -176 * k, W, 178 * k); pen(ctx, 4, CY); ctx.strokeRect(x - W / 2, -176 * k, W, 178 * k); ctx.restore(); } }); yield* this.wait(0.22); a.show(); a.flash(0.14); yield* this.wait(T === undefined ? 0.35 : T);
+  };
   /** everybody in L has stopped, and so has everything else: it all goes grey */
   const still = (S, L) => { const m = S.m; for (const a of L) { a.layer = 'still'; a.update = () => {}; } return ST.ent(m, { layer: 'back', L, draw(ctx) { for (const a of this.L) { m.cam.world(ctx); a.draw(ctx); } K.grey(ctx, m.as.still); m.cam.world(ctx); } }); };
   /** what's left of one second, stood in the middle of a room */

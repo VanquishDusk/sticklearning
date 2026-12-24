@@ -120,6 +120,8 @@
   const BRICK = ['kkkkkkkkkkkk', 'lllllklllllk', 'bbbbbkbbbbbk', 'bbbbdkbbbbdk', 'kkkkkkkkkkkk', 'llklllllklll', 'bbkbbbbbkbbb', 'bdkbbbbdkbbb', 'kkkkkkkkkkkk', 'lllllklllllk', 'bbbbbkbbbbbk', 'bbbbdkbbbbdk'], COINB = ['kkkkkkkkkkkk', 'kyyyyyyyyyyk', 'kykyyyyyykyk', 'kyyyykkyyyyk', 'kyyykwwkyyyk', 'kyyykwwkyyyk', 'kyyykwwkyyyk', 'kyyykwwkyyyk', 'kyyyykkyyyyk', 'kykyyyyyykyk', 'kooooooooook', 'kkkkkkkkkkkk'], DEAD = COINB.map((r) => r.replace(/[yw]/g, 'd').replace(/o/g, 'd')), COIN = [['..kkkk..', '.kyyyyk.', 'kyywoyyk', 'kyywoyyk', 'kyywoyyk', 'kyywoyyk', '.kyyyyk.', '..kkkk..'], ['...kk...', '..kyyk..', '..kwok..', '..kwok..', '..kwok..', '..kwok..', '..kyyk..', '...kk...']];
   /** a coin, turning. Used all over chapter nine */
   K.coin = (ctx, x, y, s, t) => { const f = Math.floor(t * 7) % 4; put(ctx, spr('coin' + (f % 2), COIN[f % 2]), x, y, s || 4, f === 3 ? -1 : 1); };
+  /** one of the pictures the place is made of */
+  K.spr8 = (k) => spr(k, { brick: BRICK, box: COINB, dead: DEAD, coin0: COIN[0] }[k]);
   P.coinbox = (x, q) => put(x, spr(q.used ? 'dead' : 'box', q.used ? DEAD : COINB), 0, (q.b || 0), PX);
   P.bricks = (x, q) => { for (let i = 0; i < (q.k || 1); i++) for (let j = 0; j < (q.j || 1); j++) put(x, spr('brick', BRICK), 30 + i * 60, -j * 60, PX); };
   P.pixflag = (x, q, t) => { x.fillStyle = '#fff6e0'; x.fillRect(-5, -300, 10, 300); x.fillStyle = '#ffd04a'; x.fillRect(-10, -315, 20, 15); const c = spr('flag', ['gggggggg...', 'ghhhhhhggg.', 'ghhhhhhhhhg', 'ghhhhhhggg.', 'gggggggg...']); x.save(); x.imageSmoothingEnabled = false; x.drawImage(c, 5, -295 + (q.d || 0), 55, 25 + (Math.floor(t * 3) % 2) * 5); x.restore(); };
@@ -146,7 +148,7 @@
     ground: { body: [[0, '#d0a873'], [0.12, '#a9824f'], [1, '#4b3524']], tile: { w: 900, h: 220, draw(x) { const r = U.rng(71); for (let i = 0; i < 30; i++) { const X = r() * 880, Y = 10 + r() * 150; line(x, [X, Y, X + 16 + r() * 40, Y - 2], 1.8, 'rgba(28,27,31,0.24)'); } for (let i = 0; i < 9; i++) { const X = r() * 880; shape(x, [X, 6, X + 14, 3, X + 26, 9, X + 12, 13], '#fbf8ee', 1.8, 'rgba(28,27,31,0.6)'); line(x, [X + 4, 8, X + 20, 7], 1.4, RED); } } }, over: K.tufts('#8a7a46') }, weather: ['paper', 0.7, { wind: 120 }],
   });
   /** somebody's last words, come down and stuck in the ground. q: { say, by } */
-  P.fallen = (x, q) => { const v = S.voices[q.by] || {}; x.save(); x.rotate(q.r || 0.18); x.font = (v.weight || 700) + ' ' + (q.z || 60) + 'px ' + (v.font || UI.FONT2); x.textAlign = 'left'; x.lineJoin = 'round'; x.lineWidth = 12; x.strokeStyle = '#fbf8ee'; x.strokeText(q.say, 0, 8); x.lineWidth = 4; x.strokeStyle = INK; x.strokeText(q.say, 0, 8); x.fillStyle = q.col || '#6a6070'; x.fillText(q.say, 0, 8); const w = x.measureText(q.say).width; SL.Doodle.rule(x, -10, -14, w + 10, -18, 8, RED); x.restore(); };
+  P.fallen = (x, q) => { const v = S.voices[q.by] || {}, r = q.r || 0.18; x.save(); x.font = (v.weight || 700) + ' ' + (q.z || 60) + 'px ' + (v.font || UI.FONT2); x.translate(0, r > 0 ? -x.measureText(q.say).width * sin(r) * 0.8 : 0); x.rotate(r); x.textAlign = 'left'; x.lineJoin = 'round'; x.lineWidth = 12; x.strokeStyle = '#fbf8ee'; x.strokeText(q.say, 0, 8); x.lineWidth = 4; x.strokeStyle = INK; x.strokeText(q.say, 0, 8); x.fillStyle = q.col || '#6a6070'; x.fillText(q.say, 0, 8); const w = x.measureText(q.say).width; SL.Doodle.rule(x, -10, -14, w + 10, -18, 8, RED); x.restore(); };
 
   // =====================================================================
   // 11: WHERE THE BOOKS ARE KEPT

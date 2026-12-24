@@ -565,7 +565,8 @@
   S.entropy = {
     p: EPO[0], snd: ['dice', 0.8], pk: 46, raw: true,
     mv(p, g) { const q = EPO[(g.seed + g.n) % 3]; for (let i = 0; i < 10; i++) p[i] = q[i] + sin(g.t * 9 + i * 2) * 0.05; },
-    front(c, g) {
+    front(c, g, f) {
+      if (SL.EntropyInk && SL.EntropyInk.on(f)) { SL.EntropyInk.guard(c, min(1, g.u), g.k, g.t); return; }
       for (let i = 0; i < 12; i++) {
         const k = seq(g, (i * 5) % 12, 12), cx = i % 3, cy = floor(i / 3), sd = g.seed + i * 7 + (g.n + floor(g.t * 1.4 + rnd(i) * 3)) * 13, r = rnd(sd); if (k < 0.05) continue;
         at(c, 36 + cx * 20 + 8 * g.k * (rnd(sd + 1) - 0.3) * 2, -96 + cy * 25 + 8 * g.k * (rnd(sd + 2) - 0.5) * 2, k, (rnd(sd + 3) - 0.5) * (0.5 + 2 * g.k), () => {

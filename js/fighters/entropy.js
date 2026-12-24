@@ -57,10 +57,10 @@
     mote(x, y, vx, vy) { FX.add({ type: 'pixel', x, y, vx, vy, life: 0.4, size: 7, color: U.pick([RED, CYAN, YEL]), add: false }); },
   };
   /** a burst of red/cyan/yellow blocks and sparks */
-  function chroma(x, y, n, sp) {
+  function chroma(x, y, n, sp, C) {
     for (let i = 0; i < n; i++) {
       const a = Math.random() * TAU, v = U.rand(0.3, 1) * (sp || 200);
-      FX.add({ type: i % 3 ? 'spark' : 'pixel', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 2, life: U.rand(0.25, 0.5), size: U.rand(4, 8), color: [RED, CYAN, YEL][i % 3], add: i % 3 !== 0 });
+      FX.add({ type: i % 3 ? 'spark' : 'pixel', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 2, life: U.rand(0.25, 0.5), size: U.rand(4, 8), color: (C || [RED, CYAN, YEL])[i % 3], add: i % 3 !== 0 });
     }
   }
 
@@ -204,13 +204,15 @@
     SL.EntropyLook.reroll(f.pup);
     say(f.x, f.y - 210, 'UNRAVEL!', '#ffffff', 40);
     m.flash(VOID_RGB, 0.3); m.cam.shake(8);
-    FX.ring(f.x, f.y - 60, { r0: 10, r1: 220, life: 0.4, color: RED, w: 8 });
-    FX.ring(f.x, f.y - 60, { r0: 10, r1: 180, life: 0.35, color: CYAN, w: 6 });
-    chroma(f.x, f.y - 60, 20, 420);
+    FX.ring(f.x, f.y - 60, { r0: 10, r1: 220, life: 0.4, color: three(f)[0], w: 8 });
+    FX.ring(f.x, f.y - 60, { r0: 10, r1: 180, life: 0.35, color: three(f)[2], w: 6 });
+    chroma(f.x, f.y - 60, 20, 420, three(f));
     Au().play('timestop', 0.5); Au().play('crackle', 0.9);
   }
 
   // ---------------- entities ----------------
+  /** his three colours (the skin has its own: entropy-ink.js) */
+  const inky = (f) => !!SL.EntropyInk && SL.EntropyInk.on(f), three = (f) => (inky(f) ? SL.EntropyInk.RGB : [RED, CYAN, YEL]);
   /** the die: thrown, tumbles, and lands on a face */
   const PIPS = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
   function drawDie(ctx, x, y, s, rot, face, glow) {
@@ -260,7 +262,7 @@
       const u = this.st === 'show' ? this.t - this.t0 : 0;
       const a = u > 0.7 ? Math.max(0, 1 - (u - 0.7) / 0.2) : 1;
       ctx.save(); ctx.globalAlpha = a;
-      drawDie(ctx, this.x, this.y, 16 * (1 + (this.st === 'show' ? 0.25 * Math.max(0, 1 - u / 0.15) : 0)), this.rot, this.st === 'show' ? this.face : this.st === 'tumble' ? 1 + (Math.floor(this.t * 20) % 6) : 0, this.st === 'show' ? 1 : 0);
+      (inky(this.f) ? SL.EntropyInk.die : drawDie)(ctx, this.x, this.y, 16 * (1 + (this.st === 'show' ? 0.25 * Math.max(0, 1 - u / 0.15) : 0)), this.rot, this.st === 'show' ? this.face : this.st === 'tumble' ? 1 + (Math.floor(this.t * 20) % 6) : 0, this.st === 'show' ? 1 : 0);
       ctx.restore();
       if (this.st === 'show' && u < 0.6) {
         ctx.save(); ctx.font = '900 22px ' + (SL.UI ? SL.UI.FONT : 'sans-serif'); ctx.textAlign = 'center';
@@ -322,7 +324,7 @@
     ctx.save();
     if (E.unravel > 0 && E.hist.length > 8) {
       ctx.globalCompositeOperation = 'lighter';
-      const cols = [RED, CYAN, YEL];
+      const cols = three(f);
       for (let i = 0; i < 3; i++) {
         const H = E.hist[Math.min(E.hist.length - 1, 3 + i * 3)];
         if (H) SL.drawSil(ctx, H, 'rgb(' + cols[i] + ')', 5, 0.35, false);
@@ -339,7 +341,7 @@
       const segs = 24, n = Math.max(1, Math.round(segs * k));
       for (let i = 0; i < n; i++) {
         const a0 = Math.PI / 2 + (i / segs) * TAU, a1 = Math.PI / 2 + ((i + 0.8) / segs) * TAU;
-        ctx.strokeStyle = E.unravel > 0 ? hsl(t * 400 + i * 15, 62) : hsl(260 + i * 4, 62 + (E.meter > 80 ? Math.sin(t * 20) * 10 : 0));
+        ctx.strokeStyle = inky(f) ? SL.EntropyInk.C3[Math.floor(i / 2 + t * (E.unravel > 0 ? 14 : 2)) % 3] : E.unravel > 0 ? hsl(t * 400 + i * 15, 62) : hsl(260 + i * 4, 62 + (E.meter > 80 ? Math.sin(t * 20) * 10 : 0));
         ctx.beginPath(); ctx.ellipse(x, y, 44, 9, 0, a0, a1); ctx.stroke();
       }
     }
@@ -404,16 +406,16 @@
         const c = o.center ? o.center() : { x: o.x, y: o.y - 70 };
         o.takeHit({ dmg: q.dmg, kb: [140, -60], stun: 0.25, element: 'chaos', echo: true, force: false, x: f.x, clash: false }, f, c.x, c.y);
         say(c.x, c.y - 100, 'ECHO', '#c9a6ff', 20);
-        chroma(c.x, c.y, 5, 160);
+        chroma(c.x, c.y, 5, 160, three(f));
       }
       // a little static falls off him
-      if (Math.random() < dt * (E.unravel > 0 ? 30 : 5) && f.state !== 'ko') FX.add({ type: 'pixel', x: f.x + U.rand(-24, 24), y: f.y - U.rand(10, 140), vx: U.rand(-60, 60), vy: U.rand(-40, 40), life: 0.3, size: U.rand(3, 6), color: U.pick([RED, CYAN, YEL]), add: false });
+      if (Math.random() < dt * (E.unravel > 0 ? 30 : 5) && f.state !== 'ko') FX.add({ type: 'pixel', x: f.x + U.rand(-24, 24), y: f.y - U.rand(10, 140), vx: U.rand(-60, 60), vy: U.rand(-40, 40), life: 0.3, size: U.rand(3, 6), color: U.pick(three(f)), add: false });
     },
-    dashFx(f) { chroma(f.x, f.y - 60, 4, 140); },
+    dashFx(f) { chroma(f.x, f.y - 60, 4, 140, three(f)); },
     jumpFx(f) { SL.Elements.chaos.jump(f.x, f.y); },
     intro(f, tmp, t) {
       SL.samplePose(introKeys, t, tmp);
-      if (f.at(0.05)) { Au().play('crackle', 0.7); chroma(f.x, f.y - 70, 14, 260); }
+      if (f.at(0.05)) { Au().play('crackle', 0.7); chroma(f.x, f.y - 70, 14, 260, three(f)); }
       if (f.at(0.9)) { Au().play('dice', 0.6); }
     },
     victory(f, tmp, t) {

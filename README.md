@@ -909,7 +909,7 @@ js/kills.js           every fighter's kill animation and Grand Final finale
 js/kills-late.js      kills and finales for CHEF, GLYPH, PUTTY and ENGINEER
 js/talk.js            fight dialogue: speech bubbles, when the fighters talk, and moods
 js/talk-lines.js      what every stickman says, and every matchup's exchanges
-js/fighters/          one file per stickman (flaris-fire.js, grudu-stone.js, nyx-night.js, masque-art.js and juko-art.js are how FLARIS's fire, GRUDU's stone, NYX's night, MASQUE's curtain and JUKO's SOVEREIGN are drawn; masque-menu.js is her command menu; bringer-kit.js and entropy-kit.js are the moves of those two)
+js/fighters/          one file per stickman (flaris-fire.js, grudu-stone.js, nyx-night.js, masque-art.js and juko-art.js are how FLARIS's fire, GRUDU's stone, NYX's night, MASQUE's curtain and JUKO's SOVEREIGN are drawn; masque-menu.js is her command menu; bringer-kit.js and entropy-kit.js are the moves of those two, and entropy-ink.js is how ENTROPY's look in his skin)
 js/cutscene.js        ending player + cinematic drawing helpers
 js/endings/           one ending per stickman
 js/tournament.js      auto-built bracket (byes, simulation) and drawing

@@ -600,9 +600,9 @@
       }
       ctx.globalAlpha = alpha;
       if (decor.weapon && !o.noDecor) decor.weapon(ctx, this, J, alpha);
-      // front arm
+      // front arm (fx.arm.armF.hide: a move is drawing it instead)
       ctx.globalAlpha = alpha;
-      part(() => {
+      if (!(this.fx.arm && this.fx.arm.armF && this.fx.arm.armF.hide)) part(() => {
         ctx.beginPath();
         ctx.moveTo(J.sh.x, J.sh.y); ctx.lineTo(J.eF.x, J.eF.y); ctx.lineTo(J.hF.x, J.hF.y);
       }, PT ? PT.armF : col);

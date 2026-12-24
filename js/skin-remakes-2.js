@@ -249,7 +249,7 @@
     };
     const trace = (ctx, i, t, f, s, off, u0, u1, n) => { ctx.beginPath(); for (let k = 0; k <= n; k++) { const q = at(i, u0 + (u1 - u0) * k / n, t, f, s, off); if (k) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); } };
     return {
-      skinName: 'STRANGE ATTRACTOR',
+      skinName: 'STRANGE ATTRACTOR', elementRGB: '255,61,154', trailRGB: '255,61,154', ghostColor: 'rgb(255,61,154)',
       style: st(def, { bodyless: false, sil: null, color: '#121018', colorBack: '#1f1b29', glowRGB: '255,61,154', rim: '#6d6192', rimW: 1.1, width: 7 }), colors: { main: '#e0267e', light: '#e6fff0', dark: '#121018' },
       decor: layers(def, {
         keep: [],
@@ -273,6 +273,7 @@
         },
         // the same three colours wound through the rest of him
         tex(ctx, l, s, pup, k, i, b) {
+          if (k === 'armF' && pup.fx.arm && pup.fx.arm.armF && pup.fx.arm.armF.hide) return;
           const t = T(pup), n = (k.charCodeAt(0) + (b ? 1 : 0)) % 3; ctx.save(); if (b) ctx.globalAlpha *= 0.6;
           for (let q = 0; q < 2; q++) { const p = []; for (let j = 0; j <= 10; j++) { const u = j / 10, e = i ? 1 - u : 1; p.push(l * (0.04 + u * 0.86), sin((u + i) * 5 - t * 3 + q * Math.PI) * 2.4 * e * s); } line(ctx, p, C3[(n + q) % 3], 1.4 * s); } ctx.restore();
         },

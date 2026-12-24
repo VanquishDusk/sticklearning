@@ -1148,7 +1148,7 @@
       this.drawKillOverlay(ctx);
       const finale = this.kill && this.kill.epic && (!this.kill.done || this.kill.after < 2);
       if (this.phase === 'build') { if (this.shop) { this.shop.drawHUD(ctx); if (SL.Touch && SL.Touch.shop()) SL.Touch.drawShop(ctx, this.shop); } }
-      else if ((this.phase !== 'intro' || this.pt > 2.85) && !finale && !(this.mixer && this.mixer.noHUD)) this.drawHUD(ctx);
+      else if ((this.phase !== 'intro' || this.pt > 2.85) && !finale && !(this.mixer && this.mixer.noHUD) && !(this.cine && this.cine.d.noHUD)) this.drawHUD(ctx); // (an ultimate can take the screen for itself: NULL's)
       if (this.phase === 'intro') this.drawIntro(ctx);
       if (this.cut) this.drawCutIn(ctx);
       if (this.phase !== 'result' && !this.cut && !finale) { this.cam.screen(ctx); this.talk.draw(ctx); }

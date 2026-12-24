@@ -116,7 +116,7 @@
       update(S, t, dt) {
         const per = 2.4, u = (t % per) / per, c = Math.floor(t / per);
         if (c !== S.c) { S.c = c; S.att += 1 + c * 3; S.gone = false; }
-        if (u < 0.5) { S.n.alpha = 1; S.n.pose(u < 0.25 ? K.idle : K.burstB, 10); }
+        if (u < 0.5) { S.n.alpha = 1; S.n.pose(u < 0.25 ? K.idle : K.grab, 10); }
         else if (u < 0.62) { if (!S.gone) { S.gone = true; NK.pixels(640, 480, 30, 360); Au().play('crunch', 0.6); } S.n.alpha = 0; }
         else { S.n.alpha = Math.floor(t * 20) % 2 ? 0.2 + (u - 0.62) * 2 : 0.05; S.n.pose(K.glitch, 999); }
         S.u = u;

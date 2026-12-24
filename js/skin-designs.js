@@ -1044,6 +1044,8 @@
       fx: ['90,0,80', '255,31,214', '255,190,245'],
       style: { color: MAG, colorBack: '#c4149f', glowRGB: '255,31,214', width: 7.2 },
       colors: { main: '#c4149f', light: '#ffd1f6', dark: '#1c1b1f' },
+      // everything he puts on the screen is missing too (null-art.js)
+      NK: Object.assign({}, SL.NullArt.PAL, { cy: '255,31,214', mg: '28,27,31', lit: '#ffb8f2', body: MAG, shade: '#c4149f', hole: '#1c1b1f', dash: '#ffb8f2', win: '#ffd1f6', bar: '#1c1b1f', bar2: '#c4149f', btn: '#ff8ae8', x: MAG, warn: '#ffffff', desk: '#7a0d63', desk2: '#2a0a24', line: 'rgba(255,184,242,0.25)', task: '#ffb8f2' }),
       decor: {
         back: o.back,
         mid(ctx, pup, J, alpha) { ctx.globalAlpha = alpha; checker(ctx, J.sh, J.eB, J, 0); checker(ctx, J.eB, J.hB, J, 1); checker(ctx, J.hip, J.kB, J, 1); checker(ctx, J.kB, J.fB, J, 0); },

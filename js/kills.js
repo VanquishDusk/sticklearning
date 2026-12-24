@@ -158,80 +158,55 @@
   // =====================================================================
   // CRYONYX — freeze and shatter
   // =====================================================================
-  function iceCuts(o) {
-    return new Prop((ctx, p) => {
-      const c = o.center(), n = Math.min(9, Math.floor(p.t / 0.045) + 1);
-      ctx.lineCap = 'round';
-      for (let i = 0; i < n; i++) {
-        const a = (i * 2.399) % Math.PI, L = 90;
-        const x0 = c.x + Math.cos(a) * L, y0 = c.y + Math.sin(a) * L * 1.3, x1 = c.x - Math.cos(a) * L, y1 = c.y - Math.sin(a) * L * 1.3;
-        for (const [w, col] of [[5, INK], [2.4, '#ffffff']]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
-      }
-    }, (p) => { if (p.t > 0.5) p.dead = true; });
-  }
   KILLS.cryonyx = {
     kill: {
+      // shut in the ice; one draw; and he's putting it away before anything happens
       update(k, dt, m) {
-        const f = k.f, o = k.o, K = f.def.K;
-        faceVictim(k);
-        if (at(k, 0.01)) { o.iced = true; FX.iceBurst(o.x, o.y - 60, 14, 300); FX.frostMist(o.x, o.y - 60, 10, 50); Au().play('freeze'); }
-        // hangs in the ice for a beat, then the block drops
-        if (k.t > 0.25) fall(o, dt, m);
-        if (at(k, 0.3)) o.vy = Math.max(0, o.vy);
-        winner(k, dt, m, k.t < 0.5 ? K.s1b : k.t < 1.15 ? K.sheath : K.victory, 8);
-        if (at(k, 1.15)) {
-          o.iced = false;
-          o.kv.hide = true;
-          FX.iceBurst(o.x, o.y - 60, 40, 700, 1.4);
-          FX.frostMist(o.x, o.y - 50, 16, 70);
-          m.flash('220,240,255', 0.5);
-          m.cam.shake(14);
-          Au().play('shatter', 1.3);
-          Au().play('block', 0.5);
+        const f = k.f, o = k.o, K = f.def.K, C = SL.CryonyxKit;
+        if (k.t < 0.42) faceVictim(k);
+        if (at(k, 0.01)) { k.ice = C.encase(f, o, m); Au().play('freeze', 1.2); }
+        if (k.t > 0.1 && k.t < 1.2) fall(o, dt, m);
+        if (k.t < 0.42) { winner(k, dt, m, K.hilt, 16); f.pup.bladeA = 0; }
+        if (at(k, 0.42)) {
+          const x0 = f.x; f.x = U.clamp(o.x + k.sd * 135, 60, m.arena.width - 60); f.y = 0; f.facing = k.sd; f.pup.bladeA = 1; f.pup.snap(K.drawn);
+          C.line(f, x0, -74, f.x + k.sd * 80, -62, { w: 15, life: 0.4 }); Au().play('slash', 1.3); if (k.ice) { k.ice.cut(-0.34, -66); k.ice.cut(0.5, -92); k.ice.cut(1.2, -60); }
         }
+        if (k.t >= 0.42) { f.facing = k.sd; winner(k, dt, m, k.t < 0.72 ? K.drawn : k.t < 0.95 ? K.away0 : K.still, 12); f.facing = k.sd; f.pup.bladeA = U.clamp(1 - (k.t - 0.75) / 0.4, 0, 1); }
+        if (at(k, 1.18)) { Au().play('click', 1.3); Au().play('block', 0.6); if (k.ice) k.ice.hot = true; }
+        if (at(k, 1.32)) { if (k.ice) k.ice.apart(520); m.cam.shake(14); Au().play('shatter', 1.3); }
         focus(m, (f.x + o.x) / 2, -100, 1.5);
-        return k.t >= 1.9;
+        return k.t >= 2.1;
       },
     },
     finale: {
       update(k, dt, m) {
-        const f = k.f, o = k.o, K = f.def.K;
+        const f = k.f, o = k.o, K = f.def.K, C = SL.CryonyxKit;
         if (at(k, 0.01)) { epicStart(k, m, 0.35, '170,215,255', 0.35); }
-        if (k.t < 1.0) faceVictim(k);
+        if (k.t < 0.9) faceVictim(k);
         victim(k, dt, m, KNEEL);
-        if (at(k, 0.4)) { o.iced = true; FX.iceBurst(o.x, o.y - 60, 24, 400); FX.frostMist(o.x, o.y - 60, 20, 80); Au().play('freeze', 1.2); }
-        if (k.t < 0.9) { winner(k, dt, m, K.iaiA, 10); focus(m, o.x, -90, 1.5, 4); return false; }
+        if (at(k, 0.4)) { k.ice = C.encase(f, o, m); Au().play('freeze', 1.2); k.spk = 0; }
+        // the floor comes up round them
+        if (k.t > 0.42 && k.spk < 6 && k.t > 0.42 + k.spk * 0.05) { const i = k.spk++, x = o.x + [-88, 92, -124, 130, -58, 62][i], h = [92, 80, 58, 64, 46, 40][i], t0 = k.t, B = C.pal(f); m.addEnt(new C.Bit(f, { life: 1e9, layer: 'back', draw(ctx) { if (k.t > 3.9) { this.dead = true; C.chips(x, -h / 2, 6, 420, B, { h: h / 2 }); return; } C.spike(ctx, x, 3, h * 0.36, h * U.ease.outBack(Math.min(1, (k.t - t0) / 0.1)), (x < o.x ? -1 : 1) * h * 0.2, B, 2.4); } })); Au().play('ice', 0.5); }
+        if (k.t < 0.9) { winner(k, dt, m, K.hilt, 10); f.pup.bladeA = 0; focus(m, o.x, -90, 1.5, 4); return false; }
         // one draw: he is suddenly behind them
         if (at(k, 0.9)) {
-          f.ghost(0.3);
-          const x0 = f.x;
-          f.x = U.clamp(o.x + k.sd * 150, 80, m.arena.width - 80);
-          f.y = 0;
-          f.facing = -k.sd;
-          FX.add({ type: 'line', x: x0, y: -70, rot: x0 < f.x ? 0 : Math.PI, len: Math.abs(f.x - x0), life: 0.5, size: 7, color: '255,255,255', add: false });
-          FX.slash(o.x, -70, { r: 110, a0: -0.4, a1: 0.4, dir: k.sd, color: '200,235,255', w: 12, life: 0.4 });
-          m.flash('255,255,255', 0.6);
-          Au().play('slash', 1.3);
-          Au().play('teleport');
+          f.ghost(0.3); const x0 = f.x; f.x = U.clamp(o.x + k.sd * 170, 80, m.arena.width - 80); f.y = 0; f.facing = k.sd; f.pup.bladeA = 1; f.pup.snap(K.drawn);
+          C.line(f, x0, -74, f.x + k.sd * 90, -64, { w: 18, life: 0.6 }); Au().play('slash', 1.3); Au().play('teleport');
         }
         // the world holds its breath
         if (Math.random() < dt * 30) FX.add({ type: 'flake', x: o.x + U.rand(-500, 500), y: U.rand(-520, -300), vx: U.rand(-15, 15), vy: U.rand(30, 60), life: 4, size: U.rand(1.5, 3), color: '255,255,255', add: false });
-        if (k.t < 2.5) { winner(k, dt, m, K.iaiB, 6); focus(m, (f.x + o.x) / 2, -90, 1.2, 2); return false; }
-        winner(k, dt, m, K.sheath, 3);
-        if (at(k, 2.95)) { Au().play('block', 0.7); m.addEnt(iceCuts(o)); }
-        if (at(k, 3.45)) {
-          o.iced = false;
-          o.kv.hide = true;
-          for (let i = 0; i < 3; i++) FX.iceBurst(o.x, o.y - 30 - i * 40, 40, 900, 1.6);
-          FX.frostMist(o.x, o.y - 60, 30, 120);
-          m.flash('255,255,255', 1);
-          m.cam.shake(30);
-          m.impact(o.x, o.y - 60, 0.1);
-          Au().play('shatter', 1.6);
-          Au().play('ice', 1.2);
+        f.facing = k.sd;
+        if (k.t < 2.1) { winner(k, dt, m, K.drawn, 6); f.facing = k.sd; focus(m, (f.x + o.x) / 2, -90, 1.2, 2); return false; }
+        winner(k, dt, m, k.t < 2.45 ? K.away0 : K.still, 7); f.facing = k.sd; f.pup.bladeA = U.clamp(1 - (k.t - 2.2) / 0.7, 0, 1);
+        if (at(k, 2.95)) { Au().play('click', 1.4); Au().play('block', 0.7); }
+        // a dozen of them, all along
+        if (k.ice && k.t > 3.02 && k.ice.cuts.length < 12 && k.t > 3.02 + k.ice.cuts.length * 0.035) { const n = k.ice.cuts.length; k.ice.hot = true; k.ice.cut([-0.34, 0.5, 1.2, -0.9, 0.1, 0.8, -0.55, 1.45, -0.15, 0.62, -1.15, 0.3][n], [-66, -92, -60, -100, -40, -74, -112, -70, -84, -52, -80, -120][n]); if (n % 2) Au().play('slice', 0.6); }
+        if (at(k, 3.7)) {
+          if (k.ice) k.ice.apart(880); C.chips(o.x, -80, 40, 1000, C.pal(f), { h: 50, life: 1.6 });
+          m.cam.shake(28); Au().play('shatter', 1.6); Au().play('ice', 1.2);
         }
-        focus(m, (f.x + o.x) / 2, -100, k.t < 3.45 ? 1.4 : 1.1, 3);
-        return k.t >= 4.6;
+        focus(m, (f.x + o.x) / 2, -100, k.t < 3.7 ? 1.45 : 1.1, 3);
+        return k.t >= 4.9;
       },
     },
   };

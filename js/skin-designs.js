@@ -109,74 +109,38 @@
   });
 
   // =====================================================================
-  // CRYONYX — GLACIER: an ice knight. Pale frosted body, a visored ice helm, a pauldron and a frozen cape
+  // CRYONYX — FLOWER ICE: clear ice with a garden shut up in it, the way they do for a hot day. There are blossoms in him, in
+  // his hat, and in everything he freezes (CR.bloom); when it breaks they come down as petals
   // =====================================================================
-  const ICE = '#a9dcf7', ICE_D = '#5aa6d8', ICE_GLOW = '#6ff3ff';
-  D.cryonyx = (def) => ({
-    skinName: 'GLACIER',
-      fx: ['30,130,180', '110,230,255', '235,255,255'],
-    style: { color: '#eef8ff', colorBack: '#c3ddf0', glowRGB: '120,220,255', width: 6.4, rim: '#69c2f2', rimW: 1.6 },
-    colors: { main: '#2d8ee6', light: '#eef8ff', dark: '#174f87' },
-    decor: {
-      back(ctx, pup, J, alpha) {
-        // the cape hangs from the shoulders down behind him, and stirs
-        ctx.globalAlpha = alpha;
-        const s = J.s, f = J.facing, t = T(pup), sw = Math.sin(t * 2.2) * 3 * s;
-        const bx = J.sh.x - f * 3 * s, by = J.sh.y;
-        const hx = J.hip.x - f * 20 * s + sw * -f, hy = J.hip.y + 16 * s;
-        const pts = [bx + f * 3 * s, by - 2 * s, bx - f * 6 * s, by];
-        // a ragged hem of icicles
-        const n = 5;
-        for (let i = 0; i <= n; i++) {
-          const k = i / n, x = hx - f * (18 * s) * (1 - k) + f * 6 * s * k, y = hy + (i % 2 ? 9 * s : 0) + k * 4 * s;
-          pts.push(x, y);
-        }
-        pts.push(J.hip.x + f * 2 * s, J.hip.y + 4 * s);
-        shape(ctx, pts, ICE_D, 2.2 * s);
-        ctx.strokeStyle = ICE; ctx.lineWidth = 1.4 * s;
-        ctx.beginPath(); ctx.moveTo(bx - f * 2 * s, by + 6 * s); ctx.lineTo(hx - f * 6 * s, hy - 2 * s); ctx.stroke();
+  const HANA = { line: '#4b2145', deep: '#86b9c9', mid: '#b3dce2', light: '#d8f1ee', pale: '#f4fffb', white: '#ffffff', rgb: '232,96,140', glow: '255,206,222', ink: '#3a1734', saya: '#c92f52', bloom: [['#ff8fb4', '#ffe58a'], ['#e23a60', '#ffd45e'], ['#ffd3e0', '#f0719a'], ['#ffffff', '#ffb62e']], sky: ['#e58fae', '#ffc9d3', '#fff1e6'], far: ['#f0b3c6', '#d98fae'], floor: ['#ffeaea', '#e3a3bd'] };
+  D.cryonyx = (def) => {
+    const A = SL.CryonyxArt, B = HANA, bl = (ctx, x, y, r, i) => A.bloom(ctx, x, y, r, B, i), mixp = (a, b, k) => [a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k];
+    /** a coat of clear plates down his back, one over another, that lifts when he moves */
+    const coat = (ctx, pup, J, alpha) => {
+      const s = J.s, f = J.facing, t = T(pup), n = J.neck, h = J.hip, v = pup.hanaV = pup.hanaV || { x: J.hip.x, k: 0 }; v.k += (Math.max(-1, Math.min(1, (J.hip.x - v.x) * f * 0.09)) - v.k) * 0.18; v.x = J.hip.x; ctx.save(); ctx.globalAlpha = alpha; const bx = n.x - h.x, by = n.y - h.y, L = Math.hypot(bx, by) || 1, dx = -bx / L, dy = -by / L, px = -dy * f, py = dx * f;
+      for (let i = 3; i >= 0; i--) { const u = 0.05 + i * 0.3, w = (12 + i * 6.5) * s, x = n.x + dx * L * u, y = n.y + dy * L * u, sw = (v.k * 1.1 + 0.32 + 0.05 * Math.sin(t * 2.3 + i)) * (0.5 + i * 0.22), bk = [x + px * w * (0.72 + sw * 0.5) + dx * 19 * s, y + py * w * (0.72 + sw * 0.5) + dy * (25 - sw * 9) * s]; shape(ctx, [x - px * 4 * s, y - py * 4 * s, x + px * w * 0.55, y + py * w * 0.55 - 2 * s, bk[0] - 3 * s * f, bk[1] - 8 * s, bk[0], bk[1], x + dx * 19 * s + px * w * 0.18, y + dy * 23 * s, x + dx * 21 * s - px * 5 * s, y + dy * 20 * s], i % 2 ? B.light : B.mid, 1.9 * s); ctx.strokeStyle = B.white; ctx.lineWidth = 1.5 * s; ctx.beginPath(); ctx.moveTo(x + px * w * 0.45, y + py * w * 0.45); ctx.lineTo(bk[0] - f * 1 * s, bk[1] - 9 * s); ctx.stroke(); bl(ctx, (x + bk[0]) / 2, (y + bk[1]) / 2, (4.4 + (i % 2) * 1.4) * s, i * 5 + 2); } ctx.restore();
+      A.saya(ctx, pup, J, alpha);
+    };
+    return {
+      skinName: 'FLOWER ICE', CR: B, fx: ['110,40,90', '240,120,160', '255,240,236'], fxFilter: null, style: { color: '#dff4f1', colorBack: '#a9d3dc', glowRGB: '255,170,196', width: 7, rim: '#7fb4c6', rimW: 1.5 }, colors: { main: '#d94a76', light: '#fff0f3', dark: '#4b2145' },
+      decor: {
+        back: coat, weapon: A.katana,
+        hair(ctx, pup, J, alpha) {
+          ctx.globalAlpha = alpha; const s0 = J.s, H = J.head; bl(ctx, H.x + J.fw.x * 3.5 * s0 - J.up.x * 2.5 * s0, H.y + J.fw.y * 3.5 * s0 - J.up.y * 2.5 * s0, 6.6 * s0, 1); // (one in his head, where a face would be)
+          inHead(ctx, J, (s) => {
+            // two cords, the hat, and what's in the hat
+            ctx.strokeStyle = B.saya; ctx.lineWidth = 1.6 * s; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-8 * s, 4 * s); ctx.quadraticCurveTo(-5 * s, -9 * s, 2 * s, -12.5 * s); ctx.moveTo(9 * s, 4 * s); ctx.quadraticCurveTo(8 * s, -7 * s, 2 * s, -12.5 * s); ctx.lineTo(1 * s, -19 * s); ctx.stroke();
+            shape(ctx, [-27 * s, 2 * s, -13 * s, 12 * s, 0, 23 * s, 13 * s, 12.5 * s, 27 * s, 3.5 * s, 14 * s, 1 * s, 0, 0, -14 * s, 0.2 * s], B.light, 2.2 * s); ctx.fillStyle = B.mid; poly(ctx, [27 * s, 3.5 * s, 13 * s, 12.5 * s, 0, 23 * s, 4 * s, 11 * s, 9 * s, 1.4 * s]); ctx.fill(); ctx.fillStyle = B.pale; poly(ctx, [-24 * s, 3 * s, -13 * s, 11 * s, -1 * s, 21.5 * s, -6 * s, 10 * s, -13 * s, 2 * s]); ctx.fill();
+            ctx.strokeStyle = B.white; ctx.lineWidth = 1.5 * s; ctx.beginPath(); ctx.moveTo(-21 * s, 4.2 * s); ctx.lineTo(-3 * s, 18.5 * s); ctx.stroke(); bl(ctx, -9 * s, 8 * s, 5 * s, 2); bl(ctx, 3 * s, 13.5 * s, 4.4 * s, 8); bl(ctx, 14 * s, 6.5 * s, 4.6 * s, 13); bl(ctx, 0.5 * s, 5 * s, 3.2 * s, 21);
+          });
+        },
+        front(ctx, pup, J, alpha) {
+          // and one here and there, down in the ice of him
+          ctx.globalAlpha = alpha; const s = J.s; for (const [a, b, k, r, i] of [['neck', 'hip', 0.35, 4.6, 5], ['neck', 'hip', 0.8, 3.6, 9], ['hip', 'kF', 0.6, 3.7, 12], ['kF', 'fF', 0.5, 3.2, 17], ['sh', 'eF', 0.7, 3.4, 6], ['eF', 'hF', 0.5, 2.9, 22]]) { const p = mixp(J[a], J[b], k); bl(ctx, p[0], p[1], r * s, i); } ctx.globalAlpha = 1;
+        },
       },
-      hair(ctx, pup, J, alpha) {
-        ctx.globalAlpha = alpha;
-        inHead(ctx, J, (s) => {
-          // the helm: a dome over the top and back of the head, a nose guard, and a glowing visor slit
-          ctx.lineJoin = 'round';
-          ctx.beginPath();
-          ctx.arc(0, 0, 12.6 * s, -0.35, Math.PI + 0.55);
-          ctx.lineTo(-9 * s, -10 * s);
-          ctx.lineTo(-4 * s, -6 * s);
-          ctx.lineTo(7 * s, -4 * s);
-          ctx.lineTo(11.5 * s, -4.5 * s);
-          ctx.closePath();
-          ctx.fillStyle = ICE; ctx.fill();
-          ctx.strokeStyle = INK; ctx.lineWidth = 2 * s; ctx.stroke();
-          // visor slit
-          ctx.fillStyle = INK;
-          ctx.beginPath(); ctx.moveTo(1 * s, 1.5 * s); ctx.lineTo(12.5 * s, 2.6 * s); ctx.lineTo(12.5 * s, -0.8 * s); ctx.lineTo(1 * s, -0.6 * s); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = ICE_GLOW;
-          ctx.beginPath(); ctx.moveTo(3 * s, 0.9 * s); ctx.lineTo(11.5 * s, 1.7 * s); ctx.lineTo(11.5 * s, 0.1 * s); ctx.lineTo(3 * s, 0.1 * s); ctx.closePath(); ctx.fill();
-          // a swept-back ice fin along the top
-          shape(ctx, [3 * s, 11.5 * s, -16 * s, 19 * s, -9 * s, 10 * s], '#e6f6ff', 1.8 * s);
-          // frost on the helm
-          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.1 * s; ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(-6 * s, 7 * s); ctx.lineTo(-2 * s, 9.5 * s); ctx.moveTo(-8 * s, 3 * s); ctx.lineTo(-4.5 * s, 4.5 * s); ctx.stroke();
-        });
-      },
-      weapon: def.decor && def.decor.weapon,
-      front(ctx, pup, J, alpha) {
-        // an ice pauldron over the front shoulder
-        ctx.globalAlpha = alpha;
-        along(ctx, J.sh, J.eF, J, (len, s) => {
-          shape(ctx, [-5 * s, -6 * s, 9 * s, -7.5 * s, 13 * s, -2 * s, 8 * s, 6.5 * s, -4 * s, 6 * s, -8 * s, 0], ICE, 2 * s);
-          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2 * s; ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(-2 * s, -3 * s); ctx.lineTo(8 * s, -4 * s); ctx.stroke();
-          // two icicle spikes off the top
-          shape(ctx, [0, -6.5 * s, 3 * s, -14 * s, 5 * s, -6.8 * s], '#e6f6ff', 1.5 * s);
-          shape(ctx, [6 * s, -7.2 * s, 10 * s, -12 * s, 10.5 * s, -5 * s], '#e6f6ff', 1.5 * s);
-        });
-      },
-    },
-  });
+    };
+  };
 
   // =====================================================================
   // GRUDU — GEODE: grey stone outside, amethyst inside. Crystals grow out of his back, his head and his gauntlets,

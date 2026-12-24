@@ -8,7 +8,7 @@
   class StoryCredits {
     constructor() { this.t = 0; this.y = 0; this.P = null; this.beat = 0; this.n = 0; this.end = 0; this.out = false; }
     puppets() { this.P = L.map(([id, , , pose]) => { const d = ST.def(id); if (!d) return null; const p = new SL.Puppet(d, (d.tall || 1) * 0.95); p.snap(ST.G[pose] || ST.G.stand); p.bladeA = id === 'kurtora' ? 1 : 0; if (id === 'bigsword') p.fx.noSword = true; if (id === 'bit') p.fx.face = 'glad'; return p; }); }
-    leave() { if (this.out) return; this.out = true; SL.Game.go(new SL.Scenes.Story({ just: 'stet' })); }
+    leave() { if (this.out) return; this.out = true; const back = () => SL.Game.go(new SL.Scenes.Story({ just: 'stet' })), won = SL.Unlocks.owed(); if (won.length && SL.Flow) SL.Flow.reveal(won, back); else back(); }
     update(dt) {
       this.t += dt; if (!this.P) this.puppets(); const i = I(), fast = i.hit('confirm') || i.keyPressed('KeyJ') || i.click(); if (i.hit('back') || i.hit('pause') || i.keyPressed('Tab')) { this.leave(); return; } if (fast) this.push = 0.5; this.push = Math.max(0, (this.push || 0) - dt);
       const last = END - 330; if (this.y < last) this.y = Math.min(last, this.y + dt * (this.push ? 520 : 92)); else { const was = this.end; this.end += dt; const e = this.end; for (const a of [4.2, 4.6, 5]) if (was < a && e >= a) { SL.Audio.play('thunk', 1, 0.6); SL.Audio.play('drum', 0.7, 0.55); } if (e > 6 && fast && e < 13) this.end = Math.max(e, e < 9.2 ? 9.2 : 13); if (this.end > 15.5) this.leave(); }

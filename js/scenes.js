@@ -768,7 +768,7 @@
       Scenes.bg(ctx, t, on ? { c0: d.colors.main, c1: d.colors.main } : { c0: '#1c1b1f', c1: '#1c1b1f' });
       floorShadow(ctx, 860, 622, 110);
       FX.draw(ctx, 0);
-      if (on) this.sc.draw(ctx); else if (d.unlock && d.unlock.orb && SL.Kurtora) SL.Kurtora.orb(ctx, 860, 470, 96, t); else this.sc.p.draw(ctx, { sil: INK });
+      if (on) this.sc.draw(ctx); else if (d.unlock && d.unlock.orb && SL.Kurtora) SL.Kurtora.orb(ctx, 860, 470, 96, t); else if (d.unlock && d.unlock.mark) d.unlock.mark(ctx, 860, 470, 96, t); else this.sc.p.draw(ctx, { sil: INK });
       FX.draw(ctx, 1);
       // the flash as they step out of the dark
       if (t > REV && t < REV + 0.35) { ctx.globalAlpha = 1 - (t - REV) / 0.35; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 1280, 720); ctx.globalAlpha = 1; }
@@ -1038,7 +1038,7 @@
     /** a fighter not unlocked yet: an ink silhouette and how to earn them */
     drawLocked(ctx, d, show) {
       floorShadow(ctx, 1120, 602, 80);
-      if (d.unlock.orb && SL.Kurtora) SL.Kurtora.orb(ctx, 1120, 470, 84, this.t); else show.p.draw(ctx, { sil: INK });
+      if (d.unlock.orb && SL.Kurtora) SL.Kurtora.orb(ctx, 1120, 470, 84, this.t); else if (d.unlock.mark) d.unlock.mark(ctx, 1120, 470, 84, this.t); else show.p.draw(ctx, { sil: INK });
       Dd.title(ctx, 'LOCKED', 60, 250, 64, { align: 'left' });
       ctx.font = '700 18px ' + UI.FONT2;
       ctx.textAlign = 'left';

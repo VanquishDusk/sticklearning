@@ -199,5 +199,318 @@
       } },
     ],
   });
+  // =====================================================================
+  // 12: THE LAST ONE STANDING
+  // =====================================================================
+  const P0 = SL.P, UPLOOK = P0(-0.06, -0.36, 0.5, 0.5, 0.42, 0.9, 0.2, -0.1, -0.2, -0.08), SWP = P0(0.2, 0.26, 0.66, 0.42, 0.8, 1.42, 0.24, -0.16, -0.22, -0.1), COB = '61,123,255', COBL = '169,205,255';
+  const SWEEP = (o, t) => { SL.copyPose(o, SWP); const k = sin(t * 2.5); o[0] += 0.05 * k; o[2] += 0.22 * k; o[4] += 0.12 * k; };
+  const hall = (empty) => [['rack', 240], ['scroll', 460, { say: '背' }], ['pillar', 650, { lamp: 1 }], ['gong', 870, { empty }], ['pillar', 1190, { h: 214 }], ['pillar', 1690, { lamp: 1 }], ['gate', 2230]];
+  const prop = (S, nm) => S.m.arena.props.find((q) => q.n === nm) || {};
+  /** for the petals. lean: where it's been stood */
+  const broom = (S, a) => ST.ent(S.m, { layer: 'front', lean: null, draw(ctx) {
+    let x0, y0, x1; if (this.lean !== null) { x0 = this.lean; y0 = -132; x1 = this.lean + 30; } else { const J = a.pup.J, L = Math.hypot(J.hF.x - J.hB.x, J.hF.y - J.hB.y) || 1; let dx = (J.hF.x - J.hB.x) / L, dy = (J.hF.y - J.hB.y) / L; if (dy < 0.5) { dx = 0.5 * a.f; dy = 0.87; } x0 = J.hB.x - dx * 30; y0 = J.hB.y - dy * 30; x1 = J.hF.x - (dx * J.hF.y) / dy; }
+    const an = Math.atan2(-y0, x1 - x0); line(ctx, [x0, y0, x1, -4], 8, INK); line(ctx, [x0, y0, x1, -4], 4, '#c99a68'); ctx.save(); ctx.translate(x1, 0); ctx.rotate(an - Math.PI / 2); shape(ctx, [-6, -34, 6, -34, 19, 1, -19, 1], '#e2c27a', 3.6); line(ctx, [-8, -25, 8, -25], 3.4, '#a5442f'); for (const u of [-9, -2, 6]) line(ctx, [u * 0.5, -20, u, -2], 1.6, 'rgba(28,27,31,0.5)'); ctx.restore();
+  } });
+  /** what she was hung up with, or what's left of it */
+  const threads = (S, a) => ST.ent(S.m, { layer: 'front', v: 0, px: a.x, draw(ctx) { if (a.gone || this.off) return; const J = a.pup.J; this.v = U.damp(this.v, (a.x - this.px) * 60, 5, 1 / 60); this.px = a.x; [J.hF, J.hB, J.eF, J.eB].forEach((p, i) => { const sx = U.clamp(-this.v * 0.14, -46, 46) + sin(this.t * 2 + i) * 5, y1 = Math.min(p.y + 48 + i * 9, 1); for (const [w, c] of [[5, INK], [2.6, i % 2 ? RED : '#c79bff']]) { pen(ctx, w, c); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.quadraticCurveTo(p.x + sx * 0.2, (p.y + y1) / 2, p.x + sx, y1); ctx.stroke(); } }); } });
+  /** the seven of them, the way she draws them in the air. n: how many are up, broke: how many aren't any more */
+  const LOCKS = [
+    (x) => shape(x, [-9, 17, -12, -1, -19, -7, -15, -12, -7, -5, -9, -19, -3, -20, -1, -7, 3, -21, 9, -19, 7, -5, 13, -14, 18, -10, 11, 5, 9, 17], '#ffffff', 2.4),
+    (x) => { pen(x, 5, '#8fe08a'); x.beginPath(); for (let i = 0; i <= 40; i++) { const a = i * 0.36, r = 2 + i * 0.46; x.lineTo(Math.cos(a) * r, sin(a) * r); } x.stroke(); },
+    (x) => { const L = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 9 : 21; L.push(Math.cos(a) * r, sin(a) * r); } shape(x, L, '#ffd04a', 2.6); },
+    (x, t) => { const k = Math.floor(t * 14); for (const [d, c] of [[-2.4, '#ff3b6b'], [2.4, '#29d3d3'], [0, '#ffffff']]) { const L = []; for (let i = 0; i < 9; i++) L.push(-20 + i * 5 + d, SL.Doodle.rnd(i, k) * 15); line(x, L, 3, c); } },
+    (x) => { pen(x, 5, '#ffffff'); x.beginPath(); for (let i = 0; i <= 40; i++) { const a = (i / 40) * Math.PI * 2, d = 1 + sin(a) * sin(a); x.lineTo((21 * Math.cos(a)) / d, (21 * sin(a) * Math.cos(a)) / d); } x.stroke(); },
+    (x) => { line(x, [-15, 15, 14, -14], 4, '#ffffff'); disc(x, 15, -15, 4, null, 2.6, '#ffffff'); pen(x, 2.6, '#ff9be8'); x.beginPath(); x.moveTo(15, -15); x.bezierCurveTo(30, 6, 4, 2, 10, 18); x.stroke(); },
+    (x) => { disc(x, 0, 0, 13, null, 4, '#5b95ff'); for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2; line(x, [Math.cos(a) * 8, sin(a) * 8, Math.cos(a) * 21, sin(a) * 21], 4, '#5b95ff'); } },
+  ];
+  const locks = (S, X, Y) => ST.ent(S.m, { layer: 'front', n: 0, broke: 0, a: 1, L: LOCKS.map(() => ({ k: 0, b: 0 })), update(dt) {
+    this.t += dt; this.a = U.damp(this.a, this.off ? 0 : 1, 4, dt); if (this.off && this.a < 0.02) this.dead = true;
+    this.L.forEach((q, i) => { q.k = U.damp(q.k, i < this.n ? 1 : 0, 6, dt); if (i < this.broke && !q.b) { q.b = 0.001; const [x, y] = this.where(i); S.snd('shatter', 0.7, 0.8 + i * 0.08); S.snd('taiko', 0.6, 1 - i * 0.05); S.shake(5); if (!S.skipping) FX.sparks(x, y, 12, '199,155,255', -Math.PI / 2, 3, 340); } if (q.b) q.b += dt; });
+  }, where: (i) => [X + (i - 3) * 94, Y + 11 * (i - 3) * (i - 3)], draw(ctx) {
+    this.L.forEach((q, i) => {
+      if (q.k < 0.02) return; const [x, y] = this.where(i), b = Math.min(1, q.b / 1.1), s = U.ease.outBack(Math.min(1, q.k)), one = (dx, dy, r, a) => { ctx.save(); ctx.globalAlpha = this.a * a; ctx.translate(x + dx, y + dy + 3 * sin(this.t * 1.7 + i)); ctx.rotate(r); ctx.scale(s, s); disc(ctx, 0, 0, 36, 'rgba(22,12,38,0.88)', 8, INK); disc(ctx, 0, 0, 36, null, 4.4, i === 6 ? '#5b95ff' : '#c79bff'); LOCKS[i](ctx, this.t); ctx.restore(); };
+      if (!q.b) { one(0, 0, 0, 1); return; } ctx.save(); ctx.globalAlpha = this.a * 0.55; ctx.setLineDash([7, 8]); disc(ctx, x, y + 3 * sin(this.t * 1.7 + i), 36, null, 3, '#8d7ab0'); ctx.setLineDash([]); ctx.restore(); if (b >= 1) return;
+      for (const d of [-1, 1]) { ctx.save(); ctx.beginPath(); const e = 80 * d; ctx.moveTo(x + d * b * 30, y - 90 + b * b * 160); ctx.lineTo(x + d * b * 30 - 8, y - 12 + b * b * 160); ctx.lineTo(x + d * b * 30 + 8, y + 10 + b * b * 160); ctx.lineTo(x + d * b * 30, y + 90 + b * b * 160); ctx.lineTo(x + d * b * 30 + e, y + 90 + b * b * 160); ctx.lineTo(x + d * b * 30 + e, y - 90 + b * b * 160); ctx.closePath(); ctx.clip(); one(d * b * 30, b * b * 160, 0, 1 - b); ctx.restore(); }
+    });
+  } });
+  /** the ring that goes in and out with him, and which button it is */
+  const breath = (S, a) => ST.ent(S.m, { layer: 'front', k: 0, r: 0, rt: 0, say: '', left: -1, dull: 0, update(dt) { this.t += dt; this.k = U.damp(this.k, this.off ? 0 : 1, 7, dt); this.r = U.damp(this.r, this.rt, 4.4, dt); this.dull = Math.max(0, this.dull - dt * 3); if (this.off && this.k < 0.02) this.dead = true; }, draw(ctx) {
+    if (this.k < 0.02) return; const x = a.x, y = a.y - 54, R = 62 + 58 * this.r + (this.dead0 ? 0 : 3 * sin(this.t * 3)); ctx.save(); ctx.globalAlpha = this.k * 0.85; disc(ctx, x, y, R, null, 7, 'rgba(20,16,34,0.55)'); disc(ctx, x, y, R, null, 3, '#fbf5ea'); ctx.globalAlpha = this.k * 0.3; disc(ctx, x, y, 120, null, 2, '#fbf5ea'); ctx.globalAlpha = this.k;
+    if (this.say) { const touch = SL.Input.touchMode, T = touch ? 'TAP' : 'J', kw = touch ? 70 : 44, b = this.dead0 ? 0 : 3 * abs(sin(this.t * 6)), Y = y - 172; ctx.font = '700 34px ' + F.FELL; const w = ctx.measureText(this.say).width, X = x - (w + kw + 16) / 2; ctx.globalAlpha = this.k * (this.dead0 ? 0.62 - 0.3 * this.dull : 1); rect(ctx, X, Y - 22 + b, kw, 44, '#fffdf4', 4); ctx.textAlign = 'center'; ctx.fillStyle = INK; ctx.font = '700 28px ' + UI.FONT2; ctx.fillText(T, X + kw / 2, Y + 10 + b); ctx.font = '700 34px ' + F.FELL; ctx.textAlign = 'left'; ctx.lineJoin = 'round'; ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.strokeText(this.say, X + kw + 16, Y + 11); ctx.fillStyle = '#fbf5ea'; ctx.fillText(this.say, X + kw + 16, Y + 11); }
+    if (this.left >= 0) for (let i = 0; i < 5; i++) disc(ctx, x + (i - 2) * 22, y - 128, 6, i < this.left ? '#fbf5ea' : 'rgba(20,16,34,0.6)', 3); ctx.restore();
+  } });
+  /** down, and then not. n: how many breaths it takes. o: { left: how many more times he's got in him, slow } */
+  const getUp = function* (S, n, o) {
+    o = o || {}; const m = S.m; m.hold(); S.barT = 1; const a = S.a('shin'), stance = a.def.poses.idle; a.to = null; a.air = false; a.y = 0; a.vx = 0; a.pose('lie', 300); S.on(a, 1.5, { k: 5, dy: 22 }); const R = breath(S, a), press = function* () { while (!S.tap() && !S.skipping) yield; }; R.left = o.left === undefined ? -1 : o.left; yield* S.wait(o.slow ? 1.2 : 0.45);
+    for (let i = 0; i < n; i++) { R.say = 'BREATHE'; R.rt = 0; yield* press(); R.rt = 1; S.snd('flap', 0.5, 0.5 + 0.05 * i); a.pose(i < n - 1 ? 'floor' : 'knees', o.slow ? 3 : 5); yield* S.wait(o.slow ? 0.9 : 0.36); R.rt = 0; S.snd('whoosh', 0.16, 0.5); yield* S.wait(o.slow ? 0.8 : 0.2); }
+    R.say = 'STAND'; yield* press(); R.off = true; a.pose('kneel', 9); yield* S.wait(o.slow ? 0.8 : 0.16); a.pose(stance, o.slow ? 5 : 12); S.snd('taiko', 0.9, 1.1); if (!S.skipping) { FX.dust(a.x, 0, 7); FX.ring(a.x, -4, { r0: 20, r1: 190, life: 0.4, color: '251,245,234', w: 7, flat: 0.3 }); } yield* S.wait(o.slow ? 0.9 : 0.3);
+  };
+  /** somebody's body, that'll stay how it is */
+  const fixed = (a, p) => { a.pose(p || a.def.poses.idle, 300); a.pup.resetRoot = true; a.pup.place(a.x, 0, a.f, true); a.pup.update(1 / 60); a.update = () => {}; return a; };
+  const cobalt = (S, x, y, n) => { if (S.skipping) return; FX.ring(x, y, { r0: 14, r1: 200, life: 0.34, color: COB, w: 11 }); FX.ring(x, y, { r0: 8, r1: 120, life: 0.24, color: COBL, w: 6 }); FX.sparks(x, y, n || 14, COBL, -Math.PI / 2, 3, 520); };
+
+  ST.add({
+    id: 'standing', name: 'THE LAST ONE|STANDING', kanji: '背', col: '#2f7bff', who: ['shin', 'bringer'], nine: true,
+    note: 'there\'s a place up north with no roof. i counted who\'s left. it didn\'t take long. | the door\'s open.',
+    after: 'they\'re all gone. he did it in one line. | he couldn\'t get shin. i tried it as well, just now, in here. it won\'t go through him. he\'s finished. you can\'t cross out somebody who\'s finished.',
+    lost: [{ id: 'shin', stand: 1 }, 'fern', 'sikle', 'masque', 'kurtora', 'nyx', 'solis', 'bigsword', 'bringer'],
+    parts: [
+      { id: 'a', name: 'No roof', *run(S) {
+        yield* S.card();
+        const m = S.stage('dojo', { as: 'shin', x: 1420, z: 0.95, props: hall(1) }), N = S.a('shin', { x: 1420, f: 1 }), B = broom(S, N); N.loop(SWEEP); S.wide(1420, 0.92).cut(); yield* S.fadeIn(1.2);
+        yield* S.tell('there\'s a place up north with no roof, and the door left open. people have started turning up. nobody told them to.'); S.on(N, 1.45, { k: 1.2 }); yield* S.wait(1.6); N.pose(UPLOOK, 5); yield* S.wait(0.6);
+        yield* S.say('shin', 'They fall faster than I can sweep.'); yield* S.wait(0.6);
+        yield* S.say('shin', 'Good.'); N.loop(SWEEP); yield* S.wait(1.3);
+        const V = S.a('scrap', { extra: true, def: ST.markDef('scrap'), x: 2600, f: -1 }); V.go(2130, 170); S.snd('splat', 0.4, 0.8); S.wide(1820, 0.95, 2); yield* S.until(() => !V.moving, 4); N.rest(); yield* S.wait(0.3); B.lean = 1208; yield* N.walk(1780, 190); N.pose('bow', 8); yield* S.wait(0.8); N.rest(); S.on([N, V], 1.15);
+        yield* S.say('shin', 'The door\'s open. | You don\'t have to break it.'); V.pose('up', 14); S.snd('screech', 0.5, 1.3); for (let i = 0; i < 4; i++) { ST.fx.puddle(m, 1960 + i * 130, 0, 2, 46); yield* S.wait(0.12); } yield* S.wait(0.4);
+        yield* S.say('shin', '...No. | All right.'); S.out('scrap'); m.foe('scrap', { x: 2130, how: 'here' });
+        yield* S.wave(['caret', 'scrap', 'strike', 'dagger', 'scrap', 'bracket'], { max: 4, at: 1760, w: 1240, goal: 'SEE THEM OUT', tick: during(S, [[3, 'shin', 'Your balance was wrong.'], [10, 'shin', 'You rushed.']]) });
+        // two of them, and one of them's doing the walking
+        let n = S.a('shin'); n.f = 1; const k = S.a('kurtora', { x: 2706, f: -1 }), M = S.a('masque', { x: 2764, f: -1 }), T = threads(S, k); S.stitch('kurtora'); k.go(2070, 130); M.go(2136, 130); n.go(1760, 200); S.wide(1960, 0.98, 1.8); S.snd('flap', 0.4, 0.9); yield* S.until(() => !M.moving, 7); k.pose('slouch'); M.rest(); n.f = 1; S.on([k, M, n], 1.12);
+        yield* S.say('masque', 'Sorry! Sorry. Is this the one with no ##roof?##'); n.pose(UPLOOK, 6); yield* S.wait(0.9); n.rest();
+        yield* S.say('masque', '...Yes. All right.', { pose: 'think' }); M.f = 1; yield* S.wait(0.2);
+        yield* S.say('masque', 'There are some people behind us. I don\'t think they\'ve got ##tickets.##'); k.go(760, 120); S.ally('masque', { dmg: 0.4 });
+        yield* S.wave(['strike', 'ellipsis', 'scrap', 'dagger', 'pilcrow', 'caret', 'bracket', 'strike', 'asterisk'], { max: 5, at: 1760, w: 1300, goal: 'NOBODY GETS IN WITHOUT WIPING THEIR FEET', tick: during(S, [[4, 'masque', 'Exit\'s ##that## way!'], [12, 'shin', 'Again.']]) });
+        // letting somebody down
+        yield* S.fadeOut(0.35); FX.reset(); n = S.a('shin'); n.at(1290, 0, 1); n.rest(300); const M2 = S.a('masque'); M2.at(1496, 0, -1); M2.rest(300); k.at(1410, 0, -1); k.pose('slump', 300); S.on([n, k, M2], 1.25).cut(); S.fadeK = 2.4; S.fadeT = 0; yield* S.wait(0.5);
+        yield* S.say('masque', 'I found her hung up over an empty house. On about forty ##ropes.##');
+        yield* S.say('shin', 'You cut them.');
+        yield* S.say('masque', 'Oh, no. You never ##cut## somebody down. They ##fall.## | You let them down a little bit at a time, and you don\'t look at your hands.', { pose: 'hold' }); yield* S.wait(0.3);
+        yield* S.say('masque', 'Eleven years I did that. Nobody ever asked me how.', { pose: 'stand' }); S.on('kurtora', 1.7); k.pose('fist', 14); yield* S.wait(0.5);
+        yield* S.act('kurtora', 'She has a great deal to say. She\'s had nine days to think of it.'); k.pose('slump', 6); n.pose(UPLOOK, 6); n.f = 1; S.on([n, k], 1.2);
+        yield* S.say('shin', 'You can come down now.');
+        yield* S.say('masque', '...Me?', { pose: 'shrug' });
+        yield* S.say('shin', 'Him. He\'s been on my wall since Tuesday.'); M2.rest(); n.rest(); yield* S.wait(0.4); const I = S.a('sikle', { x: 1620, y: -640, f: -1 }); I.air = true; I.vy = 900; S.snd('whoosh', 0.6); M2.f = 1; yield* S.until(() => I.y >= 0, 2); I.at(1620, 0, -1); I.pose('crouch', 40); S.snd('land', 0.4); M2.pose('shock', 14); S.on([k, I], 1.2); yield* S.wait(0.5); I.pose('stand', 7);
+        yield* S.say('sikle', '...Noted.'); M2.go(1560, 90); M2.back = true; yield* S.wait(0.2); I.go(1476, 160); yield* S.until(() => !I.moving, 3); M2.back = false; M2.f = -1; k.f = 1; S.on([k, I], 1.7);
+        yield* S.say('sikle', 'Hold still.'); k.pose('shock', 30); I.pose('fist', 24); yield* S.wait(0.35); const h = k.head; S.snd('slice', 1.1, 1.2); S.snd('ching', 0.6, 1.3); if (!S.skipping) { ST.fx.rule(m, h.x - 40, h.y + 10, h.x + 60, h.y - 14, { w: 4, grow: 0.05, life: 0.3, col: '#ffffff' }); ST.fx.scraps(h.x + 8, h.y + 4, 6, { m, air: true, v: 90, col: RED }); } k.over = null; T.off = true; I.pose('stand', 14); yield* S.wait(0.7);
+        yield* S.say('sikle', 'Clean.'); k.pose('up', 16); n.pose('shock', 16); M2.pose('shock', 16); S.shake(14); S.snd('scream', 0.4, 1.2); S.snd('boom', 0.5, 1.2); S.wide(1450, 1.05, 9);
+        yield* S.say('kurtora', '**NINE DAYS!**', { size: 74 }); S.on('kurtora', 1.45); n.rest(); M2.rest();
+        yield* S.say('kurtora', 'Nine ##days## I\'ve hung there like ##washing,## and listened to that man be ##polite!##', { pose: 'point' });
+        yield* S.say('kurtora', 'He said ##thank you## to me! With my own ##needle## in his hand!', { pose: 'shrug' }); S.on([n, k], 1.3); k.f = -1;
+        yield* S.say('shin', 'Would you like to sit down?'); yield* S.wait(0.6);
+        yield* S.say('kurtora', '...Yes.', { size: 24, pose: 'sad' }); k.pose('sit', 7); yield* S.wait(0.8); yield* S.fadeOut(0.5); B.lean = 566;
+        // and the rest of them
+        k.at(1010, 0, 1); k.pose('sit', 300); M2.at(1120, 0, 1); M2.rest(300); I.at(1690, 0, -1); I.pose('cross', 300); n.at(1880, 0, 1); n.rest(300); const Y = S.a('nyx', { x: 2640, f: -1 }), V2 = S.a('neve', { x: 2692, f: -1 }); V2.pup.fx.both = true; bare(Y); Y.carry = [0, 0, 0.12, 0.2, -0.62, 0.12]; V2.carry = [0, 0, 1.6, 0.2, -0.2, 0.2]; S.wide(2000, 1.02).cut(); S.fadeK = 2; S.fadeT = 0;
+        yield* S.tell('they kept coming. he bowed to every one of them.'); Y.go(2030, 92); V2.go(2082, 92); yield* S.until(() => !V2.moving, 8); Y.rest(); V2.rest(); n.pose('bow', 8); S.on([n, Y, V2], 1.25); yield* S.wait(0.9); n.rest(); V2.go(1970, 130); yield* S.until(() => !V2.moving, 3);
+        yield* S.say('neve', 'Is it a ##school?##');
+        yield* S.say('shin', 'It was.');
+        yield* S.say('neve', 'What do you ##teach?##', { pose: 'think' });
+        yield* S.say('shin', 'Standing still.'); V2.pose('hips', 9);
+        yield* S.say('neve', 'I\'m ##very## good at that.');
+        yield* S.say('nyx', 'She\'s had a hundred years of it.', { pose: 'shrug' }); Y.rest(); yield* S.wait(0.3);
+        yield* S.say('shin', 'Then I\'d be glad of a lesson.', { pose: 'bow' }); yield* S.wait(0.3); V2.pose('bow', 9); yield* S.wait(1.1); n.rest(); V2.rest(); const E = S.a('fern', { x: 2700, f: -1 }); E.go(2210, 230); S.on([n, V2, Y], 1.1, { dx: 90 });
+        yield* S.say('fern', 'Hello! Hello! Is it a ##garden?##'); yield* S.until(() => !E.moving, 4); E.rest();
+        yield* S.say('shin', 'Not yet.'); V2.f = 1; V2.pose('offer', 9); const fl = ST.ent(m, { layer: 'front', draw(ctx) { if (this.off) return; const p = V2.pup.J.hF; line(ctx, [p.x, p.y, p.x + V2.f * 3, p.y - 15], 3, '#3f8a45'); for (let i = 0; i < 5; i++) { const a = i * 1.257 + 0.3; disc(ctx, p.x + V2.f * 3 + Math.cos(a) * 5.4, p.y - 20 + sin(a) * 5.4, 4, '#ffd23f', 1.8); } disc(ctx, p.x + V2.f * 3, p.y - 20, 3.4, '#8a5a2c', 1.4); } }); yield* S.wait(0.3); E.pose('point', 16); S.on([V2, E, Y], 1.35);
+        yield* S.say('fern', 'That\'s ##mine!##');
+        yield* S.say('neve', 'A little girl gave it to me. I was having a horrible dream, and she gave me a flower.'); E.pose('up', 14);
+        yield* S.say('fern', 'That was ##ME!##'); yield* S.wait(0.4);
+        yield* S.say('neve', '...You asked if I was cold.'); E.pose('hold', 7);
+        yield* S.say('fern', '##Are## you?'); yield* S.wait(0.7); V2.f = 1; V2.go(1996, 110); yield* S.wait(0.3); fl.off = true; V2.rest(); V2.f = 1; V2.pose('reach', 6); yield* S.wait(0.8);
+        yield* S.say('neve', 'No. | Not now.', { size: 24 }); yield* S.wait(0.9); yield* S.fadeOut(0.4);
+        Y.at(1280, 0, 1); Y.pose('cross', 300); V2.at(1220, 0, 1); V2.rest(300); E.at(1370, 0, 1); E.rest(300); const O = S.a('solis', { x: 2660, f: -1 }), gb = ST.ent(m, { layer: 'back', draw(ctx) { if (this.off) return; const J = O.pup.J, x = (J.neck.x + J.hip.x) / 2 - O.f * 26, y = (J.neck.y + J.hip.y) / 2 - 8; disc(ctx, x, y, 50, '#d9a441', 5); disc(ctx, x, y, 38, null, 3, '#9a6b20'); disc(ctx, x, y, 15, '#f6d583', 3); } }); S.wide(1960, 1.02).cut(); S.fadeK = 3; S.fadeT = 0; O.go(2020, 210); yield* S.wait(0.6);
+        yield* S.say('solis', '**GOOD MORNING!**', { size: 62 }); yield* S.until(() => !O.moving, 5); n.pose('bow', 8); yield* S.wait(0.6); n.rest(); I.f = 1;
+        yield* S.say('sikle', 'It\'s the middle of the night.');
+        yield* S.say('solis', 'It\'s ##nearly## morning! I\'m ##early!##', { pose: 'hips' }); O.pose('shock', 14);
+        yield* S.say('solis', '...You\'ve got a ##frame!## Nobody ##told## me you had a frame!'); O.go(880, 460); S.wide(1200, 0.98, 2.4); yield* S.until(() => !O.moving, 6); gb.off = true; prop(S, 'gong').empty = 0; S.snd('gong', 0.25, 1.5); O.at(952, 0, -1); O.pose('hips'); yield* S.wait(0.5); O.f = 1; S.on([O, k, M2], 1.2, { dx: 60 });
+        yield* S.say('masque', 'Do you ##have## to ring that?'); M2.f = -1;
+        yield* S.say('solis', 'Every day of my ##life!## If I don\'t ring it, it doesn\'t come ##up!##', { pose: 'pointUp' });
+        yield* S.say('sikle', 'Have you ever tried?', { at: { x: 1110, y: 330 } }); O.pose('think', 6); yield* S.wait(1);
+        yield* S.say('solis', '...I\'ve never liked to.', { size: 27 }); O.rest(); yield* S.wait(0.5); yield* S.fadeOut(0.4);
+        // and one more
+        const G = S.a('bigsword', { x: 2660, f: -1 }); n.at(1980, 0, 1); n.rest(300); E.at(1760, 0, 1); E.rest(300); S.wide(2120, 1.05).cut(); S.fadeK = 2; S.fadeT = 0; G.go(2140, 96); S.snd('creak', 0.4, 0.5); yield* S.until(() => !G.moving, 8); G.pose('slouch'); S.on([n, G], 1.3); yield* S.wait(0.5); n.pose('bow', 8); yield* S.wait(0.8); n.rest();
+        yield* S.say('bigsword', 'He\'s going to be late.');
+        yield* S.say('fern', 'Who is?', { at: { x: 180, y: 380 } });
+        yield* S.say('bigsword', 'Rumble.'); yield* S.wait(0.5);
+        yield* S.say('bigsword', 'I had thunder behind me the whole way up. Always ten seconds back.'); yield* S.wait(1.1);
+        yield* S.say('bigsword', 'Then I didn\'t.'); S.on(G, 1.6, { k: 1.2 }); yield* S.wait(1.3);
+        yield* S.say('shin', 'Is it heavy?'); yield* S.wait(1);
+        yield* S.say('bigsword', 'Everybody asks. | ...That one was.', { size: 25 }); n.pose('bow', 5); S.on([n, G], 1.3, { k: 1.4 }); yield* S.wait(1.9); n.rest(4); yield* S.wait(0.4); S.wide(1420, 0.66, 0.9); yield* S.wait(1.2);
+        yield* S.tell('nine. | that\'s everybody there is.'); yield* S.fadeOut(0.9);
+      } },
+      { id: 'b', name: 'Seven locks', *run(S) {
+        const m = S.stage('dojo', { as: 'shin', x: 2010, z: 0.95, props: hall() }), n = S.a('shin', { x: 2010, f: 1 }), k = S.a('kurtora', { x: 1440, f: -1 }), O = S.a('solis', { x: 952, f: 1 }), G = S.a('bigsword', { x: 1070, f: 1, pose: 'slump' }), E = S.a('fern', { x: 1170, f: 1, pose: 'sit' }), V = S.a('neve', { x: 1240, f: 1, pose: 'sit' }), Y = S.a('nyx', { x: 1320, f: 1 }), M = S.a('masque', { x: 1600, f: -1 }), I = S.a('sikle', { x: 1716, f: -1 }), L = locks(S, 1440, -452); broom(S, n).lean = 566; V.pup.fx.both = true; bare(Y); Y.pose('cross', 300); I.pose('cross', 300); S.wide(1400, 0.92).cut(); yield* S.fadeIn(0.7); yield* S.wait(0.3);
+        yield* S.say('kurtora', 'I\'m only going to say this ##once,## because I\'m ##ashamed## of it.', { pose: 'hips' }); S.on('kurtora', 1.35);
+        yield* S.say('kurtora', 'Everything\'s got an edge. I\'ve ##seen## it. And on the other side of it there\'s a man with a ##pen.##', { pose: 'pointUp' });
+        yield* S.say('kurtora', 'So a few of us put a sky up, where he couldn\'t see through. And we put ##seven locks## on the sky.', { pose: 'wide' }); S.cam(1440, -300, 0.94, 2); for (let i = 1; i < 7; i++) { L.n = i; S.snd('chime', 0.5, 0.8 + i * 0.09); yield* S.wait(0.24); }
+        yield* S.say('kurtora', 'One to hold it ##up.## One to tie it ##down.## One to keep the show going, so that nobody\'d look. One to make a ##noise,## so he wouldn\'t hear us. One to go to the door in somebody else\'s ##face.##', { at: { x: 640, y: 512 } });
+        yield* S.say('kurtora', 'And one to sew it shut. | That was me. I was the ##good## one.', { at: { x: 640, y: 512 } }); Y.pose('think', 8);
+        yield* S.say('nyx', 'That\'s six.', { at: { x: 500, y: 522 } }); yield* S.wait(0.2); L.n = 7; S.snd('bass', 0.7, 0.6); yield* S.wait(0.5);
+        yield* S.say('kurtora', 'I can ##count.##', { at: { x: 640, y: 512 } }); Y.pose('cross', 8);
+        yield* S.say('masque', 'So what ##happened## to them?', { at: { x: 800, y: 520 } }); k.pose('sad', 5); yield* S.wait(0.6);
+        yield* S.say('kurtora', 'Somebody came through here and beat us. All of us. One after another.', { at: { x: 640, y: 512 } }); for (let i = 1; i < 7; i++) { L.broke = i; yield* S.wait(0.3); } yield* S.wait(0.5); S.on(['kurtora', 'masque'], 1.3);
+        yield* S.say('kurtora', 'In ##order!## Like a ##list!## I think they thought it was a ##GAME!##', { pose: 'fist' });
+        yield* S.say('sikle', 'Who was it.'); S.on('kurtora', 1.6);
+        yield* S.say('kurtora', 'I don\'t ##know!## | Every time I looked at them, they were somebody ##else!##', { pose: 'shrug' }); yield* S.wait(0.6);
+        yield* S.tell('i know who it was. | i\'m not cross.'); yield* S.wait(0.6); S.wide(1380, 1.05); V.pose('stand', 8);
+        yield* S.say('neve', 'What\'s the ##last## one for?'); k.pose('stand', 5); k.f = -1; S.on(['kurtora', 'neve'], 1.3); yield* S.wait(1);
+        yield* S.say('kurtora', 'The last one isn\'t for keeping him ##out.##', { size: 25 }); L.off = true; S.snd('drum', 0.5, 0.5); yield* S.wait(0.5); S.snd('drum', 0.6, 0.5); m.as.hordeT = 0.62; O.f = 1; O.pose('up1', 12); S.wide(1700, 0.8, 1.6); yield* S.wait(0.9);
+        yield* S.say('solis', 'There it is! What did I ##tell## you! ##Look## at that! That\'s a ##sunrise!##'); I.f = 1; I.pose('stand'); S.snd('drum', 0.7, 0.5); yield* S.wait(0.9);
+        yield* S.say('sikle', 'That\'s not the sunrise.', { size: 25 }); O.pose('shock', 5); S.snd('drum', 0.8, 0.45); yield* S.wait(0.8); V.go(1950, 190); S.on([n], 1.3, { dx: -30 }); yield* S.until(() => !V.moving, 6); n.f = -1;
+        yield* S.say('neve', 'Are you ##frightened?##');
+        yield* S.say('shin', 'Yes.'); yield* S.wait(0.4);
+        yield* S.say('neve', '...What do you ##do?##'); yield* S.wait(0.3);
+        yield* S.say('shin', 'Breathe. | Then stand.'); S.on(V, 1.7, { k: 1.6 }); V.f = 1; yield* S.wait(0.4); V.pose('wide', 4); S.snd('flap', 0.3, 0.6); yield* S.wait(0.9); V.pose('stand', 4); yield* S.wait(0.6);
+        yield* S.say('neve', 'Like this?');
+        yield* S.say('shin', 'Your weight\'s on the wrong foot.'); V.pose(P0(0.02, -0.04, 0.2, 0.3, -0.2, 0.3, 0.26, -0.2, -0.24, -0.12), 6); yield* S.wait(0.7);
+        yield* S.say('shin', 'There. | Now nobody can move you.'); S.on([n, V], 1.35);
+        yield* S.say('neve', '##Nobody?##');
+        yield* S.say('shin', 'Not unless you let them.'); yield* S.wait(0.4); V.go(1230, 260); n.f = 1; Y.pose('stand'); I.go(1860, 300); Y.go(1920, 320); armed(Y); S.wide(1980, 0.9, 1.8); S.snd('drum', 1, 0.45); yield* S.until(() => !Y.moving, 3); Y.f = I.f = 1;
+        yield* S.say('nyx', 'How many\'s that?');
+        yield* S.say('sikle', 'All of them.'); m.as.hordeT = 0.85; E.pose('stand'); S.ally('nyx', { dmg: 0.42 }); S.ally('sikle', { dmg: 0.42 }); k.go(800, 200); M.go(700, 200);
+        yield* S.wave(['scrap', 'strike', 'dagger', 'caret', 'ellipsis', 'bracket', 'scrap', 'strike', 'scrap', 'caret'], { max: 6, at: 1720, w: 1300, swing: 3, goal: 'HOLD THE DOOR', on: true, tick: during(S, [[4, 'solis', 'Ten to ##five!## You\'re doing ##very## well!'], [11, 'neve', 'Wrong ##foot,## Nyx!']]) });
+        S.bark('bigsword', '...I\'ll stand up, then.'); yield* S.hold(((u) => (dt) => (u += dt) > 1.5)(0), { lim: { x0: 1070, x1: 2370 }, calm: 0 }); S.ally('bigsword', { dmg: 0.4 });
+        yield* S.wave([{ kind: 'pilcrow', elite: true }, 'dagger', 'strike', 'asterisk', 'caret', { kind: 'bracket', elite: true }, 'scrap', 'ellipsis', 'dagger', { kind: 'scrap', elite: true }, 'strike', 'pilcrow'], { max: 7, at: 1720, w: 1300, swing: 3, tick: during(S, [[3, 'bigsword', 'Stand back.'], [12, 'nyx', 'I had a ##bath## booked!'], [22, 'kurtora', 'That\'s ##it!## HIT it! With the ##BIG## one!']]) });
+        // and then they all go home
+        yield* S.fadeOut(0.3); FX.reset(); const n2 = S.a('shin'), Y2 = S.a('nyx'), I2 = S.a('sikle'), G2 = S.a('bigsword'); n2.at(1800, 0, 1); Y2.at(1690, 0, 1); I2.at(1900, 0, 1); G2.at(1590, 0, 1); for (const a of [n2, Y2, I2]) a.rest(300); G2.pose('slouch', 300); O.at(952, 0, 1); O.rest(300); k.at(1400, 0, 1); k.rest(300); M.at(1300, 0, 1); M.rest(300); V.at(1210, 0, 1); V.rest(300); E.at(1130, 0, 1); E.rest(300); S.wide(1900, 0.86).cut(); S.fadeK = 3; S.fadeT = 0; m.as.hordeT = 0; S.snd('screech', 0.5, 1.5); S.runners(9, 1990, 3100, { col: RED, sp: 560, gap: 40 }); yield* S.wait(1.7);
+        yield* S.say('nyx', 'Ha! That\'s ##right!## And ##stay## out!', { pose: 'up1' }); S.on(['kurtora', 'masque'], 1.35); yield* S.wait(0.3);
+        yield* S.say('kurtora', 'No. No, no, no.');
+        yield* S.say('kurtora', 'They\'re not ##running away.## | They\'re getting out of his ##WAY.##', { pose: 'shock' }); const A = prop(S, 'gate').x, b = S.a('bringer', { x: 2800, f: -1 }), st = { on: true }; void A; S.wide(2080, 0.92, 1.2); S.fork((function* () { let u = 0; while (st.on) { u += S.dt; if (u > 0.62) { u = 0; if (b.moving) { S.snd('bass', 0.9, 0.45); S.shake(4); if (!S.skipping) FX.ring(b.x, -2, { r0: 10, r1: 130, life: 0.5, color: COB, w: 6, flat: 0.25 }); } } yield; } })()); b.go(2230, 118); yield* S.wait(2.2); k.pose('slouch', 4); S.on(b, 1.3, { k: 1.4 }); yield* S.until(() => !b.moving, 7);
+        yield* S.say('kurtora', '...Dear God.', { size: 25, at: { x: 330, y: 330 } }); yield* S.meet('bringer', 'The Seventh Lock', { side: 1 }); S.on(['kurtora', 'masque'], 1.4);
+        yield* S.say('kurtora', 'That\'s what the last one\'s ##for.## If he ever got in. If it ever went ##wrong.##', { pose: 'sad' });
+        yield* S.say('kurtora', 'He\'s to finish it. All of it. Everybody, all at once, so there\'s nothing left for anybody to ##cross out.##'); yield* S.wait(0.5);
+        yield* S.say('masque', '...Who ##thought## of that?'); yield* S.wait(1);
+        yield* S.say('kurtora', 'I did.', { size: 23 }); yield* S.wait(0.8); S.on([b, I2], 1.1);
+        yield* S.say('bringer', 'It won\'t hurt.'); yield* S.wait(0.4);
+        yield* S.say('bringer', 'When I\'m finished, nobody has to fight here again.'); yield* S.wait(0.2);
+        yield* S.say('sikle', 'Don\'t blink.', { pose: 'crouch' });
+        // SIKLE. One hand, and he doesn't look
+        const KB = SL.BringerKit.K; I2.hide(); S.snd('teleport', 0.7, 1.3); if (!S.skipping) FX.dust(I2.x, 0, 8); yield* S.wait(0.35); b.pose(KB.choke, 40); b.f = 1; I2.show(); I2.at(b.x + 56, -44, -1); I2.pose('shock', 300); S.snd('crunch', 0.8, 1.1); S.snd('clang', 0.6, 1.3); cobalt(S, b.x + 46, -96, 10); S.shake(9); yield* S.wait(0.9);
+        yield* S.say('bringer', 'I don\'t.'); b.pose(KB.slamDown, 30); I2.fly(-2100, -760, 12); S.snd('heavy', 1); S.shake(10); b.f = -1; yield* S.wait(0.25); b.rest(8); yield* S.until(() => !I2.air, 2); I2.at(640, 0, 1); I2.pose('lie', 300); S.wide(1900, 0.95, 3);
+        // BIGSWORD. The flat of his hand
+        G2.go(b.x - 170, 420); S.bark('bigsword', 'Stand ##back.##'); yield* S.until(() => !G2.moving, 3); G2.f = 1; G2.pose('up1', 26); yield* S.wait(0.3); b.pose(KB.nova, 34); G2.pose('pointDown', 60); S.snd('clang', 1.2, 0.6); S.snd('boom', 0.8, 0.8); cobalt(S, b.x - 60, -110, 22); FX.decal(b.x, 0, 90, 'crack', 6); S.shake(16); S.on([b, G2], 1.3); yield* S.wait(0.9);
+        yield* S.say('bringer', 'Heavy.');
+        yield* S.say('bigsword', 'Everybody says.'); b.pose(KB.fist || KB.jab, 40); G2.fly(-1900, -720, 6); S.snd('heavy', 1.1, 0.8); S.shake(12); cobalt(S, b.x - 80, -80, 8); yield* S.wait(0.3); b.rest(8); S.wide(1850, 0.95, 3); yield* S.until(() => !G2.air, 2); G2.at(470, 0, 1); G2.pose('lie', 300);
+        // NYX goes the way he always goes
+        Y2.pose('crouch', 20); yield* S.wait(0.15); above(Y2); S.snd('teleport', 0.6, 0.6); yield* S.over1(0.22, (u) => { Y2.y = 130 * u; }); Y2.x = b.x - 40; yield* S.wait(0.35); b.pose(KB.smashW, 30); yield* S.wait(0.3); b.pose(KB.smash, 60); S.snd('quake', 1, 1.1); S.snd('shatter', 0.8); S.shake(18); cobalt(S, b.x - 40, -10, 26); FX.rockBurst(b.x - 40, -6, 12, 460, 0.9, 0); Y2.clip = null; Y2.at(b.x - 60, -20, 1); Y2.fly(-1900, -760, 9); yield* S.wait(0.4); b.rest(7); yield* S.until(() => !Y2.air, 2); Y2.at(1090, 0, 1); Y2.pose('lie', 300); bare(Y2); yield* S.wait(0.4);
+        // and the one who made him
+        b.go(1560, 128); k.go(1470, 160); yield* S.until(() => !b.moving, 8); k.pose('wide', 14); S.on([b, k], 1.35);
+        yield* S.say('kurtora', 'I ##MADE## you! I wound you up ##MYSELF!##');
+        yield* S.say('bringer', 'Yes.'); yield* S.wait(0.6);
+        yield* S.say('bringer', 'Thank you.'); yield* S.wait(0.4); b.pose('carry', 12); k.at(b.x - 34, -46, 1); k.pose('shock', 200); yield* S.wait(0.3); k.floor = -46; b.go(1600, 100); k.at(1566, -46, 1); yield* S.act('bringer', 'He picks her up, and puts her down somewhere out of the way.'); k.floor = 0; k.at(1690, 0, -1); k.pose('slouch', 200); b.at(1600, 0, -1); b.rest(200); S.wide(1420, 1.05, 2); b.go(1330, 118); V.go(1200, 80); yield* S.wait(0.4); V.f = 1; V.pose(P0(0.02, 0.06, 0.2, 0.3, -0.2, 0.3, 0.26, -0.2, -0.24, -0.12), 6); M.go(760, 200); E.go(700, 220); yield* S.until(() => !b.moving, 6); S.on([V, b], 1.55, { k: 1.8 }); yield* S.wait(0.5);
+        yield* S.act('neve', 'She\'s got her eyes shut. Her weight\'s on the right foot.', { at: { x: 360, y: 318 } }); yield* S.wait(0.6); b.pose(KB.hookW || KB.cock, 4); S.snd('charge', 0.4, 0.7); yield* S.wait(0.7); n2.at(1258, 0, 1); n2.rest(300); S.snd('whoosh', 0.7, 0.8); if (!S.skipping) FX.dust(1258, 0, 8); b.rest(10); S.on([n2, b], 1.45); yield* S.wait(0.6);
+        yield* S.say('bringer', 'Move.');
+        yield* S.say('shin', 'You can come in. | It\'s only that nobody\'s going to lie down.'); yield* S.wait(0.3);
+        yield* S.say('bringer', 'Everybody lies down.'); S.on('kurtora', 1.4); k.f = -1;
+        yield* S.say('kurtora', 'There\'s a ##LINE!## At the ##bottom!## I put it in for a ##joke!##', { pose: 'point' });
+        yield* S.say('kurtora', '"Unless somebody\'s still standing in the morning."'); yield* S.wait(0.4);
+        yield* S.say('kurtora', 'It was a ##joke!## Nobody\'s ever ##BEEN!##', { pose: 'plead' }); S.on([n2, b], 1.45); yield* S.wait(0.5); n2.f = -1;
+        yield* S.say('shin', 'When is the morning?'); S.on('solis', 1.5);
+        yield* S.say('solis', '...Two minutes. Near enough.', { size: 27 }); S.on([n2, b], 1.45); n2.f = 1; yield* S.wait(0.5);
+        yield* S.say('shin', 'I\'ve spent twenty years learning to do one thing.'); n2.pose('bow', 5); yield* S.wait(1.5); n2.pose(n2.def.poses.idle, 8); S.snd('taiko', 0.9, 0.9); yield* S.wait(0.7);
+        yield* S.say('bringer', 'Begin.'); st.on = false; yield* S.fadeOut(0.25);
+      } },
+      { id: 'c', name: 'Two minutes', *run(S) {
+        const m = S.stage('dojo', { as: 'shin', x: 1420, z: 0.95, props: hall() }), st = m.as, KB = SL.BringerKit.K, SEAT = [['solis', 952], ['kurtora', 800], ['fern', 716], ['masque', 640], ['neve', 552], ['nyx', 470, 'floor'], ['sikle', 366, 'kneel'], ['bigsword', 250, 'slump']]; let n = S.a('shin', { x: 1420, f: 1 }), b = S.a('bringer', { x: 1800, f: -1 });
+        for (const [id, x, p] of SEAT) { const a = S.a(id, { x, f: 1 }); if (p) a.pose(p, 300); } S.a('neve').pup.fx.both = true; bare(S.a('nyx')); n.pose(n.def.poses.idle, 300); S.wide(1610, 1.02).cut(); yield* S.fadeIn(0.35); yield* S.wait(0.5); let p = 0, falls = 0;
+        if (S.fight()) {
+          const T = 92, q = S.q, f = m.rival((SL.BringerBoss || { def: 'bringer' }).def, S.stand('bringer', { hp: 1.9, dmg: 1.6, level: 'hard' })), D = SL.BringerBoss ? new SL.BringerBoss.Director(m) : null, LEFT = [1, 0.62, 0.52, 0.46, 0.42, 0.38]; let down = 0, h0 = f.hp;
+          const quiet = (fn) => { m.announce = () => {}; try { fn(); } finally { delete m.announce; } }, up = (k) => { if (!D || D.stage >= k || m.cine || m.timeStop) return; D.stage = k; quiet(() => D.rise()); f.ultUsed = false; };
+          f.canUlt = function () { return !!D && D.stage === 3 && !this.ultUsed && this.hp > 0 && m.phase === 'fight' && !down; }; if (D) D.p = q; m.target = f; m.lim = { x0: 1050, x1: 2330 }; S.saved = () => { down = down || 0.0001; return true; }; S.aim('STILL BE STANDING IN THE MORNING'); S.snd('taiko', 1, 0.8);
+          const SAY = [[0.1, 'kurtora', 'He won\'t ##stop!## He ##can\'t## stop! I ##built## him!'], [0.24, 'solis', 'A minute and a half!'], [0.36, 'fern', 'Come ##on,## Mister Shin!'], [0.48, 'solis', 'One ##minute!##'], [0.6, 'sikle', 'Left foot.'], [0.7, 'solis', 'Half a minute! Don\'t you ##dare## sit down!'], [0.82, 'masque', 'It isn\'t the end! I\'d ##know!## There\'s a ##rope!##'], [0.92, 'solis', 'Nearly! ##Nearly!##']];
+          const TALK = [['Stay down.', 'Again.'], ['Stay down. | It\'s kinder.', 'You rushed.'], ['Why?', 'The door was open.'], ['You\'ve done enough.', 'Again.'], ['Nobody would mind.', 'Again.']];
+          while (p < 1 && f.hp > 0) {
+            if (down) {
+              down += S.dt; if (down > 0.85 && ((q.onGround && q.state === 'ko') || down > 2.6)) {
+                if (D) D.stop(); falls++; if (falls > 5) { S.saved = null; q.hp = 0; m.startKO(q); while (true) yield; }
+                m.hold(); for (const e of m.ents) if (e.arm || e.saw || e.hung) e.dead = true; const a = S.a('shin'), c = S.a('bringer'); a.at(U.clamp(q.x, 1090, 2290), 0, a.f); a.pose('lie', 300); const away = a.x > 1690 ? -1 : 1; c.y = 0; c.air = false; c.rest(300); if (abs(c.x - a.x) < 330) { c.f = -away; c.back = true; c.go(a.x + away * 330, 230); c.f = -away; } else c.look(a);
+                S.on(a, 1.5, { k: 6, dy: 22 }); yield* S.say('bringer', TALK[falls - 1][0], { hold: 0.55 }); yield* getUp(S, 1 + Math.floor(falls / 2), { left: 5 - falls }); S.skipping = false; c.back = false; c.to = null; c.look(a); a.look(c); q.hp = q.hpGhost = Math.round(q.maxHp * LEFT[falls]); m.play(); S.barT = 0; q.inv = 1.4; q.ultUsed = q.ultUsed && falls < 3; for (let i = 0; i < f.cds.length; i++) f.cds[i] = Math.max(f.cds[i], 1.2); S.bark('shin', TALK[falls - 1][1]); down = 0;
+              } yield; continue;
+            }
+            if (m.phase === 'fight') { p += S.dt / T + (Math.max(0, h0 - f.hp) / f.maxHp) * 0.55; h0 = f.hp; if (D) quiet(() => D.update(S.dt)); if (p > 0.34) up(2); if (p > 0.67) up(3); st.dawnT = 0.62 * p * p; if (SAY.length && p > SAY[0][0]) { const L = SAY.shift(); S.bark(L[1], L[2], { hold: 2.6 }); } } yield;
+          }
+          S.saved = () => true; q.inv = 9; if (D) D.stop(); q.hp = Math.max(1, q.hp); yield* S.calm(0.1); S.saved = null; q.inv = 0; const L = m.fighters; f.kv = { hide: true, noShadow: true }; if (L.includes(f)) L.splice(L.indexOf(f), 1); m.target = null;
+        }
+        // one more
+        FX.reset(); S.m.ents.forEach((e) => { if (e.arm || e.saw || e.hung) e.dead = true; }); n = S.a('shin'); n.at(1960, 0, -1); n.pose(n.def.poses.idle, 300); b = S.a('bringer', { extra: true, x: 1710, f: 1 }); b.rest(300); st.dawn = st.dawnT = 0.5; S.on([n, b], 1.3).cut(); S.fadeA = 1; S.fadeK = 3; S.fadeT = 0; yield* S.wait(0.9);
+        yield* S.say('bringer', 'That\'s enough.'); yield* S.wait(0.5); b.pose(KB.smashW, 12); S.snd('charge', 0.7, 0.8); yield* S.wait(0.5); b.go(1880, 1700); yield* S.wait(0.08); b.at(1880, 0, 1); b.pose(KB.smash, 90); S.snd('heavy', 1.4, 0.7); S.snd('crunch', 1, 0.7); S.snd('boom', 1, 0.8); S.shake(24); if (!S.skipping) { m.hitstop = 0.16; if (SL.Gore && SL.Gore.on()) SL.Gore.spray(n.x, -96, 1, 26, 1.2); FX.rockBurst(1940, -6, 12, 420, 0.9, 0); } cobalt(S, n.x - 10, -70, 30); n.fly(430, -520, 7); S.wide(2060, 1.05, 4); yield* S.until(() => !n.air, 2); n.at(2190, 0, -1); n.pose('lie', 300); yield* S.wait(1.6);
+        b.rest(4); yield* S.wait(0.7); b.f = -1; yield* S.wait(0.6); b.go(1180, 112); S.cam(1500, null, 0.95, 0.8); for (const id of ['solis', 'kurtora', 'fern', 'masque']) { const a = S.a(id); a.back = true; a.go(a.x - 90, 60); a.f = 1; } yield* S.wait(1.6);
+        yield* S.say('bringer', 'Close your eyes. | It\'s only a moment.'); yield* S.until(() => !b.moving, 8); b.pose('offer', 4); S.on(['bringer', 'solis'], 1.15, { dx: -60, k: 1.4 }); yield* S.wait(0.6); const V = S.a('neve'); V.go(880, 150); yield* S.until(() => !V.moving, 4);
+        yield* S.say('neve', '**BREATHE!**', { size: 46, pose: 'plead' }); S.wide(2100, 1.1, 1.4); yield* S.wait(1.1); yield* getUp(S, 3, { slow: true }); m.as.dawnT = 0.78; n.f = -1; S.wide(1700, 0.8, 1.2); b.rest(6); yield* S.wait(0.9); b.f = 1; yield* S.wait(0.8); b.go(2076, 168); S.on([n], 1.35, { dx: -60, k: 0.8 }); yield* S.until(() => !b.moving, 9); yield* S.wait(0.5);
+        yield* S.say('bringer', 'Please.', { size: 25 }); yield* S.wait(1.1); S.on(n, 1.8, { k: 1.2 });
+        yield* S.say('shin', 'Breathe.', { size: 24 }); yield* S.wait(1.3);
+        yield* S.say('shin', 'Then stand.', { size: 22 }); yield* S.wait(1); const over = n.update, sd = n; sd.update = () => {}; n.pup.resetRoot = true; S.on([n, b], 1.45, { k: 2 }); b.pose(KB.cock, 4); S.snd('charge', 0.6, 0.6); yield* S.wait(1.1);
+        // it stops an inch from him
+        b.pose(KB.hook, 90); b.x = 2092; S.snd('whoosh', 1.2, 0.7); S.shake(5); if (!S.skipping) { FX.ring(2150, -84, { r0: 10, r1: 260, life: 0.5, color: COBL, w: 5 }); for (let i = 0; i < 16; i++) FX.add({ type: 'dot', x: 2160 + U.rand(-10, 30), y: -U.rand(20, 150), vx: U.rand(300, 900), vy: U.rand(-60, 60), drag: 1.4, life: 0.9, size: U.rand(3, 5), size1: 1, color: '247,182,200', add: false }); } yield* S.wait(1.9);
+        const O = S.a('solis'), g = prop(S, 'gong'); O.at(952, 0, -1); O.pose('reach', 60); g.hit = 1; S.snd('gong', 1.4, 0.8); S.snd('gong', 0.7, 0.5); m.as.dawnT = 1; S.cam(1000, -150, 1.1, 9); S.shake(5); yield* S.wait(0.9); O.f = 1; O.pose('up', 9);
+        yield* S.say('solis', '**GOOD MORNING!**', { size: 70 }); yield* S.wait(0.3); S.wide(1500, 0.6, 0.7); yield* S.wait(2.2); S.on([n, b], 1.4, { k: 1.4 }); b.pose('stand', 2.4); yield* S.wait(1.6);
+        // you can press it as much as you like
+        if (!S.skipping) { const R = breath(S, n); R.say = 'BREATHE'; R.dead0 = 1; let u = 0, hits = 0; yield* S.wait(0.3); while (u < 7 && hits < 4 && !S.skipping) { u += S.dt; if (S.tap()) { hits++; u = Math.min(u, 5); R.dull = 1; S.snd('thunk', 0.35, 0.5); } yield; } R.off = true; yield* S.wait(0.9); }
+        V.go(1960, 300); S.wide(1960, 1.05, 1.6); yield* S.wait(0.5); S.bark('neve', 'He ##did## it! He\'s still ##standing!##', { hold: 1.8 }); yield* S.until(() => !V.moving, 6); const V1 = V; V1.go(2120, 90); yield* S.until(() => !V1.moving, 4); V1.pose('reach', 6); S.on([n, V1], 1.7, { k: 1.4 }); yield* S.wait(0.8);
+        yield* S.say('neve', 'Mister Shin? | You can stop now.'); yield* S.wait(1.5); V1.pose('stand', 5); const I = S.a('sikle'); I.at(1640, 0, 1); I.go(1968, 80); S.on([n, V1, I], 1.35, { k: 1 }); yield* S.until(() => !I.moving, 6); I.pose('kneel', 6); yield* S.wait(0.8);
+        yield* S.say('neve', 'Is he ##breathing?##', { size: 26 }); yield* S.wait(1.9);
+        yield* S.say('sikle', 'He\'s standing.', { size: 24 }); yield* S.wait(0.8); I.pose('bow', 5); V1.pose('sad', 5); yield* S.wait(1.5); const kk = S.a('kurtora'); kk.at(1500, 0, 1); kk.go(1880, 130); S.on([kk, n], 1.2, { k: 1.2 }); yield* S.until(() => !kk.moving, 6);
+        yield* S.say('kurtora', 'Does it ##count?##', { size: 26 }); yield* S.wait(0.7); b.f = -1; yield* S.wait(0.4);
+        yield* S.say('kurtora', '**Does it COUNT?!**', { pose: 'plead' }); b.f = 1; S.on([n, b], 1.7, { k: 1.2 }); yield* S.wait(2.4); b.pose('sad', 4); yield* S.wait(1);
+        yield* S.say('bringer', 'Somebody\'s still standing.', { size: 25 }); yield* S.wait(1.1); b.f = 1; b.go(2246, 70); yield* S.until(() => !b.moving, 6); b.f = 1; b.pose('sit', 4); S.wide(2120, 0.9, 0.6); yield* S.wait(3); yield* S.fadeOut(1.2); void over;
+        yield* S.struck(['shin'], 'Still standing.', { stop: true });
+      } },
+      { id: 'd', name: 'Nine', *run(S) {
+        if (!ST.cast.bringerx) ST.cast.bringerx = Object.assign({}, (SL.BringerBoss || {}).def || ST.def('bringer'), { id: 'bringer' });
+        const m = S.stage('dojo', { as: 'bringerx', x: 2262, w: 3500, z: 0.95, props: hall(), dawn: 1 }), KB = SL.BringerKit.K, SEAT = [['solis', 1240], ['bigsword', 1350, 'slouch'], ['fern', 1470], ['masque', 1570], ['nyx', 1690], ['sikle', 1800], ['kurtora', 1910]]; S.q.bStage = 3; const b = S.a('bringer', { x: 2262, f: 1 }), n = fixed(S.a('shin', { x: 2186, f: -1 })), V = S.a('neve', { x: 2060, f: 1 });
+        for (const [id, x, p] of SEAT) { const a = S.a(id, { x, f: 1 }); if (p) a.pose(p, 300); } V.pup.fx.both = true; bare(S.a('nyx')); b.pose('sit', 300); S.on([b, n], 1.4).cut(); yield* S.fadeIn(1.2); yield* S.wait(1.5); V.go(2330, 120); yield* S.until(() => !V.moving, 5); V.f = -1; yield* S.wait(0.3); V.pose('sit', 8); yield* S.wait(1.2);
+        yield* S.say('neve', 'He showed me how to stand.'); yield* S.wait(1);
+        yield* S.say('bringer', '...Show me.'); V.pose('stand', 7); V.f = 1; yield* S.wait(0.4);
+        yield* S.say('neve', 'Breathe. | Then stand.'); V.pose('wide', 4); yield* S.wait(0.8); V.pose('stand', 5); yield* S.wait(0.8);
+        yield* S.say('bringer', 'Other foot.'); yield* S.wait(0.3); V.f = -1;
+        yield* S.say('neve', 'That\'s what ##he## said!');
+        yield* S.say('bringer', 'I was watching his feet the whole time.'); yield* S.wait(0.9); const X0 = 2760; ST.fx.rule(m, X0 + 360, -760, X0, -70, { w: 11, grow: 0.09, life: 0.9 }); S.snd('slash', 1, 0.6); S.shake(9); const Q = S.a('obelus', { x: X0, f: -1 }); Q.flash(0.2); S.wide(2500, 1.02, 3); V.pose('shock', 14); yield* S.wait(0.6); V.go(2080, 240); b.pose('kneel', 8);
+        yield* S.say('obelus', 'Good morning.'); b.rest(6);
+        yield* S.say('obelus', 'I was told this would all have been finished by now.');
+        yield* S.say('bringer', 'It\'s finished.');
+        yield* S.say('obelus', 'And yet there are eight people stood behind you.', { pose: 'write' }); yield* S.wait(0.4);
+        yield* S.say('bringer', 'Nine.'); yield* S.wait(0.3);
+        yield* S.say('obelus', '...Eight.');
+        yield* S.say('bringer', 'Count again.'); Q.pose('raise', 14); yield* S.wait(0.6); Q.pose('done', 40); const cutTo = (x0, x1, y) => { ST.fx.rule(m, x0, y, x1, y + 6, { w: 11, grow: 0.07, life: 1 }); S.snd('slash', 1.1, 0.8); }; cutTo(X0 - 60, 2206, -92); yield* S.wait(0.07); S.snd('clang', 1.2, 0.7); S.shake(12); if (!S.skipping) { FX.sparks(2206, -88, 26, '255,90,80', 0, 1.2, 620); FX.ring(2206, -88, { r0: 8, r1: 120, life: 0.3, color: '211,16,28', w: 7 }); ST.fx.splat(2210, -86, 8, { m, v: 0.7 }); } S.on('shin', 1.7, { k: 5 }); yield* S.wait(1.4); S.on([Q], 1.3);
+        yield* S.say('obelus', 'Oh. | He\'s ##finished.##', { pose: 'think' });
+        yield* S.say('obelus', 'I can\'t take out what\'s finished, you see. It\'s only ever the ##middles## of people that I can get hold of.'); S.on([Q, b], 1.02);
+        yield* S.say('obelus', 'You were made to end this. I was relying on you.', { pose: 'back' });
+        yield* S.say('bringer', 'There was a line at the bottom.');
+        yield* S.say('obelus', 'It was a joke.'); yield* S.wait(0.6);
+        yield* S.say('bringer', 'Nobody laughed.'); yield* S.wait(0.9);
+        yield* S.say('obelus', 'No. | They don\'t, on the whole.'); Q.pose('raise', 12); yield* S.wait(0.4); ST.fx.rule(m, X0, -70, X0 + 420, -760, { w: 11, grow: 0.09, life: 0.7 }); S.snd('slash', 1, 0.6); S.out('obelus'); m.as.hordeT = 1; S.snd('drum', 1, 0.45); S.wide(2700, 0.78, 1.4); yield* S.wait(0.8); S.snd('drum', 1, 0.45); yield* S.wait(0.8);
+        yield* S.say('sikle', 'That\'s all of them, this time.'); S.on([n, b], 1.4, { k: 2 }); b.f = -1; yield* S.wait(0.5);
+        yield* S.say('bringer', 'Rest.'); yield* S.wait(0.5); b.f = 1; b.pose(KB.idle, 5); yield* S.wait(0.4);
+        yield* S.say('bringer', 'I\'ll stand.', { size: 32 }); S.snd('taiko', 1, 0.8); S.snd('ultStart', 0.7);
+        const G = S.mind({ x: 2186, r: 74, hp: 14, name: 'SHIN', col: '#fbf5ea', fx: (g) => { S.snd('thunk', 0.8, 0.7); n.pup.flash = 0.1; FX.dust(g.x, 0, 5); }, lost: ST.def('shin') }), W = { at: 2800, w: 1300, seek: G, share: 0.5, swing: 3, on: true }; m.ultEvery = 6; S.q.dmgMult = 1.9;
+        yield* S.wave(['scrap', 'scrap', 'strike', 'caret', 'dagger', 'scrap', 'bracket', 'scrap', 'strike', 'asterisk', 'scrap', 'ellipsis', 'caret', 'scrap'], Object.assign({ max: 7, gap: 0.22, goal: 'KEEP HIM STANDING', tick: during(S, [[2.5, 'bringer', 'Begin.'], [9, 'kurtora', 'That\'s ##it!## Oh, you ##beautiful## thing!']]) }, W));
+        S.bark('bringer', 'Get up. | I\'m not finished.', { hold: 2 }); yield* S.wave([{ kind: 'pilcrow', elite: true }, 'dagger', 'dagger', 'strike', 'scrap', 'scrap', 'asterisk', 'pilcrow', 'caret', 'caret', 'scrap', 'bracket', 'strike', 'dagger', 'scrap', 'scrap'], Object.assign({ max: 8, gap: 0.2, tick: during(S, [[8, 'solis', 'Quarter past ##six!## You\'re doing ##very## well!'], [18, 'masque', 'That\'s the best entrance I ever ##saw!##']]) }, W));
+        S.bark('bringer', 'Somebody\'s still standing.', { hold: 2 }); yield* S.wave([{ kind: 'pilcrow', elite: true }, { kind: 'dagger', elite: true }, { kind: 'scrap', elite: true }, { kind: 'strike', elite: true }, 'scrap', 'scrap', 'scrap', 'asterisk', 'asterisk', { kind: 'caret', elite: true }, { kind: 'bracket', elite: true }, 'scrap', 'strike', 'scrap', { kind: 'pilcrow', elite: true }, 'scrap', 'scrap', 'scrap'], Object.assign({}, W, { max: 9, gap: 0.16, on: false, heal: 0 })); G.end();
+        // it's very quiet
+        yield* S.fadeOut(0.3); FX.reset(); m.as.horde = m.as.hordeT = 0; const b2 = S.a('bringer'); b2.at(2262, 0, 1); b2.pose(KB.idle, 300); V.at(2090, 0, 1); V.rest(300); S.wide(2300, 0.98).cut(); S.fadeK = 2; S.fadeT = 0; yield* S.wait(1.4); b2.rest(3); S.on([n, b2], 1.45, { k: 1.2 }); yield* S.wait(1.6);
+        yield* S.act('bringer', 'They\'re stood back to back. One of them\'s breathing.'); yield* S.wait(0.6); S.wide(2520, 0.95, 1.6); ST.fx.rule(m, X0 + 360, -760, X0, -70, { w: 11, grow: 0.09, life: 0.9 }); S.snd('slash', 1, 0.6); S.shake(9); const Q2 = S.a('obelus', { x: X0, f: -1 }); Q2.flash(0.2); yield* S.wait(0.7);
+        yield* S.say('obelus', 'Four hundred and six. | That was everybody I had.');
+        yield* S.say('bringer', 'Send some more.'); yield* S.wait(0.4);
+        yield* S.say('obelus', 'No. I think I\'m going to have to do it myself.', { pose: 'think' }); Q2.pose('raise', 10);
+        // the mountains, the wall, the floor
+        const W0 = ST.ent(m, { layer: 'back', L: [], update(dt) { this.t += dt; for (const q of this.L) q.k = Math.min(1, q.k + dt * 2.6); }, draw(ctx) { const v = m.cam.view(), w = v.x1 - v.x0 + 60; for (const q of this.L) { const X = v.x1 + 30 - w * U.ease.out(q.k); ctx.fillStyle = '#fdfbf5'; ctx.fillRect(X, q.y0, w, q.y1 - q.y0); if (q.k < 1) line(ctx, [X, q.y0, X, q.y1], 12, RED); } if (this.L.length) { ctx.save(); ctx.translate(2230, 0); K.props.gate(ctx, {}); ctx.restore(); } } }), take = function* (y0, y1) { Q2.pose('done', 40); W0.L.push({ y0, y1, k: 0 }); S.snd('slash', 1.3, 0.55); S.snd('quake', 0.8, 0.7); S.shake(14); yield* S.wait(0.7); Q2.pose('raise', 10); };
+        S.wide(2420, 0.9, 2); yield* S.say('obelus', 'I\'ll start with the sky. I never cared for it.'); yield* take(-900, -250); for (const [id] of SEAT) S.a(id).pose('shock', 9);
+        yield* S.say('obelus', 'And the mountains.'); yield* take(-250, -2);
+        yield* S.say('obelus', 'And I don\'t think anybody needs the floor.'); yield* take(-2, 500); yield* S.wait(0.3); yield* S.fadeOut(0.5, '#fdfbf5');
+        // and this is what there is behind it
+        const P = S.stage('blank', { as: 'bringerx', x: 1330, z: 0.95, props: [['gate', 1660]] }), at = [['fern', 880], ['solis', 960], ['masque', 1040], ['sikle', 1120], ['kurtora', 1205], ['bigsword', 1290], ['nyx', 1500]], s2 = fixed(S.a('shin', { x: 1616, f: -1 })), V3 = S.a('neve', { x: 1552, f: -1 }), B3 = S.a('bringer', { x: 1400, f: -1 }), Q3 = S.a('obelus', { x: 330, f: 1 }); V3.pup.fx.both = true; for (const [id, x] of at) S.a(id, { x, f: -1 }); bare(S.a('nyx')); S.wide(1160, 0.86).cut(); yield* S.fadeIn(1.2); yield* S.wait(1);
+        yield* S.say('neve', 'Where\'s the ##floor?##');
+        yield* S.say('masque', 'It\'s only the bit behind the scenery. | There\'s always a bit behind the scenery.', { pose: 'think' }); S.a('masque').rest(); S.wide(640, 0.95, 1.6);
+        yield* S.say('obelus', 'That\'s better. You can see everybody.'); Q3.pose('write', 8);
+        yield* S.say('obelus', 'Fern. Solis. Masque. Sikle. Kurtora. Bigsword. Bringer. Nyx.', { size: 30 }); yield* S.wait(0.3);
+        yield* S.say('obelus', 'Is there anybody I\'ve missed?', { pose: 'stand' }); S.on(['kurtora', 'bigsword'], 1.3); yield* S.wait(0.6);
+        yield* S.say('kurtora', 'All of us. | At ##once.##', { pose: 'fist' }); S.on([V3, 'nyx'], 1.55); S.a('nyx').f = 1;
+        yield* S.say('nyx', 'Stand behind him. | Stand ##still.##');
+        yield* S.say('neve', 'I\'m ##very## good at that.');
+        yield* S.say('nyx', 'I know you are.'); S.a('nyx').f = -1; armed(S.a('nyx')); V3.go(1702, 150); yield* S.wait(0.5); S.wide(1150, 0.9, 2); const YELL = [['masque', 'Places, everyone.', 'fist'], ['bigsword', 'Stand back.', 'up1'], ['fern', 'I\'m going to ##PLANT## him!', 'up'], ['solis', '**Good morning!**', 'up'], ['sikle', 'Don\'t blink.', 'crouch'], ['bringer', 'Begin.', 'fist']]; for (const [id, t, p] of YELL) { S.on(id, 1.5, { k: 9 }); S.a(id).pose(p, 14); S.snd('taiko', 0.7, 0.9); yield* S.say(id, t, { hold: 0.3 }); }
+        const ALL = ['fern', 'solis', 'masque', 'sikle', 'kurtora', 'bigsword', 'nyx', 'bringer']; V3.at(1702, 0, -1); V3.pose('stand', 300); S.wide(960, 0.8, 5); S.snd('cheer', 0.4, 0.8); ALL.forEach((id, i) => { const a = S.a(id); a.rest(); a.go(420 + i * 76, 430 + (i % 3) * 60); }); for (let i = 0; i < 4; i++) { S.snd('taiko', 1, 0.8 + i * 0.06); yield* S.wait(0.22); } Q3.pose('raise', 16); yield* S.wait(0.3);
+        // one line
+        for (const id of ALL) S.a(id).update = () => {}; Q3.pose('done', 90); ST.fx.rule(P, 400, -88, 1606, -82, { w: 15, grow: 0.12, life: 2.6 }); S.snd('slash', 1.6, 0.5); if (!S.skipping) P.flash('255,255,255', 0.7); S.shake(20); yield* S.wait(0.13); S.snd('clang', 1, 0.6); if (!S.skipping) { FX.sparks(1602, -82, 26, '255,90,80', Math.PI, 1.2, 620); FX.ring(1602, -82, { r0: 8, r1: 120, life: 0.3, color: '211,16,28', w: 7 }); } yield* S.wait(1.9);
+        S.snd('slash', 1.3, 0.7); S.snd('taiko', 1.2, 0.6); yield* S.all(...ALL.map((id, i) => S.crossOut(id, { t: 0.4, ang: 0.05 - (i % 3) * 0.05, len: 70, w: 6 }))); S.shake(10); yield* S.wait(2.4); S.wide(1000, 0.8, 0.5); yield* S.wait(1.6);
+        yield* S.say('obelus', 'There.'); Q3.go(1390, 120); S.cam(1480, null, 1.05, 0.8); yield* S.until(() => !Q3.moving, 12); yield* S.wait(0.5);
+        yield* S.say('obelus', 'And one that\'s finished.'); yield* S.wait(0.6); Q3.pose('listen', 5); S.on([V3, s2], 1.6, { k: 1.4 }); yield* S.wait(1.6);
+        yield* S.say('obelus', '...Is there somebody there?'); yield* S.wait(1); Q3.pose('write', 7); yield* S.wait(0.6);
+        yield* S.say('obelus', 'There\'s a hole in this list.'); yield* S.wait(1.2);
+        yield* S.say('obelus', 'No. | Nobody of that name.', { pose: 'stand' }); Q3.go(760, 96); S.wide(1180, 0.82, 0.6); yield* S.until(() => !Q3.moving, 12); Q3.pose('sit', 4); yield* S.wait(1.4);
+        yield* S.say('obelus', 'That\'s better.', { size: 25 }); yield* S.wait(1.4);
+        yield* S.tell('she held her breath for four minutes. | she\'s had a lot of practice.'); yield* S.fadeOut(1.6, '#fdfbf5');
+        yield* S.struck(ALL, 'In one line.', { gap: 0, white: true });
+      } },
+    ],
+  });
   void crowd; void RAD;
 })();

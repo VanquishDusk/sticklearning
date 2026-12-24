@@ -114,7 +114,7 @@
       o = o || {}; this.ch = ch; this.pi = part || 0; this.level = S.level(); this.t = 0; this.dt = 1 / 60; this.match = null; this.acts = {}; this.bg = []; this.lines = []; this.barks = []; this.bar = 0; this.barT = 1; this.fadeA = 1; this.fadeT = 1; this.fadeC = INK; this.fadeK = 3; this.fights = 0; this.ff = o.fight || 0; this.skipping = false; this.flags = {}; this.back = []; this.vars = {}; this.begin();
     }
     begin() {
-      const p = this.ch.parts[this.pi]; this.fights = 0; this.bg.length = 0; this.lines.length = 0; this.barks.length = 0; this.over = null; this.top = null; this.goal = null; this.goX = null; this.fadeA = 1; this.fadeT = 1; this.fadeC = INK; this.barT = 1; this.vars = {}; this.quick = this.ff > 0; this.skipping = this.quick; S.save({ at: { ch: this.ch.id, part: this.pi } }); this.gen = p.run(this);
+      const p = this.ch.parts[this.pi]; this.fights = 0; this.bg.length = 0; this.lines.length = 0; this.barks.length = 0; this.over = null; this.top = null; this.goal = null; this.goX = null; this.fadeA = 1; this.fadeT = 1; this.fadeC = INK; this.barT = 1; this.vars = {}; this.saved = null; this.screenFx = null; this.quick = this.ff > 0; this.skipping = this.quick; S.save({ at: { ch: this.ch.id, part: this.pi } }); this.gen = p.run(this);
     }
     get m() { return this.match; }
     get q() { return this.match.player; }
@@ -323,12 +323,14 @@
   S.Meet = Meet;
   /** a name comes off the list. names: ids; sub: a line underneath */
   class Struck {
-    constructor(ids, sub, o) { this.ids = ids; this.sub = sub; this.o = o || {}; this.n = ids.length; this.gap = this.n > 3 ? 0.34 : 0.55; this.dur = 1.5 + this.n * this.gap + (sub ? 1.2 : 0.5); this.min = 0.9 + this.n * this.gap; this.cut = 0; }
+    constructor(ids, sub, o) { this.ids = ids; this.sub = sub; this.o = o || {}; this.n = ids.length; this.gap = this.o.gap === undefined ? (this.n > 3 ? 0.34 : 0.55) : this.o.gap; this.dur = 1.5 + this.n * this.gap + (sub ? 1.2 : 0.5); this.min = 0.9 + this.n * this.gap; this.cut = 0; }
     draw(ctx, t) {
       ctx.fillStyle = this.o.white ? '#fdfbf5' : INK; ctx.fillRect(-400, -400, 2080, 1520); const n = this.n, cols = n > 5 ? 2 : 1, rows = Math.ceil(n / cols), s = n === 1 ? 150 : n < 4 ? 96 : 64, H = s * 1.32;
       this.ids.forEach((id, i) => {
         const d = S.def(id), nm = d ? d.name : id, a = U.clamp((t - i * 0.08) * 5, 0, 1); if (a <= 0) return; const X = cols === 1 ? 640 : i % 2 ? 940 : 340, Y = 380 + s * 0.3 - ((rows - 1) * H) / 2 + Math.floor(i / cols) * H - (this.sub ? 40 : 0), w = Dd.width(nm, s), at = 0.75 + i * this.gap, k = U.ease.out(U.clamp((t - at) / 0.13, 0, 1));
-        if (k > 0 && this.cut <= i) { this.cut = i + 1; Au().play('slash', 0.9, 0.8 + (i % 3) * 0.08); Au().play('taiko', n > 3 ? 0.4 : 0.8); } ctx.globalAlpha = a * (k > 0 ? 0.55 : 1); const j = k > 0 ? Math.max(0, 1 - (t - at) * 6) * 9 : 0; Dd.title(ctx, nm, X + U.rand(-j, j), Y, s, { color: d ? d.colors.main : '#fff', outer: false }); ctx.globalAlpha = 1; if (k > 0) Dd.rule(ctx, X - w / 2 - 34, Y - s * 0.33, X - w / 2 - 34 + (w + 68) * k, Y - s * 0.4, Math.max(6, s * 0.085), RED);
+        const stop = this.o.stop; if (k > 0 && this.cut <= i) { this.cut = i + 1; if (this.gap > 0 || !i) { Au().play('slash', this.gap > 0 ? 0.9 : 1.3, (this.gap > 0 ? 0.8 : 0.6) + (i % 3) * 0.08); Au().play('taiko', n > 3 && this.gap > 0 ? 0.4 : 0.8); } if (stop) Au().play('clang', 0.9, 0.7); } ctx.globalAlpha = a * (k > 0 && !stop ? 0.55 : 1); const j = k > 0 && !stop ? Math.max(0, 1 - (t - at) * 6) * 9 : 0; Dd.title(ctx, nm, X + U.rand(-j, j), Y, s, { color: d ? d.colors.main : '#fff', outer: false }); ctx.globalAlpha = 1; if (k > 0 && !stop) Dd.rule(ctx, X - w / 2 - 34, Y - s * 0.33, X - w / 2 - 34 + (w + 68) * k, Y - s * 0.4, Math.max(6, s * 0.085), RED);
+        // (it gets as far as the first letter of him)
+        if (k > 0 && stop) { const u = Math.max(0, t - at - 0.13), X1 = X - w / 2 - 16, f = Math.max(0, u - 0.5); Dd.rule(ctx, -60, Y - s * 0.3, -60 + (X1 + 60) * k, Y - s * 0.36 + f * f * 1500, Math.max(6, s * 0.085), RED); if (u > 0) for (let q = 0; q < 7; q++) { const v = 1.9 + q * 0.38, d = u * 340 * (0.6 + (q % 3) * 0.3); ctx.fillStyle = RED; ctx.beginPath(); ctx.arc(X1 + Math.cos(v) * d, Y - s * 0.36 - Math.sin(v) * d + u * u * 900, 5 - (q % 3), 0, TAU); ctx.fill(); } }
       });
       if (this.sub) { const a = U.clamp((t - 0.9 - n * this.gap) * 2, 0, 1); ctx.globalAlpha = a; Art.text(ctx, this.sub, 640, 640, { size: 27, font: S.FONTS.NEAT, color: this.o.white ? '#4c4660' : '#d9d2c4' }); ctx.globalAlpha = 1; } if (t > this.dur - 0.25) { ctx.globalAlpha = (t - this.dur + 0.25) * 4; ctx.fillStyle = INK; ctx.fillRect(-400, -400, 2080, 1520); ctx.globalAlpha = 1; }
     }

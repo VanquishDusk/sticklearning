@@ -16,7 +16,7 @@
 
   /** a spray of blood from (x, y). dir: -1 | 0 | 1, which way the blow was going; pow: about 1 for a solid hit */
   function spray(x, y, dir, n, pow, col) {
-    if (!on()) return;
+    if (!on()) return; col = col || RED;
     for (let i = 0; i < n; i++) {
       // most of it goes with the blow in a fan, some of it just goes everywhere
       const fan = dir && Math.random() < 0.75, a = fan ? U.rand(-0.95, 0.35) : U.rand(-Math.PI, 0), v = U.rand(120, 760) * (0.55 + 0.45 * pow);

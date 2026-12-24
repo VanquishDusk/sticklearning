@@ -179,6 +179,10 @@
       if (!f.isFree()) { if (f.isHit()) { m.drop(f); this.goT = 0; this.wait = Math.max(this.wait, 0.35); this.nap = 0; } return; } if (q.hp <= 0) return;
       // (asleep by the road until you come near)
       if (this.nap) { if (d < this.nap || f.hp < f.maxHp) this.nap = 0; else return; }
+      // (it's come for something, and it isn't you. f.seek: { x, r: how near it has to be, hit(f) })
+      const K2 = f.seek; if (K2 && !K2.dead && (d > 130 || this.goT > 0) && f.onGround) {
+        const g = K2.x - f.x, near = Math.abs(g) < (K2.r || 90); if (!near) { I.mx = U.sign(g) * 0.8; this.at = 0; } else if ((this.at = (this.at || 0) + dt) > 0.7 / m.pace) { this.at = -0.5; f.facing = U.sign(g) || 1; f.setState('attack', true); f.atk = swing({ T: 0.3, dur: 0.7, keys: keys(K.a, K.b, 0.3, 0.7), hits: [], fx(e) { if (e.at(0.3) && !K2.dead) K2.hit(e); } }); f.atkI = 0; f.d = {}; f.buf = null; } return;
+      }
       const calm = !q.isHit() && q.state !== 'ult' && !(q.inv > 0.3);
       if (this.goT > 0) {
         this.goT -= dt; if (this.goT <= 0 || !calm) { m.drop(f); this.goT = 0; this.wait = U.rand(0.3, 0.8); return; }

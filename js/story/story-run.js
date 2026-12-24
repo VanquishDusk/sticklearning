@@ -152,9 +152,9 @@
     tap() { const I = In(); if (this.skipping) return true; return I.hit('confirm') || I.keyPressed('KeyJ') || I.keyPressed('KeyZ') || I.click(); }
 
     // ---------------- losing, leaving ----------------
-    lost() {
-      const k = this.level, items = [{ label: 'TRY AGAIN', id: 'again', sub: 'from the start of this fight' }]; if (k !== 'easy') items.push({ label: 'TRY AGAIN, ' + (k === 'hard' ? 'NORMAL' : 'EASY'), id: 'easier', sub: 'the story takes it a bit easier on you' }); items.push({ label: 'CLOSE THE BOOK', id: 'menu', sub: 'it\'s kept your place' });
-      this.over = { t: 0, name: this.match.player.def, menu: new UI.Menu(items, { x: 640, y: 436, w: 420, h: 52, accent: [RED, '#7a0d14'] }) }; Au().play('slash', 0.8, 0.7);
+    lost(who) {
+      if (this.over) return; const k = this.level, items = [{ label: 'TRY AGAIN', id: 'again', sub: 'from the start of this fight' }]; if (k !== 'easy') items.push({ label: 'TRY AGAIN, ' + (k === 'hard' ? 'NORMAL' : 'EASY'), id: 'easier', sub: 'the story takes it a bit easier on you' }); items.push({ label: 'CLOSE THE BOOK', id: 'menu', sub: 'it\'s kept your place' });
+      this.over = { t: 0, name: who || this.match.player.def, menu: new UI.Menu(items, { x: 640, y: 436, w: 420, h: 52, accent: [RED, '#7a0d14'] }) }; Au().play('slash', 0.8, 0.7);
     }
     updateOver(dt) { const O = this.over; O.t += dt; if (O.t < 1.1) return; const it = O.menu.update(dt); if (!it) return; if (it.id === 'menu') { this.leave(); return; } if (it.id === 'easier') { this.level = this.level === 'hard' ? 'normal' : 'easy'; S.save({ level: this.level }); } this.again(); }
     /** the same fight, from the top */
@@ -254,7 +254,7 @@
     *wave(list, o) {
       o = o || {}; const m = this.match; if (!this.fight()) return; const q = m.player, c = o.at === undefined ? U.clamp(q.x, 560, m.arena.width - 560) : o.at, w = o.w || 1080; if (!o.free) m.lim = { x0: Math.max(0, c - w / 2), x1: Math.min(m.arena.width, c + w / 2) }; m.max = o.swing || (m.lv > 0 ? 3 : 2);
       let L = list.slice(), next = 0; const max = o.max || 4; if (o.goal) this.aim(o.goal); m.calm = 0;
-      while (L.length || m.foes().length) { next -= this.dt; if (L.length && next <= 0 && m.foes().length < max && m.phase === 'fight') { const e = L.shift(), k = typeof e === 'string' ? { kind: e } : e; m.foe(k.kind, k); next = o.gap || 0.35; } if (o.tick) o.tick(this.dt); yield; }
+      while (L.length || m.foes().length) { next -= this.dt; if (L.length && next <= 0 && m.foes().length < max && m.phase === 'fight') { const e = L.shift(), k = typeof e === 'string' ? { kind: e } : e; const e1 = m.foe(k.kind, k); if (o.seek && Math.random() < (o.share || 0.66)) e1.seek = o.seek; next = o.gap || 0.35; } if (o.tick) o.tick(this.dt); yield; }
       if (o.heal !== 0) m.spill(q.x + q.facing * 90, 0, o.heal || 0.09); if (!o.on) yield* this.calm(o.calm === undefined ? 0.8 : o.calm); else m.lim = null;
     }
     /** somebody from the roster. o: as m.rival, and { to: it stops when they're down to this much (they're beaten, not finished), at, w, tick } */

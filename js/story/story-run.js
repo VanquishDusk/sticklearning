@@ -114,7 +114,7 @@
       o = o || {}; this.ch = ch; this.pi = part || 0; this.level = S.level(); this.t = 0; this.dt = 1 / 60; this.match = null; this.acts = {}; this.bg = []; this.lines = []; this.barks = []; this.bar = 0; this.barT = 1; this.fadeA = 1; this.fadeT = 1; this.fadeC = INK; this.fadeK = 3; this.fights = 0; this.ff = o.fight || 0; this.skipping = false; this.flags = {}; this.back = []; this.vars = {}; this.begin();
     }
     begin() {
-      const p = this.ch.parts[this.pi]; this.fights = 0; this.bg.length = 0; this.lines.length = 0; this.barks.length = 0; this.over = null; this.top = null; this.goal = null; this.goX = null; this.fadeA = 1; this.fadeT = 1; this.fadeC = INK; this.barT = 1; this.vars = {}; this.saved = null; this.screenFx = null; this.quick = this.ff > 0; this.skipping = this.quick; S.save({ at: { ch: this.ch.id, part: this.pi } }); this.gen = p.run(this);
+      const p = this.ch.parts[this.pi]; this.barC = null; this.noSkip = false; this.fights = 0; this.bg.length = 0; this.lines.length = 0; this.barks.length = 0; this.over = null; this.top = null; this.goal = null; this.goX = null; this.fadeA = 1; this.fadeT = 1; this.fadeC = INK; this.barT = 1; this.vars = {}; this.saved = null; this.screenFx = null; this.quick = this.ff > 0; this.skipping = this.quick; S.save({ at: { ch: this.ch.id, part: this.pi } }); this.gen = p.run(this);
     }
     get m() { return this.match; }
     get q() { return this.match.player; }
@@ -285,7 +285,7 @@
     }
     /** over the stage, under the touch buttons and the pause screen */
     overlay(ctx, m) {
-      const b = this.bar; if (b > 0.01) { ctx.fillStyle = INK; ctx.fillRect(-400, -200, 2080, 200 + 58 * b); ctx.fillRect(-400, 720 - 58 * b, 2080, 260); }
+      const b = this.bar; if (b > 0.01) { ctx.fillStyle = this.barC || INK; ctx.fillRect(-400, -200, 2080, 200 + 58 * b); ctx.fillRect(-400, 720 - 58 * b, 2080, 260); }
       if (this.screenFx) this.screenFx(ctx, this.t);
       for (const k of this.barks) k.draw(ctx, k.o.at || this.where(k.id), { top: 96, bottom: 640 }); for (const l of this.lines) l.draw(ctx, l.at || this.where(l.id)); m.cam.screen(ctx);
       if (this.goal) { const g = this.goal, a = Math.min(1, g.t * 5, (g.life - g.t) * 3); ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.font = '700 24px ' + UI.FONT2; const w = ctx.measureText(g.text).width + 60; UI.slant(ctx, 640 - w / 2, 172, w, 40, 10, INK, null); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(g.text, 640, 200); ctx.fillStyle = RED; ctx.fillRect(640 - w / 2 + 12, 184, 5, 16); ctx.restore(); }

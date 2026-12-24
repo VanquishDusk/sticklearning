@@ -42,7 +42,7 @@
   // ---------------- what's left where somebody was ----------------
   /** a hole in the page, the shape of whoever was cut out of it */
   class Hole {
-    constructor(def, J, o) { this.kind = 'fx'; this.layer = (o && o.layer) || 'back'; this.raw = true; this.dead = false; this.def = def; this.J = J; this.t = 0; this.k = 1; this.sd = Math.random() * 99; this.pup = { style: def.style, def, fx: {}, t: 0, flash: 0, J }; Object.assign(this, o); }
+    constructor(def, J, o) { if (!J.up) { const dx = J.head.x - J.neck.x, dy = J.head.y - J.neck.y, l = Math.hypot(dx, dy) || 1, f = J.facing || 1; J.up = { x: dx / l, y: dy / l }; J.fw = { x: -J.up.y * f, y: J.up.x * f }; } this.kind = 'fx'; this.layer = (o && o.layer) || 'back'; this.raw = true; this.dead = false; this.def = def; this.J = J; this.t = 0; this.k = 1; this.sd = Math.random() * 99; this.pup = { style: def.style, def, fx: {}, t: 0, flash: 0, J }; Object.assign(this, o); }
     update(dt) { this.t += dt; if (this.shut) { this.k -= dt / this.shut; if (this.k <= 0) this.dead = true; } }
     draw(ctx) {
       const J = this.J, w = (this.def.style.width || 6) + 5, k = this.k, sil = this.def.style.sil, b = (Dd.boil() % 2) * 0.6; ctx.save(); ctx.globalAlpha = Math.min(1, k * 2); ctx.lineJoin = ctx.lineCap = 'round';

@@ -31,7 +31,7 @@
     for (const q of Q) {
       if (q.c === ' ') word++;
       let font = base, col = q.red ? (o.hot || v.hot || RED) : null, sz = size;
-      if (v.mix && !o.act) { const id = looks[word] || (looks[word] = U.pick(MIXERS)), mv = S.voices[id]; sz = size * 1.02 * (mv.size / 26); font = fontOf(mv, sz); col = col || (mv.fill && lum(mv.col) < 0.42 ? mv.edge : mv.col); }
+      if (v.mix && !o.act) { const id = looks[word] || (looks[word] = U.pick(MIXERS)), mv = S.voices[id]; sz = size * 1.02 * (mv.size / 26); font = fontOf(mv, sz); col = col || (mv.fill && lum(mv.col) < 0.42 ? mv.edge : mv.col); if (lum(col) < 0.36) col = U.mix(col, '#ffffff', 0.5); }
       if (q.fix && v.fix) { sz = size * 0.92; font = Math.round(sz * 10) / 10 + 'px ' + v.fix; col = col || '#7a1c2c'; }
       if (q.big) { sz *= 1.45; font = fontOf(v, sz, o); }
       q.font = font; q.col = col; q.w = adv(ctx, font, q.c) + (o.act ? 0 : v.spacing || 0); q.sz = sz;

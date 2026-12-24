@@ -83,7 +83,7 @@
     fly(vx, vy, spin) { this.vx = vx; this.vy = vy; this.air = true; this.spin = 0.001; this.spinV = spin === undefined ? 8 : spin; this.to = null; this.hp = this.lp = this.kf = null; return this; }
     // ---- a frame ----
     update(dt) {
-      this.t += dt; const p = this.pup, o = this.tmp; let k = this.k, ground = !this.air, src = null; if (this.fx) this.fx(this, dt);
+      this.t += dt; const p = this.pup, o = this.tmp; let k = this.k, ground = !this.air && !this.hover, src = null; if (this.fx) this.fx(this, dt);
       if (this.to) {
         const d = this.to.x - this.x, sp = this.to.sp, s = Math.sign(d) || 1; if (!this.back) this.f = s; const step = sp * dt; if (Math.abs(d) <= step) { this.x = this.to.x; this.to = null; } else this.x += s * step;
         const back = this.back ? -1 : 1; this.ph += ((dt * sp * (this.gait === 'run' ? 0.045 : 0.072)) / this.scale) * back; (this.gait === 'run' ? SL.runPose : SL.walkPose)(o, this.ph, 1); if (this.gait !== 'run' && this.carry) { const c = this.carry; for (const i of [2, 3, 4, 5]) o[i] = c[i]; } k = 26; src = o;

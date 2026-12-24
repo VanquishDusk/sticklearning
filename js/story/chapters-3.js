@@ -107,7 +107,7 @@
         yield* S.say('superior', 'YOU! ##GOOD!## TELL HIM WHOSE CITY THIS IS!', { pose: 'point' });
         yield* S.say('unknown', 'Thank you for the plan. It was very legible.');
         yield* S.say('superior', 'WE HAD A ##DEAL!## ONE CITY! ONE HERO! IT\'S ON THE ##SIGN!##', { pose: 'pointUp' });
-        yield* S.say('unknown', 'I did read it. I\'ve read it through twice. It doesn\'t need one.'); yield* S.wait(0.7); p.pose('stand', 5); S.cam(cx + 60, -230, 0.95, 1.5); yield* S.wait(1.1); p.f = -1; yield* S.wait(0.5);
+        yield* S.say('unknown', 'I did read it. I\'ve read it through twice. It doesn\'t need one.'); yield* S.wait(0.7); yield* ST.herBest(S, p, a, N, cx); p.pose('stand', 5); S.cam(cx + 60, -230, 0.95, 1.5); yield* S.wait(1.1); p.f = -1; yield* S.wait(0.5);
         yield* S.act('superior', 'There\'s somebody at every window in the city. She looks at them, and she puts her hands on her hips.'); p.pose('hips', 9); S.on('superior', 1.5, { k: 1.6 }); yield* S.wait(0.5);
         yield* S.say('superior', 'FEAR NOT, CITI—', { hold: 0.02 }); N.pose(ST.penPoses.done, 60); S.cam(1400, -270, 0.74, 9).cut(); S.fork(S.over1(0.22, (k) => { bill.cut = k; })); S.snd('slash', 1.3, 0.5); S.snd('crumble', 0.9); yield* S.crossOut('superior', { ang: -0.42, t: 0.4, len: 420, w: 14 }); m.as.beams[0].on = false; ST.fx.scraps(1400, -330, 26, { m, air: true }); S.shake(18); yield* S.wait(1.6); N.pose('back', 7);
         // he doesn't look away

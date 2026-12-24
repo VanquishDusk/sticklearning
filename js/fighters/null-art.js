@@ -104,6 +104,7 @@
       ctx.fillStyle = INK; for (const b of S) ctx.fillRect(b.x - b.w / 2 - 3.5, b.y - b.h / 2 - 3.5, b.w + 7, b.h + 7);
       ctx.fillStyle = c3(B.mg); for (const b of S) ctx.fillRect(b.x - b.w / 2 - off, b.y - b.h / 2 + 2, b.w, b.h * 0.8);
       ctx.fillStyle = c3(B.cy); for (const b of S) ctx.fillRect(b.x - b.w / 2 + off, b.y - b.h / 2 + 1, b.w, b.h * 0.8);
+      if (B.tex) { ctx.fillStyle = B.tex(ctx, 9, 2); for (const b of S) ctx.fillRect(b.x - b.w / 2 + 1, b.y - b.h / 2 + 1, b.w - 2, b.h - 2); return; } // (a skin that isn't there: squares)
       ctx.fillStyle = B.lit; for (const b of S) ctx.fillRect(b.x - b.w * 0.36, b.y - b.h * 0.24, b.w * 0.72, b.h * 0.46);
     } }));
   }
@@ -116,7 +117,7 @@
   function still(f, J, life, o) {
     const B = pal(f), q = o || {}, c = cloneJ(J), w = f.def.style.width || 6; return f.m.addEnt(new Bit(f, Object.assign({ layer: 'back', life, draw(ctx, t, k) {
       const a = q.a === undefined ? 1 : q.a, cut = k > 0.7 ? (k - 0.7) / 0.3 : 0; if (cut) { ctx.beginPath(); for (let i = 0; i < 22; i++) if (abs(rnd(i, 4)) > cut) ctx.rect(c.hip.x - 120, c.hip.y - 110 + i * 9, 240, 9); ctx.clip(); }
-      fringe(ctx, c, w, 0.7 * a, 4 + 5 * cut, B); SL.drawSil(ctx, c, INK, w + 4, 0.8 * a); SL.drawSil(ctx, c, q.col || B.lit, w, 0.92 * a);
+      fringe(ctx, c, w, 0.7 * a, 4 + 5 * cut, B); SL.drawSil(ctx, c, INK, w + 4, 0.8 * a); SL.drawSil(ctx, c, q.col || (B.tex ? B.tex(ctx, 7, 1) : B.lit), w, 0.92 * a);
     } }, q.ent)));
   }
 
@@ -164,7 +165,7 @@
   /** a square hole in the world: the wire grid that was under the floor all along. k: how open */
   function hole(ctx, x, y, w, k, B, t) {
     if (k <= 0.01) return; const W = w * k, D = 24 * k; ctx.save(); ctx.translate(x, y); const path = (g) => { ctx.beginPath(); ctx.moveTo(-W - g, -D * 0.4 - g * 0.4); ctx.lineTo(W + g, -D * 0.4 - g * 0.4); ctx.lineTo(W * 1.22 + g, D * 0.6 + g * 0.5); ctx.lineTo(-W * 1.22 - g, D * 0.6 + g * 0.5); ctx.closePath(); };
-    path(5); ctx.fillStyle = INK; ctx.fill(); path(0); ctx.fillStyle = B.hole; ctx.fill(); ctx.clip(); ctx.lineWidth = 1.8; ctx.strokeStyle = c3(B.cy); for (let i = -4; i <= 4; i++) { ctx.beginPath(); ctx.moveTo(i * W * 0.24, -D * 0.5); ctx.lineTo(i * W * 0.32, D); ctx.stroke(); } ctx.strokeStyle = c3(B.mg); for (let i = 0; i < 4; i++) { const y1 = -D * 0.5 + D * 1.2 * (((i / 4) + t * 1.6) % 1); ctx.beginPath(); ctx.moveTo(-W * 1.4, y1); ctx.lineTo(W * 1.4, y1); ctx.stroke(); } ctx.restore();
+    path(5); ctx.fillStyle = INK; ctx.fill(); path(0); ctx.fillStyle = B.tex ? B.tex(ctx, 12) : B.hole; ctx.fill(); if (B.tex) { ctx.restore(); return; } ctx.clip(); ctx.lineWidth = 1.8; ctx.strokeStyle = c3(B.cy); for (let i = -4; i <= 4; i++) { ctx.beginPath(); ctx.moveTo(i * W * 0.24, -D * 0.5); ctx.lineTo(i * W * 0.32, D); ctx.stroke(); } ctx.strokeStyle = c3(B.mg); for (let i = 0; i < 4; i++) { const y1 = -D * 0.5 + D * 1.2 * (((i / 4) + t * 1.6) % 1); ctx.beginPath(); ctx.moveTo(-W * 1.4, y1); ctx.lineTo(W * 1.4, y1); ctx.stroke(); } ctx.restore();
   }
   /** a word on the screen, in his lettering */
   const label = (ctx, s, x, y, n, col, al) => { ctx.font = MONO(n); ctx.textAlign = al || 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = n * 0.3; ctx.strokeStyle = INK; ctx.strokeText(s, x, y); ctx.fillStyle = col || '#ffffff'; ctx.fillText(s, x, y); };

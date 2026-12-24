@@ -1026,52 +1026,100 @@
   };
 
   // =====================================================================
-  // NULL — MISSING TEXTURE: what the game draws when it can't find what's meant to be there: magenta and black squares
-  // all over, and an ERROR tag where his face should be
+  // NULL — MISSING TEXTURE: what's left when the game can't find him. A hole in the shape of a stickman with the magenta and
+  // black squares showing through it (they stay where they are; he's the one that moves), a default cube for a head, a cloak
+  // nobody painted, an ERROR in solid letters going round him, and wherever he stands the floor stops loading too
   // =====================================================================
-  const MAG = '#ff1fd6';
-  function checker(ctx, a, b, J, ph) {
-    along(ctx, a, b, J, (len, s) => {
-      ctx.fillStyle = INK;
-      const q = 3.6 * s;
-      for (let x = q * 0.4, i = ph; x < len - q * 0.3; x += q, i++) ctx.fillRect(x, i % 2 ? -q : 0, q, q);
+  const MT = { mg: '#ff1fd6', bk: '#17101a', hi: '#ff9df0', dk: '#9c0f83', dkb: '#0c070e', lt: '#ff7be6', ltb: '#33233a' };
+  const mrnd = SL.Doodle.rnd;
+  const mtPats = {};
+  /** the squares, nailed to the world: q = how big one is there */
+  function mtPat(ctx, a, b, q) {
+    const key = a + b; let p = mtPats[key];
+    if (!p) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = b; g.fillRect(0, 0, 64, 64); g.fillStyle = a; g.fillRect(0, 0, 32, 32); g.fillRect(32, 32, 32, 32); p = mtPats[key] = ctx.createPattern(c, 'repeat'); }
+    p.setTransform(new DOMMatrix([q / 32, 0, 0, q / 32, 0, 0])); return p;
+  }
+  /** lay the squares over a limb that's already been drawn */
+  function mtLimb(ctx, pup, J, pts, back) { ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = pup.style.width * J.s; ctx.strokeStyle = back ? mtPat(ctx, MT.dk, MT.dkb, 6.4 * J.s) : mtPat(ctx, MT.mg, MT.bk, 6.4 * J.s); ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.stroke(); }
+  /** what he's doing, smoothed out: how fast he's going, and how worked up he is */
+  function mtState(pup, J) {
+    const t = T(pup), N = J.neck; let Z = pup._mt;
+    if (!Z || t < Z.t || t - Z.t > 0.5 || Math.hypot(N.x - Z.x, N.y - Z.y) > 260 * J.s) Z = pup._mt = { t, x: N.x, y: N.y, vx: 0, vy: 0, a: Z ? Z.a : 0, hot: 0, yaw: Z ? Z.yaw : 0.55 };
+    const dt = t - Z.t;
+    if (dt > 0.012) {
+      const v = (a, b) => U2.clamp((a - b) / dt / J.s, -1100, 1100); Z.vx = U2.lerp(Z.vx, v(N.x, Z.x), 0.28); Z.vy = U2.lerp(Z.vy, v(N.y, Z.y), 0.28); Z.x = N.x; Z.y = N.y; Z.t = t;
+      Z.hot = U2.damp(Z.hot, pup.fx.glitch > 0.3 ? 1 : 0, 8, dt); Z.a = (Z.a + dt * (0.9 + 3.4 * Z.hot + Math.abs(Z.vx) / 500)) % TAU; Z.yaw = 0.58 + 0.2 * Math.sin(t * 1.1) + U2.clamp(Z.vx * J.facing / 2600, -0.3, 0.3);
+    }
+    return Z;
+  }
+  /** the floor under him hasn't loaded either: squares that come up one at a time and go again */
+  function mtFloor(ctx, pup, J) {
+    if (!pup.grounded) return; const s = J.s, q = 15 * s, t = T(pup), c0 = Math.floor(pup.x / q), y0 = pup.y + 1.5 * s;
+    for (let r = 0; r < 3; r++) for (let i = -8; i <= 8; i++) {
+      const c = c0 + i, d = Math.abs((c + 0.5) * q - pup.x) / (98 * s) + r * 0.16, n = Math.abs(mrnd(c * 3 + r, Math.floor(t * 2.5 + Math.abs(mrnd(c, r)) * 9))); if (d + n * 0.55 > 1) continue;
+      const h = (3.2 + r * 1.5) * s, y = y0 + (r === 0 ? 0 : r === 1 ? 3.2 : 7.9) * s, k = 1 + r * 0.06; ctx.fillStyle = (c + r) % 2 ? MT.mg : '#000000'; ctx.fillRect(pup.x + (c * q - pup.x) * k, y, q * k + 0.4, h + 0.3);
+    }
+  }
+  /** a cloak that nobody painted: a sheet of squares, hung off his shoulders, with the bottom edge coming apart */
+  function mtCloak(ctx, pup, J, Z) {
+    const s = J.s, f = J.facing, t = T(pup), R = 8, C = 5, run = U2.clamp(Z.vx * f / 620, -0.5, 1), fall = U2.clamp(Z.vy / 800, -0.6, 1), P = [], fl = pup.flash > 0, X = J.neck.x, Y = J.neck.y + 1 * s;
+    for (let r = 0; r <= R; r++) {
+      const v = r / R, a = 0.3 + 0.95 * Math.max(0, run) * (0.5 + 0.5 * v) - 0.35 * Math.min(0, run) * -1 + 0.85 * Math.max(0, fall) * v + 0.12 * Math.sin(t * 2.2 - v * 3), L = 74 * v, w = (7 + 25 * v) * (1 - 0.25 * Math.abs(run)), row = [];
+      const cx = X - f * (3 + Math.sin(a) * L) * s, cy = Y + Math.cos(a) * L * s - Math.sin(t * 3.1 - v * 4) * 2.4 * v * (1 + 2 * Math.abs(run)) * s;
+      for (let c = 0; c <= C; c++) { const u = c / C - 0.42, wave = Math.sin(t * 3.4 - v * 4.4 + c * 1.35) * 4.2 * v * (0.6 + Math.abs(run)); row.push([cx + (-f * u * w * Math.cos(a) * 1.5 + f * wave * 0.35) * s, cy + (-u * w * Math.sin(a) * 1.3 + wave * 0.8) * s, wave]); }
+      P.push(row);
+    }
+    // the ones at the bottom are on their way out
+    const Q = []; for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const p = [P[r][c], P[r][c + 1], P[r + 1][c + 1], P[r + 1][c]], z = Math.max(0, (r - R + 3) / 3) * (0.35 + 0.65 * Math.abs(mrnd(r * 7 + c, 3))), g = z > 0.3 ? ((t * 0.55 + Math.abs(mrnd(c, r)) * 3) % 1) * z : 0; Q.push({ p, g, r, c, sh: p[2][2] - p[0][2] }); }
+    const quad = (q, m) => { const { p, g } = q, mx = (p[0][0] + p[2][0]) / 2, my = (p[0][1] + p[2][1]) / 2, k = 1 - g * 0.62, dx = -f * g * (16 + 26 * Math.max(0, run)) * s, dy = -g * 11 * s; ctx.beginPath(); p.forEach((e, i) => { const x = mx + (e[0] - mx) * k, y = my + (e[1] - my) * k, l = Math.hypot(e[0] - mx, e[1] - my) || 1; ctx[i ? 'lineTo' : 'moveTo'](x + dx + (e[0] - mx) / l * m, y + dy + (e[1] - my) / l * m); }); ctx.closePath(); };
+    ctx.lineJoin = 'round'; ctx.fillStyle = INK; for (const q of Q) { quad(q, 3 * s); ctx.fill(); }
+    for (const q of Q) { quad(q, 0.35 * s); const on = (q.r + q.c) % 2; ctx.fillStyle = fl ? '#ffffff' : on ? (q.sh > 1 ? MT.lt : q.sh < -1 ? MT.dk : MT.mg) : (q.sh > 1 ? MT.ltb : MT.bk); ctx.fill(); }
+    // its collar
+    ctx.strokeStyle = INK; ctx.lineWidth = 8 * s; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(P[0][0][0], P[0][0][1]); ctx.lineTo(P[0][C][0], P[0][C][1]); ctx.stroke(); ctx.strokeStyle = fl ? '#ffffff' : MT.hi; ctx.lineWidth = 4 * s; ctx.stroke();
+  }
+  /** the default cube. Three faces of it, whichever way it's turned, and a couple of its squares that won't stay on */
+  function mtCube(ctx, pup, J, Z) {
+    const fl = pup.flash > 0, t = T(pup), n = 4;
+    inHead(ctx, J, (s) => {
+      const A = 11.8 * s, yw = Z.yaw, pt = 0.36 + 0.06 * Math.sin(t * 1.7), cy = Math.cos(yw), sy = Math.sin(yw), cp = Math.cos(pt), sp = Math.sin(pt);
+      // (x forward, y up, z toward us)
+      const pr = (x, y, z) => { const D = z * cy - x * sy; return [(x * cy + z * sy) * A, (y * cp - D * sp) * A]; };
+      const face = [['r', (u, v, o) => pr(-1 - o, v, u), MT.dk, MT.dkb], ['t', (u, v, o) => pr(u, 1 + o, -v), MT.lt, MT.ltb], ['f', (u, v, o) => pr(u, v, 1 + o), MT.mg, MT.bk]];
+      const path = (F, u0, v0, u1, v1, o) => { ctx.beginPath(); [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].forEach(([u, v], i) => { const q = F(u, v, o || 0); ctx[i ? 'lineTo' : 'moveTo'](q[0], q[1]); }); ctx.closePath(); };
+      ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 5.6 * s; for (const [, F] of face) { path(F, -1, -1, 1, 1); ctx.stroke(); } ctx.strokeStyle = fl ? '#ffffff' : MT.hi; ctx.lineWidth = 2.6 * s; for (const [, F] of face) { path(F, -1, -1, 1, 1); ctx.stroke(); }
+      const w = 2 / n, off = [];
+      face.forEach(([id, F, a, b], k) => { path(F, -1, -1, 1, 1); ctx.fillStyle = fl ? '#ffffff' : b; ctx.fill(); if (fl) return; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const sd = i * 5 + j * 13 + k * 31, ph = (t * 0.34 + Math.abs(mrnd(sd, 2))) % 1, out = id !== 'f' && Math.abs(mrnd(sd, 8)) > 0.62 && ph < 0.4 ? Math.sin(ph / 0.4 * Math.PI) : 0, col = (i + j) % 2 ? a : b; if (out > 0.02) { off.push([F, i, j, out * (0.5 + 0.5 * Z.hot + 0.25), col]); path(F, -1 + i * w, -1 + j * w, -1 + (i + 1) * w, -1 + (j + 1) * w); ctx.fillStyle = '#ffffff'; ctx.fill(); } else if ((i + j) % 2) { path(F, -1 + i * w, -1 + j * w, -1 + (i + 1) * w, -1 + (j + 1) * w); ctx.fillStyle = a; ctx.fill(); } } });
+      for (const [F, i, j, o, col] of off) { path(F, -1 + i * w, -1 + j * w, -1 + (i + 1) * w, -1 + (j + 1) * w, o); ctx.strokeStyle = INK; ctx.lineWidth = 2.4 * s; ctx.stroke(); ctx.fillStyle = col; ctx.fill(); }
+      // the eyes are the only thing on him that did load
+      const F = face[2][1], bl = (t % 3.7) < 0.1, hurt = fl, eye = (u) => { const y0 = bl ? -0.08 : -0.42, y1 = bl ? 0.1 : 0.48; path(F, u - 0.1, y0 - 0.12, u + 0.42, y1 + 0.12, 0.02); ctx.fillStyle = INK; ctx.fill(); path(F, u, y0, u + 0.32, y1, 0.02); ctx.fillStyle = hurt ? INK : '#ffffff'; ctx.fill(); }; eye(-0.12); eye(0.5);
     });
   }
-  D.null = (def) => {
-    const o = def.decor || {};
-    return {
-      skinName: 'MISSING TEXTURE',
-      fx: ['90,0,80', '255,31,214', '255,190,245'],
-      style: { color: MAG, colorBack: '#c4149f', glowRGB: '255,31,214', width: 7.2 },
-      colors: { main: '#c4149f', light: '#ffd1f6', dark: '#1c1b1f' },
-      // everything he puts on the screen is missing too (null-art.js)
-      NK: Object.assign({}, SL.NullArt.PAL, { cy: '255,31,214', mg: '28,27,31', lit: '#ffb8f2', body: MAG, shade: '#c4149f', hole: '#1c1b1f', dash: '#ffb8f2', win: '#ffd1f6', bar: '#1c1b1f', bar2: '#c4149f', btn: '#ff8ae8', x: MAG, warn: '#ffffff', desk: '#7a0d63', desk2: '#2a0a24', line: 'rgba(255,184,242,0.25)', task: '#ffb8f2' }),
-      decor: {
-        back: o.back,
-        mid(ctx, pup, J, alpha) { ctx.globalAlpha = alpha; checker(ctx, J.sh, J.eB, J, 0); checker(ctx, J.eB, J.hB, J, 1); checker(ctx, J.hip, J.kB, J, 1); checker(ctx, J.kB, J.fB, J, 0); },
-        hair(ctx, pup, J, alpha) {
-          ctx.globalAlpha = alpha;
-          checker(ctx, J.neck, J.hip, J, 0); checker(ctx, J.hip, J.kF, J, 0); checker(ctx, J.kF, J.fF, J, 1);
-          inHead(ctx, J, (s) => {
-            ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 10.5 * s, 0, TAU); ctx.clip();
-            ctx.fillStyle = INK; const q = 5.25 * s;
-            ctx.fillRect(-2 * q, 0, q, q); ctx.fillRect(0, 0, q, q); ctx.fillRect(-q, -q, q, q); ctx.fillRect(q, -q, q, q);
-            ctx.fillRect(-q, q, q, q); ctx.fillRect(q, q, q, q); ctx.fillRect(-2 * q, -2 * q, q, q); ctx.fillRect(0, -2 * q, q, q);
-            ctx.restore();
-            // the tag
-            const fl = Math.floor(T(pup) * 3) % 4 === 0;
-            ctx.save(); ctx.scale(J.facing, -1);
-            ctx.fillStyle = fl ? MAG : '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 1.4 * s;
-            ctx.fillRect(-11 * s, -24 * s, 22 * s, 8 * s); ctx.strokeRect(-11 * s, -24 * s, 22 * s, 8 * s);
-            ctx.fillStyle = INK; ctx.font = '700 ' + (6.4 * s).toFixed(1) + 'px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText('ERROR', 0, -19.8 * s);
-            ctx.restore();
-          });
-        },
-        front(ctx, pup, J, alpha) { ctx.globalAlpha = alpha; checker(ctx, J.sh, J.eF, J, 1); checker(ctx, J.eF, J.hF, J, 0); if (o.front) o.front(ctx, pup, J, alpha); },
-      },
-    };
-  };
+  const MTL = { E: ['1111', '1000', '1110', '1000', '1111'], R: ['1110', '1001', '1110', '1010', '1001'], O: ['0110', '1001', '1001', '1001', '0110'], 4: ['1001', '1001', '1111', '0001', '0001'], 0: ['0110', '1001', '1001', '1001', '0110'] };
+  /** the letters going round him. front: the half of them that's on our side */
+  function mtRing(ctx, pup, J, Z, front) {
+    const s = J.s, t = T(pup), cx = U2.lerp(J.neck.x, J.hip.x, 0.62), cy = U2.lerp(J.neck.y, J.hip.y, 0.62), Rx = (43 + 13 * Z.hot) * s, Ry = 10 * s, L = [];
+    [['ERROR', 0], ['404', Math.PI + 0.35]].forEach(([w, a0]) => { for (let i = 0; i < w.length; i++) { const a = Z.a + a0 - i * 0.4; L.push([w[i], Math.cos(a), Math.sin(a), i]); } });
+    L.filter((q) => (q[2] > 0) === front && Math.abs(q[2]) > 0.16).sort((a, b) => a[2] - b[2]).forEach(([c, x, z, i]) => {
+      const k = 0.8 + 0.3 * z, u = 2.75 * s * k, G = MTL[c], sq = Math.max(0.35, Math.abs(z) * 0.75 + 0.25), X = cx + x * Rx, Y = cy + z * Ry + Math.sin(t * 3 + i) * 1.4 * s, cells = []; G.forEach((row, j) => { for (let m = 0; m < 4; m++) if (row[m] === '1') cells.push([X + (m - 2) * u * sq, Y + (j - 2.5) * u, j + m]); });
+      const dep = -x * 3.4 * s * k, W = u * sq + 0.35; ctx.fillStyle = INK; for (const [a, b] of cells) ctx.fillRect(Math.min(a, a + dep) - 1.5 * s, b - 1.5 * s, W + Math.abs(dep) + 3 * s, u + 4.6 * s);
+      ctx.fillStyle = pup.flash > 0 ? '#ffffff' : front ? MT.dk : '#4a0a3f'; for (const [a, b] of cells) ctx.fillRect(Math.min(a, a + dep), b + 1.4 * s, W + Math.abs(dep), u + 0.35);
+      for (const [a, b] of cells) { ctx.fillStyle = pup.flash > 0 || front ? '#ffffff' : MT.dk; ctx.fillRect(a, b, W, u + 0.35); }
+    });
+  }
+  D.null = () => ({
+    skinName: 'MISSING TEXTURE',
+    fx: ['90,0,80', '255,31,214', '255,190,245'], fxFilter: null,
+    style: { color: MT.mg, colorBack: MT.dk, glowRGB: '255,31,214', width: 7.6, rim: MT.hi, rimW: 2, outline: 1.8 },
+    colors: { main: '#c4149f', light: '#ffd1f6', dark: '#1c1b1f' },
+    // everything he puts on the screen is missing too (tex: null-art.js draws it in squares)
+    NK: Object.assign({}, SL.NullArt.PAL, { tex: (ctx, q, k) => (k === 1 ? mtPat(ctx, '#6d0a5c', MT.dkb, q) : k === 2 ? mtPat(ctx, MT.mg, '#ffe0f8', q) : mtPat(ctx, MT.mg, MT.bk, q)), cy: '255,31,214', mg: '28,16,26', lit: '#ffd1f6', body: MT.mg, shade: MT.dk, hole: '#17101a', dash: '#ffb8f2', win: '#ffe6fa', bar: '#17101a', bar2: '#9c0f83', btn: '#ff9df0', x: MT.mg, warn: '#ffffff', desk: MT.mg, desk2: MT.bk, line: 'rgba(255,255,255,0.35)', task: '#ffb8f2' }),
+    decor: {
+      back(ctx, pup, J, alpha) { const Z = mtState(pup, J); ctx.globalAlpha = alpha; mtFloor(ctx, pup, J); mtRing(ctx, pup, J, Z, false); mtCloak(ctx, pup, J, Z); },
+      mid(ctx, pup, J, alpha) { if (pup.flash > 0) return; ctx.globalAlpha = alpha; mtLimb(ctx, pup, J, [J.sh, J.eB, J.hB], true); mtLimb(ctx, pup, J, [J.hip, J.kB, J.fB], true); },
+      hair(ctx, pup, J, alpha) { ctx.globalAlpha = alpha; if (!(pup.flash > 0)) mtLimb(ctx, pup, J, [J.neck, J.hip, J.kF, J.fF]); mtCube(ctx, pup, J, mtState(pup, J)); },
+      front(ctx, pup, J, alpha) { ctx.globalAlpha = alpha; if (!(pup.flash > 0)) mtLimb(ctx, pup, J, [J.sh, J.eF, J.hF]); mtRing(ctx, pup, J, mtState(pup, J), true); },
+    },
+  });
 
   // =====================================================================
   // ZEPHRA — SKYKITE: dressed like one of her own kites, red and yellow, with a diamond kite strapped to her back, its

@@ -360,9 +360,9 @@
     id: 'null', name: 'NULL', title: 'The Ninth Seed', kanji: '欠', element: 'glitch', elementRGB: CYAN, ghostColor: 'rgb(0,214,255)', trailRGB: CYAN,
     bio: 'Every bracket has eight slots. NULL lives in the ninth: a fighter somebody started writing and never finished. Every different move he lands goes on his CLIPBOARD, up to four, and CTRL+V pastes a copy of him that does them all again. He\'s scared of being forgotten when the game closes.',
     unlock: { hint: 'Watch a match won by a hair: the winner left with 3% of their health or less. Something in the scoreboard doesn\'t add up.', when: (ev) => ev.type === 'match' && ev.hp > 0 && ev.hp <= 0.03 },
-    style: { color: A.BODY, colorBack: A.PAL.hole, glowRGB: CYAN, width: 6.2 }, colors: { main: '#cfcbe0', light: '#ffffff', dark: '#3b3a4a' },
+    style: { color: A.BODY, colorBack: A.BODY_B, glowRGB: CYAN, width: 6 }, colors: { main: '#cfcbe0', light: '#ffffff', dark: '#3b3a4a' },
     stats: { hp: 920, speed: 550, jump: 1090, toughness: 0.95 }, dash: { speed: 1500, dur: 0.15, cd: 0.5, air: 1 }, ai: { range: [60, 118], abilityRate: 0.9, retreat: 0.12, dashRate: 1.2, antiProj: 0, think },
-    poses: { idle: K.idle, cutin: K.cutin, charge: K.type, portrait: K.portrait, victory: K.victory, runArms: [-0.6, 0.5, -0.9, 0.4] },
+    poses: { idle: K.idle, cutin: K.cutin, charge: K.type, portrait: K.portrait, victory: K.victory, runArms: [0.9, 1.2, 1.3, 1.5] },
     combo, air, abilities, ultimate, K, decor: A.DECOR,
     overlay(ctx, f) {
       const g = f.pup.fx.glitch || 0, J = f.pup.J, B = pal(f); if (g > 0.3 && f.pup.alpha > 0.5) for (let i = 0; i < 3; i++) { const p = [J.head, J.hF, J.hB, J.fF, J.hip][(i + Math.floor(f.m.t * 10)) % 5]; ctx.fillStyle = i % 2 ? c3(B.cy) : c3(B.mg); ctx.fillRect(p.x + U.rand(-10, 10), p.y + U.rand(-10, 10), 6, 6); }
@@ -373,7 +373,7 @@
     jumpFx(f) { burst(f, f.x, f.y - 4, 44, { life: 0.2, w: 6 }); },
     ambient(f, dt) {
       if (!f.m || !f.maxHp) return; const m = f.m, o = f.opp, X = f.pup.fx; if (!f.nkT || f.nkT.dead || f.nkT.m !== m) { f.nkT = null; f.nkR = []; if (m.phase === 'fight' && o) { f.nkT = m.addEnt(new Tray(f)); if (f.nkT) f.nkT.m = m; } }
-      if (f.state !== 'attack') f._nkA = 0; bounceUp(o); X.ouch = f.isHit() ? 1 : 0; f.glT = (f.glT || 0) - dt; if (f.glT <= 0) { f.glT = U.rand(0.9, 2.8); X.glitch = 1; } X.glitch = max(0, (X.glitch || 0) - dt * 5); if (f.state === 'ability' || f.state === 'ult') X.glitch = max(X.glitch, 0.35);
+      if (f.state !== 'attack') f._nkA = 0; bounceUp(o); f.glT = (f.glT || 0) - dt; if (f.glT <= 0) { f.glT = U.rand(0.9, 2.8); X.glitch = 1; } X.glitch = max(0, (X.glitch || 0) - dt * 5); if (f.state === 'ability' || f.state === 'ult') X.glitch = max(X.glitch, 0.35);
       if (m.phase === 'fight' && f.state !== 'ult' && !(f.state === 'ability' && f.abI === UNDO)) { f.nkS = (f.nkS || 0) + dt; if (f.nkS >= 0.05) { f.nkS = 0; const L = f.nkR; L.push({ x: f.x, y: min(0, f.y), hp: f.hp, face: f.facing, pose: f.pup.pose.slice() }); if (L.length > KEEP) L.shift(); } }
       f.dmgMult = f === m.player ? 1 : SL.vsHuman(f) ? 0.8 : 0.85;
     },

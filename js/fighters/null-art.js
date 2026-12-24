@@ -22,10 +22,9 @@
   // ---------------- poses ----------------
   // P(tor, hd, af0, af1, ab0, ab1, lf0, lf1, lb0, lb1, rot, bx, by)
   const K = {
-    // (he hangs a little, like something left on a hook)
-    idle: P(0.12, 0.2, 0.5, 0.75, -0.25, 0.9, 0.34, -0.4, -0.32, -0.28),
+    idle: P(0.06, 0.12, 0.35, 0.9, -0.2, 1.1, 0.3, -0.4, -0.3, -0.25),
     portrait: P(0.02, 0.2, 0.2, 0.3, -0.15, 0.3, 0.1, -0.05, -0.1, -0.05),
-    cutin: P(-0.12, -0.25, 1.75, 0.02, 0.15, 2.4, 0.4, -0.3, -0.35, -0.12),
+    cutin: P(-0.1, -0.3, 2.4, 0.9, 0.2, 2.5, 0.3, -0.2, -0.25, -0.1),
     glitch: P(-0.3, 0.6, 2.1, -1.2, -0.9, 2.2, 0.9, -0.2, -0.6, -1.1),
     glitch2: P(0.5, -0.7, -1.1, 1.8, 2.6, -0.8, -0.3, -0.9, 1.1, -0.3),
     point: P(0.0, -0.05, 1.7, 0.0, -0.3, 1.0, 0.2, -0.1, -0.2, -0.1),
@@ -89,7 +88,7 @@
   }
   // (over everything but the health bars)
   const MP = SL.Match.prototype, sf0 = MP.drawScreenFx;
-  MP.drawScreenFx = function (ctx) { sf0.call(this, ctx); for (const e of this.ents) if (e.top && !e.dead) { this.cam.screen(ctx); ctx.save(); e.top(ctx, this); ctx.restore(); } this.cam.screen(ctx); };
+  MP.drawScreenFx = function (ctx) { sf0.call(this, ctx); for (const e of this.ents) if (typeof e.top === 'function' && !e.dead) { this.cam.screen(ctx); ctx.save(); e.top(ctx, this); ctx.restore(); } this.cam.screen(ctx); };
 
   const Q = 6, snap = (v) => Math.round(v / Q) * Q;
   /** a blow, in blocks: a run of squares along a line or a curve, that goes on all at once and drops out a block at a time.
@@ -173,38 +172,10 @@
   // =====================================================================
   // HIM
   // =====================================================================
-  /** the back half of him was never filled in: it's still construction lines, and the handles are still showing */
-  function wire(ctx, a, b, c, s, B) { ctx.lineCap = 'butt'; ctx.lineJoin = 'round'; ctx.strokeStyle = B.dash; ctx.lineWidth = 2 * s; ctx.setLineDash([4.5 * s, 4 * s]); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.stroke(); ctx.setLineDash([]); for (const q of [b, c]) { ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 1.6 * s; const r = 3.1 * s; ctx.fillRect(q.x - r, q.y - r, r * 2, r * 2); ctx.strokeRect(q.x - r, q.y - r, r * 2, r * 2); } }
-  /** where the tail of his signal has got to: the last few places his neck has been, at about fifteen frames a second */
-  function tail(pup, J) {
-    const T = pup.t || 0; let Z = pup._nk; if (!Z || T < Z.t || T - Z.t > 0.5 || Math.hypot(J.neck.x - Z.x, J.neck.y - Z.y) > 260 * J.s) { Z = pup._nk = { t: T, x: J.neck.x, y: J.neck.y, vx: 0, vy: 0 }; }
-    const dt = T - Z.t; if (dt > 0.03) { const k = 1 / dt; Z.vx = U.lerp(Z.vx, (J.neck.x - Z.x) * k, 0.45); Z.vy = U.lerp(Z.vy, (J.neck.y - Z.y) * k, 0.45); Z.x = J.neck.x; Z.y = J.neck.y; Z.t = T; } return Z;
-  }
+  /** just him, and the colour fringes of a bad signal: worse when he's glitching, gone once he's been saved (fx.solid) */
   const DECOR = {
-    back(ctx, pup, J, alpha) {
-      const B = pal(pup.def), g = pup.fx.glitch || 0, so = pup.fx.solid || 0, s = J.s, d = J.facing, ft = Math.floor((pup.t || 0) * 14); if (so < 0.99) fringe(ctx, J, pup.style.width || 6, (0.32 + 0.45 * g) * alpha * (1 - so), (2.4 + g * 6) * s, B);
-      // a scarf, more or less: his own signal, coming off the back of his neck in strips
-      const Z = tail(pup, J), v = U.clamp(Z.vx / s, -900, 900), u = U.clamp(Z.vy / s, -900, 900), n = 8, X = J.neck.x - d * 5 * s, Y = J.neck.y + 4 * s, R = []; ctx.globalAlpha = alpha;
-      for (let i = 0; i < n; i++) { const k = i / (n - 1), px = X - d * (7 + i * 6.6) * s * (1 - 0.35 * min(1, abs(v) / 500)) - v * 0.052 * k * s, py = Y + (2 + 34 * k * k * (1 - min(1, abs(v) / 420)) + sin((ft + i * 1.4) * 0.8) * 4.2 * k) * s - u * 0.045 * k * s, w = (15 - 5 * k + 7 * abs(rnd(i, ft % 40)) * (0.4 + g)) * s, h = (6.4 - 2.6 * k) * s, q = 2 * s; R.push([Math.round(px / q) * q, Math.round(py / q) * q, w, h, i]); }
-      ctx.fillStyle = INK; for (const [x, y, w, h] of R) ctx.fillRect(x - w / 2 - 1.8 * s, y - h / 2 - 1.8 * s, w + 3.6 * s, h + 3.6 * s);
-      for (const [x, y, w, h, i] of R) { ctx.fillStyle = i % 3 === 0 ? c3(B.mg) : i % 3 === 1 ? c3(B.cy) : B.lit; ctx.fillRect(x - w / 2, y - h / 2, w, h); }
-    },
-    mid(ctx, pup, J, alpha) {
-      const B = pal(pup.def), so = pup.fx.solid || 0, s = J.s; ctx.globalAlpha = alpha; if (pup.flash > 0) return;
-      if (so < 0.99) { ctx.globalAlpha = alpha * (1 - so); wire(ctx, J.sh, J.eB, J.hB, s, B); wire(ctx, J.hip, J.kB, J.fB, s, B); }
-      if (so > 0.01) { ctx.globalAlpha = alpha * so; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = B.shade; ctx.lineWidth = (pup.style.width || 6) * s; ctx.beginPath(); ctx.moveTo(J.sh.x, J.sh.y); ctx.lineTo(J.eB.x, J.eB.y); ctx.lineTo(J.hB.x, J.hB.y); ctx.moveTo(J.hip.x, J.hip.y); ctx.lineTo(J.kB.x, J.kB.y); ctx.lineTo(J.fB.x, J.fB.y); ctx.stroke(); }
-    },
-    hair(ctx, pup, J, alpha) {
-      const B = pal(pup.def), fx = pup.fx, s = J.s, H = J.head, so = fx.solid || 0, g = fx.glitch || 0, t = pup.t || 0, d = J.facing, ft = Math.floor(t * 12); ctx.save(); ctx.globalAlpha = alpha; ctx.translate(H.x, H.y); ctx.transform(J.fw.x, J.fw.y, -J.up.x, -J.up.y, 0, 0);
-      // the corner of his head nobody got round to
-      if (so < 0.99 && !(pup.flash > 0)) { ctx.globalAlpha = alpha * (1 - so); const q = 4.6 * s, L = [[-2, -2], [-1, -2], [-2, -1], [-3, -1], [-3, 0], [-3, -2]]; ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 15 * s, 0, TAU); ctx.clip(); ctx.fillStyle = B.hole; for (const [x, y] of L) ctx.fillRect(x * q - 0.4 * s, y * q - 2 * s, q + 0.8 * s, q + 0.8 * s); ctx.restore(); for (let i = 0; i < 5; i++) { const k = ((t * 0.55 + i * 0.21) % 1), x = snap2(-9 * s - k * 19 * s, s), y = snap2((-9 - i * 1.6 + 5 * rnd(i, 2) - k * 9) * s, s), r = (4.6 - 2.4 * k) * s; ctx.fillStyle = INK; ctx.fillRect(x - r / 2 - 1.2 * s, y - r / 2 - 1.2 * s, r + 2.4 * s, r + 2.4 * s); ctx.fillStyle = i % 3 === 0 ? c3(B.cy) : i % 3 === 1 ? B.body : c3(B.mg); ctx.fillRect(x - r / 2, y - r / 2, r, r); } }
-      // two eyes, like two cursors waiting for somebody to type something
-      ctx.globalAlpha = alpha; const bl = (t % 3.4) < 0.11, hurt = pup.flash > 0 || fx.ouch > 0; ctx.fillStyle = INK; const ex = 2.2 * s, e2 = 8 * s;
-      if (hurt) { ctx.strokeStyle = INK; ctx.lineWidth = 2 * s; ctx.lineCap = 'butt'; for (const x of [ex + 1, e2 + 0.4 * s]) { ctx.beginPath(); ctx.moveTo(x - 2.4 * s, -3 * s); ctx.lineTo(x + 2.4 * s, 2 * s); ctx.moveTo(x + 2.4 * s, -3 * s); ctx.lineTo(x - 2.4 * s, 2 * s); ctx.stroke(); } } else if (bl && so < 0.5) { ctx.fillRect(ex - 1.6 * s, 1.4 * s, 4 * s, 1.8 * s); ctx.fillRect(e2 - 1.6 * s, 1.4 * s, 4 * s, 1.8 * s); } else { const o = g > 0.4 ? rnd(ft, 3) * 3 * s : 0; if (g > 0.3) { ctx.fillStyle = c3(B.mg); ctx.fillRect(ex - 3 * s + o, -5 * s, 3.4 * s, 8.4 * s); ctx.fillRect(e2 - 3 * s + o, -5 * s, 3.4 * s, 8.4 * s); ctx.fillStyle = INK; } ctx.fillRect(ex - 1.5 * s + o, -5 * s, 3.2 * s, 8.4 * s); ctx.fillRect(e2 - 1.5 * s + o, -5 * s, 3.2 * s, 8.4 * s); }
-      ctx.restore(); void d;
-    },
+    back(ctx, pup, J, alpha) { const g = pup.fx.glitch || 0, k = 1 - (pup.fx.solid || 0); if (k > 0.01) fringe(ctx, J, pup.style.width || 6, (0.4 + 0.4 * g) * alpha * k, (2.5 + g * 5) * k, pal(pup.def)); },
   };
-  const snap2 = (v, s) => Math.round(v / (2 * s)) * 2 * s;
 
   // ---------------- icons ----------------
   const win0 = (c, x, y, w, h, s) => { c.lineWidth = 0.055 * s; c.strokeRect(x * s, y * s, w * s, h * s); c.fillRect(x * s, y * s, w * s, h * 0.24 * s); };

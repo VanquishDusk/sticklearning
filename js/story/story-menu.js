@@ -5,7 +5,6 @@
   'use strict';
   const SL = window.SL, U = SL.U, UI = SL.UI, FX = SL.FX, S = SL.Story, K = S.art, INK = SL.INK, RED = S.RED, Dd = SL.Doodle, TAU = Math.PI * 2, sin = Math.sin, Scenes = SL.Scenes, F = S.FONTS, rnd = Dd.rnd;
   const Au = () => SL.Audio, In = () => SL.Input, go = (s) => SL.Game.go(s);
-  const LEVELS = [['easy', 'EASY', 'more health, softer blows'], ['normal', 'NORMAL', 'the way it was written'], ['hard', 'HARD', 'no mercy in the margins']];
   const flat = (c) => c.name.replace(/\|/g, ' ');
   const NINE = (c) => !!(c && c.nine);
 
@@ -42,7 +41,7 @@
   class Story {
     /** o: { ch: which page to open it at, just: a chapter that's just been finished } */
     constructor(o) {
-      o = o || {}; this.t = 0; this.open = S.open() && S.chapters.length > 0; this.D = S.data(); this.reach = S.reach(); this.level = S.level(); this.just = o.just ? S.chapter(o.just) : null; this.jt = 0; const at = this.D.at && S.chapters.findIndex((c) => c.id === this.D.at.ch); this.i = Math.max(0, o.ch ? S.chapters.findIndex((c) => c.id === o.ch) : o.just ? S.chapters.indexOf(this.just) : at >= 0 ? Math.min(at, this.reach) : this.reach); this.turn = 1; this.miss = S.missions(); this.mi = Math.max(0, this.miss.findIndex((m) => !m.done)); this.shown = 0; this.box = []; this.shake = 0; FX.reset(); Au().playMusic('menu');
+      o = o || {}; this.t = 0; this.open = S.open() && S.chapters.length > 0; this.D = S.data(); this.reach = S.reach(); this.just = o.just ? S.chapter(o.just) : null; this.jt = 0; const at = this.D.at && S.chapters.findIndex((c) => c.id === this.D.at.ch); this.i = Math.max(0, o.ch ? S.chapters.findIndex((c) => c.id === o.ch) : o.just ? S.chapters.indexOf(this.just) : at >= 0 ? Math.min(at, this.reach) : this.reach); this.turn = 1; this.miss = S.missions(); this.mi = Math.max(0, this.miss.findIndex((m) => !m.done)); this.shown = 0; this.box = []; this.shake = 0; FX.reset(); Au().playMusic('menu');
     }
     get c() { return S.chapters[this.i]; }
     done(c) { return !!this.D.done[c.id]; }
@@ -50,14 +49,13 @@
     from(c) { const a = this.D.at; return a && a.ch === c.id && a.part > 0 && a.part < c.parts.length ? a.part : 0; }
     begin(part) { const c = this.c; Au().play('select'); Au().play('page' in Au() ? 'page' : 'flap', 0.8); go(new S.Run(c, part)); }
     pick(i) { if (i < 0 || i > this.reach || i === this.i) { if (i !== this.i) { Au().play('back', 0.5); this.shake = 0.25; } return; } this.i = i; this.turn = 0; this.shown = 0; this.just = null; Au().play('flap', 0.5, 1.2); }
-    setLevel(d) { const i = U.clamp(LEVELS.findIndex((l) => l[0] === this.level) + d, 0, 2); if (LEVELS[i][0] === this.level) return; this.level = LEVELS[i][0]; S.save({ level: this.level }); Au().play('ui'); }
     update(dt) {
       this.t += dt; this.turn = Math.min(1, this.turn + dt * 4.5); this.shown += dt * 90; this.shake = Math.max(0, this.shake - dt); const I = In(); UI.muteClick(); if (I.hit('back') || (this.backRect && I.mouse.clicked && UI.inRect(I.mouse.x, I.mouse.y, this.backRect))) { I.mouse.clicked = false; Au().play('back'); go(new Scenes.Title()); return; }
       if (!this.open) { this.shut(I); return; }
       // (what she wrote about the last one stays up until it's been read)
       if (this.just) { this.jt += dt; if (this.jt > 0.4 && (I.hit('confirm') || I.hit('mDown') || I.mouse.clicked)) { I.mouse.clicked = false; const k = S.chapters.indexOf(this.just), len = (this.just.after || '').length; if (this.shown < len && len) { this.shown = len + 99; return; } this.just = null; if (k < S.chapters.length - 1) this.pick(k + 1); else Au().play('ui'); } return; }
-      if (I.hit('mUp')) this.pick(this.i - 1); if (I.hit('mDown')) this.pick(this.i + 1); if (I.hit('mLeft')) this.setLevel(-1); if (I.hit('mRight')) this.setLevel(1);
-      if (I.mouse.clicked) for (const b of this.box) if (UI.inRect(I.mouse.x, I.mouse.y, b)) { I.mouse.clicked = false; if (b.ch !== undefined) this.pick(b.ch); else if (b.lv) this.setLevel(LEVELS.findIndex((l) => l[0] === b.lv) - LEVELS.findIndex((l) => l[0] === this.level)); else this.begin(b.part); return; }
+      if (I.hit('mUp')) this.pick(this.i - 1); if (I.hit('mDown')) this.pick(this.i + 1);
+      if (I.mouse.clicked) for (const b of this.box) if (UI.inRect(I.mouse.x, I.mouse.y, b)) { I.mouse.clicked = false; if (b.ch !== undefined) this.pick(b.ch); else this.begin(b.part); return; }
       if (this.t > 0.25 && I.hit('confirm')) this.begin(this.from(this.c)); else if (I.keyPressed('KeyR') && this.from(this.c)) this.begin(0);
     }
     /** it won't open yet */
@@ -69,7 +67,7 @@
     // ---------------- drawing it ----------------
     draw(ctx) {
       this.box.length = 0; const nine = this.open && NINE(this.c); ctx.drawImage(pic(nine ? 'slot' : 'desk', nine ? slot : desk), 0, 0, 1280, 720); if (!this.open) this.drawShut(ctx); else this.drawBook(ctx, nine);
-      this.backRect = UI.hint(ctx, In().touchMode ? '◀ BACK' : '[ESC] BACK', 30, 700); if (this.open && !In().touchMode) { ctx.font = '700 16px ' + F.F2; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,0.72)'; ctx.fillText('↑ ↓  CHAPTER   ·   ← →  DIFFICULTY   ·   ENTER  OPEN IT' + (this.from(this.c) ? '   ·   R  FROM THE TOP' : ''), 640, 704); } UI.drawMute(ctx);
+      this.backRect = UI.hint(ctx, In().touchMode ? '◀ BACK' : '[ESC] BACK', 30, 700); if (this.open && !In().touchMode) { ctx.font = '700 16px ' + F.F2; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,0.72)'; ctx.fillText('↑ ↓  CHAPTER   ·   ENTER  OPEN IT' + (this.from(this.c) ? '   ·   R  FROM THE TOP' : ''), 640, 704); } UI.drawMute(ctx);
     }
     drawBook(ctx, nine) {
       const D = this.D, L = S.chapters, t = this.t, keep9 = L.findIndex((c) => c.nine), taken = keep9 >= 0 && this.reach >= keep9; ctx.save(); if (this.shake > 0) ctx.translate(sin(this.shake * 60) * 5 * this.shake * 4, 0); ctx.drawImage(pic('book', book), 0, 0, 1280, 720);
@@ -91,13 +89,14 @@
       if (nine) { ctx.fillStyle = '#0a0a0e'; ctx.beginPath(); ctx.moveTo(P0.r + 6, P0.y); for (let i = 0; i <= 16; i++) ctx.lineTo(P0.r + P0.w - Math.abs(rnd(i, Math.floor(this.t * 7) % 5)) * 9, P0.y + (P0.h * i) / 16); ctx.lineTo(P0.r + 6, P0.y + P0.h); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(41,211,211,0.05)'; for (let y = P0.y; y < P0.y + P0.h; y += 5) ctx.fillRect(P0.r, y, P0.w, 2); }
       ctx.globalAlpha = 0.25 + 0.75 * k; ctx.translate((1 - k) * 40, 0); ctx.save(); ctx.globalAlpha *= nine ? 0.2 : 0.13; ctx.font = '900 330px ' + UI.JP; ctx.textAlign = 'center'; ctx.fillStyle = c.col; ctx.fillText(c.kanji, 960, 500); ctx.restore();
       ctx.textAlign = 'left'; ctx.font = '22px ' + (nine ? F.TERM : F.NEAT); ctx.fillStyle = soft; ctx.fillText('CHAPTER ' + c.n + (c.parts.length > 1 ? '   ·   ' + c.parts.length + ' PARTS' : ''), 706, 96); let s = 54; const nm = flat(c); while (s > 26 && Dd.width(nm, s) > 440) s -= 2; Dd.title(ctx, nm, 704, 150, s, { color: nine ? '#ffffff' : c.col, align: 'left', outer: false });
-      let x = 730; for (const id of c.who || []) { const d = S.def(id); if (!d) continue; Dd.face(ctx, d, x, 196, 25); x += 62; } ctx.font = '21px ' + (nine ? F.TERM : F.NEAT); ctx.fillStyle = soft; ctx.fillText('you: ' + (c.who || []).map((id) => S.name(id)).join(', then '), x - 22, 203);
+      let x = 730; for (const id of c.who || []) { const d = S.def(id); if (!d) continue; Dd.face(ctx, d, x, 196, 25); x += 62; } ctx.font = '21px ' + (nine ? F.TERM : F.NEAT); ctx.fillStyle = soft; ctx.fillText('you: ' + (c.who || []).map((id) => S.name(id)).join(', then '), x - 22, 203, 1136 - (x - 22));
       const note = (dn && c.after) || c.note || '', Q = write(ctx, note, hand, 706, 236, 436, { shown: this.shown, size: nine ? 25 : 23.5, col: ink }); let y = 236 + Q.h + 34; const lost = dn ? c.lost || [] : [], won = this.D.won;
       if (lost.length) { let X = 706; const z = lost.length > 4 ? 24 : 30; lost.forEach((q, i) => { const id = typeof q === 'string' ? q : q.id, d = S.def(id), n2 = (q.name || (d ? d.name : String(id).toUpperCase())), w = Dd.width(n2, z); if (X + w > 1146) { X = 706; y += z * 1.45; } const kk = this.just === c ? U.clamp((this.jt - 0.6 - i * 0.3) / 0.16, 0, 1) : 1; if (this.just === c && kk > 0 && !(this.cut > i)) { this.cut = i + 1; Au().play('slash', 0.6, 0.9); } gone(ctx, n2, X, y, z, d && !q.name ? d.colors.main : soft, kk, won && q.back !== 0 && c.lostBack !== 0 && !(q.stays || S.stays[id])); X += w + 26; }); }
       // ---- go
       const p = this.from(c), r = { x: 706, y: 548, w: p ? 268 : 300, h: 46, part: p }, hot = (q) => !In().touchMode && UI.inRect(In().mouse.x, In().mouse.y, q); this.box.push(r); Dd.slab(ctx, r.x + 5, r.y + 5, r.w, r.h, INK); Dd.slab(ctx, r.x, r.y, r.w, r.h, RED); let z = 32; const lb = this.just && this.just.n < S.chapters.length ? 'TURN THE PAGE' : p ? 'GO ON: PART ' + (p + 1) : this.done(c) ? 'READ IT AGAIN' : this.i === 0 ? 'OPEN THE BOOK' : 'TURN THE PAGE'; while (z > 18 && Dd.width(lb, z) > r.w - 46) z--; Dd.title(ctx, lb, r.x + r.w / 2 + 2, r.y + 23 + z * 0.36, z, { color: '#ffffff', outer: false });
       if (p) { const q = { x: 988, y: 551, w: 158, h: 40, part: 0 }; this.box.push(q); Dd.panel(ctx, q.x, q.y, q.w, q.h, 6, hot(q) ? '#ffe9e4' : '#ffffff', INK, 2.6); Dd.title(ctx, 'FROM THE TOP', q.x + q.w / 2, q.y + 27, 20, { color: INK, outer: false }); }
-      LEVELS.forEach((l, i) => { const on = this.level === l[0], q = { x: 706 + i * 98, y: 608, w: 90, h: 28, lv: l[0] }; this.box.push(q); Dd.panel(ctx, q.x, q.y, q.w, q.h, 5, on ? (nine ? '#29d3d3' : INK) : nine ? '#14141a' : '#fffdf4', nine ? '#29d3d3' : INK, 2.2); ctx.font = '700 17px ' + F.F2; ctx.textAlign = 'center'; ctx.fillStyle = on ? (nine ? '#0a0a0e' : '#ffffff') : ink; ctx.fillText(l[1], q.x + q.w / 2, q.y + 20); if (on) { ctx.textAlign = 'left'; ctx.font = '19px ' + (nine ? F.TERM : F.NEAT); ctx.fillStyle = soft; ctx.fillText(l[2], 1004, q.y + 20, 150); } }); ctx.restore();
+      // (stamped on every page, so nobody can say they weren't told)
+      ctx.save(); ctx.translate(750, 624); ctx.rotate(-0.05); ctx.globalAlpha *= 0.8; ctx.strokeStyle = nine ? '#29d3d3' : RED; ctx.lineWidth = 3; ctx.strokeRect(-46, -17, 92, 34); ctx.font = '700 23px ' + F.TYPE; ctx.textAlign = 'center'; ctx.fillStyle = nine ? '#29d3d3' : RED; ctx.fillText('HARD', 0, 8); ctx.restore(); ctx.textAlign = 'left'; ctx.font = '20px ' + (nine ? F.TERM : F.NEAT); ctx.fillStyle = soft; ctx.fillText('no mercy in the margins', 812, 631); ctx.restore();
     }
     /** the lid's down, and there's a strap round it with a seal for every mission */
     drawShut(ctx) {

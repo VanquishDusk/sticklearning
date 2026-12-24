@@ -153,10 +153,10 @@
 
     // ---------------- losing, leaving ----------------
     lost(who) {
-      if (this.over) return; const k = this.level, items = [{ label: 'TRY AGAIN', id: 'again', sub: 'from the start of this fight' }]; if (k !== 'easy') items.push({ label: 'TRY AGAIN, ' + (k === 'hard' ? 'NORMAL' : 'EASY'), id: 'easier', sub: 'the story takes it a bit easier on you' }); items.push({ label: 'CLOSE THE BOOK', id: 'menu', sub: 'it\'s kept your place' });
+      if (this.over) return; const items = [{ label: 'TRY AGAIN', id: 'again', sub: 'from the start of this fight' }, { label: 'CLOSE THE BOOK', id: 'menu', sub: 'it\'s kept your place' }];
       this.over = { t: 0, name: who || this.match.player.def, menu: new UI.Menu(items, { x: 640, y: 436, w: 420, h: 52, accent: [RED, '#7a0d14'] }) }; Au().play('slash', 0.8, 0.7);
     }
-    updateOver(dt) { const O = this.over; O.t += dt; if (O.t < 1.1) return; const it = O.menu.update(dt); if (!it) return; if (it.id === 'menu') { this.leave(); return; } if (it.id === 'easier') { this.level = this.level === 'hard' ? 'normal' : 'easy'; S.save({ level: this.level }); } this.again(); }
+    updateOver(dt) { const O = this.over; O.t += dt; if (O.t < 1.1) return; const it = O.menu.update(dt); if (!it) return; if (it.id === 'menu') { this.leave(); return; } this.again(); }
     /** the same fight, from the top */
     again() { this.ff = this.fights; this.begin(); }
     leave() { SL.Game.go(new SL.Scenes.Story({ ch: this.ch.id })); this.gen = null; }

@@ -27,10 +27,11 @@
     chapter(id) { return S.chapters.find((c) => c.id === id); },
     RED: '#d3101c', PAPER: '#fbf8f1',
 
-    // ---------------- the save: { done: {chapter id: 1}, at: { ch, part }, level, cut: [names], won } ----------------
+    // ---------------- the save: { done: {chapter id: 1}, at: { ch, part }, cut: [names], won } ----------------
     data() { const d = load(KEY, {}); d.done = d.done || {}; return d; },
     save(o) { const d = Object.assign(S.data(), o); store(KEY, d); return d; },
-    level() { return S.data().level || 'normal'; },
+    /** there's only the one way to play it */
+    level() { return 'hard'; },
     /** how far the book is open: chapters up to and including this index */
     reach() { const D = S.data().done; let i = 0; while (i < S.chapters.length - 1 && D[S.chapters[i].id]) i++; return S.all ? S.chapters.length - 1 : i; },
     finish(ch) {

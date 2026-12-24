@@ -99,7 +99,7 @@
       p.set(o, k); p.place(this.x, this.y, this.f, ground); p.scale = this.scale; p.alpha = this.alpha; p.update(dt); p.glow = this.glow || 0.3;
       if (this.fighter) { const f = this.fighter; f.x = this.x; f.y = this.y; f.facing = this.f; f.pst = f.st; f.st += dt; if (f.ghosts.length) f.ghosts.length = 0; if (this.def.ambient && !this.run.skipping && !this.gone) this.def.ambient(f, dt); }
     }
-    draw(ctx) { if (this.gone || this.alpha <= 0.01) return; ctx.save(); if (this.shake) ctx.translate(U.rand(-2, 2) * this.shake, U.rand(-1.5, 1.5) * this.shake); if (this.clip) this.clip(ctx); this.pup.draw(ctx); if (this.over) this.over(ctx, this.pup, this.pup.J); ctx.restore(); }
+    draw(ctx) { if (this.gone || this.alpha <= 0.01) return; ctx.save(); if (this.shake) ctx.translate(U.rand(-2, 2) * this.shake, U.rand(-1.5, 1.5) * this.shake); if (this.clip) this.clip(ctx); this.pup.draw(ctx, this.kv && this.kv.headless ? { noHead: true } : undefined); if (this.over) this.over(ctx, this.pup, this.pup.J); ctx.restore(); }
     get head() { const h = this.pup.J.head; return { x: h.x, y: h.y }; }
     get mid() { return { x: this.x, y: this.y - 60 * this.scale }; }
   }

@@ -5940,8 +5940,10 @@
             if (d.vp > 0.01) { mm.cam.screen(ctx); BK.grid(ctx, d.ang, d.vp); mm.cam.world(ctx); }
           }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'back'));
           m.addEnt(new Prop((ctx) => {
-            if (d.prev > 0.01) BK.box3(ctx, d.cx, -S / 2, S, S, S * 0.5, d.prev, true);
-            if (d.cy !== null) BK.box3(ctx, d.cx, d.cy - S / 2, S, S, S * 0.5, 1);
+            // a real one: it turns as the camera goes round it, and once it's rendered it's polished
+            const A = SL.BirertArt, B = A.pal(f), R = A.rot(0.6 + d.ang * 1.7, A.TILT, 0), y = -S * 0.62;
+            if (d.prev > 0.01) A.mesh(ctx, A.G.cube, d.cx, y, S / 2, R, B, { wire: true, a: d.prev, lw: 5 });
+            if (d.cy !== null) A.mesh(ctx, A.G.cube, d.cx, d.cy + y, S / 2, R, d.bar >= 1 ? { ramp: ['#1d2438', '#6f93c8', '#cfe6ff', '#ffe3b6', '#ffffff'], wire: B.wire } : B, { edges: d.bar < 0 ? 0.9 : Math.max(0, 0.9 - d.bar), lw: 4 });
             if (d.bar >= 0) {
               const x = d.cx, y = -420, k2 = Math.min(1, d.bar);
               ctx.save(); ctx.fillStyle = 'rgba(20,20,24,0.85)'; ctx.fillRect(x - 140, y, 280, 30);
@@ -5990,14 +5992,14 @@
         }
         // ---- the camera swings all the way round it; then it renders ----
         if (k.t < 4.0) {
-          winner(k, dt, m, K.idle, 8);
-          if (k.t > 2.9) { d.bar = span(k, 2.9, 3.9); if (Math.random() < dt * 10) Au().play('tick', 0.4); }
+          winner(k, dt, m, K.idle, 8); if (f.pup.fx) f.pup.fx.yaw = -U.ease.inOut(span(k, 2.35, 3.8)) * Math.PI * 2;
+          if (k.t > 2.7) { d.bar = span(k, 2.7, 3.4); if (Math.random() < dt * 10) Au().play('tick', 0.4); }
           focus(m, d.cx - sd * 80, -220, 0.85, 2);
           return false;
         }
         if (at(k, 4.0)) {
-          d.cy = null;
-          BK.polys(d.cx, -S / 2, 50, 600);
+          d.cy = null; if (f.pup.fx) f.pup.fx.yaw = 0;
+          BK.polys(d.cx, -S / 2, 50, 600, undefined, SL.BirertArt.pal(f));
           Au().play('shatter', 1); Au().play('click', 1);
           m.flash('255,255,255', 0.5);
         }

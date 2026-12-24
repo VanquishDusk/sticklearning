@@ -45,31 +45,38 @@
     ctx.fillStyle = cubeRGB(c, 1.22); poly(ctx, [x, y - r, x + q, y - r + h, x, y - r + 2 * h, x - q, y - r + h]); ctx.fill(); ctx.fillStyle = cubeRGB(c, 0.92); poly(ctx, [x - q, y - r + h, x, y - r + 2 * h, x, y + r, x - q, y + r - h]); ctx.fill(); ctx.fillStyle = cubeRGB(c, 0.64); poly(ctx, [x + q, y - r + h, x, y - r + 2 * h, x, y + r, x + q, y + r - h]); ctx.fill();
   }
   D.birert = (def) => {
-    const C = { a: [255, 138, 92], b: [62, 190, 178], c: [255, 206, 92], d: [92, 104, 190], w: [246, 240, 226], k: [48, 46, 62] };
-    const draw = (ctx, pup, J, alpha) => {
-      const s = J.s, t = T(pup), f = J.facing || 1, w = pup.flash > 0 ? [255, 255, 255] : null, BK = SL.BirertKit; let n = 0;
-      ctx.save(); ctx.globalAlpha = alpha;
-      const put = (x, y, r, c) => { const i = n++, q = (t * 0.23 + rnd(i)) % 1, o = q > 0.965 ? sin((q - 0.965) / 0.035 * Math.PI) * 6 * s : 0; cube(ctx, x + (rnd(i + 9) - 0.5) * 2 * o, y - o, r * s, w || c, 1.1 * s); };
-      const run = (a, b, m, r, cs) => { for (let i = 0; i < m; i++) { const k = (i + 0.5) / m; put(U.lerp(a.x, b.x, k), U.lerp(a.y, b.y, k), r, cs[i % cs.length]); } };
-      const dk = (c) => c.map((v) => v * 0.72);
-      run(J.sh, J.eB, 4, 4.7, [dk(C.b)]); run(J.eB, J.hB, 4, 4.6, [dk(C.b), dk(C.b), dk(C.w), dk(C.a)]); run(J.hip, J.kB, 4, 5.2, [dk(C.d)]); run(J.kB, J.fB, 4, 5, [dk(C.d), dk(C.d), dk(C.d), C.k]);
-      run(J.hip, J.kF, 4, 5.3, [C.d]); run(J.kF, J.fF, 4, 5.1, [C.d, C.d, C.d, C.k]);
-      const tx = J.hip.x - J.neck.x, ty = J.hip.y - J.neck.y, L = Math.hypot(tx, ty) || 1, px = -ty / L * 4 * s, py = tx / L * 4 * s;
-      for (let i = 4; i >= 0; i--) for (const d of [1, -1]) put(J.neck.x + tx * (0.08 + i * 0.21) + px * d, J.neck.y + ty * (0.08 + i * 0.21) + py * d, 5, i === 4 ? C.c : i === 1 ? C.w : C.b);
-      // the head: a block of twenty-odd, with a pixel face
-      const u = J.up, v = J.fw, H = (a, b) => [J.head.x + (v.x * a + u.x * b) * s, J.head.y + (v.y * a + u.y * b) * s];
-      for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const p = H((c - 1.5) * 5.9, (r - 1.35) * 5.7); put(p[0], p[1], 4.7, r === 3 || (r === 2 && c === 0) ? C.a : [255, 214, 170]); }
-      for (const c of [0.4, 2.2]) { const p = H(c * 5.6 - 6.4, 16.4); put(p[0], p[1], 4, C.c); }
-      if (!w) for (const [a, b, ww, h, c] of [[1.6, 2.2, 5.2, 6.6, '#ffffff'], [8.4, 2.2, 5.2, 6.6, '#ffffff'], [2.6, 1.6, 3, 5, INK], [9.4, 1.6, 3, 5, INK], [4.6, -5.4, 7, 2.4, INK]]) { const p = H(a, b); ctx.save(); ctx.translate(p[0], p[1]); ctx.transform(v.x, v.y, u.x, u.y, 0, 0); ctx.fillStyle = c; ctx.fillRect(-ww / 2 * s, -h / 2 * s, ww * s, h * s); ctx.restore(); }
-      // loose ones going round him
-      circling(ctx, J, pup, true, 5, 0.9, 32, 9, -6, (x, y, i) => cube(ctx, x, y + sin(t * 3 + i * 2) * 5 * s, (2 + (i % 3) * 0.7) * s, [C.a, C.b, C.c, C.d, C.w][i], 0.9 * s));
-      run(J.sh, J.eF, 4, 4.9, [C.b]); run(J.eF, J.hF, 4, 4.8, [C.b, C.b, C.w, C.a]);
-      // his moves still show: the wireframe while he's in the background, and the extruded arm
-      const wf = pup.fx.wire || 0, ex = pup.fx.ext || 0; if (wf > 0.01 && BK) BK.wireJ(ctx, J, wf, BK.WIRE);
-      if (ex > 0.5) { const m = Math.ceil(ex / (13 * s)); for (let i = 0; i <= m; i++) cube(ctx, J.hF.x + f * ex * i / m, J.hF.y, 11 * s, i % 2 ? C.w : C.a, 1.4 * s); }
-      ctx.restore();
+    const C = { a: [255, 138, 92], b: [62, 190, 178], c: [255, 206, 92], d: [92, 104, 190], w: [246, 240, 226], k: [48, 46, 62] }, GOLD = [[255, 214, 96], [255, 236, 168], [226, 160, 52]];
+    const draw = (ctx, pup, J0, alpha) => {
+      const A = SL.BirertArt, X = pup.fx || {}, fl = A.tee(J0), J = A.turn(J0, X.yaw === undefined ? A.YAW * (1 - fl) : A.yawOf(pup) - A.YAW * fl * (X.yk === undefined ? 1 : X.yk), fl);
+      const s = J.s, t = T(pup), f = J.facing, w = pup.flash > 0 ? [255, 255, 255] : null, keys = X.keys || 0, gold = X.chrome > 0.5, wf = X.wire || 0; let n = 0; const Q = [];
+      // every cube goes in a list with how near it is, and they're drawn from the back
+      const put = (x, y, z, r, c, still) => { const i = n++, q = (t * 0.23 + rnd(i)) % 1, o = !still && q > 0.965 ? sin((q - 0.965) / 0.035 * Math.PI) * 6 * s : 0, m = gold ? GOLD[i % 3] : c, d = 0.86 + U.clamp(z / (60 * s), -0.2, 0.2); Q.push([z + y * 0.004, () => cube(ctx, x + (rnd(i + 9) - 0.5) * 2 * o, y - o, r * s, w || m.map((v) => v * d), 1.1 * s)]); };
+      const run = (a, b, m, r, cs) => { for (let i = 0; i < m; i++) { const k = (i + 0.5) / m; put(U.lerp(a.x, b.x, k), U.lerp(a.y, b.y, k), U.lerp(a.z, b.z, k), r * U.lerp(a.k, b.k, k), cs[i % cs.length]); } };
+      const hot = (c, on) => (on ? C.c : c);
+      for (const k of ['B', 'F']) {
+        const h = J['h' + k], e = J['e' + k], big = (k === 'F' ? X.fist : X.fistB) || 1;
+        run(J['sh' + k], e, 4, 4.8, [C.b, C.b, C.b, hot(C.b, keys > 0)]); run(e, h, 4, 4.7, [hot(C.b, keys > 0), C.b, C.w, C.a]);
+        run(J['hi' + k], J['k' + k], 4, 5.3, [C.d, C.d, C.d, hot(C.d, keys > 1)]); run(J['k' + k], J['f' + k], 4, 5.1, [hot(C.d, keys > 1), C.d, C.d, C.k]); put(J['f' + k].x + f * Math.cos(J.yaw) * 6 * s, J['f' + k].y, J['f' + k].z + 2 * s, 4.6, C.k);
+        // a big fist's just a lot more cubes
+        if (big > 1.15) { const a = Math.atan2(h.y - e.y, h.x - e.x), r = 2.5 * big, cx = h.x + cos(a) * 3 * big * s, cy = h.y + sin(a) * 3 * big * s; for (let i = 0; i < 8; i++) { const u = i & 1 ? 1 : -1, v = i & 2 ? 1 : -1, q = i & 4 ? 1 : -1; put(cx + (u - q * 0.98) * r * 0.5 * s * 0.98, cy + (v * r - (u + q) * r * 0.27) * s * 0.55, h.z + (20 + q + u * 0.5 - v) * s, r * 0.98, i % 3 ? C.a : C.w, true); } }
+      }
+      const N = J.neck, H = J.hip, wide = 0.55 + 0.6 * Math.abs(sin(J.yaw + fl * 1.57)), tx = H.x - N.x, ty = H.y - N.y, L = Math.hypot(tx, ty) || 1, px = -ty / L * 5 * wide * s, py = tx / L * 5 * wide * s;
+      put(U.lerp(N.x, J.head.x, 0.3), U.lerp(N.y, J.head.y, 0.3), 0, 4.6, [255, 214, 170], true);
+      for (let i = 4; i >= 0; i--) for (const d of [1, -1]) put(N.x + tx * (0.08 + i * 0.21) + px * d, N.y + ty * (0.08 + i * 0.21) + py * d, (d * 0.6 - i * 0.05) * s, 5, i === 4 ? hot(C.a, keys > 0) : i === 1 ? C.w : C.b);
+      ctx.save(); ctx.globalAlpha = alpha * (1 - 0.85 * Math.max(0, wf - 0.15) / 0.85);
+      Q.push([J.head.z * 0.3 + 0.8 * s, () => {
+        // the head: a block of twenty-odd, with a pixel face that goes round with him
+        const u = J.up, v = { x: -u.y * f, y: u.x * f }, at = (a, b) => [J.head.x + (v.x * a + u.x * b) * s, J.head.y + (v.y * a + u.y * b) * s], look = J.yaw + fl * 1.57 + 0.35, m = Q.length;
+        for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const p = at((c - 1.5) * 5.9, (r - 1.35) * 5.7); put(p[0], p[1], 0, 4.7, r === 3 || (r === 2 && c === 0) || sin(look) < -0.25 ? C.a : [255, 214, 170]); } for (const c of [0.4, 2.2]) { const p = at(c * 5.6 - 6.4, 16.4); put(p[0], p[1], 0, 4, C.c); }
+        for (const q of Q.splice(m)) q[1](); if (w) return;
+        const px2 = (a, b, ww, h, c) => { const p = at(a, b); ctx.save(); ctx.translate(p[0], p[1]); ctx.transform(v.x, v.y, u.x, u.y, 0, 0); ctx.fillStyle = c; ctx.fillRect(-ww / 2 * s, -h / 2 * s, ww * s, h * s); ctx.restore(); };
+        for (const g of [0.36, -0.36]) { const z = sin(look + g), a = cos(look + g) * 11; if (z < 0.08) continue; px2(a, 2.2, 5.2 * Math.min(1, z + 0.4), 6.6, '#ffffff'); px2(a + cos(look) * 1.6, 1.6, 3 * Math.min(1, z + 0.4), 5, INK); } if (sin(look) > 0.2) px2(cos(look) * 11, -5.4, 7 * sin(look), 2.4, INK);
+      }]);
+      circling(ctx, J0, pup, true, 5, 0.9, 32, 9, -6, (x, y, i) => cube(ctx, x, y + sin(t * 3 + i * 2) * 5 * s, (2 + (i % 3) * 0.7) * s, [C.a, C.b, C.c, C.d, C.w][i], 0.9 * s));
+      Q.sort((a, b) => a[0] - b[0]); for (const q of Q.slice()) q[1](); ctx.globalAlpha = alpha; if (wf > 0.01) A.cage(ctx, J, wf, '#ffce5c'); ctx.restore();
     };
-    return { skinName: 'VOXEL', fx: ['30,90,90', '62,190,178', '255,226,150'], fxFilter: 'sepia(0.7) saturate(2.4) hue-rotate(120deg)', style: st(def, { color: '#3ebeb2', colorBack: '#2c8a82', glowRGB: '62,190,178', bodyless: true, width: 8 }), colors: { main: '#e0673a', light: '#fff0d8', dark: '#302e3e' }, decor: { front: draw } };
+    const BR = { ramp: ['#1c4a52', '#2c8a82', '#3ebeb2', '#8fe6d2', '#f3fff4'], wire: '#ff8a5c', wrgb: '255,138,92', shard: '62,190,178', joint: ['#fff0c0', '#ffce5c', '#a8701c'] };
+    return { skinName: 'VOXEL', BR, fx: ['30,90,90', '62,190,178', '255,226,150'], fxFilter: null, style: st(def, { color: '#3ebeb2', colorBack: '#2c8a82', glowRGB: '62,190,178', bodyless: true, width: 8 }), colors: { main: '#e0673a', light: '#fff0d8', dark: '#302e3e' }, decor: { front: draw } };
   };
 
   // =====================================================================

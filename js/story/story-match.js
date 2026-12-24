@@ -37,7 +37,7 @@
     }
     // down the hole: its sides are walls, and there's no bottom
     if (this.y > 14) { const p = (this.pit = this.pit || over || was); if (p) this.x = U.clamp(this.x, p.x0 + 16, p.x1 - 16); if (this.y > 300) { m.fell(this); return; } } else this.pit = null;
-    if (this.onGround && !this.plat && !m.pitAt(this.x, 46)) this.safeX = this.x;
+    if (this.onGround && !this.plat && !m.pitAt(this.x, 120)) this.safeX = this.x;
     const z = m.lim && !this.roam ? m.lim : null, L = (z ? z.x0 : 0) + 26, R = (z ? z.x1 : A.width) - 26;
     if (this.x < L || this.x > R) {
       const side = this.x < L ? -1 : 1; this.x = side < 0 ? L : R;

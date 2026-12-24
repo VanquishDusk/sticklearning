@@ -30,7 +30,7 @@
     let word = 0; const looks = {};
     for (const q of Q) {
       if (q.c === ' ') word++;
-      let font = base, col = q.red ? RED : null, sz = size;
+      let font = base, col = q.red ? (o.hot || v.hot || RED) : null, sz = size;
       if (v.mix && !o.act) { const id = looks[word] || (looks[word] = U.pick(MIXERS)), mv = S.voices[id]; sz = size * 1.02 * (mv.size / 26); font = fontOf(mv, sz); col = col || (mv.fill && lum(mv.col) < 0.42 ? mv.edge : mv.col); }
       if (q.fix && v.fix) { sz = size * 0.92; font = Math.round(sz * 10) / 10 + 'px ' + v.fix; col = col || '#7a1c2c'; }
       if (q.big) { sz *= 1.45; font = fontOf(v, sz, o); }
@@ -132,7 +132,7 @@
       const nm = this.name(); ctx.font = 'italic 19px ' + S.FONTS.BANG; this.nw = nm ? ctx.measureText(nm).width + 26 : 0;
       this.w = Math.max(this.L.w + 44, this.nw + 30, 86); this.h = this.L.h + 28;
     }
-    name() { return this.o.name !== undefined ? this.o.name : this.strip ? '' : this.v.name || S.name(this.id); }
+    name() { return this.o.name !== undefined ? this.o.name : this.strip ? '' : this.v.name !== undefined ? this.v.name : S.name(this.id); }
     /** it's all there at once */
     finish() { this.full = true; if (this.L) this.c = this.L.n; }
     update(dt) {

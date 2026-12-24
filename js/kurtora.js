@@ -342,9 +342,10 @@
   function drift(p, f) {
     if (p.drifts) return p; p.drifts = true; const up = SL.Puppet.prototype.update; p.hov = 0;
     p.update = function (dt) {
-      if ((f.def.base || f.def).id !== 'kurtora') { up.call(this, dt); return; } const s = f.state, T = this.t; let want = 0, held = 0;
+      if ((f.def.base || f.def).id !== 'kurtora') { up.call(this, dt); return; } const A = f.act, s = A ? (A.to ? 'run' : A.hp || A.lp || A.kf || A.air ? 'act' : 'idle') : f.state, T = this.t; let want = 0, held = 0;   // (act: she's in a scene, js/story)
       if (s === 'idle') { const a = K.idle, w = sin(T * 1.7), q = sin(T * 1.7 + 1.1); SL.copyPose(this.tgt, a); this.tgt[0] += 0.03 * w; this.tgt[1] -= 0.03 * w; this.tgt[2] += 0.1 * q; this.tgt[3] += 0.12 * w; this.tgt[4] -= 0.07 * w; this.tgt[5] += 0.1 * q; this.tgt[7] -= 0.1 * q; this.tgt[9] += 0.14 * w; this.k = 9; want = 11 + 4 * w; held = 1; }
-      else if (s === 'run') { const b = U.sign(f.vx) !== f.facing; SL.copyPose(this.tgt, b ? K.back : K.glide); const w = sin(T * 5); this.tgt[4] += 0.12 * w; this.tgt[2] += 0.08 * sin(T * 5 + 1); this.tgt[9] += 0.16 * w; this.tgt[7] += 0.1 * w; this.k = 13; want = 9 + 2 * w; }
+      else if (s === 'run') { const b = A ? !!A.back : U.sign(f.vx) !== f.facing; SL.copyPose(this.tgt, b ? K.back : K.glide); const w = sin(T * 5); this.tgt[4] += 0.12 * w; this.tgt[2] += 0.08 * sin(T * 5 + 1); this.tgt[9] += 0.16 * w; this.tgt[7] += 0.1 * w; this.k = 13; want = 9 + 2 * w; }
+      else if (A && !A.low && !A.air) want = 8 + 3 * sin(T * 1.7);
       this.fx.held = U.damp(this.fx.held || 0, held, held ? 5 : 16, dt);
       this.hov = U.damp(this.hov, want, 9, dt); this.y -= this.hov * this.scale; up.call(this, dt); this.y += this.hov * this.scale;
     };

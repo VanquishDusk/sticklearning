@@ -71,6 +71,8 @@
   const F2 = 'Rajdhani, "Segoe UI", Arial, sans-serif', BANG = 'Bangers, Impact, "Arial Black", sans-serif', HAND = '"Caveat Brush", "Comic Sans MS", cursive';
   const FELL = '"IM Fell English", Georgia, "Times New Roman", serif', TYPE = '"Special Elite", "Courier New", Courier, monospace', TERM = 'VT323, "Courier New", monospace', PIX = 'Silkscreen, "Courier New", monospace', NEAT = '"Patrick Hand", "Comic Sans MS", cursive';
   S.FONTS = { F2, BANG, HAND, FELL, TYPE, TERM, PIX, NEAT };
+  // (fetched early and in the background, so nobody's first line changes its lettering half way through)
+  if (document.fonts && document.fonts.load) for (const f of ['24px ' + FELL, 'italic 24px ' + FELL, '24px ' + TYPE, '24px ' + TERM, '24px ' + NEAT]) { try { document.fonts.load(f).catch(() => null); } catch (e) { /* the browser will get round to it */ } }
 
   /** blip: [wave, pitch, length, loudness, how much the pitch wanders, slide]
       shape: round | jag (shouting) | box | soft | drip (ink) | paper | term | bare (no bubble at all) */
@@ -121,13 +123,16 @@
     book: { font: NEAT, size: 25, col: '#3c3648', shape: 'strip', cps: 44, blip: ['sine', 587, 0.03, 0.045, 0.1, 1.04], fix: TYPE },
     slot9: { font: TERM, size: 28, col: '#d6ffff', shape: 'strip9', cps: 36, blip: ['square', 480, 0.02, 0.03, 0.5, 0.8] },
   });
+  /** what a word somebody leans on looks like. (Red is for whoever's holding the pen, and nobody else) */
+  const HOT = { kurtora: '#ff9be8', flaris: '#ff6a00', maren: '#0a93cf', volt: '#d98200', rumble: '#ffffff', cryonyx: '#1a8fd6', nyx: '#ffffff', grudu: '#9a5f12', fern: '#38a828', sikle: '#ff5a62', superior: '#d3101c', null: '#29d3d3', glyph: '#c9ffd8', bit: '#ffd04a', birert: '#111116', tempo: '#8b6a22', somni: '#8a63e8', juko: '#ffffff', masque: '#b8901a', mano: '#ec2f9d', solis: '#ff5a1f', shin: '#b0601c', bringer: '#ffffff', entropy: '#ff6a86', mixup: '#ffffff', bigsword: '#8a5a1c', neve: '#1a8fd6', crowd: '#1c1b1f', slot9: '#ffffff' };
+  for (const k in HOT) if (V[k]) V[k].hot = HOT[k];
   /** anybody without a voice written for them speaks in their own colours */
   const spare = {};
   S.voice = function (id) {
     if (V[id]) return V[id];
     if (spare[id]) return spare[id];
     const d = S.def(id) || { colors: { main: '#55525c' } };
-    return (spare[id] = { size: 25, weight: 700, fill: '#ffffff', col: '#1c1b1f', edge: d.colors.main, shape: 'round', cps: 42, blip: ['triangle', 300 + (String(id).length * 37) % 200, 0.05, 0.08, 0.2, 1] });
+    return (spare[id] = { size: 25, weight: 700, fill: '#ffffff', col: '#1c1b1f', edge: d.colors.main, hot: d.colors.main, shape: 'round', cps: 42, blip: ['triangle', 300 + (String(id).length * 37) % 200, 0.05, 0.08, 0.2, 1] });
   };
   let last = 0, stepN = 0;
   /** the little noise a letter makes in somebody's voice */

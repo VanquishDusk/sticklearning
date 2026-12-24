@@ -43,11 +43,12 @@
   // =====================================================================
   // SOMEBODY IN A SCENE
   // =====================================================================
+  const LOW = new Set(['kneel', 'knees', 'beg', 'floor', 'slump', 'lie', 'crouch', 'cower', 'cradle', 'sit', 'asleep'].map((k) => G[k]).filter(Boolean));
   class Act {
     constructor(run, id, def, o) {
       this.run = run; this.id = id; this.def = def; this.tmp = new Array(SL.NP).fill(0); this.t = Math.random() * 9; this.f = 1; this.x = 0; this.y = 0; this.vx = 0; this.vy = 0; this.air = false; this.alpha = 1; this.layer = 'front'; this.scale = 1; this.k = 11; this.hp = null; this.lp = null; this.ph = Math.random() * 6; this.to = null; this.kf = null; this.wob = 0; this.kv = null;
       this.stance = (def.poses && def.poses.talk) || G[S.STANCE[id]] || G.stance || G.stand; Object.assign(this, o);
-      if (this.fighter) { const f = this.fighter; f.act = this; this.pup = f.pup; this.x = f.x; this.y = f.y; this.f = f.facing; this.scale = f.size || 1; this.air = f.y < -1 && !f.plat; this.vy = this.air ? f.vy : 0; f.kv = null; if (f.state === 'ko' || f.hp <= 0) this.pose('lie', 30); } else { this.pup = new SL.Puppet(def, this.scale); this.pup.resetRoot = true; if (o && o.pose0) this.pose(o.pose0); this.pup.snap(this.cur()); }
+      if (this.fighter) { const f = this.fighter; f.act = this; this.pup = f.pup; this.x = f.x; this.y = f.y; this.f = f.facing; this.scale = f.size || 1; this.air = f.y < -1 && !f.plat; this.vy = this.air ? f.vy : 0; f.kv = null; if (f.state === 'ko' || f.hp <= 0) this.pose('lie', 30); else f.state = 'act'; } else { this.pup = new SL.Puppet(def, this.scale); this.pup.resetRoot = true; if (def.id === 'kurtora' && SL.Kurtora && SL.Kurtora.kit) SL.Kurtora.kit.drift(this.pup, { def, act: this }); if (o && o.pose0) this.pose(o.pose0); this.pup.snap(this.cur()); }
     }
     /** give the body back to the fight */
     release() { const f = this.fighter; if (!f) return; f.act = null; f.x = f.safeX = this.x; f.y = this.y; f.facing = this.f; f.vx = 0; f.vy = this.air ? this.vy : 0; f.onGround = !this.air; f.plat = null; f.spin = 0; if (f.hp > 0) { f.setState(this.air ? 'air' : 'idle', true); f.koGround = false; f.fell = false; } f.pup.alpha = this.alpha; f.kv = this.gone ? { hide: true, noShadow: true } : null; const L = this.run.match.actors; L.splice(L.indexOf(this), 1); delete this.run.acts[this.id]; }
@@ -71,6 +72,8 @@
     go(x, sp) { this.to = { x, sp: sp || 200 }; this.kf = null; if (!sp || sp < 420) this.gait = 'walk'; else this.gait = 'run'; return this; }
     /** keep going the same way until told otherwise */
     get moving() { return !!this.to || this.air; }
+    /** down on the floor, one way or another */
+    get low() { return !!this.hp && LOW.has(this.hp); }
     *walk(x, sp) { this.go(x, sp || 200); while (this.moving) { if (this.run.skipping) { this.x = x; this.to = null; this.y = Math.min(this.y, 0); this.air = false; if (this.y > -40) this.y = 0; break; } yield; } this.rest(); }
     *dashTo(x, sp) { yield* this.walk(x, sp || 620); }
     /** up, and along: lands dx away */
@@ -177,7 +180,7 @@
     }
     /** somebody to act with. o: { x, y, f, pose, layer: 'back', scale, def } */
     a(id, o) {
-      let a = this.acts[id]; if (!a) { const m = this.match, f = !(o && o.extra) && m.fighters.find((e) => e.def.id === id && !e.act && !e.isBoss), def = (o && o.def) || (f && f.def) || S.def(id); a = new Act(this, id, def, Object.assign({ fighter: f || null }, o && { scale: o.scale || (f && f.size) || 1, layer: o.layer || 'front' })); this.acts[id] = a; m.actors.push(a); if (!f) a.at(this.home, 0, 1); }
+      let a = this.acts[id]; if (!a) { const m = this.match, f = !(o && o.extra) && m.fighters.find((e) => e.def.id === id && !e.act && !e.isBoss), def = (o && o.def) || (f && f.def) || S.def(id); a = new Act(this, id, def, { fighter: f || null, scale: (o && o.scale) || (f && f.size) || def.tall || 1, layer: (o && o.layer) || 'front' }); this.acts[id] = a; m.actors.push(a); if (!f) a.at(this.home, 0, 1); }
       if (o) { if (o.x !== undefined) a.at(o.x, o.y, o.f); else if (o.f) a.f = o.f; if (o.pose) { a.pose(o.pose, 999); a.pup.snap(a.hp); } if (o.alpha !== undefined) a.alpha = o.alpha; if (o.floor !== undefined) a.floor = o.floor; if (o.stance) { a.stance = G[o.stance]; a.pup.snap(a.stance); } } return a;
     }
     /** they're out of it (and so is their body, if it was only here for the scene) */
@@ -256,14 +259,18 @@
     }
     /** somebody from the roster. o: as m.rival, and { to: it stops when they're down to this much (they're beaten, not finished), at, w, tick } */
     *duel(id, o) {
-      o = o || {}; const m = this.match; if (!this.fight()) { const f = m.fighters.find((e) => e.def.id === id && e.side === 1) || m.rival(id, o); if (!o.to) { f.hp = f.hpGhost = 0; f.setState('ko', true); f.koGround = f.fell = true; f.fellT = 0; } else f.hp = Math.round(f.maxHp * o.to); return f; }
-      let f = m.fighters.find((e) => e.def.id === id && e.side === 1); if (!f) f = m.rival(id, o); m.target = f; const c = o.at === undefined ? U.clamp((f.x + m.player.x) / 2, 700, m.arena.width - 700) : o.at, w = o.w || 1400; m.lim = { x0: Math.max(0, c - w / 2), x1: Math.min(m.arena.width, c + w / 2) }; if (o.goal) this.aim(o.goal);
+      o = o || {}; const m = this.match; if (!this.fight()) { const f = m.fighters.find((e) => e.def.id === id && e.side === 1) || m.rival(id, this.stand(id, o)); if (!o.to) { f.hp = f.hpGhost = 0; f.setState('ko', true); f.koGround = f.fell = true; f.fellT = 0; } else f.hp = Math.round(f.maxHp * o.to); return f; }
+      let f = m.fighters.find((e) => e.def.id === id && e.side === 1); if (!f) f = m.rival(id, this.stand(id, o)); m.target = f; const c = o.at === undefined ? U.clamp((f.x + m.player.x) / 2, 700, m.arena.width - 700) : o.at, w = o.w || 1400; m.lim = { x0: Math.max(0, c - w / 2), x1: Math.min(m.arena.width, c + w / 2) }; if (o.goal) this.aim(o.goal);
       if (o.ready !== 0) m.announce(o.ready || 'FIGHT!', { size: 120, life: 0.8 }); Au().play('taiko', 0.8);
       while (f.hp > 0 && !(o.to && f.hp <= f.maxHp * o.to && m.phase === 'fight' && !f.isHit())) { if (o.tick && m.phase === 'fight') o.tick(this.dt, f); yield; } yield* this.calm(o.calm === undefined ? 1.15 : o.calm); return f;
     }
+    /** whoever was only standing about steps into the fight from where they are */
+    stand(id, o) { const a = this.acts[id]; o = Object.assign({}, o); if (a) { if (o.x === undefined) o.x = a.x; if (!o.f) o.f = a.f; this.out(id); } return o; }
+    /** somebody on your side from here on. o: { x, hp, dmg, ult } */
+    ally(id, o) { return this.match.ally(id, this.stand(id, o)); }
     /** one of the big ones. The monster's own code says when it's over (B.over) */
     *boss(def, cls, o) {
-      o = o || {}; const m = this.match, x0 = o.x === undefined ? this.home + 400 : o.x; if (!this.fight()) return { x: x0, y: 0, f: -1 }; const f = m.boss && !m.boss.gone && !m.boss.B.over ? m.boss : m.monster(def, cls, o); m.heal(m.player, 1); m.player.ultUsed = false; m.lim = o.w ? { x0: (o.at || m.arena.width / 2) - o.w / 2, x1: (o.at || m.arena.width / 2) + o.w / 2 } : null; if (o.goal) this.aim(o.goal); if (f.B.wake) f.B.wake();
+      o = o || {}; const m = this.match, x0 = o.x === undefined ? this.home + 400 : o.x; if (this.acts[def] && !this.acts[def].fighter) this.out(def); if (!this.fight()) return { x: x0, y: 0, f: -1 }; const f = m.boss && !m.boss.gone && !m.boss.B.over ? m.boss : m.monster(def, cls, o); m.heal(m.player, 1); m.player.ultUsed = false; m.lim = o.w ? { x0: (o.at || m.arena.width / 2) - o.w / 2, x1: (o.at || m.arena.width / 2) + o.w / 2 } : null; if (o.goal) this.aim(o.goal); if (f.B.wake) f.B.wake();
       while (!f.B.over) { if (o.tick && m.phase === 'fight') o.tick(this.dt, f); yield; } yield* this.calm(o.calm === undefined ? 0.4 : o.calm); if (!o.stay) { f.gone = true; f.kv = { hide: true, noShadow: true }; } return { x: f.x, y: 0, f: f.facing };
     }
     /** a fight that ends when fn says so. o: { lim, tick } */
@@ -307,7 +314,7 @@
       ctx.save(); ctx.translate((1 - k) * (R ? -1400 : 1400) + out * (R ? 1500 : -1500), 0); ctx.beginPath(); ctx.moveTo(-500, 150); ctx.lineTo(1800, 60); ctx.lineTo(1800, 560); ctx.lineTo(-500, 650); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); ctx.save(); ctx.clip();
       ctx.fillStyle = 'rgba(255,255,255,0.13)'; for (let i = 0; i < 26; i++) { const y = 90 + ((i * 61) % 520), x = ((i * 397 + t * 2600 * (R ? 1 : -1)) % 2600) - 600; ctx.fillRect(x, y, 260 + (i % 5) * 90, 3 + (i % 3) * 3); }
       if (d.kanji) { ctx.font = '900 470px ' + UI.JP; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillText(d.kanji, R ? 900 : 380, 530); }
-      const p = this.pup, x = R ? 330 : 950; p.place(x + t * 14 * (R ? 1 : -1), 748, R ? 1 : -1, true); p.update(1 / 60); ctx.save(); for (const o of [[-6, 0], [6, 0], [0, -6], [0, 6]]) { ctx.translate(o[0], o[1]); p.draw(ctx, { sil: '#ffffff' }); ctx.translate(-o[0], -o[1]); } ctx.restore(); p.draw(ctx); ctx.restore();
+      const p = this.pup, x = R ? 330 : 950; p.place(x + t * 14 * (R ? 1 : -1), 748, R ? 1 : -1, true); p.update(1 / 60); if (d.meet) { ctx.save(); ctx.translate(x + t * 14 * (R ? 1 : -1), 600); d.meet(ctx, t, R ? 1 : -1); ctx.restore(); ctx.restore(); } else { ctx.save(); for (const o of [[-6, 0], [6, 0], [0, -6], [0, 6]]) { ctx.translate(o[0], o[1]); p.draw(ctx, { sil: '#ffffff' }); ctx.translate(-o[0], -o[1]); } ctx.restore(); p.draw(ctx); ctx.restore(); }
       ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(-500, 150); ctx.lineTo(1800, 60); ctx.moveTo(1800, 560); ctx.lineTo(-500, 650); ctx.stroke(); ctx.restore();
       const n = this.o.name || d.name, k2 = U.ease.outBack(U.clamp((t - 0.16) / 0.26, 0, 1)); if (k2 > 0) { ctx.save(); ctx.globalAlpha = U.clamp((t - 0.16) * 8, 0, 1) * (1 - out); ctx.translate(R ? 850 : 430, 372); ctx.rotate(-0.04); let s = 150; const w = Dd.width(n, s); if (w > 700) s *= 700 / w; ctx.scale(0.6 + 0.4 * k2, 0.6 + 0.4 * k2); Dd.title(ctx, n, 0, 30, s, { color: '#ffffff' }); Art.text(ctx, this.line.toUpperCase(), 0, 78, { size: 29, font: UI.FONT2, weight: '700', color: '#fff', stroke: INK, sw: 7 }); ctx.restore(); }
       if (t < 0.12) { ctx.fillStyle = 'rgba(255,255,255,' + (1 - t / 0.12) * 0.8 + ')'; ctx.fillRect(-400, -400, 2080, 1520); }
@@ -334,8 +341,8 @@
       const c = this.ch, a = U.clamp(t * 4, 0, 1), nine = c.nine; ctx.fillStyle = nine ? '#0a0a0e' : '#f8f3e6'; ctx.fillRect(-400, -400, 2080, 1520); const ink = nine ? '#d6ffff' : INK;
       ctx.strokeStyle = nine ? 'rgba(41,211,211,0.16)' : 'rgba(90,130,190,0.2)'; ctx.lineWidth = 2; ctx.beginPath(); for (let y = 70; y < 720; y += 44) { ctx.moveTo(-400, y); ctx.lineTo(1680, y); } ctx.stroke(); ctx.strokeStyle = 'rgba(211,16,28,0.55)'; ctx.beginPath(); ctx.moveTo(150, -400); ctx.lineTo(150, 1120); ctx.stroke();
       ctx.save(); ctx.globalAlpha = a; const kk = U.ease.out(U.clamp(t / 0.5, 0, 1)); ctx.font = '900 430px ' + UI.JP; ctx.textAlign = 'center'; ctx.fillStyle = c.col; ctx.globalAlpha = a * (nine ? 0.5 : 0.92); ctx.fillText(c.kanji, 940, 520 + (1 - kk) * 40); ctx.globalAlpha = a;
-      Art.text(ctx, 'CHAPTER ' + c.n, 206, 236, { size: 34, font: nine ? S.FONTS.TERM : S.FONTS.NEAT, align: 'left', color: nine ? '#29d3d3' : '#6a6078' }); const words = c.name.split('|'), s = Math.min(104, (words.length > 1 ? 104 : 96) * Math.min(1, 640 / Math.max(...words.map((w) => Dd.width(w, 104))))); words.forEach((w, i) => { const x0 = U.clamp((t - 0.25 - i * 0.2) / 0.25, 0, 1); if (x0 <= 0) return; ctx.globalAlpha = a * x0; Dd.title(ctx, w, 204 - (1 - U.ease.out(x0)) * 60, 350 + i * 108, s, { color: ink, align: 'left', outer: false }); }); ctx.globalAlpha = a;
-      let x = 236; for (const p of this.who) { p.place(x, 640, 1, true); p.update(1 / 60); p.draw(ctx, { alpha: a }); x += 104; } ctx.restore(); if (t > this.dur - 0.35) { ctx.globalAlpha = (t - this.dur + 0.35) / 0.35; ctx.fillStyle = INK; ctx.fillRect(-400, -400, 2080, 1520); ctx.globalAlpha = 1; }
+      Art.text(ctx, 'CHAPTER ' + c.n, 206, 142, { size: 34, font: nine ? S.FONTS.TERM : S.FONTS.NEAT, align: 'left', color: nine ? '#29d3d3' : '#6a6078' }); const words = c.name.split('|'), s = Math.min(104, (words.length > 1 ? 104 : 96) * Math.min(1, 640 / Math.max(...words.map((w) => Dd.width(w, 104))))); words.forEach((w, i) => { const x0 = U.clamp((t - 0.25 - i * 0.2) / 0.25, 0, 1); if (x0 <= 0) return; ctx.globalAlpha = a * x0; Dd.title(ctx, w, 204 - (1 - U.ease.out(x0)) * 60, 256 + i * 106, s, { color: ink, align: 'left', outer: false }); }); ctx.globalAlpha = a;
+      let x = 256; for (const p of this.who) { p.place(x, 652, 1, true); p.update(1 / 60); p.draw(ctx, { alpha: a }); x += 104; } ctx.restore(); if (t > this.dur - 0.35) { ctx.globalAlpha = (t - this.dur + 0.35) / 0.35; ctx.fillStyle = INK; ctx.fillRect(-400, -400, 2080, 1520); ctx.globalAlpha = 1; }
     }
   }
   S.Card = Card; void lines;

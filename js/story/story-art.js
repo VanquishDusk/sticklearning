@@ -91,7 +91,7 @@
           cam.world(ctx); const [x0, x1, , yb] = K.span(cam), P0 = A.pits.filter((p) => !p.shut && p.x1 > x0 && p.x0 < x1).sort((a, b) => a.x0 - b.x0); if (G) {
             const B = yb + 60; for (const p of P0) { if (G.pit) G.pit(ctx, p, t, st, B); else { ctx.fillStyle = G.hole || K.grad(ctx, 0, 420, [[0, 'rgba(18,16,24,0.55)'], [0.5, '#141218'], [1, '#0a090c']]); ctx.fillRect(p.x0, 0, p.x1 - p.x0, B); } }
             let a = x0; const runs = []; for (const p of P0) { if (p.x0 > a) runs.push([a, p.x0, a > x0, true]); a = p.x1; } if (a < x1) runs.push([a, x1, P0.length > 0 && a > x0, false]);
-            const T = G.tile && K.pic(set, 'floor' + tint, G.tile.w, G.tile.h, (x) => G.tile.draw(x, G.tile.w, G.tile.h, tint), G.tile.res || 1), body = typeof G.body === 'function' ? G.body(st, tint) : G.body;
+            const T = G.tile && K.pic(set, 'floor' + tint, G.tile.w, G.tile.h, (x) => { for (const dx of [-G.tile.w, G.tile.w, 0]) { x.save(); x.translate(dx, 0); G.tile.draw(x, G.tile.w, G.tile.h, tint); x.restore(); } }, G.tile.res || 1), body = typeof G.body === 'function' ? G.body(st, tint) : G.body;
             for (const [l, r, cl, cr] of runs) {
               // (the ends of a floor are torn, not cut)
               ctx.save(); ctx.beginPath(); ctx.moveTo(l, 0); ctx.lineTo(r, 0); if (cr) for (let i = 1; i <= 14; i++) ctx.lineTo(r + rnd(i + r, 2) * 8 - i * (G.lean || 1.5), i * 34); ctx.lineTo(r - (cr ? 20 : 0), B); ctx.lineTo(l + (cl ? 20 : 0), B); if (cl) for (let i = 14; i >= 1; i--) ctx.lineTo(l + rnd(i + l, 2) * 8 + i * (G.lean || 1.5), i * 34); ctx.closePath(); ctx.fillStyle = K.grad(ctx, 0, G.deep || 260, body); ctx.fill(); if (cl || cr) { pen(ctx, 3.4); ctx.stroke(); }

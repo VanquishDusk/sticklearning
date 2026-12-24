@@ -287,9 +287,9 @@
       const it = this.items[i], r = this.rect(i), sel = i === this.i, off = it.disabled; this.sw[i] = U.clamp((this.sw[i] || 0) + (sel ? st * 9 : -st * 13), 0, 1); const k = U.ease.out(this.sw[i]);
       if (!this.bare) D.panel(ctx, r.x, r.y, r.w, r.h, 8, off ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.96)', off ? '#b8b8be' : INK, 2.5);
       if (k > 0.02) { D.slab(ctx, r.x + 5, r.y + 5, r.w - (this.bare ? 14 : 4), r.h, this.accent && !this.bare && this.accent[0] !== '#ff7a2a' ? this.accent[0] : RED, k); D.slab(ctx, r.x, r.y, r.w - (this.bare ? 14 : 4), r.h, INK, k); }
-      const left = this.bare, tx = left ? r.x + 20 : r.x + r.w / 2, sub = it.sub && (!this.bare || sel), col = off ? '#a6a6ac' : k > 0.5 ? '#ffffff' : INK; let s = this.bare && sub ? this.size * 0.8 : this.size; while (s > 14 && D.width(it.label, s) > r.w - 44) s--;
-      D.title(ctx, it.label, tx, r.y + r.h / 2 + s * 0.36 - (sub ? (this.bare ? 6 : 8) : 0), s, { color: col, outer: false, align: left ? 'left' : 'center' });
-      if (sub) { ctx.font = '700 13px ' + UI.FONT2; ctx.textAlign = left ? 'left' : 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = k > 0.5 ? 'rgba(255,255,255,0.78)' : '#6d6d74'; ctx.fillText(it.sub, tx, r.y + r.h - 6); }
+      const left = this.bare, tx = left ? r.x + 20 : r.x + r.w / 2, sub = it.sub && (!this.bare || sel), col = off ? '#a6a6ac' : k > 0.5 ? '#ffffff' : INK; const tight = this.bare && r.h < 40; let s = this.bare && sub ? this.size * (tight ? 0.74 : 0.8) : this.size; while (s > 14 && D.width(it.label, s) > r.w - 44) s--;
+      D.title(ctx, it.label, tx, r.y + r.h / 2 + s * 0.36 - (sub ? (tight ? 7.5 : this.bare ? 6 : 8) : 0), s, { color: col, outer: false, align: left ? 'left' : 'center' });
+      if (sub) { ctx.font = '700 13px ' + UI.FONT2; ctx.textAlign = left ? 'left' : 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = k > 0.5 ? 'rgba(255,255,255,0.78)' : '#6d6d74'; ctx.fillText(it.sub, tx, r.y + r.h - (tight ? 4.5 : 6)); }
       if (sel) guyAt = this.horizontal || this.bare ? [r.x + r.w - 34, r.y + 2] : [r.x - 30, r.y + r.h];
     }
     if (guyAt) D.cursor(ctx, guyAt[0], guyAt[1], { f: this.horizontal || this.bare ? -1 : 1, s: this.bare ? 0.44 : 0.5 });

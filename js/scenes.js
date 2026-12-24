@@ -163,11 +163,14 @@
         { label: 'START TOURNAMENT', sub: Math.min(r.length, SL.TOURNEY_SIZE || 8) + ' of ' + r.length + ' fighters · drawn at random', id: 'tour' },
         { label: 'PLAY', sub: SL.Play.isTouch() ? 'Pick a stickman and fight · touch controls' : 'Pick a stickman and fight on the keyboard', id: 'play', disabled: !keys },
         { label: 'MISSIONS', sub: keys ? 'Bosses · Chaos Run · Last Stand · The Mixup' : 'Needs a keyboard · computer only', id: 'missions', disabled: !keys },
+        ...(SL.Story && SL.Story.tag ? [{ label: 'STORY', sub: keys ? SL.Story.tag() : 'Needs a keyboard · computer only', id: 'story', disabled: !keys }] : []),
         { label: 'TRAINING', sub: 'Learn a fighter · nothing counts', id: 'training', disabled: !keys },
         { label: 'FIGHTERS', sub: 'Bios, abilities & ultimates' + (nLock ? ' · ' + nLock + ' locked' : ''), id: 'fighters' },
         { label: 'ENDINGS', sub: n + ' / ' + total + ' unlocked', id: 'gallery' },
         { label: 'SETTINGS', sub: 'Show or hide HUD icons & battle text', id: 'settings' },
       ], { x: 40, y: 266, w: 452, h: 42, gap: 3, size: 31, align: 'left' });
+      // (eight fit at full size, and ARCADE adds itself later)
+      const rows = this.menu.items.length + (SL.OV && SL.OV.Arcade ? 1 : 0); if (rows > 8) { this.menu.h = Math.floor(360 / rows) - 3; this.menu.size = 28; }
       this.menu.bare = true;
       FX.reset();
       if (this.ready) Au().playMusic('menu');
@@ -203,6 +206,7 @@
       if (it.id === 'tour') Flow.tournament();
       else if (it.id === 'play') go(new PlaySelect());
       else if (it.id === 'missions') go(new Missions());
+      else if (it.id === 'story') go(new Scenes.Story());
       else if (it.id === 'training') go(new PlaySelect({ train: true }));
       else if (it.id === 'fighters') go(new Fighters());
       else if (it.id === 'gallery') go(new Gallery());
@@ -2030,6 +2034,8 @@
             T.record(m, r.winner, { hp: r.match ? Math.round(r.match.winner.hp) : 0 });
             if (mix === 'boss' && r0.winner === me) SL.Mixup.markBeaten();
             if (kur === 'boss' && r0.winner === me && T.play.level !== 'easy') SL.Kurtora.markBeaten();   // (Easy CPUs don't count)
+            // (STORY opens once every mission's been won: js/story/story.js)
+            if (SL.Story && last && r0.winner === me && T.play.level !== 'easy') SL.Story.mark(T.play.chaos ? 'chaos' : T.play.last ? 'last' : mix ? 'mix' : kur ? 'rift' : null);
             if (boss && r0.winner && r0.winner !== me) T.play.keeper = them;
             // LAST STAND: what you finish on is what you start the next one with (plus a little back)
             if (T.play.last && r.winner === you && r0.match) { const w = r0.match.fighters[0]; T.play.hp = Math.min(1, w.hp / w.maxHp + 0.25); }

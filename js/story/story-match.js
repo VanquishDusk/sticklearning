@@ -127,7 +127,7 @@
     /** a monster (boss-*.js): cls runs in place of a fighter's update, draw and getting hit. o: { x, hp } */
     monster(def, cls, o) {
       o = o || {}; def = typeof def === 'string' ? S.def(def) : def; const f = this.body(def, 1, o); f.keep = f.isBoss = true; f.maxHp = f.hp = f.hpGhost = Math.round((o.hp || def.stats.hp) * [0.75, 1, 1.18][this.lv + 1]);
-      this.boss = f; f.B = new cls(f, this, o); this.target = f; return f;
+      if (def.tall) { f.size = def.tall; f.pup.scale = def.tall; } this.boss = f; f.B = new cls(f, this, o); this.target = f; return f;
     }
     /** how somebody turns up */
     enter(f, how, o) {

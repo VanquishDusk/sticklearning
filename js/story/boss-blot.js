@@ -10,6 +10,8 @@
 
   const eye = (x, X, Y, r, tx, ty, shut) => { const d = Math.hypot(tx - X, ty - Y) || 1; S.pen(x, 4); x.fillStyle = '#ffffff'; x.beginPath(); x.ellipse(X, Y, r, r * shut, 0, 0, TAU); x.fill(); x.stroke(); if (shut < 0.25) return; x.fillStyle = INK; x.beginPath(); x.arc(X + ((tx - X) / d) * r * 0.44, Y + ((ty - Y) / d) * r * 0.44 * shut, r * 0.44, 0, TAU); x.fill(); x.fillStyle = '#ffffff'; x.beginPath(); x.arc(X + ((tx - X) / d) * r * 0.44 - r * 0.14, Y + ((ty - Y) / d) * r * 0.44 - r * 0.16, r * 0.13, 0, TAU); x.fill(); };
 
+  S.cast.blot.meet = (c, t, d) => { c.scale(2.7 * d, 2.7); c.translate(20, 26); const L = (g) => { c.beginPath(); for (let i = 0; i <= 40; i++) { const a = (i / 40) * TAU, k = 1 + 0.05 * sin(a * 3 + t * 5) + 0.04 * sin(a * 5 - t * 7), x = cos(a) * (96 + g) * k, y = Math.min(-78 + sin(a) * (84 + g) * k, 20); if (i) c.lineTo(x, y); else c.moveTo(x, y); } c.closePath(); }; L(9); c.fillStyle = '#ffffff'; c.fill(); L(0); c.fillStyle = '#b30c17'; c.fill(); S.pen(c, 5); c.stroke(); c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 6; c.beginPath(); c.ellipse(0, -78, 72, 64, 0, -2.5, -1.9); c.stroke(); eye(c, 26, -92, 30, 400, -60, 1); eye(c, -34, -112, 15, 400, -60, 1); eye(c, 70, -58, 11, 400, -60, 1); };
+
   class Blot extends S.Boss {
     constructor(f, m, o) { super(f, m, o); this.puppet = false; this.sx = 1; this.sy = 1; this.tx = 1; this.ty = 1; this.vs = 0; this.h = 0; this.mode = 'blob'; this.R = 88; this.gates = [0.55]; this.names = ['Everything that ran off the pen', 'And everybody it ran off']; this.top = 190; this.range = [180, 420]; this.pace = 130; this.bits = []; this.lean = 0; this.turnT = 1.9; this.wait = 1.4; this.core = 0; this.gate = 0; }
     hurts() {

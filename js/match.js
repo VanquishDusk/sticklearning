@@ -10,7 +10,7 @@
 
   /** the ripple of stopped time: a sphere that inverts the colours of everything inside it */
   class TimeSphere {
-    constructor(f, stopping) { this.kind = 'fx'; this.layer = 'front'; this.f = f; this.t = 0; this.dead = false; this.stopping = stopping; this.x = f.x; this.y = f.y - 60; }
+    constructor(f, stopping) { this.kind = 'fx'; this.layer = 'front'; this.raw = true; this.f = f; this.t = 0; this.dead = false; this.stopping = stopping; this.x = f.x; this.y = f.y - 60; }
     update(dt) { this.t += dt; if (this.t > 0.55) this.dead = true; }
     draw(ctx) {
       const k = this.t / 0.55, r = this.stopping ? Math.sin(k * Math.PI) * 1500 : (1 - k) * 700;
@@ -1178,7 +1178,8 @@
       const list = [];
       for (const e of this.ents) {
         if ((e.layer || 'front') !== layer || e.dead) continue;
-        list.push({ flt: SL.Skins.filterOf(e.owner || e.f), draw: (c) => e.draw(c, this) });
+        list.push({ flt: e.raw ? null : SL.Skins.filterOf(e.owner || e.f), // (raw: it blends with what's under it, which a skin's filter would undo)
+          draw: (c) => e.draw(c, this) });
       }
       SL.Skins.layers(ctx, list);
     }

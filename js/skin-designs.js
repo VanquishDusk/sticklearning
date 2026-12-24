@@ -575,6 +575,9 @@
     const o = def.decor || {};
     return {
       skinName: 'NIGHTWATCH',
+      // SOVEREIGN in black and silver; he keeps his own coat, so no cape
+      jkPlain: true,
+      jkPal: { skin: '#8d94b8', skinD: '#555a7d', skinL: '#e6e9f7', gold: '#dfe6f2', goldD: '#7d86a0', plate: '#1d1f2b', plateD: '#111219', cloth: '#4a63d8', clothD: '#26337a', eye: '#8fb4ff', off: '#3a3e55', white: '#eef2ff' },
       fx: ['70,55,150', '172,150,255', '242,236,255'],
       style: { color: '#2b2e3a', colorBack: '#1e202a', glowRGB: def.style.glowRGB, width: 6.4, rim: SPB, rimW: 1.1 },
       colors: { main: '#3a4fa0', light: '#cfdcff', dark: '#1e202a' },

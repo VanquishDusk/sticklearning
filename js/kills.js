@@ -928,10 +928,11 @@
       update(k, dt, m) {
         const f = k.f, o = k.o, K = f.def.K, d = k.d, SK = SL.StandKit;
         faceVictim(k);
-        if (k.t < 0.3) { victim(k, dt, m, PO.hurt); winner(k, dt, m, K.point, 14); focus(m, (f.x + o.x) / 2, -100, 1.4); return false; }
+        if (at(k, 0.02)) SL.JukoArt.shift(m, { c: 'rose', f, x: () => o.x, y: () => o.y - 70, dur: 1.2, force: true });
+        if (k.t < 0.3) { victim(k, dt, m, PO.hurt); winner(k, dt, m, K.vB, 14); focus(m, (f.x + o.x) / 2, -100, 1.4); return false; }
         // the rush, holding them up off the floor
         if (k.t < 1.3) {
-          winner(k, dt, m, K.point, 14);
+          winner(k, dt, m, K.vB, 14);
           o.vx = o.vy = 0;
           o.y = U.damp(o.y, -30, 6, dt);
           o.x = U.damp(o.x, f.x + f.facing * 150, 4, dt);
@@ -948,7 +949,8 @@
         if (at(k, 1.3)) {
           SK.out(f, o.x - f.facing * 80, o.y - 20, SK.S.upper, 60).front = true;
           m.hitstop = 0.14;
-          m.flash('220,235,255', 0.4);
+          if (f._cry && !f._cry.dead) f._cry.say('REGA!!', o.x, o.y - 190, 74, true);
+          SL.JukoArt.shift(m, { c: 'gold', f, x: o.x, y: o.y - 70, dur: 0.7, force: true });
           m.cam.shake(18);
           FX.add({ type: 'star', x: o.x, y: o.y - 70, size: 70, life: 0.18, color: '255,255,255', rot: 0, add: false });
           Au().play('heavy', 1.3);
@@ -974,7 +976,8 @@
             }));
           }
         }
-        winner(k, dt, m, k.t < 1.8 ? K.point : K.pose1, 8);
+        winner(k, dt, m, k.t < 1.8 ? K.vC : K.vA, 9);
+        if (k.t > 1.8) SK.out(f, f.x - f.facing * 58, f.y - 30, SK.S.vA, 10, false);
         if (k.t > 1.3) { const tx = d.gone ? d.tx : o.x, ty = d.gone ? d.ty : o.y - 58; focus(m, (f.x + tx) / 2, Math.max(-420, (ty - 100) / 2), 0.8, 3); }
         return k.t >= 2.9;
       },
@@ -989,6 +992,7 @@
           m.timeStop = { f, t: 0, dur: 99 };
           m.gradeT.sat = 1;
           m.addEnt(new SL.TimeSphere(f, true));
+          SK.skyStop(f, m, () => k.t < 5.8 && m.kill === k, () => k.t / 5.8);
           m.flash('255,255,255', 0.4);
           Au().play('timestop', 1.3);
           o.tsQ = [];
@@ -997,7 +1001,7 @@
           // the foe hangs wherever they were, mid-stagger
           if (k.t < 0.05) { o.vx = o.vy = 0; }
           o.pup.set(PO.hurt, 30);
-          if (k.t < 0.7) { faceVictim(k); winner(k, dt, m, K.pose3, 8); }
+          if (k.t < 0.7) { faceVictim(k); winner(k, dt, m, K.vC, 8); }
           else if (Math.abs(o.x - f.x) > 130) {
             // the long, slow walk
             faceVictim(k);
@@ -1011,7 +1015,7 @@
         }
         // from every side at once
         if (k.t < 4.4) {
-          winner(k, dt, m, K.pose2, 8);
+          winner(k, dt, m, K.vB, 8);
           const side = Math.floor(k.t * 4) % 4;
           const offs = [[-dir * 90, -20], [dir * 90, -20], [0, -150], [-dir * 60, -110]][side];
           const s = SK.out(f, o.x + offs[0], o.y + offs[1], null);
@@ -1032,8 +1036,8 @@
         if (k.t < 5.8) {
           f.facing = -dir;
           if (k.t < 5.0) { f.x -= dir * 120 * dt; f.pup.set(Math.floor(k.t * 3) % 2 ? K.walkA : K.walkB, 8); }
-          else f.pup.set(K.pose1, 6);
-          SK.out(f, f.x + dir * 40, f.y - 26, SK.S.float, 8).front = false;
+          else f.pup.set(K.vA, 9);
+          SK.out(f, f.x + dir * 52, f.y - 26, k.t < 5.0 ? SK.S.guard : SK.S.vA, 9).front = false;
           focus(m, (f.x + o.x) / 2, -120, 1.15, 3);
           return false;
         }
@@ -1045,8 +1049,9 @@
           const n = o.tsQ.length, c = o.center();
           o.tsQ = [];
           for (let i = 0; i < 30; i++) FX.add({ type: 'star', x: c.x + U.rand(-70, 70), y: c.y + U.rand(-80, 80), size: U.rand(30, 50), life: 0.25, color: '255,255,255', rot: Math.random() * 6, add: false });
-          FX.text(o.x, -230, n + ' HITS AT ONCE', '#ffffff', 46);
-          m.flash('255,255,255', 0.8);
+          FX.text(o.x, -330, n + ' HITS AT ONCE', '#ffffff', 46);
+          SK.toll(f, o, 12, m);
+          SL.JukoArt.shift(m, { c: 'gold', f, x: c.x, y: c.y, dur: 1.0, force: true });
           m.impact(c.x, c.y, 0.16);
           m.cam.shake(30);
           Au().play('boom', 1.2);
@@ -1055,9 +1060,11 @@
           o.kv.shake = 0;
         }
         victim(k, dt, m, SLUMP);
-        f.pup.set(K.pose2, 6);
+        f.pup.set(K.vD, 8);
+        SK.out(f, f.x + dir * 58, f.y - 28, SK.S.vD, 10, false);
+        if (at(k, 7.15)) { m.addEnt(new SL.JukoArt.Page(f, 'THE HOUR IS UP')); Au().play('clack', 1.2); }
         focus(m, (f.x + o.x) / 2, -140, 0.9, 3);
-        return k.t >= 7.6;
+        return k.t >= 8.7;
       },
     },
   };

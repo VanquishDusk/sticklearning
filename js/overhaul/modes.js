@@ -276,7 +276,7 @@
       const m = this.m;
       this.hand = OV.deal(m, this.plan.kind === 'giant');
       if (!this.hand.length) { this.rise(); return; }
-      m.phase = 'pick'; this.pt = 0; this.sel = 1; this.took = -1; this.banner = null; this.quiet = 0;
+      if (m.timeStop) m.endTimeStop(); m.phase = 'pick'; this.pt = 0; this.sel = 1; this.took = -1; this.banner = null; this.quiet = 0;
       m.target = null; m.hitboxes.length = 0; m.player.combo = 0;
       In().q.length = 0;
       Au().play('card', 1);

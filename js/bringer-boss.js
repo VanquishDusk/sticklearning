@@ -270,7 +270,7 @@
   });
   const BOSS = Object.assign({}, BR, {
     noRoster: true, unlock: null, stand: true, combo, air, abilities, ultimate, decor, K,
-    stats: Object.assign({}, BR.stats, { speed: 470 }), dash: { speed: 1300, dur: 0.18, cd: 0.9, air: 1 },
+    stats: Object.assign({}, BR.stats, { hp: 1420, speed: 470, toughness: 0.84 }), dash: { speed: 1300, dur: 0.18, cd: 0.9, air: 1 },
     ai: { range: [70, 420], abilityRate: 1.25, retreat: 0.08, dashRate: 1, think(ai, f, o, c) { const r = Math.random(); if (c.dist < 130 && ai.ok(3) && r < 0.12) { ai.press('ab', 3); return true; } if (c.dist > 420 && r < 0.25) { const i = U.pick([0, 1, 2, 4]); if (ai.ok(i)) { ai.press('ab', i); return true; } } return false; } },
     onDealHit() {}, onHurt() {},
     ambient(f, dt, m) {

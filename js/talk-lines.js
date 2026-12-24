@@ -4539,7 +4539,7 @@
     [['echo', 'I can\'t find your rhythm.'], ['entropy', 'There isn\'t one. That\'s the rhythm.']], { echo: 'rattled' });
   P('entropy', 'sikle',
     [['sikle', 'Don\'t blink.'], ['entropy', 'I blink in the wrong order. You\'ll lose track.']], null,
-    [['sikle', 'I cut you and you came back FORWARDS in time.'], ['entropy', 'Rewind. I left a bookmark.']], { sikle: 'rattled' });
+    [['sikle', 'I cut you and you came back together in the WRONG ORDER.'], ['entropy', 'There was an order?']], { sikle: 'rattled' });
   P('entropy', 'rucket',
     [['rucket', 'Outta my way, glitch!'], ['entropy', 'I\'m not a glitch. A glitch is a mistake.']], { rucket: 'enraged' },
     [['rucket', 'My own rocket came BACK at me!'], ['entropy', 'Through the tear. It went somewhere and changed its mind.']], null);
@@ -4560,7 +4560,7 @@
     [['shin', 'I read your movement. It read differently each time.'], ['entropy', 'You were reading a butterfly.']], null);
   P('entropy', 'valkyan',
     [['valkyan', 'There is honour in order.'], ['entropy', 'There\'s rust in it, too.']], null,
-    [['valkyan', 'My charge went into a hole in the air!'], ['entropy', 'Tear. Mind the edges.']], { valkyan: 'enraged' });
+    [['valkyan', 'My charge went into a hole in the air!'], ['entropy', 'Here is there. Mind the edges.']], { valkyan: 'enraged' });
   P('entropy', 'keni',
     [['keni', 'Every grain of sand has its place.'], ['entropy', 'Every grain of sand is a tiny riot.']], null,
     [['keni', 'You knocked over one grain and the whole dune went.'], ['entropy', 'Butterfly effect. Or grain effect. Same thing.']], null);

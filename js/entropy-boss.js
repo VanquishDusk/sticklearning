@@ -16,17 +16,9 @@
 
   // ---------------- bits and pieces ----------------
   const say = (x, y, s, c, n) => FX.text(x, y, s, c || '#ffffff', n || 28);
-  function bits(x, y, n, sp) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = U.rand(0.3, 1) * sp; FX.add({ type: 'pixel', x, y, vx: cos(a) * v, vy: sin(a) * v - 80, life: U.rand(0.35, 0.8), size: U.rand(5, 11), fill: U.pick(COL), add: false }); } }
-  /** something with nobody's name on it: its own update and drawing, gone when update says so */
-  class Thing { constructor(o) { this.kind = 'fx'; this.layer = 'front'; this.dead = false; this.t = 0; this.owner = null; Object.assign(this, o); } update(dt, m) { this.t += dt; if (this.step && this.step(dt, m)) this.dead = true; } draw(ctx, m) { this.paint(ctx, m); } }
+  const { bits, Thing, smash } = KIT;
   /** the room hits you (or him): it counts as the other one's blow */
   function smack(m, f, h, x, y) { const o = m.opp(f); if (!o || f.hp <= 0) return null; h.dmg = Math.round(h.dmg * (f.entBoss ? 1.15 : 0.8)); return f.takeHit(Object.assign({ element: 'chaos', clash: false, stun: 0.4, x, room: true }, h), o, f.x, y === undefined ? f.y - 60 : y); }
-  /** a piece of furniture in four pieces */
-  function smash(m, k, x, y, s, vx) {
-    const [w, h] = J.size(k), Q = []; for (let i = 0; i < 4; i++) Q.push({ x: 0, y: 0, vx: (vx || 0) * 0.4 + (i % 2 ? 1 : -1) * U.rand(120, 340), vy: (i < 2 ? -1 : -0.55) * U.rand(320, 620), r: 0, vr: U.rand(-9, 9) });
-    m.addEnt(new Thing({ layer: 'back', step(dt) { for (const q of Q) { q.vy += 1900 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.r += q.vr * dt; } return this.t > 0.75; }, paint(ctx) { const a = U.clamp((0.75 - this.t) / 0.25, 0, 1); Q.forEach((q, i) => { const X = (i % 2 ? 0 : -w / 2 - 20), Y = (i < 2 ? -h - 20 : -h / 2), cx = X + w / 4 + 10, cy = Y + h / 4 + 10; ctx.save(); ctx.globalAlpha = a; ctx.translate(x + q.x + cx * s, y + q.y + cy * s); ctx.rotate(q.r); ctx.scale(s, s); ctx.beginPath(); ctx.rect(-w / 4 - 10, -h / 4 - 10, w / 2 + 20, h / 2 + 20); ctx.clip(); J.draw(ctx, k, -cx, -cy, 0, 1, 0, true); ctx.restore(); }); } }));
-    bits(x, y - h * s * 0.5, 9, 420); FX.dust(x, 0, 8); Au().play('crunch', 0.8); Au().play('crumble', 0.6); m.cam.shake(8);
-  }
   const wave = (m, x, a) => { if (m.as) m.as.wave = { x, amp: a, ph: 0, speed: 18, len: 380, decay: 3.2 }; };
   /** neither of them is in the middle of something that mustn't be moved */
   const loose = (f) => f.hp > 0 && !!SL.FREESTATES[f.state] || f.state === 'hurt' || f.state === 'attack' || f.state === 'blockstun';
@@ -161,7 +153,7 @@
   // =====================================================================
   /** what's nearest */
   const TOSS = {
-    id: 'toss', name: 'Redecorate', cd: 4.6, desc: 'Picks up whatever\'s nearest and throws it.', icon: EN.abilities[2].icon, ai: { range: [180, 900], w: 1, poke: true },
+    id: 'toss', name: 'Redecorate', cd: 4.6, desc: 'Picks up whatever\'s nearest and throws it.', icon: EN.abilities[1].icon, ai: { range: [180, 900], w: 1, poke: true },
     start(f) { f.vx *= 0.2; f.face(); f.d.k = U.pick(HEAVY); },
     update(f, t, dt, m) {
       f.vx = U.damp(f.vx, 0, 12, dt); f.pose(t < 0.3 ? K.toss0 : K.toss1, t < 0.3 ? 22 : 46); const k = f.d.k, s = 0.7;
@@ -174,7 +166,7 @@
     },
   };
   const BOSS = Object.assign({}, EN, {
-    title: 'The Whole Mess', noRoster: true, entBoss: true, unlock: null, ending: null, stats: Object.assign({}, EN.stats, { hp: 1540 }), abilities: [TOSS].concat(EN.abilities.slice(1)),
+    title: 'The Whole Mess', noRoster: true, entBoss: true, unlock: null, ending: null, stats: Object.assign({}, EN.stats, { hp: 1540 }), abilities: EN.abilities.map((a) => (a.id === 'dice' ? TOSS : a)), screen: null,
     bio: 'You kept being somebody else, match after match, and somewhere under the bracket something noticed. This is the room it all came from. He\'d offer you a chair, but it left.',
     intro(f, tmp, t) { EN.intro(f, tmp, t); for (const k of [0.12, 0.24, 0.36, 0.5, 0.66, 0.9]) if (f.at(k)) { L.reroll(f.pup); bits(f.x + U.rand(-30, 30), f.y - U.rand(30, 120), 4, 260); Au().play('clack', 0.6); if (k === 0.5 && f.m.as && f.m.as.it) f.m.arena.shuffle(f.m.as); } },
   });
@@ -219,7 +211,7 @@
     apart() {
       const { m, b, p } = this; while (this.stage < 3 && b.hp / b.maxHp <= AT[this.stage - 1]) this.stage++; this.clear(); this.wait = 1; Object.assign(b.chaosK, STAGE[this.stage - 1]); const x = b.x, y = b.y - 60, last = this.stage === 3;
       if (b.state === 'frozen') { const E = SL.Encase && SL.Encase[b.encase]; if (E && E.out) E.out(b); } b.interrupt(); b.frozen = b.daze = b.floatT = b.crushT = b.mire = b.blind = b.sealed = b.chill = b.shock = 0; b.buf = null; b.spin = b.spinV = 0; b.toFree(); b.vx = 0; b.inv = Math.max(b.inv, 1); if (last) b.ultUsed = false;
-      for (let i = 0; i < b.cds.length; i++) b.cds[i] = Math.min(b.cds[i], 1); if (!b.ent) b.ent = { meter: 0, unravel: 0, hist: [], anchor: null, q: [], rolls: 0 }; b.ent.meter = 100; b.ent.unravel = last ? 10 : 7; b.pup.fx.unravel = true; L.reroll(b.pup);
+      for (let i = 0; i < b.cds.length; i++) b.cds[i] = Math.min(b.cds[i], 1); if (!b.ent) b.ent = { meter: 0, unravel: 0, hist: [], q: [] }; b.ent.meter = 100; b.ent.unravel = last ? 10 : 7; b.pup.fx.unravel = true; L.reroll(b.pup);
       if (p.state === 'attack' || p.state === 'dash' || p.state === 'ability') { p.interrupt(); p.toFree(); } b.hitbox({ life: 0.1, flip: false, ox: 0, oy: -56, hw: 210, hh: 140, dmg: 5, kb: [760, -260], stun: 0.35, heavy: true, unblockable: true, kbDir: undefined, noSize: true });
       COL.forEach((c, i) => FX.ring(x, y, { r0: 14 + i * 6, r1: 330 - i * 34, life: 0.5 - i * 0.04, color: [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5), 16)].join(','), w: 11 })); bits(x, y, 34, 820); KIT.chroma(x, y, 24, 520); wave(m, x, 16); if (m.arena.shuffle && this.st.it) m.arena.shuffle(this.st);
       m.hitstop = Math.max(m.hitstop, 0.1); m.cam.shake(17); m.cam.zoomPunch(0.09); m.as.hype = 1; m.announce(last ? 'NOTHING HOLDS' : 'HE COMES APART', { size: 74, life: 1.5, y: 330, grad: [[0, '#ffffff'], [0.5, '#ffcf3a'], [1, '#ff5fa2']] }); Au().play('boom', 1); Au().play('screech', 0.4); Au().play('taiko', 1);

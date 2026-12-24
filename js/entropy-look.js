@@ -151,7 +151,7 @@
     const fx = pup.fx, t = pup.t || 0;
     let E = fx.entB; if (!E) E = fx.entB = { armF: 'flesh', armB: 'claw', legF: 'chicken', legB: 'sock', head: 0, top: 0, ex: ['tentacle', 'stalk'], pop: {}, next: t + 4.5, i: 0 };
     if (t < E.next - 20) E.next = t + 3;
-    if (t > E.next && !pup.entHold) { reroll(pup, SLOTS[E.i++ % SLOTS.length]); E.next = t + (fx.unravel ? 0.35 : pup.def.entBoss ? 1.6 : 3.2) * (0.7 + Math.random() * 0.7); }
+    if (t > E.next && !pup.entHold) { let q = SLOTS[E.i++ % SLOTS.length]; if (q === 'armF' && pup.holdArm) q = 'legF'; reroll(pup, q); E.next = t + (fx.unravel ? 0.35 : pup.def.entBoss ? 1.6 : 3.2) * (0.7 + Math.random() * 0.7); }
     return E;
   }
   /** one part of him comes back as something else (no slot: all of him) */
@@ -172,7 +172,9 @@
 
   function limb(ctx, kind, a, b, c, s, f, t, leg, seed) { ctx.lineJoin = 'round'; (LIMB[kind] || LIMB.flesh)(ctx, a, b, c, s, f, t, !!leg, seed || 0); }
   function part(ctx, pup, J, E, slot, a, b, c, i) {
-    const k = popK(E, slot, pup.t || 0), d = drift(pup, i), mv = (p) => ({ x: p.x + d.x, y: p.y + d.y });
+    const k = popK(E, slot, pup.t || 0), d = drift(pup, i), mv = (p) => ({ x: p.x + d.x, y: p.y + d.y }), R = pup.fx.arm && pup.fx.arm[slot];
+    // (his kit borrows an arm now and then: it's being drawn somewhere else, or it's longer than it was)
+    if (R) { if (R.hide) return; const L = Math.hypot(c.x - a.x, c.y - a.y) || 1, ux = (c.x - a.x) / L * R.x * J.s, uy = (c.y - a.y) / L * R.x * J.s; b = { x: b.x + ux * 0.5, y: b.y + uy * 0.5 }; c = { x: c.x + ux, y: c.y + uy }; }
     limb(ctx, E[slot], mv(a), mv(b), mv(c), J.s * k, J.facing || 1, (pup.t || 0) + i, i > 1, i * 7);
   }
 
@@ -283,7 +285,10 @@
       along(ctx, J.neck, J.hip, J.facing || 1, (L) => torso(ctx, L, s, pup.t || 0)); ctx.restore(); FLAT = null;
     },
     hair(ctx, pup, J, alpha) {
-      if (pup.noHead) return; flat(pup); const E = state(pup), t = pup.t || 0, d = drift(pup, 5), k = popK(E, 'head', t); ctx.save(); ctx.globalAlpha = alpha; ctx.translate(d.x, d.y); inHead(ctx, J);
+      if (pup.noHead) return; flat(pup); const E = state(pup), t = pup.t || 0, d = drift(pup, 5), k = popK(E, 'head', t); ctx.save(); ctx.globalAlpha = alpha; ctx.translate(d.x, d.y);
+      // a head on a spring
+      const n = pup.fx.neck; if (n) { const f = J.facing || 1, x = n.x * J.s * f, y = n.y * J.s; LIMB.spring(ctx, J.neck, { x: J.head.x + x * 0.5, y: J.head.y + y * 0.5 }, { x: J.head.x + x - f * 6 * J.s, y: J.head.y + y }, J.s, f, true); ctx.translate(x, y); }
+      inHead(ctx, J);
       const mad = pup.flash > 0 || pup.fx.unravel; head(ctx, J.s * k, t, E.head, E.top, { topK: popK(E, 'top', t), open: mad ? 1.25 : undefined, wide: pup.fx.unravel ? 1.12 : 1 }); ctx.restore(); FLAT = null;
     },
     front(ctx, pup, J, alpha) {

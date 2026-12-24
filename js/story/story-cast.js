@@ -1,4 +1,4 @@
-/* Stick Legends — STORY MODE, part 8: the ones who are only in this. The Editor, his dog, his bookkeeper, and a girl who's been asleep. */
+/* Stick Legends — STORY MODE, part 8: the ones who are only in this. The Editor, his dog, his bookkeeper, and a woman who's been asleep. */
 (function () {
   'use strict';
   const SL = window.SL, U = SL.U, S = SL.Story, INK = SL.INK, P = SL.P, PO = SL.POSES, TAU = Math.PI * 2, RED = S.RED, sin = Math.sin, cos = Math.cos, rnd = SL.Doodle.rnd;
@@ -112,11 +112,29 @@
   });
 
   // =====================================================================
-  // NEVE: nine, for a hundred winters
+  // NEVE: twenty-six, for a hundred winters
   // =====================================================================
+  const HAIRC = '#cfeaf6';
+  const plait = (x, X, Y, lag, len, s) => { for (let i = 0; i <= 7; i++) { const u = i / 7; disc(x, X + lag * u * u + (i % 2 ? 1 : -1) * 0.8 * s, Y + len * u * s, (4.5 - 1.3 * u) * s, HAIRC, 1.9 * s); } const ex = X + lag, ey = Y + (len + 4) * s; line(x, [ex, ey, ex + lag * 0.12, ey + 7 * s], 6 * s, INK); line(x, [ex, ey, ex + lag * 0.12, ey + 6.6 * s], 3.4 * s, HAIRC); disc(x, ex, ey, 3.1 * s, '#3f8fe0', 1.6 * s); };
+  // a long winter coat, buttoned over everything, with a belt, and fur along the bottom of it
+  const overcoat = (x, pup, J) => {
+    const s = J.s, d = J.facing, L = drag(pup, J), n = J.neck, h = J.hip, lag = -L.v * 0.035, y = h.y + 37 * s, w = 18.5 * s, X = h.x + lag; poly(x, [n.x - 7 * s, n.y + 3 * s, n.x + 7 * s, n.y + 3 * s, h.x + 7.5 * s, h.y - 4 * s, X + w, y, X + d * 3 * s, y + 4 * s, X - w, y, h.x - 7.5 * s, h.y - 4 * s], '#9fcfe8', 3 * s);
+    line(x, [n.x + d * 2 * s, n.y + 6 * s, h.x + d * 3 * s, h.y, X + d * 5 * s, y + 2 * s], 1.8 * s, 'rgba(28,60,90,0.55)'); line(x, [h.x - 8 * s, h.y - 5 * s, h.x + 8 * s, h.y - 5 * s], 6 * s, INK); line(x, [h.x - 7.4 * s, h.y - 5 * s, h.x + 7.4 * s, h.y - 5 * s], 3.4 * s, '#2f6fa3'); disc(x, h.x + d * 3 * s, h.y - 5 * s, 2.6 * s, '#eef8ff', 1.4 * s);
+    const F = []; for (let i = 0; i <= 5; i++) { const u = i / 5; F.push([X - w + 2 * w * u, y + 4 * s * Math.sin(Math.PI * u)]); } for (const [a, b] of F) disc(x, a, b, 4.6 * s, INK); for (const [a, b] of F) disc(x, a, b, 3.2 * s, '#ffffff');
+  };
   S.cast.neve = person({
-    id: 'neve', tall: 0.66, name: 'NEVE', title: 'His little sister', kanji: '雪', colors: { main: '#5b9cc4', light: '#eef8ff', dark: '#2f5f86' }, style: { color: '#234f6e', colorBack: '#1a3d57', glowRGB: '150,214,244', width: 6.6 }, poses: { idle: S.G.stand },
-    decor: { mid(x, pup, J) { skirt(x, pup, J, '#bfe4f8', INK, 26, 15); }, hair(x, pup, J) { const s = J.s, H = J.head, u = J.up, fw = J.fw, L = drag(pup, J), lag = -L.v * 0.02, at = (a, b) => [H.x + fw.x * a * s + u.x * b * s, H.y + fw.y * a * s + u.y * b * s]; poly(x, [...at(9, 7), ...at(3, 13), ...at(-7, 11), ...at(-12, 2), ...at(-9, -3), ...at(-3, 5)], '#cfeaf6', 2.6 * s); for (const X of [-10, -4]) { const p = at(X, -2); line(x, [p[0], p[1], p[0] + lag * 0.4, p[1] + 14 * s, p[0] + lag, p[1] + 26 * s], 7 * s, INK); line(x, [p[0], p[1], p[0] + lag * 0.4, p[1] + 14 * s, p[0] + lag, p[1] + 26 * s], 4 * s, '#cfeaf6'); disc(x, p[0] + lag, p[1] + 27 * s, 3 * s, '#3f8fe0', 1.6 * s); } disc(x, ...at(4, 0.6), 1.5 * s, INK); disc(x, ...at(9, 0.8), 1.5 * s, INK); }, front(x, pup, J) { if (pup.fx.bare) return; const s = J.s; disc(x, J.hF.x, J.hF.y, 5 * s, '#3f8fe0', 2.2 * s); if (pup.fx.both) disc(x, J.hB.x, J.hB.y, 5 * s, '#3f8fe0', 2.2 * s); } },
+    id: 'neve', tall: 0.97, name: 'NEVE', title: 'His sister', kanji: '雪', colors: { main: '#5b9cc4', light: '#eef8ff', dark: '#2f5f86' }, style: { color: '#234f6e', colorBack: '#1a3d57', glowRGB: '150,214,244', width: 5.8 }, poses: { idle: S.G.stand },
+    decor: {
+      back(x, pup, J) { const s = J.s, H = J.head, L = drag(pup, J); plait(x, H.x - J.fw.x * 8 * s, H.y - J.fw.y * 8 * s + 5 * s, -L.v * 0.05 - J.facing * 4 * s + 1.5 * sin(pup.t * 1.6), 40, s); },
+      hair(x, pup, J) {
+        overcoat(x, pup, J); const s = J.s, H = J.head, u = J.up, fw = J.fw, n = J.neck, L = drag(pup, J), at = (a, b) => [H.x + fw.x * a * s + u.x * b * s, H.y + fw.y * a * s + u.y * b * s];
+        const C = [[-7, 3], [-2.6, 5], [2.6, 5], [7, 3]]; for (const [a, b] of C) disc(x, n.x + a * s, n.y + b * s, 5.4 * s, INK); for (const [a, b] of C) disc(x, n.x + a * s, n.y + b * s, 4 * s, '#ffffff');
+        poly(x, [...at(10, 5), ...at(7, 12), ...at(0, 14.4), ...at(-8, 12), ...at(-13, 4), ...at(-11, -7), ...at(-7, -4), ...at(-4, 4), ...at(3, 8)], HAIRC, 2.6 * s); line(x, [...at(-9, 8), ...at(-2, 10.4)], 1.5 * s, 'rgba(47,111,163,0.6)');
+        const p = at(-4, -8); plait(x, p[0] + J.facing * 3 * s, p[1] + 2 * s, -L.v * 0.03 + J.facing * 3 * s + 1.2 * sin(pup.t * 1.6 + 1), 34, s);
+        disc(x, ...at(4, 0.8), 1.45 * s, INK); disc(x, ...at(9, 1), 1.45 * s, INK);
+      },
+      front(x, pup, J) { if (pup.fx.bare) return; const s = J.s; disc(x, J.hF.x, J.hF.y, 4.4 * s, '#3f8fe0', 2 * s); if (pup.fx.both) disc(x, J.hB.x, J.hB.y, 4.4 * s, '#3f8fe0', 2 * s); },
+    },
   });
   /** somebody with no name yet. o: { col, hat, id } */
   S.extra = (id, col, o) => S.cast[id] || (S.cast[id] = person(Object.assign({ id, name: (o && o.name) || 'SOMEBODY', colors: { main: col, light: '#ffffff', dark: col }, style: { color: col, colorBack: U.mix ? U.mix(col, '#1c1b1f', 0.25) : col, glowRGB: '0,0,0', width: 6 }, poses: { idle: S.G.stand } }, o)));

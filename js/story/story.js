@@ -118,7 +118,7 @@
     sic: { size: 27, fill: null, col: '#ffffff', edge: '#d3101c', shape: 'quote', cps: 30, blip: ['sawtooth', 110, 0.05, 0.05, 0.4, 0.7], name: '[sic]' },
     rata: { font: NEAT, size: 27, fill: '#f6f0e2', col: '#4c4660', edge: '#8d7fb0', shape: 'paper', cps: 40, blip: ['sine', 587, 0.04, 0.08, 0.14, 1.06], fix: TYPE, name: 'RATA' },
     errata: { font: TYPE, size: 26, fill: '#f6f0e2', col: '#2a2438', edge: '#d3101c', shape: 'paper', cps: 36, blip: ['square', 900, 0.014, 0.06, 0.05, 1], fix: TYPE, name: 'ERRATA' },
-    neve: { font: NEAT, size: 25, fill: '#eef8ff', col: '#3a6c8f', edge: '#8fd0ee', shape: 'soft', cps: 24, blip: ['sine', 1180, 0.06, 0.06, 0.12, 1.1], name: 'NEVE' },
+    neve: { font: NEAT, size: 26, fill: '#eef8ff', col: '#2f5f86', edge: '#8fd0ee', shape: 'soft', cps: 30, blip: ['sine', 560, 0.05, 0.075, 0.07, 0.96], name: 'NEVE' },
     crowd: { size: 23, weight: 700, fill: '#ffffff', col: '#55525c', edge: '#8d8894', shape: 'round', cps: 60, blip: ['triangle', 420, 0.03, 0.05, 0.5, 1] },
     // the page itself: a line of handwriting along the bottom
     book: { font: NEAT, size: 25, col: '#3c3648', shape: 'strip', cps: 44, blip: ['sine', 587, 0.03, 0.045, 0.1, 1.04], fix: TYPE },

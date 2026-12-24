@@ -204,7 +204,7 @@
         yield* S.wave(['scrap', 'ellipsis', 'strike', 'scrap', 'ellipsis'], { max: 4, at: 1500, w: 1150, on: true });
         yield* S.goTo(2620, { on: true, tick: along(S, [[1880, 'nyx', 'He fell through, just here. When he was six. I was already under. I said, "well, ##this## is nice."', { hold: 5 }]]) });
         yield* S.wave(['caret', 'strike', 'asterisk', 'ellipsis', 'bracket', 'scrap'], { max: 5, at: 2500, w: 900, on: true, tick: during(S, [[2, 'nyx', 'I\'m having a very bad ##evening,## and you\'re ##punctuation.##']]) }); const sh = S.prints('shoe', 3260, 4900, 24); sh.k = 1;
-        yield* S.goTo(3620, { on: true, tick: along(S, [[2780, 'nyx', 'You could have ##asked## me. I\'m literally ##attached## to you.'], [3330, 'nyx', 'Hold on. Little shoes. Whose are ##those?##']]) });
+        yield* S.goTo(3620, { on: true, tick: along(S, [[2780, 'nyx', 'You could have ##asked## me. I\'m literally ##attached## to you.'], [3330, 'nyx', 'Hold on. That\'s ##two## sets of shoes. Whose are ##those?##']]) });
         yield* S.wave([{ kind: 'ellipsis', elite: true }, 'strike', 'dagger', 'strike', 'caret', { kind: 'pilcrow' }, 'asterisk', 'scrap'], { max: 5, at: 3600, w: 1050, on: true });
         yield* S.goTo(4640, { on: true, tick: along(S, [[4220, 'nyx', 'Somebody\'s walking right ##beside## him. That\'s ##my## bit.']]) }); yield* S.calm(0.1); const n = S.a('nyx'); n.f = 1; n.pose('stand'); S.on('nyx', 1.35); yield* S.wait(0.4);
         yield* S.say('nyx', 'Who goes for a walk on a frozen lake in ##those## shoes?', { pose: 'think' }); yield* S.fadeOut(0.8);

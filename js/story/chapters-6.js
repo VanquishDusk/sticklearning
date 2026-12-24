@@ -174,7 +174,7 @@
         yield* S.say('mixup', 'It\'s only me.');
         yield* S.say('obelus', 'And who\'s me.', { at: { x: 210, y: 330 } }); X.show(); X.go(1758, 120); yield* S.until(() => !X.moving, 3); X.pose('hat', 9);
         yield* S.say('mixup', 'Anybody you like.'); X.rest(); yield* S.wait(0.3); X.look(V); X.pose('pointUp', 8); yield* S.wait(0.4);
-        yield* S.act('mixup', 'There\'s somebody stood behind SHIN with her cheeks puffed out. He puts a finger to his lips. He hasn\'t got any lips.'); V.loop('wave'); yield* S.wait(0.9); V.rest(); X.f = -1; X.go(1330, 150); yield* S.wait(0.5); S.wide(1130, 0.95, 1.4);
+        yield* S.act('mixup', 'There\'s somebody stood behind SHIN, holding her breath. He puts a finger to his lips. He hasn\'t got any lips.'); V.loop('wave'); yield* S.wait(0.9); V.rest(); X.f = -1; X.go(1330, 150); yield* S.wait(0.5); S.wide(1130, 0.95, 1.4);
         yield* S.act('mixup', 'He says "excuse me" to SHIN, going round him.'); Q.go(930, 130); yield* S.until(() => !X.moving && !Q.moving, 6); X.pose('stand', 8); yield* S.wait(0.3);
         yield* S.say('obelus', 'The fifth lock. | I have you down as beaten.', { pose: 'write' });
         yield* S.say('mixup', 'Oh, I ##was!## | Somebody came all that way to see me.', { pose: 'laugh' }); X.rest(); Q.pose('stand', 7);
@@ -295,7 +295,7 @@
         yield* S.say('null', 'He ##told## you. There\'s ##eight.## Count again.', { pose: 'point' }); N.rest(); Q.f = 1; S.wide(1440, 1.05, 2); Q.pose('listen', 5); yield* S.wait(0.6);
         yield* S.say('obelus', 'There is nobody ##there.##'); S.on([V, n], 1.75, { k: 2, dx: 30 }); yield* S.over1(2.6, (k) => { puff.k = 1 + 0.42 * k + 0.03 * sin(k * 60); V.shake = 0.6 + 2.6 * k; }); V.shake = 0; puff.k = 0; S.snd('whoosh', 1, 0.8); S.shake(7); V.pose('beg', 20);
         yield* S.say('neve', '**HAAAAH!**', { k: 1.5 }); V.pose('slouch', 6); yield* S.wait(0.5); Q.pose('shock', 14);
-        yield* S.say('neve', '...Sorry.'); S.wide(1420, 1.1, 2); yield* S.wait(0.3); Q.pose('write', 6);
+        yield* S.say('neve', '...That\'s as long as I can ##do.##'); S.wide(1420, 1.1, 2); yield* S.wait(0.3); Q.pose('write', 6);
         yield* S.say('obelus', 'You\'re not on the ##list.##'); V.go(1552, 150); yield* S.until(() => !V.moving, 4); V.rest();
         yield* S.say('neve', 'I know. | I ##wrote## it.'); Q.pose('stand', 6); S.on([Q, V], 1.3); yield* S.wait(0.8);
         yield* S.say('obelus', '...Errata.');
@@ -305,21 +305,21 @@
         yield* S.say('neve', '##I## have.'); stub(V); S.snd('splash', 0.35, 1.7); V.keys([[0, 'crouch'], [0.25, 'pointDown'], [0.6, 'crouch']]); yield* S.wait(0.9); V.pose('hold', 6); S.on([Q, V], 1.25); yield* S.wait(0.3);
         yield* S.say('obelus', 'What are you ##doing.##');
         yield* S.say('neve', 'There\'s a ##word.## For when you\'ve crossed something out, and you ##shouldn\'t## have.', { pose: 'think' });
-        yield* S.say('neve', 'I used to know it. | When I was a ##lady.##'); S.on(Q, 1.6, { k: 1.3 }); yield* S.wait(1);
+        yield* S.say('neve', 'I used to know it. | When I was ##her.##'); S.on(Q, 1.6, { k: 1.3 }); yield* S.wait(1);
         yield* S.say('obelus', '...You said that we should never ##need## that one.');
         yield* S.say('neve', 'It\'s got ##four letters.##', { at: { x: 1080, y: 400 } });
         yield* S.say('obelus', '**Don\'t.**', { pose: 'raise' }); yield* S.skipTo('null', 1330, { f: -1 }); S.on([Q, N, V], 1.15, { k: 5 });
         yield* S.say('null', 'Okay. | Loud bit, then.', { pose: 'fist' }); V.go(1770, 330);
 
         // it takes her as long as it takes her
-        const W = { k: 0 }, done = slip(S, W), CUE = [[0.05, 'obelus', 'Where is that ##scratching## coming from.'], [0.13, 'neve', 'Don\'t ##look!## It\'s not finished!'], [0.26, 'neve', 'Is the S meant to go ##that## way round?'], [0.32, 'null', 'It\'s fine. Keep going.'], [0.42, 'obelus', 'You may put it ##down,## you know. | Nobody would mind.', { hold: 3 }], [0.55, 'neve', 'E\'s got ##three## bits.'], [0.68, 'neve', 'I\'ve done ##four.## | No. ...Three.', { hold: 2.4 }], [0.79, 'null', 'Hold still. I want to save this part.'], [0.9, 'obelus', '**STOP THAT.**']]; let ci = 0, u = 0, dot = 0, sc = 0;
+        const W = { k: 0 }, done = slip(S, W), CUE = [[0.05, 'obelus', 'Where is that ##scratching## coming from.'], [0.13, 'neve', 'Don\'t you ##look## at it. It isn\'t finished.'], [0.26, 'neve', 'My hands won\'t ##work.## They\'ve been frozen for a hundred ##years.##'], [0.32, 'null', 'It\'s fine. Keep going.'], [0.42, 'obelus', 'You may put it ##down,## you know. | Nobody would mind.', { hold: 3 }], [0.55, 'neve', 'It doesn\'t have to be ##neat.##'], [0.68, 'neve', 'That\'s ##three.## | One more.', { hold: 2.4 }], [0.79, 'null', 'Hold still. I want to save this part.'], [0.9, 'obelus', '**STOP THAT.**']]; let ci = 0, u = 0, dot = 0, sc = 0;
         S.q.dmgMult = 1.7; const at = yield* S.boss('obelus', ST.bosses.obelus, { x: 1130, at: 930, w: 1280, hp: 2700, stay: true, lines: ['shut', 'reading', 'two', 'floor', 'sky'], erase: 4, goal: 'KEEP HIM OFF HER WHILE SHE WRITES', say: { 2: 'Nobody ##needs## this. | Nobody is going to ##miss## any of it.' }, tick(dt, f) {
           const B = f.B; if (B.over) return; if (V.moving === false && V.x > 1760 && !V.lp) { V.f = -1; V.loop('write'); } u += dt; W.k = Math.min(1, (f.maxHp - f.hp) / (0.62 * f.maxHp) + u / 235); while (ci < CUE.length && W.k > CUE[ci][0]) { const c = CUE[ci++]; S.bark(c[1], c[2], c[3]); } if (Math.floor(W.k * 4) > sc) { sc = Math.floor(W.k * 4); S.snd('chime', 0.8, 0.9 + sc * 0.2); if (sc < 4) m.heal(S.q, 0.1); }
-          if (W.k > 0.5 && !dot && B.sent && B.sent.state === 'cut' && B.sent.k > 0.3) { dot = 1; B.sent.hit(1e9); S.bark('neve', 'I did ##dots!##', { hold: 2 }); } if (W.k >= 1) { S.saved = () => true; S.q.inv = 9; B.cancel(); B.over = true; B.stagT = 99; if (B.spell) B.spell = null; S.bark('neve', '**DONE!**', { hold: 1.4 }); }
+          if (W.k > 0.5 && !dot && B.sent && B.sent.state === 'cut' && B.sent.k > 0.3) { dot = 1; B.sent.hit(1e9); S.bark('neve', 'The dots are ##mine!##', { hold: 2 }); } if (W.k >= 1) { S.saved = () => true; S.q.inv = 9; B.cancel(); B.over = true; B.stagT = 99; if (B.spell) B.spell = null; S.bark('neve', '**DONE!**', { hold: 1.4 }); }
         } }); done(); S.saved = null; const f0 = m.boss; if (f0) { f0.gone = true; f0.kv = { hide: true, noShadow: true }; } void at;
 
         yield* S.fadeOut(0.25, '#ffffff'); FX.reset(); const Q2 = S.a('obelus', { extra: true, x: 1040, f: 1 }), N2 = S.a('null'); Q2.pup.fx.cut = 1; Q2.pose('kneel', 300); N2.at(1290, 0, -1); N2.rest(300); V.at(1700, 0, -1); V.rest(300); S.wide(1240, 1).cut(); S.fadeK = 3; S.fadeT = 0; yield* S.wait(0.5); V.go(1410, 330); yield* S.until(() => !V.moving, 3);
-        yield* S.say('neve', 'I ##did## it! | Look! I did it ##all!##', { pose: 'up1' }); V.rest(); Q2.pose('stand', 5); yield* S.wait(0.5);
+        yield* S.say('neve', 'It\'s ##done.## | You can look at it ##now.##', { pose: 'pointUp' }); V.rest(); Q2.pose('stand', 5); yield* S.wait(0.5);
         yield* S.say('obelus', 'It doesn\'t matter what you\'ve ##written.## | It says up there that this is the ##end.##', { pose: 'pointUp' }); S.cam(860, -286, 0.84, 1.7); yield* S.wait(1.4);
         for (let i = 1; i <= sky.n; i++) { sky.dots = i; S.snd('pluck', 0.8, 0.75 + i * 0.09); yield* S.wait(0.12); } yield* S.wait(0.5); let sq = 0; yield* S.over1(1.9, (k) => { sky.marg = k * 4; if (Math.floor(k * 16) > sq) { sq = Math.floor(k * 16); S.snd('slice', 0.16, 0.7 + 0.3 * Math.random()); } }); yield* S.wait(0.7);
         S.snd('creak', 1, 1.2); yield* S.over1(0.7, (k) => { sky.bar = sin(k * 50) * 0.7; }); sky.bar = 0; sky.drop(0); S.snd('snap', 1, 0.7); yield* S.wait(0.55); yield* S.over1(0.5, (k) => { sky.ink = k; }); S.snd('gong', 0.9, 1.4); S.snd('chime', 1, 1); if (!S.skipping) m.flash('255,250,220', 0.7); S.shake(7); yield* S.wait(2); S.on([N2, V], 1.35, { k: 1.6 }); N2.pose('pointUp', 5);
@@ -332,7 +332,7 @@
         yield* S.say('neve', '...It still ##counts.##'); yield* S.wait(0.4); Q2.f = 1; Q2.back = true; Q2.go(330, 190); S.on([N2, V], 1.4, { k: 1.6 }); V.pose('write', 7); yield* S.wait(0.5);
 
         // she's got a register to do
-        yield* S.say('neve', 'Right. | When I say your name, you say "##here.##"');
+        yield* S.say('neve', 'Right. | I\'m going to read out some ##names.## When you hear yours, you say "##here.##"');
         yield* S.say('null', 'They ##can\'t.## | There\'s nobody there to say it.'); V.pose('hold', 5); yield* S.wait(0.6);
         yield* S.say('neve', '...Oh. | No. They ##can\'t,## can they.'); S.on(V, 2.5, { k: 0.9, dy: 16 }); yield* S.wait(1.6);
         yield* S.say('neve', '##You## could.', { at: { x: 640, y: 300 } });
@@ -360,9 +360,9 @@
         yield* S.say('mixup', '##Here.##'); yield* S.wait(0.5); MI.pose('hold', 6);
         yield* S.say('mixup', '...Is it still ##mine?##');
         yield* S.say('neve', 'I did you in ##black.##'); named(false); MI.rest(); V.f = -1; V.pose('write', 7); S.on([V, N2], 1.5, { k: 2 }); N2.at(1262, 0, -1); yield* S.wait(0.6);
-        yield* S.say('neve', 'I can\'t read ##this## one. It\'s all blotty. | C... R...', { pose: 'think' }); yield* S.wait(0.7);
+        yield* S.say('neve', 'This one\'s got wet. The ink\'s ##run.## | C... R...', { pose: 'think' }); yield* S.wait(0.7);
         yield* S.say('null', '...Do that one after.'); yield* S.wait(0.2);
-        yield* S.say('neve', 'Okay.'); V.rest(); S.cam(800, null, 0.86, 2); yield* S.wait(0.7);
+        yield* S.say('neve', '...Yes. | After.'); V.rest(); S.cam(800, null, 0.86, 2); yield* S.wait(0.7);
 
         // and the rest of them were in the middle of something
         yield* call(S, R, 'And the rest'); R.on = 0; Q2.pose('shock', 12); const L8 = CHARGE.map(([id, x], i) => { const h8 = H[id]; if (S.skipping) h8.dead = true; else ST.fx.fill(m, h8); return [id, x, i]; }); S.snd('taiko', 1.2, 0.7); if (!S.skipping) m.flash('255,255,255', 0.5); S.shake(10); yield* S.wait(0.4); for (const [id, x, i] of L8) { const a = S.a(id, { extra: true, x, f: -1 }); a.flash(0.2); a.go(410 + i * 34, 520 + (i % 3) * 50); if (id === 'fern') S.bark('fern', '**—IM!**', { hold: 1 }); if (id === 'solis') S.bark('solis', '**—NING!**', { hold: 1 }); }
@@ -444,7 +444,7 @@
         // hold it up
         let HANDS = null; if (S.fight()) {
           m.hold(); S.noSkip = true; const Z = { t: 0, v: 0, n: 0, st: 0, beat: 0 }, touch = () => SL.Input.touchMode; HANDS = ST.ent(m, { layer: 'front', k: 0, on: 1, update(dt) { this.t += dt; this.k = U.damp(this.k, this.on, 5, dt); if (!this.on && this.k < 0.03) this.dead = true; }, draw(ctx) { const A1 = SL.Bosses && SL.Bosses.art, a = S.acts.mano; if (!A1 || !a) return; for (const sd of [-1, 1]) { const X = a.x + sd * 74; A1.drawGlove(ctx, { side: sd, x: X, y: -LN.at(X) + 62 + (1 - this.k) * 160 + 2 * sin(S.t * 31 + sd), rot: sd * 0.12, pose: 'open', sc: 0.42, pad: 10, lw: 7, alpha: 0.92 * this.k }, false); } } });
-          const CUE = [[0, () => { lifts(S, LN, 'mano', 840); S.aim('HOLD IT UP'); }], [0.7, () => lifts(S, LN, 'superior', 1276)], [2.6, () => { lifts(S, LN, 'sikle', 920); S.bark('superior', 'STRENGTH! FLIGHT! ##BREAKFAST!##', { hold: 1.6 }); Z.kick = 13; }], [5, () => { lifts(S, LN, 'kurtora', 1135); S.bark('kurtora', 'I held a ##whole sky## up, thank you!', { hold: 1.6 }); Z.kick = 12; }], [6.4, () => S.bark('neve', 'I can\'t ##reach!##')], [7.4, () => { lifts(S, LN, 'volt', 690); lifts(S, LN, 'rumble', 762); S.bark('volt', 'On ##three!##', { hold: 0.7 }); }], [8.3, () => { S.bark('rumble', '##THREE!##', { hold: 1 }); Z.kick = 22; S.snd('thunder', 1); }], [10, () => { for (const [id, x] of WHO.slice(5)) lifts(S, LN, id, x, id === 'somni' ? 0.55 : 0); }], [11, () => { S.bark('maren', '##Here!##', { hold: 1.2 }); S.bark('tempo', 'Here.', { hold: 1.2 }); Z.kick = 14; }], [11.6, () => { S.bark('flaris', '##HERE!##', { hold: 1.2 }); S.bark('masque', '##Present!##', { hold: 1.2 }); Z.kick = 10; }], [12.2, () => { S.bark('glyph', '> here', { hold: 1.2 }); S.bark('solis', '##HERE!##', { hold: 1.2 }); Z.kick = 10; }], [14.2, () => S.bark('fern', '**GRUDU! | IT\'S ##MORNING!##**', { hold: 1.8 })], [16.2, () => { Z.up = 1; }]]; let ci = 0;
+          const CUE = [[0, () => { lifts(S, LN, 'mano', 840); S.aim('HOLD IT UP'); }], [0.7, () => lifts(S, LN, 'superior', 1276)], [2.6, () => { lifts(S, LN, 'sikle', 920); S.bark('superior', 'STRENGTH! FLIGHT! ##BREAKFAST!##', { hold: 1.6 }); Z.kick = 13; }], [5, () => { lifts(S, LN, 'kurtora', 1135); S.bark('kurtora', 'I held a ##whole sky## up, thank you!', { hold: 1.6 }); Z.kick = 12; }], [6.4, () => S.bark('neve', '##Push!##')], [7.4, () => { lifts(S, LN, 'volt', 690); lifts(S, LN, 'rumble', 762); S.bark('volt', 'On ##three!##', { hold: 0.7 }); }], [8.3, () => { S.bark('rumble', '##THREE!##', { hold: 1 }); Z.kick = 22; S.snd('thunder', 1); }], [10, () => { for (const [id, x] of WHO.slice(5)) lifts(S, LN, id, x, id === 'somni' ? 0.55 : 0); }], [11, () => { S.bark('maren', '##Here!##', { hold: 1.2 }); S.bark('tempo', 'Here.', { hold: 1.2 }); Z.kick = 14; }], [11.6, () => { S.bark('flaris', '##HERE!##', { hold: 1.2 }); S.bark('masque', '##Present!##', { hold: 1.2 }); Z.kick = 10; }], [12.2, () => { S.bark('glyph', '> here', { hold: 1.2 }); S.bark('solis', '##HERE!##', { hold: 1.2 }); Z.kick = 10; }], [14.2, () => S.bark('fern', '**GRUDU! | IT\'S ##MORNING!##**', { hold: 1.8 })], [16.2, () => { Z.up = 1; }]]; let ci = 0;
           S.screenFx = (ctx) => { const T = touch() ? 'TAP' : 'J', w = touch() ? 120 : 84, p = Z.beat, y = 612 + 7 * p; ctx.save(); ctx.globalAlpha = U.clamp(Z.t * 4, 0, 1) * (Z.up ? 0.25 : 1); rect(ctx, 556 - w / 2, y - 40, w, 74, p > 0.4 ? '#ffe9a8' : '#fffdf4', 6); ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.font = '700 46px ' + UI.FONT2; ctx.fillText(T, 556, y + 14); SL.Doodle.title(ctx, 'HOLD', 694, 640, 62, { color: '#fbf5ea' }); ctx.restore(); const low = U.clamp((150 - LN.y) / 38, 0, 1); if (low > 0) { const g = ctx.createRadialGradient(640, 360, 300, 640, 360, 780); g.addColorStop(0, 'rgba(211,16,28,0)'); g.addColorStop(1, 'rgba(211,16,28,' + 0.55 * low + ')'); ctx.fillStyle = g; ctx.fillRect(0, 0, 1280, 720); } };
           while (!Z.done) {
             const dt = S.dt; Z.t += dt; Z.beat = Math.max(0, Z.beat - dt * 6); while (ci < CUE.length && Z.t > CUE[ci][0]) CUE[ci++][1](); const st = Z.t < 5 ? 0 : Z.t < 8 ? 1 : Z.t < 11 ? 2 : 3;

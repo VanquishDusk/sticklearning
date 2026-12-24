@@ -102,6 +102,7 @@
     draw(ctx) { if (this.gone || this.alpha <= 0.01) return; ctx.save(); if (this.shake) ctx.translate(U.rand(-2, 2) * this.shake, U.rand(-1.5, 1.5) * this.shake); if (this.clip) this.clip(ctx); this.pup.draw(ctx, this.kv && this.kv.headless ? { noHead: true } : undefined); if (this.over) this.over(ctx, this.pup, this.pup.J); ctx.restore(); }
     get head() { const h = this.pup.J.head; return { x: h.x, y: h.y }; }
     get mid() { return { x: this.x, y: this.y - 60 * this.scale }; }
+    center() { return this.mid; }
   }
   S.Act = Act;
 

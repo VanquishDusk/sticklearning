@@ -46,14 +46,17 @@
   function throwHead(f, dir, pow) {
     const J = f.pup.J, h = headOf(f); gibs.push({ k: 'head', x: J.head.x, y: J.head.y, vx: dir * U.rand(150, 380) * pow, vy: -U.rand(520, 820), a: h.rot, va: dir * U.rand(5, 13), img: h.c, R: h.R, r: 13 * J.s, s: J.s, z: U.rand(6, 18), col: juice(f), t: 0, life: 16, leak: 0.9 });
   }
-  /** the whole body goes: every limb on its own way */
-  function burst(m, f, dir, pow) {
-    const J = f.pup.J, st = f.pup.style, col = juice(f), c = f.center(), s = J.s; pow = pow || 1;
+  const fling = (f, [a, b, c2, back], dir, pow) => {
+    const J = f.pup.J, st = f.pup.style, s = J.s, A = J[a], B = J[b], C = c2 ? J[c2] : null, cx = C ? B.x : (A.x + B.x) / 2, cy = C ? B.y : (A.y + B.y) / 2, pts = [[A.x - cx, A.y - cy], [B.x - cx, B.y - cy]]; if (C) pts.push([C.x - cx, C.y - cy]);
+    gibs.push({ k: 'limb', pts, x: cx, y: cy, vx: dir * U.rand(40, 420) * pow + (cx - f.center().x) * 7, vy: -U.rand(260, 760), a: 0, va: U.rand(-14, 14), w: st.width * s, r: 5 * s, fill: (back && st.colorBack) || st.color || f.def.colors.main, z: U.rand(2, 22), col: juice(f), t: 0, life: 16, leak: 0.7 });
+  };
+  /** only the one of them. i: 0 front arm, 1 back arm, 2 front leg, 3 back leg (whoever's drawing the rest of them has to leave it out from now on) */
+  function limb(f, i, dir, pow) { if (!on()) return; const p = f.pup.J[LIMBS[i][0]], col = juice(f); fling(f, LIMBS[i], dir, pow || 1); bits(p.x, p.y, dir, 4, col); spray(p.x, p.y, dir, 26, 1.3, col); Au().play('splat', 1.1); Au().play('crunch', 1); }
+  /** the whole body goes: every limb on its own way. lost: the ones that went already */
+  function burst(m, f, dir, pow, lost) {
+    const J = f.pup.J, col = juice(f), c = f.center(); pow = pow || 1;
     throwHead(f, dir, pow);
-    for (const [a, b, c2, back] of LIMBS) {
-      const A = J[a], B = J[b], C = c2 ? J[c2] : null, cx = C ? B.x : (A.x + B.x) / 2, cy = C ? B.y : (A.y + B.y) / 2, pts = [[A.x - cx, A.y - cy], [B.x - cx, B.y - cy]]; if (C) pts.push([C.x - cx, C.y - cy]);
-      gibs.push({ k: 'limb', pts, x: cx, y: cy, vx: dir * U.rand(40, 420) * pow + (cx - c.x) * 7, vy: -U.rand(260, 760), a: 0, va: U.rand(-14, 14), w: st.width * s, r: 5 * s, fill: (back && st.colorBack) || st.color || f.def.colors.main, z: U.rand(2, 22), col, t: 0, life: 16, leak: 0.7 });
-    }
+    LIMBS.forEach((L, i) => { if (!lost || !lost.includes(i)) fling(f, L, dir, pow); });
     bits(c.x, c.y, dir, 11, col); bits(J.head.x, J.head.y, dir, 3, col, true);
     spray(c.x, c.y, dir, 46, 1.7, col); spray(c.x, c.y - 20, 0, 34, 1.4, col); pool(c.x, 74, col);
     f.kv = { hide: true, noShadow: true }; Au().play('splat', 1.2); Au().play('crunch', 1);
@@ -150,5 +153,5 @@
     if (kv && kv.hide) return; if (p < 0.35 && Math.random() < dt * (p < 0.15 ? 9 : 4)) { const c = this.center(); drops.push({ x: c.x + U.rand(-8, 8), y: c.y + U.rand(-10, 24), vx: U.rand(-25, 25), vy: 0, r: U.rand(1.3, 2.4), z: U.rand(0, 14), col: juice(this), t: 0 }); }
     if (this.state === 'ko' && this.koGround && this.y > -14) pool(this.x, 66, juice(this)); else if (this.state === 'down' && p < 0.5 && this.y > -14 && Math.random() < dt * 5) stain(this.x + U.rand(-26, 26), U.rand(0, 12), U.rand(5, 12), juice(this));
   };
-  SL.Gore = { on, spray, burst, behead, glass, bits, count: () => ({ drops: drops.length, gibs: gibs.length, stains: stains.length, pools: pools.length, lens: lens.length }) };
+  SL.Gore = { on, spray, burst, limb, behead, glass, bits, count: () => ({ drops: drops.length, gibs: gibs.length, stains: stains.length, pools: pools.length, lens: lens.length }) };
 })();

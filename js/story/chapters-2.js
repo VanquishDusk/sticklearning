@@ -1,5 +1,5 @@
 /* Stick Legends — STORY MODE: THE RED LINE. Chapters 3, 4 and 5.
-   3: a courier who's never been on time, and a letter.   4: a brother, his shadow, and a girl in the ice.   5: a mountain asks somebody to sit down. */
+   3: a courier who's never been on time, and a letter.   4: a brother, his shadow, and a woman in the ice.   5: a mountain asks somebody to sit down. */
 (function () {
   'use strict';
   const SL = window.SL, U = SL.U, FX = SL.FX, ST = SL.Story, RED = ST.RED, INK = SL.INK, sin = Math.sin;
@@ -158,7 +158,7 @@
   ST.add({
     id: 'night', name: 'THE LONG|NIGHT', kanji: '氷', col: '#2f8fd0', who: ['cryonyx', 'nyx'],
     note: 'It\'s been night up there for a hundred years. ~~I can\'t bear it~~ ==I don\'t care for the cold==, love, so I shall be quick.',
-    after: 'Nobody died in that one! ~~Yet~~ ==Isn\'t that nice.== She isn\'t in my book, the little one. I did look. ~~I looked under N~~ ==I didn\'t know where to look.==',
+    after: 'Nobody died in that one! ~~Yet~~ ==Isn\'t that nice.== She isn\'t in my book, the one in the ice. I did look. ~~I looked under N~~ ==I didn\'t know where to look.==',
     parts: [
       { id: 'a', name: 'Four hundred and one', *run(S) {
         yield* S.card();
@@ -191,7 +191,7 @@
       { id: 'b', name: 'Nobody touches the ice', *run(S) {
         const m = S.stage('sanctum', { as: 'cryonyx', x: 900, z: 0.85, props: [['ice', 1200, { r: 0.85 }], ['rock', 420, { col: '#9cc9e0' }], ['rock', 2020, { col: '#9cc9e0', f: -1 }]] }), ice = m.arena.props[0], C = S.a('cryonyx', { x: 500, f: 1 }), N = S.a('nyx', { x: 60, f: 1 }); S.wide(1150, 0.82).cut(); yield* S.fadeIn(1.4); yield* C.walk(1000, 130); C.pose('stand'); S.cam(1200, -170, 1.25, 1); yield* S.wait(1.6); S.cam(1200, -34, 2.1, 1.2); yield* S.wait(1.8);
         yield* S.tell('She\'s been in there a hundred years. Somebody wrote what was the matter with her along the bottom, so that nobody\'d forget.'); N.go(720, 160); S.on(['cryonyx', 'nyx'], 1.1); yield* S.wait(1.2); N.pose('cross');
-        yield* S.say('nyx', '"Never wakes in spring." | Who writes a thing like that on a ##child?##');
+        yield* S.say('nyx', '"Never wakes in spring." | Who writes a thing like that on somebody\'s ##sister?##');
         yield* S.say('cryonyx', '...');
         yield* S.say('nyx', 'There\'s something the matter with the ##lettering.## It\'s bothered me for a hundred years, and I couldn\'t tell you what it is.', { pose: 'think' }); C.pose('kneel', 6); S.on('cryonyx', 1.45, { k: 1.4, dx: 40 }); yield* S.wait(0.6);
         yield* S.say('nyx', 'Go on. One word. She won\'t bite.');
@@ -217,10 +217,10 @@
         yield* S.say('nyx', 'That was ##four words.## In a ##row.##');  S.on(['rata', 'cryonyx'], 1.05); n.rest();
         yield* S.say('rata', 'Oh, not red, love. Red only takes out. You\'d want ##black## for that, and there\'s not been a drop of black seen since ~~he~~ ==well. Not for years.==');
         yield* S.say('cryonyx', 'Black.'); yield* S.wait(0.3); E.go(700, 90); yield* S.wait(0.7);
-        yield* S.say('rata', 'And who\'s this? Isn\'t she ##small.## Does she wake up?');
+        yield* S.say('rata', 'And who\'s this? Isn\'t she ##still.## Does she wake up?');
         yield* S.say('cryonyx', 'In spring.');
         yield* S.say('rata', 'That isn\'t what it ##says,## love.'); S.on('rata', 1.6, { k: 1.6 }); yield* S.wait(1); E.pup.fx.mitten = false; E.pose('shock', 14); const mit = { x: E.x + 34, y: -70, vy: -60 }; ST.ent(m, { T: 60, draw(ctx) { if (this.off) return; ST.mitten(ctx, mit.x, mit.y, 1, 0.3, '#2f7bff'); }, update(dt) { this.t += dt; if (mit.y < -7) { mit.vy += 900 * dt; mit.y = Math.min(-7, mit.y + mit.vy * dt); } if (E.pup.fx.mitten !== false) { this.off = true; this.dead = true; } } }); S.snd('flap', 0.4); yield* S.wait(0.8);
-        yield* S.act('rata', 'Something drops out of the ledger. It\'s blue, and it\'s about big enough for a child.');
+        yield* S.act('rata', 'Something drops out of the ledger. It\'s one blue mitten. Somebody made it by hand.');
         yield* S.say('rata', 'It\'s only my bookmark! ~~I\'ve always had it~~ ==I couldn\'t tell you where I got it.==', { pose: 'crouch' }); yield* S.wait(0.4); E.pup.fx.mitten = undefined; E.pose('hugs', 9); S.on('nyx', 1.7, { k: 2 }); n.pose('stand'); n.look(E); yield* S.wait(1.2); n.look(1200); S.cam(1200, -150, 1.8, 2); yield* S.wait(1.9); S.on('nyx', 1.7, { k: 2.6 }); yield* S.wait(0.9);
         yield* S.act('nyx', 'NYX opens his mouth.'); yield* S.wait(0.3);
         yield* S.act('nyx', 'And for the first time in his life, he shuts it again.'); S.on(['nyx', 'cryonyx'], 1.3); c.look(n);

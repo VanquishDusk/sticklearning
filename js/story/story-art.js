@@ -221,7 +221,13 @@
     ground: { body: [[0, '#e9f8ff'], [0.12, '#a5d8f0'], [0.45, '#4f97c6'], [1, '#143a6b']], tile: iceTile, pit(ctx, p, t, st, B) { ctx.fillStyle = K.grad(ctx, 0, 360, [[0, '#2f6fa3'], [1, '#06122e']]); ctx.fillRect(p.x0, 0, p.x1 - p.x0, B); } }, plat: icePlat, weather: ['snow', 1, { wind: -90 }], mirror: { a: 0.2 },
   });
   /** somebody small, asleep standing up, a long way into the ice */
-  K.neve = (x, s, a) => { x.save(); x.globalAlpha *= a; x.scale(s, s); shape(x, [-19, 0, -9, -46, 9, -46, 19, 0], '#5b9cc4', 2.6, '#1f4f78'); line(x, [-7, 0, -7, 16], 5, '#1f4f78'); line(x, [7, 0, 7, 16], 5, '#1f4f78'); line(x, [-6, -42, -15, -26, -4, -18], 5, '#1f4f78'); line(x, [6, -42, 15, -26, 4, -18], 5, '#1f4f78'); disc(x, 0, -62, 14, '#1f4f78'); shape(x, [-16, -62, -19, -34, -12, -44, -10, -58], '#2f6fa3', 1.6, '#1f4f78'); shape(x, [16, -62, 19, -34, 12, -44, 10, -58], '#2f6fa3', 1.6, '#1f4f78'); disc(x, -4, -18, 5.4, '#2f7bff', 1.6, '#1f4f78'); line(x, [-8, -61, -3, -60], 1.8, '#cfeaf6'); line(x, [3, -60, 8, -61], 1.8, '#cfeaf6'); x.restore(); };
+  K.neve = (x, s, a) => {
+    x.save(); x.globalAlpha *= a; x.scale(s, s); const D = '#1f4f78', H = '#2f6fa3'; line(x, [-6, 12, -6, 27], 5, D); line(x, [6, 12, 6, 27], 5, D);
+    shape(x, [-21, 15, -9, -24, -9, -62, 9, -62, 9, -24, 21, 15, 0, 19], '#5b9cc4', 2.6, D); line(x, [-9, -26, 9, -26], 4, D); for (let i = 0; i < 6; i++) disc(x, -20 + i * 8, 16 + 2 * sin((i / 5) * Math.PI), 4, '#a9d8ee');
+    line(x, [-8, -57, -15, -40, 3, -35], 5, D); line(x, [8, -57, 15, -40, -3, -33], 5, D); disc(x, 4, -35, 5, '#2f7bff', 1.6, D); disc(x, 0, -77, 12.5, D);
+    for (const g of [-1, 1]) { for (let i = 0; i < 7; i++) disc(x, g * (12 + 3 * sin(i * 0.5)), -72 + i * 7.4, 4 - i * 0.18, H, 1.4, D); } shape(x, [-13, -74, -12, -87, 0, -92, 12, -87, 13, -74, 7, -84, 0, -86, -7, -84], H, 1.6, D); for (const X of [-7, 0, 7]) disc(x, X, -62, 4.4, '#a9d8ee');
+    for (const g of [-1, 1]) line(x, [g * 5.4 - 2.8, -76.4, g * 5.4 - 1, -75, g * 5.4 + 1, -75, g * 5.4 + 2.8, -76.4], 1.7, '#cfeaf6'); x.restore();
+  };
   /** the block she's in. q: { open: 0..1 (it's coming apart), r: how much of the red R you can see, dark } */
   P.ice = (x, q, t, st) => {
     const g = q.open || 0, glow = 0.35 + 0.1 * sin(t * 1.2); K.glow(x, 0, -190, 330, '150,225,255', glow * (1 - g * 0.6)); if (g < 1) { x.save(); x.globalAlpha = 1 - g; shape(x, [-112, 4, -126, -150, -92, -330, -34, -396, 38, -384, 100, -318, 124, -140, 108, 4], 'rgba(150,214,244,0.86)', 5, '#1f4f78'); if (!q.empty) { x.save(); x.translate(0, -96); K.neve(x, 1.35, 0.72 + 0.1 * sin(t * 0.8)); x.restore(); } for (const p of [[-92, -330, -46, -210, -60, -60], [100, -318, 60, -230, 74, -90], [-34, -396, -10, -330], [38, -384, 24, -320, 60, -230]]) line(x, p, 2.6, 'rgba(255,255,255,0.75)'); shape(x, [-104, -140, -84, -300, -66, -320, -76, -130], 'rgba(255,255,255,0.4)'); x.restore(); }

@@ -170,6 +170,7 @@
         yield* S.say('flaris', 'I\'M GOING TO FIND YOU! DO YOU HEAR ME? I\'M GOING TO FIND YOU, AND I\'M GOING TO BURN YOU TO THE **GROUND!**'); yield* S.wait(0.5);
         yield* S.struck(['mano'], 'He clapped for everybody.');
       } },
+      ST.bringer.dark,
     ],
   });
   void RED;

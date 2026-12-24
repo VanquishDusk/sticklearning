@@ -157,6 +157,7 @@
         yield* S.say('rata', '~~North.~~ ==Well!== I\'d better be getting along.'); yield* S.fadeOut(0.9);
         yield* S.struck(['superior'], 'FEAR NOT, CITI—');
       } },
+      ST.bringer.street,
     ],
   });
 
@@ -438,6 +439,7 @@
         yield* S.page('hi. it\'s me now. | i took the book.', { by: 'slot9', dur: 7 });
         yield* S.page('i\'ll write it down properly. what really happens. | promise.', { by: 'slot9', dur: 8 });
       } },
+      ST.bringer.caught,
     ],
   });
 })();

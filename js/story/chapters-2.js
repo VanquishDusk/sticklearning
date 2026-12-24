@@ -231,6 +231,7 @@
         yield* S.say('nyx', 'Oh, no. | He hasn\'t got a face, and I ##know## that face.'); yield* S.wait(0.6); S.wide(1120, 0.82, 1.2); c.go(300, 130); c.f = -1; yield* S.wait(1.7); yield* n.walk(1050, 150); n.look(1200); n.pose('back'); yield* S.wait(0.8);
         yield* S.say('nyx', 'He says good night.', { size: 23 }); yield* S.wait(1.1); yield* S.fadeOut(1.2);
       } },
+      ST.bringer.court,
     ],
   });
 

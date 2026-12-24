@@ -1,7 +1,7 @@
 /* Stick Legends — MIXUP, the way he fights when he's the one waiting for you: the Grand Final of THE MIXUP, and nowhere else.
    None of the moves he has when you pick him. Here it's his own programme, and he does the editing: he draws where he's going to be before
    he's there, he shuts the picture down to the bit he likes, he lets it roll, he drops televisions on you and reaches out of them, and he
-   threads the whole stage with one loop of film. He can't be staggered (steady.js), whoever he's being.
+   threads the whole stage with one loop of film. Hit him in the middle of any of it and it's called off.
    He starts out hiding behind other people. At two thirds of his health he only ever turns into you, and not often; at one third he stops:
    it's just him, the film comes off his back, there are no frames missing any more, and what you did a second ago gets shown again.
      mixup.js holds the mission and his death. MIXUP's Director runs the fight (Match makes it when o.mix is 'boss'). */
@@ -138,7 +138,7 @@
   class Telly {
     constructor(f, x, wait, o) { Object.assign(this, { kind: 'fx', layer: 'front', owner: f, f, d: f.d, x, wait, t: 0, dead: false, mb: 'sets', w: 104, h: 82, D: 0, arm: 0.62, L: 235, seed: Math.random() * 9 }, o); }
     update(dt, m) {
-      const p0 = this.t, f = this.f, A = this.wait, o = m.opp(f); this.t += dt; const t = this.t, on = (x) => p0 < x && t >= x; if (!live(m) || m.phase === 'ult') { this.dead = true; return; }
+      const p0 = this.t, f = this.f, A = this.wait, o = m.opp(f); this.t += dt; const t = this.t, on = (x) => p0 < x && t >= x; if (!live(m) || m.phase === 'ult' || (this.d.off && t < A)) { this.dead = true; return; }
       const ok = m.t > (this.d.busy || 0), onHit = () => { this.d.busy = m.t + 0.75; };   // (one set at a time gets you)
       if (on(A)) { if (ok) hit(f, { onHit, x: this.x, y: -56, hw: 50, hh: 58, dmg: 21, kb: [220, -430], launch: true, heavy: true, kbDir: U.sign(o.x - this.x) || 1 }); m.cam.shake(8); FX.dust(this.x, 0, 8); FX.decal(this.x, 0, 70, 'crack', 5); FX.debris(this.x, 0, 5, '60,60,70'); wave(m, this.x, 9); Au().play('thunk', 0.9); Au().play('shatter', 0.5); }
       if (on(A + 0.2)) { this.D = U.sign(o.x - this.x) || 1; Au().play('mxblip', 0.7, 6); }
@@ -271,12 +271,13 @@
         const d = f.d, o = f.opp, G = [0.26, 0.2, 0.17][stage(f) - 1]; f.vx = 0; f.face(); while (d.i < d.n && t > 0.24 + d.i * G) { const i = d.i++, on = i % 3 === 0; m.addEnt(new Telly(f, wallX(m, on ? o.x + o.vx * 0.32 : o.x + d.s * (i % 2 ? 1 : -1) * U.rand(130, 360), 60), 0.82)); if (on) Au().play('ching', 0.4); Au().play('mxblip', 0.5, i * 2); }
         f.pose(t < 0.24 + 0.8 ? K.pullW : K.pull, 999); if (f.at(1.04)) { m.cam.shake(5); Au().play('snap', 1); } return t > 1.34;
       },
+      cancel(f) { f.d.off = true; },
     },
     {
       id: 'mbLoop', name: 'Infinite Loop', cd: 13, icon: IC.loop, desc: 'One piece of film, both ends joined, and you in it.', ai: { range: [0, 1000], w: 1, setup: true, cond: (f) => !running(f.m, 'loop') && !running(f.m, 'ratio') }, warn: { t: 0.9, range: 1100 },
-      start(f, m) { f.vx = 0; const S = stage(f), o = f.opp; m.addEnt(new Loop(f, wallX(m, (f.x + o.x * 2) / 3, 470), 1 + S, [3, 2.7, 2.5][S - 1], [5.4, 6, 6.6][S - 1])); Au().play('charge', 0.7); Au().play('tick', 1); },
+      start(f, m) { f.vx = 0; const S = stage(f), o = f.opp; f.d.film = m.addEnt(new Loop(f, wallX(m, (f.x + o.x * 2) / 3, 470), 1 + S, [3, 2.7, 2.5][S - 1], [5.4, 6, 6.6][S - 1])); Au().play('charge', 0.7); Au().play('tick', 1); },
       update(f, t, dt) { f.vx = 0; f.face(); f.pose(t < 0.82 ? K.lotus : K.nova, 999); if (t < 0.82) { f.grav = 0; f.onGround = false; f.plat = null; f.vy = 0; f.y = -46 * U.ease.inOut(U.clamp(t / 0.3, 0, 1)) + sin(t * 7) * 3; } else f.grav = 1; if (f.at(0.95)) Au().play('snap', 1.1); return t > 1.12; },
-      cancel(f) { f.grav = 1; },
+      cancel(f) { f.grav = 1; if (f.st < 0.9 && f.d.film) f.d.film.dead = true; },
     },
   ];
 
@@ -399,7 +400,7 @@
   class Director {
     constructor(m) {
       this.m = m; const b = (this.b = m.fighters.find((f) => f.def === BOSS) || m.fighters[1]), lv = LEVEL[(m.o.levels && m.o.levels[b.side]) || 'normal'] || LEVEL.normal; this.p = m.opp(b); this.k = lv[1]; b.mxLevel = lv[0];
-      SL.Steady.on(b); Object.assign(b, { origDef: b.def, mixup: true, hudName: 'MIXUP', draw: SL.Mixup.bossDraw, mxStage: 1, mxLast: -1, mxMarkT: 0, chaosK: {} }); this.stage = 1; this.set(); stepped(b.pup, b); b.pup.mxStepped = true; if (b.ctrl && b !== m.player) b.ctrl = new SL.AIController(b, b.mxLevel);
+      Object.assign(b, { origDef: b.def, mixup: true, hudName: 'MIXUP', draw: SL.Mixup.bossDraw, mxStage: 1, mxLast: -1, mxMarkT: 0, chaosK: {} }); this.stage = 1; this.set(); stepped(b.pup, b); b.pup.mxStepped = true; if (b.ctrl && b !== m.player) b.ctrl = new SL.AIController(b, b.mxLevel);
       m.talk.on = false; m.talkT = 0; this.timer = SELF[0]; this.hist = []; this.rec = []; this.recT = 0; this.rerun = 5; b.mxCore = new Set(Object.keys(b)); b.mxCore.add('mxCore');
     }
     set() { const q = STAGE[this.stage - 1]; Object.assign(this.b.chaosK, q, { dmg: q.dmg * this.k }); }
@@ -408,8 +409,8 @@
     update(dt) {
       const { m, b, p } = this; if (m.timeStop) return; const C = b.chaosK, me = b.def === BOSS; if (C.cd > 1) for (let i = 0; i < b.cds.length; i++) if (b.cds[i] > 0) b.cds[i] = Math.max(0, b.cds[i] - dt * (C.cd - 1));
       if (b.mxMarkT > 0) b.mxMarkT -= dt; if (b.mxLook && !KIT.LOOKOK[b.state]) b.mxLook = null; this.shed(dt); this.recT += dt; if (this.recT >= 1 / 30) { this.recT %= 1 / 30; this.rec.push({ J: snapAll(p.pup.J), x: p.x, y: p.y }); if (this.rec.length > 90) this.rec.shift(); }
-      // a guard's no use to somebody who can't be stopped
-      if (b.ctrl && b.ctrl.L && b.ctrl !== this.brain) { this.brain = b.ctrl; b.ctrl.L = Object.assign({}, b.ctrl.L, { block: 0 }); } if (b.hp <= 0 || p.hp <= 0) return;
+      // he isn't much of a one for guarding
+      if (b.ctrl && b.ctrl.L && b.ctrl !== this.brain) { this.brain = b.ctrl; b.ctrl.L = Object.assign({}, b.ctrl.L, { block: b.ctrl.L.block * 0.4 }); } if (b.hp <= 0 || p.hp <= 0) return;
       if (this.stage < 3 && b.hp / b.maxHp <= AT[this.stage - 1] && quiet(m) && p.state !== 'ultVictim' && p.state !== 'strung' && b.state !== 'ult') { this.rise(); return; }
       // the lower his health, the less he bothers being anybody else
       if (this.stage < 3) { this.timer -= dt; if (this.timer <= 0 && SL.Mixup.canMorph(b) && !m.ents.some((e) => e.mb && !e.dead)) { if (me) this.become(this.stage === 1 ? this.pick() : p.def, OTHER[this.stage - 1]); else this.become(BOSS, SELF[this.stage - 1]); } }
@@ -421,7 +422,7 @@
     /** the white light coming off him, whoever he's being */
     shed(dt) { const f = this.b; if (f.hp <= 0 || f.kv) return; if (Math.random() < dt * (7 + 4 * this.stage)) FX.add({ type: 'pixel', x: f.x + U.rand(-28, 28), y: f.y - U.rand(10, 130), vx: U.rand(-15, 15), vy: U.rand(-110, -50), life: U.rand(0.4, 0.8), size: U.rand(3, 6), fill: '#ffffff', add: false }); if (Math.random() < dt * 3) FX.add({ type: 'pixel', x: f.x + U.rand(-24, 24), y: f.y - U.rand(20, 120), vx: 0, vy: 0, life: 0.12, size: U.rand(6, 12), fill: Math.random() < 0.5 ? '#ffffff' : '#0e0e12', add: false }); }
     rise() {
-      const { m, b, p } = this; while (this.stage < 3 && b.hp / b.maxHp <= AT[this.stage - 1]) this.stage++; const last = this.stage === 3; b.interrupt(true); this.stop(); b.toFree(); b.buf = null; if (b.def !== BOSS) SL.Mixup.morph(b, BOSS, true); b.mxStage = this.stage; this.set(); this.timer = SELF[this.stage - 1]; this.rerun = 3.5; b.vx = 0; b.inv = Math.max(b.inv, 1); if (last) b.ultUsed = false; for (let i = 0; i < b.cds.length; i++) b.cds[i] = Math.min(b.cds[i], 0.8);
+      const { m, b, p } = this; while (this.stage < 3 && b.hp / b.maxHp <= AT[this.stage - 1]) this.stage++; const last = this.stage === 3; b.interrupt(true); this.stop(); b.frozen = b.daze = b.floatT = b.crushT = b.sealed = b.blind = b.mire = 0; b.spin = b.spinV = 0; b.strung = null; b.toFree(); b.buf = null; if (b.def !== BOSS) SL.Mixup.morph(b, BOSS, true); b.mxStage = this.stage; this.set(); this.timer = SELF[this.stage - 1]; this.rerun = 3.5; b.vx = 0; b.inv = Math.max(b.inv, 1); if (last) b.ultUsed = false; for (let i = 0; i < b.cds.length; i++) b.cds[i] = Math.min(b.cds[i], 0.8);
       if (p.state === 'attack' || p.state === 'dash' || p.state === 'ability') { p.interrupt(); p.toFree(); } b.hitbox({ life: 0.1, flip: false, ox: 0, oy: -56, hw: 230, hh: 150, dmg: 6, kb: [780, -260], stun: 0.35, heavy: true, unblockable: true, kbDir: undefined, noSize: true, clash: false }); b.pup.snap(K.nova); const x = b.x, y = b.y - 60;
       // everybody he's been, leaving
       const L = last ? U.shuffle(lookPool().slice()).slice(0, 7) : castL(); L.forEach((d, i) => { const a = -PI * (i + 0.5) / L.length; m.addEnt(new Cast(d, i % 2 ? PO.launched : PO.hurt, x, b.y, cos(a) > 0 ? 1 : -1, { life: 0.75, vx: cos(a) * 900, vy: sin(a) * 620, layer: 'back', air: true })); });

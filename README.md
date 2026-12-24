@@ -665,7 +665,7 @@ The fourth card under **MISSIONS**. You pick a fighter and a CPU level, and it's
 At the end it isn't who the bracket says. The Grand Final is always against **MIXUP** 混, *Anyone At All*:
 
 - A black stickman with a white **∞** where his face should be and a flickering white aura shedding static. He **moves at a low frame rate**: eleven drawings a second, like a film with frames missing.
-- **He can't be staggered.** Hits hurt him and nothing else: no flinch, no launch, no knockdown, whoever he's being. He has his own health bar (more than anyone in the roster) and the Grand Final's four-times health.
+- **Hit him in the middle of a move and it's called off**, along with whatever he hadn't finished setting up. He has his own health bar (more than anyone in the roster) and the Grand Final's four-times health.
 - **He hides behind other people, and the lower his health the less he bothers.** Above two thirds he goes back and forth: about nine seconds as himself, then six as someone from your unlocked roster, with their whole kit (the HUD reads **MIXUP · NAME**). From two thirds (**FEWER FACES**) it's once every twenty seconds or so, and the only person he'll be is **you**. From one third (**JUST ME**) he doesn't change at all: the frames stop going missing and a loop of film opens out behind his back.
 - He has a kit nobody else gets, the one you can play included. Everything on it is marked white first and turns red just before it goes off, and a guard won't help with most of it:
   - **Storyboard**: he draws numbered panels in the air with himself in them, then cuts through them in order. The last one follows you.

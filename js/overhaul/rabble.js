@@ -924,6 +924,20 @@
   }
 
   SL.Roster.push(RABBLE);
+  // ---------------- blocking: everybody gets a shield up (guards.js) ----------------
+  if (SL.Guards) SL.Guards.set.rabble = {
+    p: P(0.22, 0.05, 1.3, 0.6, 1.0, 1.0, 0.95, -1.35, -0.4, -0.85), snd: ['clang', 0.5], cx: 62, firm: 0.5,
+    up(g) { Au().play('clang', 0.25); const q = g.at(48, 0); FX.dust(q.x, q.y, 4, g.f.facing); },
+    front(c, g, f) {
+      const B = pal(f), k = g.k, u = (i) => { const v = Math.max(0, Math.min(1, g.u * 1.5 - i * 0.25)); return v; }, j = (i) => Math.sin(g.t * 7 + i * 2) * 1.2 + (g.n % 3 === i ? -6 * k : 0);
+      const arm = (x0, y0, x, y, col) => { c.lineCap = 'round'; for (const [q, w] of [['#1c1b1f', 9], [col, 6]]) { c.strokeStyle = q; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo((x0 + x) / 2 - 4, (y0 + y) / 2 + 10, x, y); c.stroke(); } };
+      const cr = Math.min(3, Math.floor(g.n / 2));
+      if (u(2) > 0) { arm(4, -46, 34, -104 * u(2), B.col.slinger[0]); shieldShape(c, 38 + j(2), -110 * u(2), 0.92, 1, B, -1.25, 4 - cr, k > 0.7 && g.n % 3 === 2); }
+      if (u(1) > 0) { arm(10, -30, 56, -44, B.col.dasher[0]); shieldShape(c, 62 + j(1), -6 - 42 * u(1), 1.02, 1, B, 0.06, 4 - cr, k > 0.7 && g.n % 3 === 1); }
+      arm(12, -40, 38, -52, B.col.punk[0]); shieldShape(c, 42 + j(0), -54 * u(0), 1.2, 1, B, 0.02, 4 - cr, k > 0.7 && g.n % 3 === 0);
+    },
+    hit(Q) { FX.sparks(Q.x, Q.y, 11, '255,236,170', Q.dir > 0 ? 0 : Math.PI, 1.2, 700 * Q.p); SL.Guards.thr(Q, 'shard', 4, ['93,120,150', '207,74,44'], { s: 6 }); },
+  };
   SL.RabbleKit = { K, PAL, pal, Mate, Gang, TURN, ALL, mobDef, bombAt, become, rootOf, formDef, FORMS };
 
   // =====================================================================

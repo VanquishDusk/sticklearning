@@ -849,6 +849,7 @@
       const tmp = this._tmp;
       const T = this.m.t;
       let grounded = this.onGround;
+      if (SL.Guards) SL.Guards.tick(this, dt);
       switch (this.state) {
         case 'idle': {
           SL.copyPose(tmp, DP.idle || P.idle);
@@ -890,7 +891,7 @@
           break;
         }
         case 'land': p.set(P.land, 30); break;
-        case 'block': case 'blockstun': p.set(DP.block || P.block, 28); break;
+        case 'block': case 'blockstun': if (!SL.Guards || !SL.Guards.pose(this, dt)) p.set(DP.block || P.block, 28); break;
         case 'hurt': p.set(this.hurtAlt ? P.hurt2 : P.hurt, 32); break;
         case 'launched': case 'ko': {
           if (this.state === 'ko' && this.onGround) { p.set(P.down, 10); break; }
@@ -954,6 +955,7 @@
         for (const g of this.ghosts) SL.drawSil(ctx, g.J, g.col || this.def.ghostColor, this.def.ghostW || 4, (this.def.ghostA || 0.5) * (1 - g.t / g.life), !!this.def.blade);
         ctx.globalCompositeOperation = 'source-over';
       }
+      if (SL.Guards) SL.Guards.draw(ctx, this, 'back');
       if (kv) drawKilled(ctx, this, kv);
       else this.pup.draw(ctx);
       // frozen in stopped time: grey, with every blow that has landed marked on the body
@@ -975,7 +977,8 @@
       else if (this.state === 'frozen' && this.encase === 'stone') drawStoneBlock(ctx, this);
       else if (this.state === 'frozen' || (this.state === 'ultVictim' && this.iced)) drawIceBlock(ctx, this);
       if (this.state === 'ultVictim' && this.stoned) drawStoneBlock(ctx, this);
-      if (this.state === 'block' || this.state === 'blockstun') drawBarrier(ctx, this);
+      if (SL.Guards && SL.Guards.of(this)) SL.Guards.draw(ctx, this, 'front');
+      else if (this.state === 'block' || this.state === 'blockstun') drawBarrier(ctx, this);
       if (this.res > 0 || this.cuts > 0 || this.daze > 0 || this.sealed > 0 || this.blind > 0) drawStatus(ctx, this);
       if (this.def.overlay) {
         const flt = SL.Skins.filterOf(this);

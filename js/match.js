@@ -254,14 +254,16 @@
       tgt.ghostDelay = 0.55;
     }
     onBlock(src, tgt, h, px, py) {
-      if (h.basic) SL.AtkFX.block(this, src, tgt, h, px, py);
-      else {
+      // their own guard throws its own sparks (guards.js)
+      const own = !!SL.Guards && SL.Guards.hit(this, src, tgt, h, px, py);
+      if (!own && h.basic) SL.AtkFX.block(this, src, tgt, h, px, py);
+      else if (!own) {
         FX.sparks(px, py, 10, ELEM_RGB[tgt.def.element], U.sign(src.x - tgt.x) > 0 ? 0 : Math.PI, 1.0, 600);
         FX.ring(tgt.x + tgt.facing * 22, tgt.y - 56, { r0: 20, r1: 70, life: 0.2, color: tgt.def.elementRGB, w: 4 });
       }
       this.hitstop = Math.max(this.hitstop, 0.04);
       this.cam.shake(3);
-      Au().play('block');
+      Au().play('block', own ? 0.55 : 1);
       tgt.ghostDelay = 0.55;
     }
     onGuardBreak(src, tgt, h, px, py) {

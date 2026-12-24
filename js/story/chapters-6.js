@@ -504,5 +504,7 @@
       } },
     ],
   });
+  /** what the epilogue borrows */
+  ST.pageKit = { footnote, register, call, bare, beneath, named };
   void bare; void armed; void rect; void shape; void cos; void TAU; void GREEN; void UI; void poly; void during; void pen;
 })();

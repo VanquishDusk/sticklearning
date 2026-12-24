@@ -114,7 +114,7 @@
       o = o || {}; this.ch = ch; this.pi = part || 0; this.level = S.level(); this.t = 0; this.dt = 1 / 60; this.match = null; this.acts = {}; this.bg = []; this.lines = []; this.barks = []; this.bar = 0; this.barT = 1; this.fadeA = 1; this.fadeT = 1; this.fadeC = INK; this.fadeK = 3; this.fights = 0; this.ff = o.fight || 0; this.skipping = false; this.flags = {}; this.back = []; this.vars = {}; this.begin();
     }
     begin() {
-      const p = this.ch.parts[this.pi]; this.barC = null; this.noSkip = false; this.fights = 0; this.bg.length = 0; this.lines.length = 0; this.barks.length = 0; this.over = null; this.top = null; this.goal = null; this.goX = null; this.fadeA = 1; this.fadeT = 1; this.fadeC = INK; this.barT = 1; this.vars = {}; this.saved = null; this.screenFx = null; this.quick = this.ff > 0; this.skipping = this.quick; S.save({ at: { ch: this.ch.id, part: this.pi } }); this.gen = p.run(this);
+      const p = this.ch.parts[this.pi]; this.barC = null; this.noSkip = false; this.fights = 0; this.bg.length = 0; this.lines.length = 0; this.barks.length = 0; this.over = null; this.top = null; this.goal = null; this.goX = null; this.fadeA = 1; this.fadeT = 1; this.fadeC = p.fade || INK; this.barT = 1; this.vars = {}; this.saved = null; this.screenFx = null; this.quick = this.ff > 0; this.skipping = this.quick; S.save({ at: { ch: this.ch.id, part: this.pi } }); this.gen = p.run(this);
     }
     get m() { return this.match; }
     get q() { return this.match.player; }

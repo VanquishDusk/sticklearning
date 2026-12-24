@@ -202,7 +202,7 @@
     }
     /** a line. o: { pose, as, act, k, size, name, at: {x, y} on the screen, hold: goes by itself after this long } */
     *say(id, text, o) {
-      o = o || {}; if (this.skipping) { if (o.pose && this.acts[id]) this.acts[id].pose(o.pose); return; } const b = new S.Bubble(id, text, o), a = this.acts[id]; b.onThud = (n) => this.shake(n); for (const l of this.lines) l.gone = true; this.lines.push(b); if (a && o.pose) a.pose(o.pose); if (a && o.look) a.look(this.a(o.look)); b.at = o.at || null; let grace = 0.12;
+      o = o || {}; if (this.skipping) { if (o.pose && this.acts[id]) this.acts[id].pose(o.pose); return; } const b = new S.Bubble(id, text, o), a = this.acts[id]; b.onThud = (n) => this.shake(n); for (const l of this.lines) l.gone = true; for (const l of this.barks) if (l.id === id || (this.match && this.match.phase === 'scene')) l.o.hold = 0; this.lines.push(b); if (a && o.pose) a.pose(o.pose); if (a && o.look) a.look(this.a(o.look)); b.at = o.at || null; let grace = 0.12;
       while (!this.skipping) {
         if (a) a.talk = !b.full && !o.act; grace -= this.dt; if (o.hold) { if (b.full && b.after > o.hold) break; if (this.tap() && b.full) break; } else if (grace <= 0 && this.tap()) { if (b.full) { Au().play('ui', 0.35); break; } b.lay(SL.Game.ctx); b.finish(); } yield;
       }
@@ -214,7 +214,7 @@
     /** the page itself */
     *tell(text, o) { yield* this.say(o && o.by ? o.by : S.keeper(this.ch), text, Object.assign({ strip: true }, o)); }
     /** a line in passing: nobody stops for it */
-    bark(id, text, o) { if (this.skipping || this.quick) return; const b = new S.Bubble(id, text, Object.assign({ bark: true, hold: 1.5 + text.length * 0.025 }, o)); this.barks = this.barks.filter((q) => q.id !== id); this.barks.push(b); }
+    bark(id, text, o) { if (this.skipping || this.quick || (!(o && (o.at || o.radio)) && !this.where(id))) return; const b = new S.Bubble(id, text, Object.assign({ bark: true, hold: 1.5 + text.length * 0.025 }, o)); this.barks = this.barks.filter((q) => q.id !== id); this.barks.push(b); }
 
     // ---------------- the camera ----------------
     cam(x, y, z, k) { const m = this.match; z = z || m.cam.z; m.focus = { x, y: y === null || y === undefined ? -201 / z : y, z, k: k || 3 }; return this; }
@@ -287,7 +287,7 @@
     overlay(ctx, m) {
       const b = this.bar; if (b > 0.01) { ctx.fillStyle = INK; ctx.fillRect(-400, -200, 2080, 200 + 58 * b); ctx.fillRect(-400, 720 - 58 * b, 2080, 260); }
       if (this.screenFx) this.screenFx(ctx, this.t);
-      for (const k of this.barks) k.draw(ctx, this.where(k.id), { top: 96, bottom: 640 }); for (const l of this.lines) l.draw(ctx, l.at || this.where(l.id)); m.cam.screen(ctx);
+      for (const k of this.barks) k.draw(ctx, k.o.at || this.where(k.id), { top: 96, bottom: 640 }); for (const l of this.lines) l.draw(ctx, l.at || this.where(l.id)); m.cam.screen(ctx);
       if (this.goal) { const g = this.goal, a = Math.min(1, g.t * 5, (g.life - g.t) * 3); ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.font = '700 24px ' + UI.FONT2; const w = ctx.measureText(g.text).width + 60; UI.slant(ctx, 640 - w / 2, 172, w, 40, 10, INK, null); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(g.text, 640, 200); ctx.fillStyle = RED; ctx.fillRect(640 - w / 2 + 12, 184, 5, 16); ctx.restore(); }
       if (this.goX !== null && this.goX !== undefined && m.phase === 'fight' && Math.abs(this.goX - m.player.x) > 260 && !m.foes().some((e) => Math.abs(e.x - m.player.x) < 500)) this.arrow(ctx, this.goX > m.player.x ? 1 : -1);
       if (this.canSkip() && b > 0.5) { ctx.save(); ctx.globalAlpha = 0.75 * b; UI.slant(ctx, 1116, 12, 106, 32, 8, null, '#fff', 2); ctx.font = '700 17px ' + UI.FONT2; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(In().touchMode ? 'SKIP  ▸▸' : 'TAB  ▸▸', 1169, 34); ctx.restore(); }

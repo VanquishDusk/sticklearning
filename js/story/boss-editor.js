@@ -60,5 +60,31 @@
     enough: { dur: 9, run(B, a, t) { const m = B.m, q = m.player; B.inv = 1; if (t < 0.1) { B.jumpTo(U.clamp(q.x + (q.x > m.arena.width / 2 ? -320 : 320), 200, m.arena.width - 200), 0); B.look(); m.run && m.run.bark('unknown', 'That\'s enough', { hold: 1.4 }); q.inv = 5; } B.pose(t < 1 ? Q.raise : S.G.back, 10); if (B.at(a, 1.05)) { m.struckBar = m.t; Au().play('slash', 1.1, 0.6); Au().play('taiko', 1); m.flash('255,255,255', 0.7); m.cam.shake(16); q.hp = 1; q.interrupt(); q.setState('hurt', true); q.stun = 2; } if (t > 2) B.over = true; } },
   });
   S.bosses.unknown = Unknown;
+
+  // =====================================================================
+  // THE SECOND TIME: somebody who doesn't blink can see him, which isn't the same as touching him. He's never where the blow lands.
+  // But he can't help it: whenever he's ruled a line he stops, and reads it
+  // =====================================================================
+  class Glimpse extends Editor {
+    constructor(f, m, o) { super(f, m, o); this.gates = []; this.names = ['He reads what he writes']; this.openT = 0; this.pace = 90; this.range = [210, 380]; this.long = [1.7, 1.25, 0.95][m.lv + 1]; this.slipT = 0; }
+    guard(h, src, px, py) {
+      if (this.over || this.touched || h.owner === this.f) return null; if (this.openT > 0) { this.nick(px, py, src); return 'hit'; } if (this.slipT > 0) return null; this.slipT = 0.3;
+      if (this.act) { FX.sparks(px, py, 9, '255,220,210'); FX.ring(px, py, { r0: 6, r1: 40, life: 0.2, color: '211,16,28', w: 4 }); Au().play('clang', 0.7, 1.2); return 'block'; }
+      const z = this.zone(), d = src.facing || 1; let x = src.x + d * 250; if (x < z.x0 + 80 || x > z.x1 - 80) x = src.x - d * 250; FX.text(this.x, this.y - 178, 'MISSED', '#ffffff', 26); this.jumpTo(U.clamp(x, z.x0 + 80, z.x1 - 80), 0); this.look(); this.wait = Math.min(this.wait, 0.35); this.inv = 0.2; return null;
+    }
+    /** that's one */
+    nick(px, py, src) {
+      this.touched = this.t; this.openT = 0; const f = this.f, m = this.m; f.pup.fx.cut = 1; f.pup.flash = 0.14; f.pup.fx.penA = undefined; S.fx.splat(px, py, 24, { m, col: '#0c0b10', v: 1.2 }); m.slow(0.22, 1.1); m.flash('255,255,255', 0.6); m.cam.shake(15); Au().play('slice', 1.2, 0.8); Au().play('taiko', 0.9); FX.add({ type: 'star', x: px, y: py, size: 60, life: 0.18, color: '255,255,255', rot: 0.4, add: false }); this.x += (src && src.x < this.x ? 1 : -1) * 26;
+    }
+    done() { super.done(); this.openT = this.long; this.long = Math.min(2.4, this.long + 0.1); this.wait = this.openT + 0.3; if (this.onOpen) this.onOpen(); }
+    fight(dt) {
+      this.slipT -= dt; if (this.touched) { this.pose(S.G.shock, 10); this.slide(dt); if (this.t - this.touched > 0.9) this.over = true; return; }
+      if (this.openT > 0 && !this.act) { this.openT -= dt; this.wait -= dt; this.pose(Q.write, 10); this.f.pup.fx.penA = this.face > 0 ? 1.1 : Math.PI - 1.1; this.f.glowing = 1; if (this.openT <= 0) this.f.pup.fx.penA = undefined; return; } super.fight(dt);
+    }
+    over2(ctx) { if (this.openT <= 0 || this.act || this.touched) return; const k = 0.5 + 0.5 * sin(this.t * 13), J = this.f.pup.J, h = J.head; ctx.save(); S.pen(ctx, 3 + 2 * k, '#ffffff'); ctx.globalAlpha = 0.5 + 0.5 * k; ctx.beginPath(); ctx.ellipse(this.x, this.y - 70, 62 + 6 * k, 96 + 6 * k, 0, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; ctx.font = 'italic 30px ' + SL.UI.FONT; ctx.textAlign = 'center'; ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.strokeText('NOW', h.x, h.y - 40); ctx.fillStyle = '#ffffff'; ctx.fillText('NOW', h.x, h.y - 40); ctx.restore(); }
+    dying() { this.f.hp = this.f.maxHp; this.f.state = 'idle'; this.touched = this.touched || this.t; }
+  }
+  Glimpse.prototype.moves = Object.assign({}, E.moves, { columns: Object.assign({}, E.moves.columns, { w: 1.4 }) });
+  S.bosses.glimpse = Glimpse;
   void FX; void INK; void TAU; void sin; void cos;
 })();

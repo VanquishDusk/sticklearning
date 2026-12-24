@@ -109,7 +109,7 @@
   function plank(ctx, p) { shape(ctx, [p.x, p.y, p.x + p.w, p.y, p.x + p.w - 10, p.y + 20, p.x + 10, p.y + 20], '#b98a5a', 3.6); line(ctx, [p.x + 14, p.y + 10, p.x + p.w - 16, p.y + 9], 1.6, 'rgba(28,27,31,0.5)'); }
   /** everybody, upside down in the floor. o: { a, col: draw them as this silhouette instead } */
   function mirror(ctx, cam, m, o) {
-    if (!m || !m.fighters) return; cam.world(ctx); ctx.save(); const [x0, x1] = K.span(cam); ctx.beginPath(); ctx.rect(x0, 2, x1 - x0, 420); ctx.clip(); const one = (f) => { if (!f.pup || f.gone || (f.kv && f.kv.hide)) return; const y = f.y, al = U.clamp(1 + y / 420, 0, 1) * (o.a || 0.25) * (f.alpha === undefined ? 1 : f.alpha); if (al < 0.02) return; ctx.save(); ctx.translate(0, 6); ctx.scale(1, -0.92); f.pup.draw(ctx, o.col ? { sil: o.col, alpha: al } : { alpha: al }); ctx.restore(); };
+    if (!m || !m.fighters) return; cam.world(ctx); ctx.save(); const [x0, x1] = K.span(cam); ctx.beginPath(); ctx.rect(x0, 2, x1 - x0, 420); ctx.clip(); const one = (f) => { if (!f.pup || f.gone || f.noMirror || (f.kv && f.kv.hide)) return; const y = f.y, al = U.clamp(1 + y / 420, 0, 1) * (o.a || 0.25) * (f.alpha === undefined ? 1 : f.alpha); if (al < 0.02) return; ctx.save(); ctx.translate(0, 6); ctx.scale(1, -0.92); f.pup.draw(ctx, o.col ? { sil: o.col, alpha: al } : { alpha: al }); ctx.restore(); };
     for (const f of m.fighters) if (!f.act && f.pup) one(f); for (const a of m.actors || []) one(a); ctx.restore();
   }
   K.mirror = mirror;

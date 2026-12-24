@@ -152,10 +152,11 @@
     draw(ctx, at, box) {
       this.lay(ctx); const v = this.v, f = this.as || v, t = this.t - this.late; if (t < 0) return;
       box = box || { top: 92, bottom: 604 }; const a = 1 - U.clamp(this.out / 0.16, 0, 1); if (a <= 0) return;
+      const radio = this.o.radio; if (radio) at = null;
       ctx.save(); ctx.globalAlpha = a; ctx.lineJoin = ctx.lineCap = 'round';
       if (this.strip) { this.drawStrip(ctx, t); ctx.restore(); return; }
-      const w = this.w, h = this.h, px = at ? at.x : 640, py = at ? at.y : 520;
-      let x = U.clamp(px - w / 2 + (this.o.dx || (px < 640 ? 24 : -24)), 26, 1254 - w), y = U.clamp(py - 44 - h, box.top + 16, box.bottom - h);
+      const w = this.w, h = this.h, px = at ? at.x : radio && radio.x ? radio.x : 640, py = at ? at.y : radio ? box.top + 66 + h : 520;
+      let x = U.clamp(px - w / 2 + (radio ? 0 : this.o.dx || (px < 640 ? 24 : -24)), 26, 1254 - w), y = U.clamp(py - 44 - h, box.top + 16, box.bottom - h);
       // (nowhere above them to put it: beside them, then)
       if (at && y + h > py - 6 && px > x - 30 && px < x + w + 30 && py > box.top) { const side = px < 640 ? 1 : -1; x = U.clamp(side > 0 ? px + 58 : px - 58 - w, 26, 1254 - w); }
       if (this.x === undefined) { this.x = x; this.y = y; } else { this.x += (x - this.x) * 0.2; this.y += (y - this.y) * 0.2; } x = this.x; y = this.y;
@@ -168,13 +169,14 @@
       if (at && shape === 'cloud') for (let i = 1; i <= 3; i++) { const u = i / 3.6, X = U.lerp(cx, px, u), Y = U.lerp(y + h + 14, py, u); ctx.beginPath(); ctx.arc(X, Y, 12 - i * 2.6, 0, TAU); ctx.fillStyle = edge; ctx.fill(); ctx.beginPath(); ctx.arc(X, Y, 9.4 - i * 2.6, 0, TAU); ctx.fillStyle = fill; ctx.fill(); }
       const path = SHAPES[shape] || SHAPES.round;
       if (shape === 'glitch') for (const [dx, c] of [[-5, '#29d3d3'], [5, '#ff3b6b']]) { ctx.globalAlpha = a * 0.8; path(ctx, x + dx, y, w, h, this.t); ctx.fillStyle = c; ctx.fill(); ctx.globalAlpha = a; }
+      if (radio) for (const d of [-1, 1]) for (let i = 0; i < 3; i++) { ctx.globalAlpha = a * (0.35 + 0.65 * Math.abs(Math.sin(this.t * 7 - i * 0.8))); ctx.strokeStyle = edge; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(d < 0 ? x + 6 : x + w - 6, y + h / 2, 24 + i * 15, d < 0 ? Math.PI * 0.8 : -Math.PI * 0.2, d < 0 ? Math.PI * 1.2 : Math.PI * 0.2); ctx.stroke(); ctx.globalAlpha = a; }
       if (this.tail) { this.tail(); ctx.strokeStyle = edge; ctx.lineWidth = shape === 'thin' ? 4 : 7; ctx.stroke(); }
       path(ctx, x, y, w, h, this.t); if (shape === 'cloud') { ctx.strokeStyle = edge; ctx.lineWidth = 6; ctx.stroke(); path(ctx, x, y, w, h, this.t); ctx.fillStyle = fill; ctx.fill(); } else { ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = edge; ctx.lineWidth = shape === 'thin' ? 2.5 : shape === 'box' ? 4.5 : 3.5; ctx.stroke(); }
       if (this.tail) { this.tail(); ctx.fillStyle = fill; ctx.fill(); }
       if (shape === 'term') { ctx.fillStyle = 'rgba(57,230,106,0.07)'; for (let i = 0; i < h; i += 4) ctx.fillRect(x + 2, y + i, w - 4, 1.6); }
       if (shape === 'paper') { ctx.strokeStyle = 'rgba(211,16,28,0.4)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x + 13, y + 3); ctx.lineTo(x + 13, y + h - 3); ctx.stroke(); }
       // whose it is
-      const nm = this.name(); if (nm && !this.o.bark) { const c = this.as ? RED : v.edge === '#ffffff' || v === S.voices.unknown ? INK : v.edge; SL.UI.slant(ctx, x + 14, y - 17, this.nw, 25, 7, c, INK, 2.5); ctx.font = 'italic 19px ' + S.FONTS.BANG; ctx.textAlign = 'center'; ctx.fillStyle = lum(c.length === 7 ? c : '#000000') > 0.66 ? INK : '#ffffff'; ctx.fillText(nm, x + 14 + this.nw / 2, y + 2); }
+      const nm = this.name(); if (nm && (!this.o.bark || radio)) { const c = this.as ? RED : v.edge === '#ffffff' || v === S.voices.unknown ? INK : v.edge; SL.UI.slant(ctx, x + 14, y - 17, this.nw, 25, 7, c, INK, 2.5); ctx.font = 'italic 19px ' + S.FONTS.BANG; ctx.textAlign = 'center'; ctx.fillStyle = lum(c.length === 7 ? c : '#000000') > 0.66 ? INK : '#ffffff'; ctx.fillText(nm, x + 14 + this.nw / 2, y + 2); }
       drawText(ctx, this.L, x + 22, y + 13, this.c, this.t, f, { act: this.o.act, col: this.o.act ? '#5c5764' : null });
       if (f.cursor && Math.sin(this.t * 9) > 0) { const q = this.L.out[Math.min(this.c, this.L.n) - 1]; if (q) { ctx.fillStyle = f.col; ctx.fillRect(x + 22 + q.x + q.w + 3, y + 13 + q.y - q.sz * 0.62, q.sz * 0.36, q.sz * 0.72); } }
       if (this.as) this.quotes(ctx, x, y, w, h);

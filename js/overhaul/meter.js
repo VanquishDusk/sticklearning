@@ -365,7 +365,7 @@
     OV.save({ seen });
   }
   function drawTip(ctx, m) {
-    if (m.phase !== 'fight' || m.training) return;
+    if (m.phase !== 'fight' || m.training || m.noTips) return;
     if (!tip || tip.m !== m) {
       const next = MOVES.find((q) => !known()[q.id]);
       tip = { m, id: next && next.id, mv: next, t: 0, end: 13 };

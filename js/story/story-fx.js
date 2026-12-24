@@ -42,11 +42,11 @@
   // ---------------- what's left where somebody was ----------------
   /** a hole in the page, the shape of whoever was cut out of it */
   class Hole {
-    constructor(def, J, o) { this.kind = 'fx'; this.layer = (o && o.layer) || 'back'; this.raw = true; this.dead = false; this.def = def; this.J = J; this.t = 0; this.k = 1; this.sd = Math.random() * 99; Object.assign(this, o); }
+    constructor(def, J, o) { this.kind = 'fx'; this.layer = (o && o.layer) || 'back'; this.raw = true; this.dead = false; this.def = def; this.J = J; this.t = 0; this.k = 1; this.sd = Math.random() * 99; this.pup = { style: def.style, def, fx: {}, t: 0, flash: 0, J }; Object.assign(this, o); }
     update(dt) { this.t += dt; if (this.shut) { this.k -= dt / this.shut; if (this.k <= 0) this.dead = true; } }
     draw(ctx) {
       const J = this.J, w = (this.def.style.width || 6) + 5, k = this.k, sil = this.def.style.sil, b = (Dd.boil() % 2) * 0.6; ctx.save(); ctx.globalAlpha = Math.min(1, k * 2); ctx.lineJoin = ctx.lineCap = 'round';
-      if (sil) { ctx.save(); ctx.shadowColor = 'rgba(28,27,31,0.55)'; ctx.shadowBlur = 4; sil(ctx, null, J, '#ffffff', 1); ctx.restore(); } else { SL.drawSil(ctx, J, 'rgba(120,112,108,0.9)', w + 4.5 + b, k < 1 ? k : 1, false); SL.drawSil(ctx, J, '#ffffff', w, 1, false); }
+      if (sil) { ctx.save(); ctx.shadowColor = 'rgba(28,27,31,0.55)'; ctx.shadowBlur = 4; sil(ctx, this.pup, J, '#ffffff', 1); ctx.restore(); } else { SL.drawSil(ctx, J, 'rgba(120,112,108,0.9)', w + 4.5 + b, k < 1 ? k : 1, false); SL.drawSil(ctx, J, '#ffffff', w, 1, false); }
       ctx.restore();
     }
   }

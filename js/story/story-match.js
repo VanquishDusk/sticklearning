@@ -201,6 +201,8 @@
         if (e.dead) this.ents.splice(i, 1);
       }
     }
+    /** (a stage of ours does its own: everybody who's stood on it, not only whoever's fighting) */
+    drawReflections(ctx) { const A = this.arena; if (typeof A.reflect === 'function') A.reflect(ctx, this.cam, this.as, this); else super.drawReflections(ctx); }
     drawEnts(ctx, layer) {
       const list = [];
       for (const e of this.ents) { if ((e.layer || 'front') !== layer || e.dead) continue; list.push({ flt: e.raw ? null : SL.Skins.filterOf(e.owner || e.f), draw: (c) => { this.ctxT = (e.owner || e.f) === this.player && e.ovT ? e.ovT : null; e.draw(c, this); this.ctxT = null; } }); }
@@ -456,5 +458,9 @@
     const m = this.m; if (!m.story) return th0.call(this, h, src, px, py); if (src === m.player && this !== src) return m.strike(th0, this, h, px, py);
     if (this === m.player && (this.state === 'block' || this.state === 'blockstun')) { const x = h.kind === 'proj' ? h.x - h.vx * 0.05 : h.attach === src || h.x === undefined ? src.x : h.x; this.facing = U.sign(x - this.x) || this.facing; }
     const k = src.rivalK && this === m.player ? src.rivalK : 1, was = src.dmgMult; if (k !== 1) src.dmgMult = (was || 1) * k; let r; try { r = th0.call(this, h, src, px, py); } finally { if (k !== 1) src.dmgMult = was; } if (this === m.player && r && r !== 'block') m.hitter = src; return r;
+  };
+  // whatever's been spilt stays on the floor: not across the gaps in it
+  const decals = FX.drawDecals; FX.drawDecals = function (ctx) {
+    const R = SL.Game && SL.Game.scene, m = R && R.match, P = m && m.story && m.arena.pits ? m.arena.pits.filter((p) => !p.shut).sort((a, b) => a.x0 - b.x0) : []; if (!P.length) return decals.call(this, ctx); const v = m.cam.view(), X = v.x1 + 300; let x = v.x0 - 300; ctx.save(); ctx.beginPath(); ctx.rect(x, -3000, X - x, 2976); for (const p of P) { if (p.x0 > x) ctx.rect(x, -24, p.x0 - x, 900); x = Math.max(x, p.x1); } if (X > x) ctx.rect(x, -24, X - x, 900); ctx.clip(); decals.call(this, ctx); ctx.restore();
   };
 })();

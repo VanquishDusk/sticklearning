@@ -12,6 +12,7 @@
 
   /** the parts of a fighter's definition nobody here needs to have an opinion about */
   const person = (o) => {
+    if (o.decor && o.decor.back) { const b = o.decor.back; o.decor = Object.assign({}, o.decor, { back(x, pup, J, k) { x.save(); x.globalAlpha = k === undefined ? 1 : k; b.call(this, x, pup, J, k); x.restore(); } }); }
     const st = S.swing({ T: 0.4, dur: 0.8, hits: [hit(0.4, 0.1, 50, -62, 40, 40, 14, [240, 0])] });
     return Object.assign({ title: '', kanji: '', element: 'ink', elementRGB: '211,16,28', ghostColor: o.colors.main, stats: { hp: 1000, speed: 420, jump: 1050, toughness: 1 }, dash: { speed: 1100, dur: 0.18, cd: 0.8, air: 1 }, ai: { range: [40, 90], abilityRate: 0 }, combo: [st, st, st], air: { dur: 0.4, cancel: 0.3, keys: [[0, PO.jump], [0.4, PO.fall]], hits: [] }, abilities: [0, 1, 2, 3, 4].map(stub), ultimate: Object.assign(stub(9), { start() {}, update() { return true; } }) }, o, { poses: Object.assign({ idle: PO.idle }, o.poses) });
   };

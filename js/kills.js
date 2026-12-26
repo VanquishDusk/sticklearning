@@ -2604,170 +2604,64 @@
   };
 
   // =====================================================================
-  // REVA — sawn through / timber
+  // REVA — there and back / one more tree
   // =====================================================================
-  /** a tall pine, drawn from its base; fall = how far it has toppled (radians), cut = the notch at the base */
-  function pine(ctx, x, h, fall, cut, a) {
-    if (a <= 0.01) return;
-    ctx.save();
-    ctx.globalAlpha = a;
-    ctx.translate(x, 0); ctx.rotate(fall);
-    ctx.lineJoin = 'round';
-    ctx.fillStyle = '#7a5232'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.rect(-9, -h * 0.3, 18, h * 0.3); ctx.fill(); ctx.stroke();
-    for (let i = 0; i < 3; i++) {
-      const y0 = -h * (0.22 + i * 0.24), w = 62 - i * 14, hh = h * 0.36;
-      ctx.fillStyle = i % 2 ? '#2f6b45' : '#285c3c';
-      ctx.beginPath(); ctx.moveTo(-w, y0); ctx.lineTo(0, y0 - hh); ctx.lineTo(w, y0); ctx.closePath(); ctx.fill(); ctx.stroke();
-    }
-    if (cut > 0) { ctx.fillStyle = '#f0d6a2'; ctx.beginPath(); ctx.moveTo(-9, -6); ctx.lineTo(-9 + 18 * cut, -10); ctx.lineTo(-9, -14); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-    ctx.restore();
-  }
-  /** a neat stack of cut logs */
-  function logPile(ctx, x, n, a) {
-    if (a <= 0.01) return;
-    ctx.save(); ctx.globalAlpha = a; ctx.lineWidth = 3; ctx.strokeStyle = INK;
-    let row = 0, i = 0;
-    while (i < n) {
-      const per = 5 - row;
-      for (let j = 0; j < per && i < n; j++, i++) {
-        const lx = x + (j - (per - 1) / 2) * 30, ly = -15 - row * 26;
-        ctx.fillStyle = '#7a5232'; ctx.beginPath(); ctx.arc(lx, ly, 14, 0, TAU); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#e7c992'; ctx.beginPath(); ctx.arc(lx, ly, 9, 0, TAU); ctx.fill();
-        ctx.strokeStyle = 'rgba(122,82,50,0.7)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(lx, ly, 4.5, 0, TAU); ctx.stroke();
-        ctx.strokeStyle = INK; ctx.lineWidth = 3;
-      }
-      row++;
-    }
-    ctx.restore();
-  }
   KILLS.reva = {
     kill: {
+      // she clips them on and boots them off; the cord does the rest
       update(k, dt, m) {
-        const f = k.f, o = k.o, K = f.def.K, d = k.d, RK = SL.RevaKit;
-        if (at(k, 0.01)) { faceVictim(k); Au().play('rev', 1); f.pup.fx.run = 1; f.pup.fx.hot = 1; }
-        // revving, then straight in
-        if (k.t < 0.25) { victim(k, dt, m, PO.hurt); winner(k, dt, m, K.revA, 20); focus(m, (f.x + o.x) / 2, -100, 1.35, 3); return false; }
-        if (k.t < 1.0) {
-          if (at(k, 0.25)) { d.x0 = f.x; Au().play('saw', 1); }
-          f.x = U.damp(f.x, o.x - k.sd * 64, 12, dt);
-          winner(k, dt, m, K.grind, 30);
-          o.vx = 0; o.pup.set(Math.floor(k.t * 14) % 2 ? PO.hurt : PO.hurt2, 40); o.kv.shake = 0.8;
-          if (Math.random() < dt * 50) { const c = o.center(); RK.grind(c.x - k.sd * 8, c.y + U.rand(-8, 8), k.sd); }
-          if (Math.floor(k.t * 6) !== Math.floor(k.pt * 6)) Au().play('saw', 0.8);
-          focus(m, (f.x + o.x) / 2, -100, 1.5, 4);
-          return false;
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, C = SL.RevaKit, X = f.pup.fx, B = C.pal(f);
+        if (at(k, 0.01)) {
+          faceVictim(k); X.len = 1; X.run = 0.2; X.off = true; d.x0 = f.x; d.rope = 1; d.bz = 0; Au().play('click', 1.2);
+          m.addEnt(new C.Bit(f, { life: 1e9, draw(ctx) { if (!d.rope) { this.dead = true; return; } const J = o.pup.J, a = C.root(f.pup), b = [U.lerp(J.neck.x, J.hip.x, 0.5), U.lerp(J.neck.y, J.hip.y, 0.5)], l = Math.hypot(a[0] - b[0], a[1] - b[1]); C.cord(ctx, a, b, d.bz > 0 ? 0 : Math.max(0, 230 - l) * 0.4, Math.max(0, d.bz), B, 1); C.toggle(ctx, b[0], b[1], 1.2, 1.1, B); } }));
         }
-        // ...out the other side
-        if (at(k, 1.0)) {
-          f.x = o.x + k.sd * 80; f.facing = -k.sd; f.pup.snap(K.thrustB);
-          o.kv.shake = 0;
-          FX.add({ type: 'line', x: o.x, y: o.y - 60, rot: 0, len: 120, life: 0.3, size: 4, color: '255,236,200', add: false });
-          RK.sparks(o.x, o.y - 60, 16); RK.dust(o.x, o.y - 60, 10);
-          Au().play('slash', 1);
-        }
-        if (k.t < 1.4) { winner(k, dt, m, K.thrustB, 10); o.pup.set(PO.hurt, 10); focus(m, o.x, -100, 1.4, 3); return false; }
-        // a beat... and the top half slides off
-        if (at(k, 1.4)) { o.kv.cuts = [Math.PI / 2 + 0.12 * k.sd]; o.kv.sep = 0; Au().play('slice', 1); }
-        o.kv.sep = 6 * span(k, 1.4, 1.6); o.kv.drop = 52 * span(k, 1.55, 1.95); o.kv.prot = 1.2 * U.ease.in(span(k, 1.5, 1.95)) * -k.sd;
-        if (at(k, 1.95)) { FX.dust(o.x, 0, 10); m.cam.shake(6); Au().play('thunk', 1); }
-        o.pup.set(PO.hurt, 10);
-        // she throws the saw up in the air (the engine coughs)
-        winner(k, dt, m, k.t < 2.1 ? K.idle : K.victory, 12);
-        if (at(k, 2.3)) { f.pup.fx.hot = 0; Au().play('sputter', 0.9); const J = f.pup.J; RK.puff(J.eF.x, J.eF.y, 8, true); }
-        focus(m, (f.x + o.x) / 2, -100, 1.3, 3);
-        return k.t >= 2.8;
+        d.bz = Math.max(0, d.bz - dt * 3);
+        if (k.t < 0.22) { f.x = U.damp(f.x, U.clamp(o.x - k.sd * 60, 60, m.arena.width - 60), 20, dt); o.vx = 0; victim(k, dt, m, PO.hurt); winner(k, dt, m, K.clip, 26); focus(m, (f.x + o.x) / 2, -95, 1.4, 4); return false; }
+        if (at(k, 0.22)) { d.o0 = o.x; Au().play('punch', 1); Au().play('whoosh', 0.8); m.cam.shake(6); }
+        if (k.t < 0.62) { const u = span(k, 0.22, 0.5); o.x = U.lerp(d.o0, f.x + k.sd * 330, U.ease.out(u)); o.y = -46 * Math.sin(u * 1.9); SL.copyPose(TMP, PO.launched); o.pup.set(TMP, 24); f.pup.set(k.t < 0.42 ? K.boot : K.turnA, 26); focus(m, (f.x + o.x) / 2, -95, 1.25, 5); return false; }
+        if (at(k, 0.62)) { d.bz = 1; X.run = 1; X.hot = 1; d.o1 = o.x; d.y1 = o.y; Au().play('rev', 1.4, 1.2); m.cam.shake(8); const J = f.pup.J; C.puff(J.eF.x, J.eF.y, 8, true, -k.sd * 120); }
+        if (k.t < 0.92) { const u = span(k, 0.68, 0.92); o.x = U.lerp(d.o1, f.x + k.sd * 78, u * u); o.y = U.lerp(d.y1, -26, u); X.len = 1 + 0.9 * u; SL.copyPose(TMP, PO.hurt); TMP[10] = -0.5; o.pup.set(TMP, 30); f.pup.set(K.turnA, 30); focus(m, f.x + k.sd * 90, -95, 1.35, 6); return false; }
+        if (at(k, 0.92)) { d.rope = 0; d.cut = true; f.pup.snap(K.turnB); C.arc(f, f.x + k.sd * 6, -78, 150, -Math.PI * 1.1, 0.6, { w: 46, flat: 0.24, life: 0.5, D: k.sd }); C.sparks(o.x, o.y - 60, 16, undefined, 1.2, B); o.kv.cuts = [k.sd > 0 ? Math.PI - 1.05 : 1.05]; o.kv.sep = 0; m.cam.shake(16); Au().play('saw', 1.5); Au().play('slash', 1.2); d.fx = o.x; }
+        // and the two of them keep going
+        const u = k.t - 0.92; o.x = d.fx - k.sd * 210 * Math.min(1, u / 0.5); o.y = Math.min(-22 * span(k, 1.1, 1.45), -26 + 420 * u * u * 2); o.kv.sep = 4 + 28 * U.ease.out(span(k, 0.95, 1.45)); o.kv.drop = 104 * U.ease.in(span(k, 1.0, 1.45)); o.kv.prot = 0.75 * k.sd * U.ease.in(span(k, 0.98, 1.45)); o.pup.set(PO.hurt, 8);
+        if (at(k, 1.45)) { FX.dust(o.x, 0, 10); Au().play('thunk', 1); }
+        X.len = U.damp(X.len, 1, 6, dt); winner(k, dt, m, k.t < 1.3 ? K.turnB : K.lean, 12); if (at(k, 1.5)) { X.hot = 0; X.run = 0.2; Au().play('sputter', 0.8); const J = f.pup.J; C.puff(J.eF.x, J.eF.y, 7, true); }
+        focus(m, f.x - k.sd * 30, -95, 1.3, 3); return k.t >= 2.3;
       },
     },
     finale: {
+      // the woods come up. three pulls, tied tighter every time; and then she does what she does to trees
       update(k, dt, m) {
-        const f = k.f, o = k.o, K = f.def.K, d = k.d, RK = SL.RevaKit;
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, C = SL.RevaKit, X = f.pup.fx, B = C.pal(f), D = k.sd, J = f.pup.J, H = 620;
         if (at(k, 0.01)) {
-          faceVictim(k);
-          epicStart(k, m, 0.3);
-          Au().stopMusic(0.3);
-          // a stand of pines comes up round them
-          d.trees = [];
-          for (let i = 0; i < 5; i++) {
-            const side = i % 2 ? 1 : -1, x = o.x + (i === 0 ? 0 : side * (60 + Math.ceil(i / 2) * 110)) - k.sd * 40;
-            d.trees.push({ x: U.clamp(x, 80, m.arena.width - 80), h: U.rand(320, 400), up: 0, cut: 0, fall: 0, fv: 0, dir: U.sign(o.x - x) || k.sd, done: false });
-          }
-          d.pile = 0;
+          faceVictim(k); epicStart(k, m, 0.1); Au().stopMusic(0.3); X.off = true; X.len = 1; X.run = 0.1; X.hot = 0; d.cx = U.clamp(o.x, 470, m.arena.width - 470); d.w = { cx: d.cx, a: 1, up: 0, sc: 0, sun: -D * 150, trees: [] }; for (const [x, h] of [[-640, 420], [-430, 340], [430, 380], [610, 440], [860, 360], [-880, 400]]) d.w.trees.push({ x, h, D: 1 }); d.up = 0; d.wrap = 0; d.bz = 0; d.sway = 0; d.sv = 0; d.fall = 0; d.fin = false; d.cut = 0;
+          const on = () => !(k.done && k.after > 4); m.addEnt(new C.Woods(f, d.w, on));
+          const P2 = new SL.Puppet(o.def, o.pup.scale); d.pup = P2; const HX = -D * 8;
           m.addEnt(new Prop((ctx) => {
-            for (const t of d.trees) pine(ctx, t.x, t.h * t.up, t.fall, t.cut, 1 - (t.fade || 0));
-            logPile(ctx, o.x, Math.round(d.pile * 12), Math.min(1, d.pile * 3));
-          }, (p) => { if (k.done && k.after > 4) p.dead = true; }, 'back'));
+            if (d.fin) { ctx.save(); ctx.translate(d.cx, 6); C.stump(ctx, 32, 58, B); ctx.restore(); return; } if (d.up < 0.02) return; ctx.save(); ctx.translate(d.cx, 6); if (d.off) { C.stump(ctx, 32, 58, B); ctx.translate(D * 26, -58); ctx.rotate(D * d.fall); ctx.translate(-D * 26, 58); ctx.beginPath(); ctx.rect(-900, -1500, 1800, 1444); ctx.clip(); }
+            C.pine(ctx, H, U.ease.outBack(d.up), B, { sway: d.sway, notch: d.off ? 0 : d.cut * 0.9, nd: -D });
+            if (d.wrap > 0) { const s = o.pup.scale || 1; SL.copyPose(TMP, WRITHE); TMP[0] = -0.08; TMP[1] = d.cut > 0 ? -0.3 + 0.35 * Math.sin(k.t * 31) : 0.1; for (const j of [2, 4]) TMP[j] = 0.25; TMP[3] = TMP[5] = 0.2; TMP[6] = 0.3 + (d.cut > 0 ? 0.5 * Math.sin(k.t * 27) : 0); TMP[8] = -0.2 - (d.cut > 0 ? 0.5 * Math.sin(k.t * 27) : 0); P2.set(TMP, 24); P2.place(HX, -70, -D, true); P2.solve(0.016); P2.draw(ctx); ctx.globalAlpha = 1; ctx.lineCap = 'round'; for (let i = 0; i < 6; i++) { const q = U.clamp(d.wrap * 2 - i, 0, 1); if (!q) continue; const y = -70 - 34 * s - [2, 0, 4, 1, 3, 5][i] * 9 * s, w = 36; for (const [c, l] of [[B.line, 8], [B.cord, 4.6]]) { ctx.strokeStyle = c; ctx.lineWidth = l; ctx.beginPath(); ctx.moveTo(-w, y + 5); ctx.quadraticCurveTo(0, y + 15, U.lerp(-w, w, q), y - 4); ctx.stroke(); } ctx.setLineDash([5, 8]); ctx.strokeStyle = B.cordB; ctx.stroke(); ctx.setLineDash([]); } } ctx.restore();
+          }, (p) => { if (!on()) p.dead = true; }, 'back'));
+          m.addEnt(new C.Bit(f, { life: 1e9, draw(ctx) { if (d.rope === undefined || d.off) return; const a = C.root(f.pup), b = [d.cx + HX - D * 24, -122]; C.cord(ctx, a, b, d.bz > 0.05 ? 0 : 26, d.bz, B, 1); } }));
         }
-        const trees = d.trees;
-        // the pines come up out of the stage
-        if (k.t < 1.0) {
-          for (const t of trees) t.up = U.damp(t.up, 1, 3.5, dt);
-          victim(k, dt, m, KNEEL, 6);
-          winner(k, dt, m, K.idle, 8);
-          if (at(k, 0.1)) Au().play('rock', 0.8);
-          focus(m, o.x, -190, 0.85, 2);
-          return false;
+        d.bz = Math.max(0, d.bz - dt * 3); d.sv += (-d.sway * 130 - d.sv * 6) * dt; d.sway += d.sv * dt; d.w.up = U.ease.inOut(span(k, 0.05, 0.75)); const fx = U.clamp(d.cx - D * 235, 50, m.arena.width - 50);
+        if (k.t < 0.95) { f.facing = D; f.x = U.damp(f.x, fx, 6, dt); o.x = U.damp(o.x, d.cx, 8, dt); victim(k, dt, m, KNEEL, 8); winner(k, dt, m, k.t < 0.5 ? K.plant0 : K.toss, 12); d.up = span(k, 0.55, 0.72); if (at(k, 0.55)) { Au().play('rock', 1); Au().play('creak', 1); m.cam.shake(9); C.chips(d.cx, -8, 14, 520, B, { a: -Math.PI / 2, up: 0, fill: ['#6b4a34', '#4b3324', '#8a6446'], w: 40 }); } if (at(k, 0.72)) { o.kv.hide = true; d.rope = 1; d.wrap = 0.33; d.sv = 6; Au().play('zip', 1); Au().play('thunk', 0.9); } focus(m, d.cx - D * 90, -190, 0.95, 3); return false; }
+        o.x = d.cx; o.y = 0; o.vx = 0; f.facing = D;
+        if (k.t < 2.45) { // three pulls
+          const q = (k.t - 0.95) / 0.5, n = Math.floor(q), v = q - n; winner(k, dt, m, v < 0.42 ? K.toss : K.haul, 34); if (v >= 0.42 && d.n !== n) { d.n = n; d.bz = 1; d.wrap = (n + 1.6) / 3.6 * 3.2; d.sv = -D * 5; Au().play('sputter', 0.8); Au().play('rev', 0.6 + n * 0.4, 0.8 + n * 0.22); C.puff(J.eF.x, J.eF.y, 5 + n * 3, n < 2, -D * 110); m.cam.shake(5 + n * 4); C.chips(d.cx, -260, 7, 260, B, { fill: [B.leaf[0], B.leaf[1], B.leaf[2]], edge: B.line, h: 90, w: 60 }); if (n > 1) { X.hot = 1; X.run = 1; } else X.run = 0.3 + n * 0.3; } if (d.n >= 2) X.len = U.damp(X.len, 3.1, 9, dt); focus(m, d.cx - D * 100, -165, 1.05 + 0.05 * (d.n || 0), 4); return false; }
+        if (k.t < 3.75) { // and through it
+          X.run = 1; X.hot = 1; X.len = U.damp(X.len, 3.1, 12, dt); d.cut = span(k, 2.62, 3.7); f.x = U.damp(f.x, d.cx - D * U.lerp(230, 165, d.cut), 9, dt); f.y = 0; f.pup.set(k.t < 2.58 ? K.turnA : K.ride, k.t < 2.58 ? 24 : 40); if (k.t > 2.6) { const hx = d.cx - D * 34 + D * 60 * d.cut; if (Math.random() < dt * 80) { C.chips(d.cx - D * 36, -52, 2, 560, B, { a: D > 0 ? Math.PI + 0.45 : -0.45, up: 120 }); C.sparks(hx, -52, 2, D > 0 ? Math.PI + 0.4 : -0.4, 1.2, B); } if (Math.random() < dt * 30) C.dust(d.cx - D * 34, -50, 2, -D * 260, B); d.sway = 0.12 * Math.sin(k.t * 50); m.cam.shake(2.4); if (Math.floor(k.t * 8) !== Math.floor(k.pt * 8)) Au().play('saw', 0.9); } focus(m, d.cx - D * 70, -120, U.lerp(1.2, 1.4, d.cut), 3); return false;
         }
-        // cough... cough... ROAR
-        if (k.t < 1.6) {
-          victim(k, dt, m, KNEEL, 6);
-          winner(k, dt, m, Math.floor(k.t * 5) % 2 ? K.cord : K.cordA, 30);
-          if (at(k, 1.1) || at(k, 1.3)) { Au().play('sputter', 0.8); const J = f.pup.J; RK.puff(J.eF.x, J.eF.y, 4, true); }
-          if (at(k, 1.5)) { Au().play('rev', 1.3); f.pup.fx.run = 1; f.pup.fx.hot = 1; m.cam.shake(8); }
-          focus(m, (f.x + o.x) / 2, -150, 1.0, 3);
-          return false;
-        }
-        // a hectic blur from trunk to trunk, cutting every one
-        if (k.t < 3.1) {
-          const u = span(k, 1.6, 3.0), idx = Math.min(trees.length - 1, Math.floor(u * trees.length));
-          const order = trees.slice().sort((a, b) => a.x - b.x);
-          const t = order[idx];
-          f.x = U.damp(f.x, t.x - 30 * (idx % 2 ? 1 : -1), 18, dt); f.y = 0;
-          f.facing = U.sign(t.x - f.x) || f.facing;
-          winner(k, dt, m, K.grind, 40); f.ghost(0.05);
-          t.cut = Math.min(1, t.cut + dt * 6);
-          if (Math.random() < dt * 40) { RK.sparks(t.x, -12, 2); RK.dust(t.x, -12, 2); }
-          if (Math.floor(k.t * 8) !== Math.floor(k.pt * 8)) Au().play('saw', 0.8);
-          victim(k, dt, m, KNEEL, 6);
-          focus(m, o.x, -170, 0.9, 3);
-          return false;
-        }
-        // TIMBER!
-        if (at(k, 3.1)) {
-          f.x = U.clamp(o.x - k.sd * 300, 80, m.arena.width - 80); f.facing = k.sd;
-          FX.text(o.x, -460, 'TIMBER!', '#ffd08a', 60);
-          Au().play('creak', 1.2);
-        }
-        if (k.t < 4.6) {
-          trees.forEach((t, i) => {
-            if (k.t > 3.15 + i * 0.12) { t.fv += dt * 2.4; t.fall += t.dir * t.fv * dt * (0.6 + Math.abs(t.fall)); }
-            if (t.done) t.fade = Math.min(1, (t.fade || 0) + dt * 1.6);
-            if (!t.done && Math.abs(t.fall) > 1.3) { t.done = true; FX.dust(t.x + t.dir * t.h * 0.6, 0, 14); m.cam.shake(10); Au().play('heavy', 0.9); RK.dust(t.x + t.dir * t.h * 0.5, -20, 10); }
-            if (Math.abs(t.fall) > 1.57) t.fall = t.dir * 1.57;
-          });
-          if (k.t > 3.6) { o.kv.alpha = 1 - span(k, 3.6, 3.9); }
-          if (at(k, 3.9)) o.kv.hide = true;
-          d.pile = span(k, 3.9, 4.5);
-          winner(k, dt, m, K.revA, 10);
-          victim(k, dt, m, KNEEL, 6);
-          focus(m, o.x, -170, 0.9, 2);
-          return false;
-        }
-        for (const t of trees) if (t.done) t.fade = Math.min(1, (t.fade || 0) + dt * 1.6);
-        // she hops up onto the pile and sits there, the engine putt-putting
-        if (k.t < 5.2) {
-          const u = span(k, 4.6, 5.0);
-          f.x = U.lerp(f.x, o.x, u * 0.2); f.y = -Math.sin(u * Math.PI) * 160 - u * 92;
-          winner(k, dt, m, K.cutin, 10);
-          f.y = Math.min(f.y, -u * 92);
-        } else {
-          f.x = U.damp(f.x, o.x, 6, dt); f.y = -92; f.vy = 0; f.onGround = false;
-          f.pup.set(K.sit, 10);
-          if (Math.random() < dt * 3) { const J = f.pup.J; RK.puff(J.eF.x, J.eF.y, 1, false); }
-          if (at(k, 5.4)) { f.pup.fx.hot = 0; f.pup.fx.run = 0.2; Au().play('sputter', 0.5); }
-        }
-        focus(m, o.x, -170, 1.0, 2);
-        return k.t >= 6.6;
+        if (!d.off) { d.off = true; d.sway = 0; d.sv = 0; Au().play('creak', 1.5); f.pup.snap(K.turnB); C.arc(f, d.cx - D * 40, -56, 210, -Math.PI * 0.9, 0.5, { w: 50, flat: 0.2, life: 0.45, D }); if (!SL.Settings.get('hideCallouts')) FX.text(d.cx - D * 120, -330, 'TIMBER!', '#fff0c8', 62); }
+        if (k.t < 4.85) { d.fall = 1.52 * Math.pow(span(k, 3.8, 4.85), 3) + 0.04 * span(k, 3.75, 3.9); X.len = U.damp(X.len, 1, 7, dt); X.hot = U.damp(X.hot, 0, 4, dt); winner(k, dt, m, k.t < 4.1 ? K.turnB : K.lean, 9); focus(m, d.cx + D * 120, -230, 0.84, 3); return false; }
+        if (!d.fin) { d.fin = true; const Q = (d.Q = []); for (let i = 0; i < 8; i++) { const x = d.cx + D * (70 + i * 62); Q.push({ x, y: -50, vx: D * U.rand(10, 190), vy: -U.rand(240, 560), r: 31 - i * 1.9, a: i, w: i > 0 && i < 4 }); C.chips(x, -26, 7, 720, B, { a: -Math.PI / 2, up: 80, w: 40, life: 1.4 }); if (i > 1) C.chips(x, -40, 6, 620, B, { a: -Math.PI / 2, up: 60, w: 50, life: 1.4, fill: [B.leaf[0], B.leaf[1], B.leaf[2]], edge: B.line }); FX.dust(x, 0, 4); }
+          m.cam.shake(28); Au().play('heavy', 1.5); Au().play('boom', 1); Au().play('crumble', 1.2);
+          // (three of the rounds have still got cord on them)
+          m.addEnt(new Prop((ctx) => { for (const q of Q) { ctx.save(); ctx.translate(q.x, q.y); C.round(ctx, q.r, B, q.a); if (q.w) { ctx.rotate(q.a); for (const [c, l] of [[B.line, 7], [B.cord, 4], [B.cordB, 4]]) { ctx.strokeStyle = c; ctx.lineWidth = l; if (c === B.cordB) ctx.setLineDash([5, 8]); ctx.beginPath(); ctx.arc(0, 0, q.r + 1, 0, TAU); ctx.stroke(); } ctx.setLineDash([]); } ctx.restore(); } }, (p, dt2) => { if (k.done && k.after > 4) { p.dead = true; return; } for (const q of Q) { q.vy += 1700 * dt2; q.x += q.vx * dt2; q.y += q.vy * dt2; if (q.y > -q.r) { q.y = -q.r; q.vy *= -0.32; q.vx *= 0.94; } q.a += (q.vx / q.r) * dt2; } }, 'back')); }
+        // the best seat in the woods
+        X.len = 1; X.hot = 0; X.run = 0.2; const u = span(k, 5.3, 5.75), top = -52; if (at(k, 5.3)) { d.jx = f.x; Au().play('whoosh', 0.5); } f.vy = 0; f.onGround = true;
+        if (k.t < 5.3) f.pup.set(K.lean, 9); else { f.x = U.lerp(d.jx, d.cx, u); f.y = top * u - 90 * Math.sin(u * Math.PI); f.pup.set(u < 1 ? K.cutin : K.sit, 12); if (at(k, 5.75)) { Au().play('thunk', 0.5); Au().play('sputter', 0.6); C.puff(J.eF.x, J.eF.y, 6, true); } if (Math.random() < dt * 3) C.puff(J.eF.x, J.eF.y, 1, false); }
+        focus(m, d.cx + D * 60, -165, 1.0, 2); return k.t >= 7.0;
       },
     },
   };

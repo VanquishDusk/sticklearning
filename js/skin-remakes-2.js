@@ -612,12 +612,18 @@
   };
 
   // =====================================================================
-  // REVA — GRIZZLY: a lumberjack who met a bear, and won. Red buffalo check, jeans and boots under the whole pelt, head and all
+  // REVA — GRIZZLY: a lumberjack who met a bear, and won. Red buffalo check, jeans and boots under the whole pelt, head and all.
+  // The saw's had the same done to it: a bone bar, claws for a chain, and ears. It leaves claw marks, and it's winter up there
   // =====================================================================
   D.reva = (def) => {
     const FU = '#6b452c', FD = '#4d301e', FL = '#a87850';
     return {
-      skinName: 'GRIZZLY', fx: ['110,15,25', '222,52,62', '255,192,192'],
+      skinName: 'GRIZZLY', fx: ['110,15,25', '222,52,62', '255,192,192'], fxFilter: null,
+      RV: {
+        bear: true, claws: true, line: '#2a1220', bar: '#f4ead6', barD: '#d9c6a0', house: '#7d4d2d', houseD: '#543019', houseL: '#bd875a', steel: '#4a3a44', grip: '#2f2430', cord: '#fff4e6', cordB: '#c8283c', hot: '#ff6a52',
+        arc: ['#8e1626', '#e8404c', '#ffe9e0'], rgb: '232,64,76', spark: ['255,240,230', '255,96,96'], bark: '#6a4c48', barkD: '#46302f', face: '#f6dfb8', ring: '#c8966a', chip: ['#f6dfb8', '#d9a878', '#a8483f'], leaf: ['#1f4a63', '#33718c', '#f2fbff'],
+        sky: ['#17264d', '#3d5f98', '#8fb7d9', '#e6f1f8'], sun: '#fdfdf4', far: ['#7fa6c8', '#5c82ad'], wall: '#3c5c8a', floor: ['#eef6fc', '#a5c1dc'], mist: '236,246,255',
+      },
       style: st(def, { color: '#c8283c', colorBack: '#9c1c2d', width: 6.8 }), colors: { main: '#c8283c', light: '#ffd0d6', dark: '#3b0d14' },
       decor: layers(def, {
         keep: ['front'],

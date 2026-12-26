@@ -774,123 +774,66 @@
   };
 
   // =====================================================================
-  // DIMMI — folded into a playing card
+  // DIMMI — pick a card / the last act of the night
   // =====================================================================
-  /** a coin avalanche: discs that fall and pile up into a mound */
-  function coinPile(x, w) {
-    const pile = { x, w, h: 0, coins: [] };
-    pile.prop = new Prop((ctx, p) => {
-      const DK = SL.DiceKit;
-      // the mound
-      if (pile.h > 1) {
-        ctx.fillStyle = INK;
-        ctx.beginPath(); ctx.ellipse(pile.x, 0, pile.w / 2 + 3, pile.h + 3, 0, Math.PI, TAU); ctx.fill();
-        ctx.fillStyle = '#ffd254';
-        ctx.beginPath(); ctx.ellipse(pile.x, 0, pile.w / 2, pile.h, 0, Math.PI, TAU); ctx.fill();
-        ctx.strokeStyle = '#e0a52a'; ctx.lineWidth = 2;
-        for (let i = 0; i < 14; i++) { const a = Math.PI + ((i + 0.5) / 14) * Math.PI, r = 0.55 + ((i * 37) % 10) / 30; ctx.beginPath(); ctx.ellipse(pile.x + Math.cos(a) * pile.w / 2 * r, Math.sin(a) * pile.h * r, 7, 3, 0, 0, TAU); ctx.stroke(); }
-      }
-      for (const c of pile.coins) DK.drawCoin(ctx, c.x, c.y, 9, c.s);
-    }, (p, dt) => {
-      for (let i = pile.coins.length - 1; i >= 0; i--) {
-        const c = pile.coins[i];
-        c.vy += 2200 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.s += dt * 14;
-        const top = -pile.h * Math.sqrt(Math.max(0, 1 - Math.pow((c.x - pile.x) / (pile.w / 2), 2)));
-        if (c.y >= top) pile.coins.splice(i, 1);
-      }
-    });
-    pile.rain = (n, h) => { for (let i = 0; i < n; i++) pile.coins.push({ x: pile.x + U.rand(-pile.w * 0.45, pile.w * 0.45), y: U.rand(-760, -560) - (h || 0), vx: U.rand(-40, 40), vy: U.rand(0, 300), s: Math.random() * 6 }); };
-    return pile;
-  }
   KILLS.dimmi = {
     kill: {
       update(k, dt, m) {
-        const f = k.f, o = k.o, K = f.def.K, d = k.d, DK = SL.DiceKit;
-        faceVictim(k);
-        if (k.t < 0.5) { victim(k, dt, m, PO.hurt); winner(k, dt, m, K.snap, 12); }
-        // one last card, flicked edge-first... and they fold flat into it
-        if (at(k, 0.5)) {
-          d.cx = o.x; d.cy = o.y - 58;
-          Au().play('card', 1.3);
-          FX.add({ type: 'line', x: f.x + f.facing * 40, y: f.y - 80, rot: f.facing > 0 ? 0 : Math.PI, len: Math.abs(o.x - f.x), life: 0.12, size: 3, color: '255,255,255', add: false });
-          m.hitstop = 0.08;
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, C = SL.DimmiKit, B = C.pal(f), J = f.pup.J, D = k.sd;
+        // pick a card
+        if (at(k, 0.01)) {
+          faceVictim(k); d.s = 5.4; d.fl = -1; d.on = 0; d.rip = 0; d.pup = new SL.Puppet(o.def, o.pup.scale); d.pup.snap(WRITHE); const hold = () => ({ x: (J.hF.x + J.hB.x) / 2, y: Math.min(J.hF.y, J.hB.y) - 22 }); d.hold = hold;
+          m.addEnt(new C.Bit(f, { life: 1e9, draw(ctx) { if (k.t > 0.42 || k.t < 0.04) return; const u = U.ease.out(Math.min(1, k.t / 0.16)); for (let i = 0; i < 9; i++) { const a = (i - 4) * 0.2 * u; C.card(ctx, J.hF.x + Math.sin(a) * 40, J.hF.y - 8 - Math.cos(a) * 34, a, 1.35, B, { k: 'SHDC'[i % 4], flip: -1 }); } } }));
+          m.addEnt(new Prop((ctx) => {
+            if (!d.on) return; SL.copyPose(TMP, WRITHE); TMP[2] += 0.4 * Math.sin(k.t * 23); TMP[4] += 0.4 * Math.sin(k.t * 19); if (d.rip) SL.copyPose(TMP, PO.hurt); d.pup.snap(TMP); const w = 9 * d.s, h = 13 * d.s;
+            if (!d.rip) { C.faceCard(ctx, d.pup, d.x, d.y, d.r || 0, d.s, B, { flip: d.fl }); return; }
+            for (const q of d.h) { ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.r); ctx.scale(Math.max(0.12, Math.abs(Math.cos(q.p))), 1); ctx.beginPath(); ctx.moveTo(q.s * (w + 8), -h - 8); for (let i = 0; i <= 10; i++) ctx.lineTo((i % 2 ? 3 : -3) + Math.sin(i * 2.7) * 2, -h - 8 + (i / 10) * (2 * h + 16)); ctx.lineTo(q.s * (w + 8), h + 8); ctx.closePath(); ctx.clip(); C.faceCard(ctx, d.pup, 0, 0, 0, d.s, B, {}); ctx.restore(); }
+          }, (p, dt2) => { if (k.done && k.after > 4) { p.dead = true; return; } if (d.rip) for (const q of d.h) { q.vy = Math.min(150, q.vy + 700 * dt2); q.y += q.vy * dt2; q.x += (q.vx + Math.sin(p.t * 4 + q.s) * 60) * dt2; q.vx *= Math.exp(-1.6 * dt2); q.r += q.vr * dt2; if (q.y > -5) { q.y = -5; q.vx = 0; q.vr = 0; q.r = U.damp(q.r, q.s * 1.45, 9, dt2); } } }));
+          Au().play('card', 1);
         }
-        if (k.t >= 0.5) {
-          winner(k, dt, m, K.flick, 20);
-          const u = span(k, 0.5, 0.85);
-          o.vx = o.vy = 0;
-          o.pup.set(PO.stand || PO.hurt, 20);
-          o.kv.cx = d.cx; o.kv.cy = d.cy;
-          o.kv.sx = 1 - 0.97 * u; o.kv.sy = 1 - 0.3 * u;
-          o.kv.sil = '#fbf8f0'; o.kv.silA = u;
-          o.kv.noShadow = true;
-          if (at(k, 0.85)) {
-            o.kv.hide = true;
-            Au().play('card', 1);
-            FX.add({ type: 'star', x: d.cx, y: d.cy, size: 30, life: 0.15, color: '255,255,255', rot: 0, add: false });
-            d.card = { x: d.cx, y: d.cy, rot: 0, flip: 0 };
-            m.addEnt(new Prop((ctx) => { const c = d.card; DK.drawCard(ctx, c.x, c.y, c.rot, 2.6, Math.cos(c.flip) > 0 ? 'S' : null, Math.cos(c.flip)); }, (p, dt2) => {
-              const c = d.card;
-              if (c.y < -22) { c.y = Math.min(-22, c.y + 120 * dt2); c.x += Math.sin(p.t * 4) * 90 * dt2; c.rot = Math.sin(p.t * 4) * 0.5; c.flip += dt2 * 7; }
-              else { c.rot = U.damp(c.rot, Math.PI / 2, 10, dt2); c.flip = U.damp(c.flip, Math.round(c.flip / TAU) * TAU, 8, dt2); }
-            }));
-          }
-        }
-        if (k.t > 1.4) winner(k, dt, m, K.victory, 6);
-        focus(m, (f.x + o.x) / 2, -100, 1.5);
-        return k.t >= 2.4;
+        if (k.t < 0.46) { victim(k, dt, m, PO.hurt); winner(k, dt, m, k.t < 0.3 ? K.deal0 : K.call1, 18); if (at(k, 0.3)) { d.on = 1; d.x = o.x; d.y = o.y - 66; Au().play('card', 1.4); Au().play('whoosh', 0.6); } if (d.on) { d.x = o.x; d.y = o.y - 66; d.s = 5.4 * U.ease.outBack(span(k, 0.3, 0.42)); } focus(m, (f.x + o.x) / 2, -100, 1.35); return false; }
+        // it's them
+        if (at(k, 0.46)) { o.kv.hide = true; o.kv.noShadow = true; Au().play('card', 1.2); }
+        if (k.t < 0.98) { d.fl = -Math.cos(Math.PI * span(k, 0.46, 0.64)); d.s = 5.4; winner(k, dt, m, K.call1, 14); o.vx = 0; focus(m, (f.x + o.x) / 2, -100, 1.4); if (at(k, 0.78)) Au().play('zip', 0.9); const u = U.ease.inOut(span(k, 0.76, 0.98)), h = d.hold(); if (u > 0) { d.x = U.lerp(o.x, h.x, u); d.y = U.lerp(o.y - 66, h.y, u) - 60 * Math.sin(u * Math.PI); d.r = u * TAU * -D; d.s = U.lerp(5.4, 3.2, u); f.pup.set(K.rip, 20); } return false; }
+        if (!d.rip) { d.r = 0; const h = d.hold(); d.x = h.x; d.y = h.y; winner(k, dt, m, K.rip, 16); focus(m, f.x + D * 10, -112, 1.85, 6); if (at(k, 1.5)) { // not the one he was looking for
+          d.rip = 1; const O = d.x, Y = d.y; d.h = [-1, 1].map((s) => ({ s, x: O, y: Y, vx: s * 190, vy: -210, r: 0, vr: s * 2.4, p: 0 })); f.pup.snap(K.rip1); Au().play('slash', 1); Au().play('splat', 0.8); m.hitstop = 0.09; m.cam.shake(7); if (SL.Gore) { SL.Gore.spray(O, Y, 0, 26, 1.2); SL.Gore.spray(O, Y, 1, 10, 0.8); SL.Gore.spray(O, Y, -1, 10, 0.8); } } return false; }
+        winner(k, dt, m, k.t < 1.8 ? K.rip1 : K.lookup, 9); focus(m, f.x + D * 10, -95, 1.55, 3); return k.t >= 2.6;
       },
     },
     finale: {
+      // the last act of the night: a wheel, a volunteer, and a royal flush
       update(k, dt, m) {
-        const f = k.f, o = k.o, K = f.def.K, d = k.d, DK = SL.DiceKit;
-        faceVictim(k);
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, C = SL.DimmiKit, B = C.pal(f), J = f.pup.J, D = k.sd, R = 196, Z = 1.42, GO = [1.5, 1.95, 2.4, 2.85], ACE = 4.25, CUT = 4.85, END = 6.75;
+        const wy = -R - 34, HD = -56;
         if (at(k, 0.01)) {
-          epicStart(k, m, 0.5, '255,206,84', 0.12);
-          d.sx = U.clamp(o.x + (U.sign(o.x - f.x) || 1) * 150, 220, m.arena.width - 220);
-          d.sy = -900; d.lever = 0; d.reels = [0, 1, 2].map(() => ({ pos: Math.random() * 5, v: 24, stopped: false, sym: '7', win: false }));
-          m.addEnt(new Prop((ctx) => DK.drawSlot(ctx, d.sx, d.sy, 1.05, d.reels, d.lever, m.t), null, 'back'));
-        }
-        victim(k, dt, m, k.t < 1 ? PO.hurt : KNEEL);
-        // THE HOUSE ALWAYS WINS
-        if (k.t < 0.6) { d.sy = U.lerp(-900, 0, U.ease.in(span(k, 0, 0.55))); winner(k, dt, m, K.snap, 10); }
-        else d.sy = 0;
-        if (at(k, 0.55)) { m.cam.shake(22); FX.dust(d.sx, 0, 20); FX.debris(d.sx, 0, 12, '216,50,60'); Au().play('heavy', 1.3); }
-        if (k.t > 0.6 && k.t < 1.0) { winner(k, dt, m, K.windup, 12); d.lever = span(k, 0.6, 0.8); if (at(k, 0.7)) Au().play('reel', 1.2); }
-        if (k.t >= 1.0) { d.lever = Math.max(0, 1 - (k.t - 1.0) * 3); winner(k, dt, m, K.lean, 8); }
-        for (const r of d.reels) if (!r.stopped) r.pos += r.v * dt;
-        [1.6, 2.2, 3.0].forEach((ts, i) => {
-          if (at(k, ts)) {
-            d.reels[i].stopped = true; d.reels[i].win = true;
-            Au().play('thunk', 1.2);
-            m.cam.shake(8 + i * 4);
-            FX.text(d.sx - 88 + i * 88, -360, '7', '#ff5a64', 44);
-            if (i === 2) {
-              m.flash('255,206,84', 0.6);
-              Au().play('jackpot', 1.5);
-              FX.text(d.sx, -460, '★ JACKPOT ★', '#ffd254', 64);
-              d.pile = coinPile(o.x, 260);
-              m.addEnt(d.pile.prop);
+          faceVictim(k); epicStart(k, m, 0.1); Au().stopMusic(0.3); d.cx = U.clamp(o.x + D * 60, 520, m.arena.width - 520); d.w = { cx: d.cx, a: 1, up: 0 }; d.up = 0; d.a = 0; d.v = 0; d.cards = []; d.on = false; const live = () => !(k.done && k.after > 4); m.addEnt(new C.Den(f, d.w, live)); Au().play('card', 1.3);
+          const P2 = (d.pup = new SL.Puppet(o.def, o.pup.scale)); P2.snap(K.pinned); const P3 = new SL.Puppet(o.def, o.pup.scale); P3.snap(PO.hurt);
+          m.addEnt(new Prop((ctx) => {
+            if (d.up <= 0.01) return; ctx.save(); ctx.translate(d.cx, U.lerp(R * 2 + 90, 0, U.ease.outBack(d.up))); C.path(ctx, [[-96, 14], [-26, wy], [26, wy], [96, 14]]); C.inked(ctx, B.goldD, B, 6); ctx.save(); ctx.translate(0, wy); C.wheel(ctx, R, d.a, B, Math.floor(k.t * 5) % 2 === 0);
+            if (d.on) {
+              ctx.save(); ctx.rotate(d.a); for (const q of d.cards) if (q.in) C.card(ctx, q.x, q.y, q.r, 2.1, B, { r: q.n, k: 'S', gold: q.g }); ctx.scale(Z, Z); SL.copyPose(TMP, K.pinned); const lim = d.cut ? 0 : 1; TMP[2] += 0.12 * Math.sin(k.t * 21) * lim; TMP[4] -= 0.12 * Math.sin(k.t * 18) * lim; TMP[6] += 0.1 * Math.sin(k.t * 25) * lim; if (d.cut) { TMP[2] = 1.5; TMP[3] = -0.2; TMP[4] = -1.5; TMP[5] = 0.2; } P2.set(TMP, 20); P2.place(0, 52, 1, true); P2.solve(0.016); P2.draw(ctx, { noHead: d.cut }); ctx.globalAlpha = 1; if (d.cut && SL.Gore && SL.Gore.on()) { ctx.fillStyle = '#b3121f'; ctx.beginPath(); ctx.arc(P2.J.neck.x, P2.J.neck.y, 4.6, 0, TAU); ctx.fill(); } ctx.restore();
+              for (const q of d.cards) if (q.g && q.in && !d.cut) { ctx.save(); ctx.rotate(d.a); C.card(ctx, q.x, q.y, q.r, 2.1, B, { r: q.n, k: 'S', gold: true }); ctx.restore(); }
+              if (d.cut) { ctx.save(); ctx.translate(Math.cos(d.h) * d.hr, Math.sin(d.h) * d.hr); ctx.rotate(d.hs); ctx.scale(Z, Z); P3.place(0, 0, 1, true); P3.solve(0.016); const H = P3.J.head, N = P3.J.neck; ctx.translate(-H.x, -H.y); ctx.beginPath(); ctx.rect(H.x - 90, H.y - 110, 180, N.y - H.y + 108); ctx.clip(); P3.draw(ctx); ctx.restore(); }
             }
-          }
-        });
-        if (d.pile) {
-          const pt = k.t - 3.0;
-          if (pt < 1.6) { d.pile.rain(Math.round(dt * 160)); if (Math.random() < dt * 14) Au().play('coin', 0.6); }
-          d.pile.h = Math.min(150, Math.max(0, pt - 0.35) * 120);
-          o.kv.noShadow = true;
-          // buried
-          if (d.pile.h > 110 && !o.kv.hide) { o.kv.hide = true; m.cam.shake(10); Au().play('crumble', 0.8); }
-          m.cam.shake(3);
+            C.finger(ctx, R, B, k.t > END ? B.green : undefined); ctx.restore(); ctx.restore();
+            for (const q of d.cards) if (!q.in && q.t > 0) C.card(ctx, U.lerp(q.x0, q.x1, q.t), U.lerp(q.y0, q.y1, q.t), q.t * 13, 1.8, B, { r: q.n, k: 'S', gold: q.g });
+          }, (p) => { if (!live()) p.dead = true; }, 'back'));
         }
-        if (k.t > 4.4) {
-          winner(k, dt, m, K.toss, 6);
-          if (at(k, 4.5)) Au().play('coin', 1.2);
-          // one last coin, flipped onto the pile
-          if (!d.last && k.t > 4.5) { d.last = true; d.pile.coins.push({ x: d.pile.x, y: f.y - 130, vx: (d.pile.x - f.x) * 1.0, vy: -900, s: 0 }); }
-        }
-        focus(m, (f.x + d.sx) / 2, -200, k.t < 3 ? 1.0 : 0.95, 3);
-        return k.t >= 5.8;
+        d.w.up = span(k, 0.02, 0.82); const fx = U.clamp(d.cx - D * 370, 60, m.arena.width - 60); o.vx = o.vy = 0;
+        if (k.t < 1.2) { f.facing = D; f.x = U.damp(f.x, fx, 5, dt); o.x = U.damp(o.x, d.cx, 6, dt); victim(k, dt, m, KNEEL, 8); winner(k, dt, m, k.t < 0.75 ? K.call0 : K.call1, 12); d.up = span(k, 0.8, 1.02); if (at(k, 0.8)) { Au().play('rock', 1); Au().play('reel', 1); m.cam.shake(12); FX.dust(d.cx, 0, 20); } if (at(k, 0.94)) { o.kv.hide = true; o.kv.noShadow = true; d.on = true; d.v = 2.2; Au().play('thunk', 1.3); m.cam.shake(8); } d.a += d.v * dt; focus(m, d.cx - D * 120, -205, 0.94, 3); return false; }
+        o.x = d.cx; o.y = 0; const turn = (v) => { const was = Math.floor((d.a / TAU) * 9); d.a += v * dt; if (Math.floor((d.a / TAU) * 9) !== was) Au().play('tick', 0.7); };
+        const toss = (n, x, y, r, g) => { const a = d.a + (d.v * 0.1 * (g ? 0 : 1)), c = Math.cos(a), s = Math.sin(a), q = { n, g, x, y, r, t: 0.01, x0: J.hF.x, y0: J.hF.y, x1: d.cx + x * c - y * s, y1: wy + x * s + y * c, in: false }; d.cards.push(q); Au().play('card', 1.3); Au().play('whoosh', 0.7); return q; };
+        for (const q of d.cards) if (!q.in) { q.t += dt / 0.1; if (q.t >= 1) { q.in = true; q.t = 1; Au().play('thunk', 1); m.cam.shake(q.g ? 16 : 6); C.glint(q.x1, q.y1, 5, B); if (SL.Gore) SL.Gore.spray(q.x1, q.y1, 0, q.g ? 10 : 4, 0.6); if (q.g) { d.v = 0; d.stop = true; m.hitstop = 0.16; Au().play('slash', 1.4); } } }
+        if (k.t < 3.2) { // ten, jack, queen, king
+          turn(d.v); f.x = U.damp(f.x, fx, 5, dt); let n = -1; GO.forEach((g, i) => { if (k.t >= g - 0.2) n = i; if (at(k, g)) toss(['10', 'J', 'Q', 'K'][i], [-62, 74, -78, 66][i], [-104, -92, 44, 70][i], [-0.5, 0.45, -1.1, 0.7][i]); }); const u = n < 0 ? 1 : k.t - GO[n]; winner(k, dt, m, u < 0 ? (n % 2 ? K.s1w : K.windup) : u < 0.2 ? K.flick : K.deal0, 30); focus(m, d.cx - D * 110, -205, 1.02, 3); return false; }
+        if (k.t < CUT) { // and he doesn't even look
+          if (!d.stop) { d.v = U.damp(d.v, 15, 2.4, dt); turn(d.v); } if (k.t < ACE) { f.facing = -D; winner(k, dt, m, k.t < 3.95 ? K.tip : K.flip0, 9); } else winner(k, dt, m, K.toss, 34); if (at(k, 3.3)) Au().play('reel', 1.2); if (at(k, ACE - 0.1)) { d.a = -0.0001; } if (at(k, ACE)) { d.v = 0; d.a = 0; toss('A', 0, HD * Z, Math.PI / 2, true); } focus(m, d.cx - D * (k.t < ACE ? 170 : 20), k.t < ACE ? -200 : -235, k.t < ACE ? 1.05 : 1.4, k.t < ACE ? 2 : 8); return false; }
+        if (!d.cut) { d.cut = true; d.h = -Math.PI / 2; d.hr = 104; d.hs = 0; d.v = 0; d.h0 = k.t; Au().play('splat', 1); Au().play('reel', 1.2); if (SL.Gore) SL.Gore.spray(d.cx, wy + HD * Z + 4, 0, 34, 1.5); if (!SL.Settings.get('hideCallouts')) FX.text(d.cx - D * 330, -340, 'ROYAL FLUSH', '#ffd254', 56); }
+        // round and round it goes
+        const u = span(k, CUT, END), e = 1 - Math.pow(1 - u, 2.2), A1 = -1.22 + TAU * 2, H1 = -Math.PI / 2 - TAU * 3; { const was = Math.floor((d.h - d.a) / TAU * 9); d.a = A1 * e; d.h = U.lerp(-Math.PI / 2, H1, e); d.hr = U.lerp(104, R * 0.86, U.ease.out(Math.min(1, u / 0.12))) - (u > 0.86 ? R * 0.16 * U.ease.in((u - 0.86) / 0.14) : 0); d.hs = -e * TAU * 5; if (Math.floor((d.h - d.a) / TAU * 9) !== was) Au().play('tick', 0.8); if (u > 0.02 && u < 0.6 && SL.Gore && Math.random() < dt * 26) SL.Gore.spray(d.cx + Math.cos(d.h) * d.hr, wy + Math.sin(d.h) * d.hr, 0, 1, 0.5); }
+        f.facing = k.t < END ? -D : D; winner(k, dt, m, k.t < END - 0.2 ? K.lookup : k.t < END + 0.35 ? K.snap : K.victory, 8);
+        if (at(k, END)) { Au().play('thunk', 1.2); Au().play('jackpot', 1); C.spill(f, d.cx, -20, 34, 1100, { life: 2.4, w: 120, s: 1.2 }); m.cam.shake(8); if (!SL.Settings.get('hideCallouts')) FX.text(d.cx - D * 330, -300, 'GREEN', '#5cf0a0', 60); } if (at(k, END + 0.5)) { Au().play('coin', 1); C.spill(f, J.hF.x, J.hF.y, 1, 700, { a: -Math.PI / 2, spread: 0.1, life: 1.6 }); }
+        focus(m, d.cx - D * 110, -205, 1.0, 3); return k.t >= END + 1.3;
       },
     },
   };

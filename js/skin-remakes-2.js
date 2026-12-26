@@ -663,6 +663,7 @@
     };
     return {
       skinName: 'JACKPOT', fx: ['120,20,30', '242,193,74', '255,246,214'], fxFilter: null,
+      DM: { line: '#2a0c14', paper: '#fff6e6', paperD: '#d9a836', red: '#e2203a', black: '#3b1230', gold: '#f2c14a', goldD: '#a8741c', goldL: '#fff6d0', green: '#17a398', back: '#8f1528', backL: '#f2c14a', arc: ['#5c0d1c', '#f2c14a', '#fff6d0'], rgb: '242,193,74', hat: '#2a0c14', band: '#f2c14a', cuff: '#ffffff', die: '#f2c14a', pip: '#5c0d1c', die1: '#e2203a', chips: ['#fff6e6', '#e2203a', '#3f9be0', '#17a398', '#3b1230'], wall: ['#25103f', '#6a2070'], wallP: '#93349a', felt: ['#b3203f', '#520c24'], feltL: '#ffd98a', lamp: '255,190,120', cab: '#8a2be0', cabD: '#4a1290', slots: true, nohat: true, nocuff: true },
       style: st(def, { color: RD, colorBack: '#8f1528', glowRGB: '242,193,74', width: 6.4, rim: GD, rimW: 1.2 }), colors: { main: RD, light: '#ffe49a', dark: '#4a0c18' },
       decor: layers(def, {
         keep: ['back', 'mid', 'front'], back: coins(false), over: coins(true),

@@ -252,7 +252,7 @@
     }
     begin() { lastSel = this.sel; this.stage = 'cook'; this.i = -1; Au().play('bell', 0.7); this.to(0); }
     to(i) { this.i = i; this.old = this.step; this.pan = 0; if (i >= this.dish.steps.length) { this.step = null; this.serve(); return; } const [k, a] = this.dish.steps[i]; this.step = new STEPS[k](this, a); this.wait = 0; }
-    serve(stars) { this.stage = 'plate'; this.pt = 0; this.stars = stars === undefined ? starsFor(this.q) : stars; this.pan = 0; }
+    serve(stars) { if (this.step) { this.old = this.step; this.step = null; } this.stage = 'plate'; this.pt = 0; this.stars = stars === undefined ? starsFor(this.q) : stars; this.pan = 0; }
     /** nobody at the stove (or somebody in a hurry) */
     auto() { if (this.cpu) { const L = this.f.ctrl && this.f.ctrl.L, k = (L && L.abil) || 0.7; this.sel = (Math.random() * MENU.length) | 0; this.step = null; this.serve(U.clamp(round(k * 2.1 + U.rand(-0.7, 0.7)), 0, 3)); } else this.serve(1); }
     skip() { if (this.stage !== 'plate') this.auto(); this.over = 0.001; }
@@ -271,7 +271,7 @@
     // ---- and drawing it ----
     drawHUD(ctx) {
       const out = this.over > 0 ? E.in(min(1, this.over / 0.28)) : 0, up = 1 - E.out(this.fade) + out; ctx.save(); ctx.translate(0, up * 740); ctx.beginPath(); ctx.rect(0, 0, 1280, 720); ctx.clip(); const z = 1 + this.zoom; ctx.translate(640 + U.rand(-1, 1) * this.shake * 0.7, 380 + U.rand(-1, 1) * this.shake); ctx.scale(z, z); ctx.translate(-640, -380);
-      const k = E.inOut(this.pan), scene = (s, x) => { ctx.save(); ctx.translate(x, 0); if (x) { ctx.beginPath(); ctx.rect(-1, -30, 1282, 780); ctx.clip(); } if (s && s.top) counter(ctx); else { A.room(ctx, this.t); if (this.stage !== 'menu') this.chef(ctx); } if (s) s.draw(ctx); else if (this.stage === 'menu') this.menu(ctx); else this.plate(ctx); ctx.restore(); }; const cur = this.stage === 'cook' ? this.step : null; if (k < 1 && (this.old || this.i === 0 || this.stage === 'plate')) { scene(cur, (1 - k) * 1280); scene(this.old, -k * 1280); } else scene(cur, 0);
+      const k = E.inOut(this.pan), scene = (s, x) => { const menu = !s && this.stage !== 'plate'; ctx.save(); ctx.translate(x, 0); if (x) { ctx.beginPath(); ctx.rect(-1, -30, 1282, 780); ctx.clip(); } if (s && s.top) counter(ctx); else { A.room(ctx, this.t); if (!menu) this.chef(ctx); } if (s) s.draw(ctx); else if (menu) this.menu(ctx); else this.plate(ctx); ctx.restore(); }; const cur = this.stage === 'cook' ? this.step : null; if (k < 1 && (this.old || (this.i === 0 && this.stage === 'cook'))) { scene(cur, (1 - k) * 1280); scene(this.old, -k * 1280); } else scene(cur, 0);
       for (const p of this.parts) { const u = p.t / p.life, g = u > 0.6 ? (1 - u) / 0.4 : 1; ctx.save(); if (p.kind === 'smoke') { ctx.globalAlpha = 0.5 * sin(min(1, u + 0.1) * PI); ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.6 + u), 0, TAU); ctx.fillStyle = p.col; ctx.fill(); } else if (p.kind === 'star') { A.star(ctx, p.x, p.y, p.r * g, p.a); ink(ctx, p.col, 3); } else if (p.kind === 'bit') bit(ctx, p.k, p.x, p.y, p.r, p.a, 4); else { ctx.beginPath(); ctx.arc(p.x, p.y, max(0.5, p.r * g), 0, TAU); ink(ctx, p.col, 3); } ctx.restore(); }
       for (const p of this.pops) { const s = E.outBack(min(1, p.t / 0.13)); ctx.save(); ctx.globalAlpha = p.t > 0.55 ? (0.8 - p.t) / 0.25 : 1; ctx.translate(U.clamp(p.x, 200, 1080), p.y - p.t * 46); ctx.rotate(p.a); ctx.scale(s, s); word(ctx, p.s, 0, 0, p.size, p.col); ctx.restore(); }
       ctx.restore(); ctx.save(); ctx.translate(0, up * 740); if (this.stage === 'cook') this.hud(ctx); ctx.restore();

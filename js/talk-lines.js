@@ -1073,7 +1073,7 @@
     temper: 'hot',
     hello: ['Table for one, {o}? Sit. You\'re on the menu.', '*CHEF sharpens his knife on a steel, three strokes each side.*', 'Welcome, {o}. Kitchen\'s open.'],
     taunt: ['That\'s undercooked, {o}. Back on the heat.', '*CHEF tastes something off his knife and frowns. Needs salt.*', 'Ticket\'s in. You\'re the main course.', 'Faster! The tables are waiting!'],
-    reply: ['Heard.', '*CHEF twirls one end of his mustache. Slowly.*', 'Send it back. I\'ll do it properly.'],
+    reply: ['Heard.', '*CHEF straightens his hat. Slowly.*', 'Send it back. I\'ll do it properly.'],
     hurt: ['Ow! Hot pan, hot pan!', '*CHEF straightens his hat. It got knocked crooked, and that is unacceptable.*', 'Thirty years on the line. I\'ve had worse burns.'],
     resolve: {
       QF: ['First course. Keep it simple, keep it clean.', '*CHEF wipes down his knife and lays out his tools in a row.*'],

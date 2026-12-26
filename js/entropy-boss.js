@@ -215,7 +215,7 @@
       if (p.state === 'attack' || p.state === 'dash' || p.state === 'ability') { p.interrupt(); p.toFree(); } b.hitbox({ life: 0.1, flip: false, ox: 0, oy: -56, hw: 210, hh: 140, dmg: 5, kb: [760, -260], stun: 0.35, heavy: true, unblockable: true, kbDir: undefined, noSize: true });
       COL.forEach((c, i) => FX.ring(x, y, { r0: 14 + i * 6, r1: 330 - i * 34, life: 0.5 - i * 0.04, color: [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5), 16)].join(','), w: 11 })); bits(x, y, 34, 820); KIT.chroma(x, y, 24, 520); wave(m, x, 16); if (m.arena.shuffle && this.st.it) m.arena.shuffle(this.st);
       m.hitstop = Math.max(m.hitstop, 0.1); m.cam.shake(17); m.cam.zoomPunch(0.09); m.as.hype = 1; m.announce(last ? 'NOTHING HOLDS' : 'HE COMES APART', { size: 74, life: 1.5, y: 330, grad: [[0, '#ffffff'], [0.5, '#ffcf3a'], [1, '#ff5fa2']] }); Au().play('boom', 1); Au().play('screech', 0.4); Au().play('taiko', 1);
-      const O = (p.def.base || p.def), P = SL.Unlocks.available().filter((d) => !d.workshop && !d.boss && !d.noMix && d.id !== 'mixup' && d.id !== 'entropy' && d.id !== O.id && this.was(d)); this.re = P.length ? { t: 0, list: U.shuffle(P.slice()).slice(0, 14), i: 0, next: 0 } : null;
+      const O = (p.def.base || p.def), P = SL.Unlocks.available().filter((d) => (!d.workshop || d.workshop.quick) && !d.boss && !d.noMix && d.id !== 'mixup' && d.id !== 'entropy' && d.id !== O.id && this.was(d)); this.re = P.length ? { t: 0, list: U.shuffle(P.slice()).slice(0, 14), i: 0, next: 0 } : null;
     }
     /** nobody you've already been in this fight */
     was(d) { const p = this.p, o = p.origDef.base || p.origDef; this.been = this.been || [o.id]; return this.been.indexOf(d.id) < 0; }

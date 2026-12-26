@@ -53,7 +53,10 @@
     },
     /** a finger came down: true if the controls take it (so it isn't also a tap on the screen) */
     start(id, p) {
-      if (this.shop()) {
+      const S = this.shop();
+      // CHEF's kitchen: the whole screen's the button (his menu, and SKIP, stay ordinary taps)
+      if (S && S.tapAll) { if (S.stage === 'menu' || (p.x > 1070 && p.y > 655)) return false; this.held[id] = { id: 'attack', x0: p.x }; this.press('attack'); return true; }
+      if (S) {
         // the tools and DONE along the bottom stay ordinary taps
         if (p.y < 170 || (p.y > 626 && p.x > 460)) return false;
         if (Math.hypot(p.x - SHOP_J.x, p.y - SHOP_J.y) < SHOP_J.r + 24) {
@@ -84,6 +87,7 @@
       return p.y > 200; // a stray touch in the play area does nothing
     },
     move(id, p) {
+      const h = this.held[id]; if (h && h.x0 !== undefined) { if (Math.abs(p.x - h.x0) > 46) { this.swipe = Math.sign(p.x - h.x0); h.x0 = p.x; } return; }
       const s = this.stick;
       if (s && s.id === id) {
         s.x = p.x; s.y = p.y;
@@ -117,7 +121,7 @@
     },
 
     /** the controls over the workshop */
-    drawShop(ctx, S) { this.paint(ctx, { player: S.f }, [SHOP_J], 'WALK · ▲ ▼ PICK A JOB'); },
+    drawShop(ctx, S) { if (!S.tapAll) this.paint(ctx, { player: S.f }, [SHOP_J], 'WALK · ▲ ▼ PICK A JOB'); },
     draw(ctx, m) { this.paint(ctx, m); },
     paint(ctx, m, only, tip) {
       const f = m.player;

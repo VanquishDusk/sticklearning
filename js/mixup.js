@@ -121,7 +121,7 @@
   /** who a CPU can break into: anyone you've met, except who you are and who they were */
   function pool(m, f) {
     const you = m.player && (m.player.def.base || m.player.def), orig = f.origDef.base || f.origDef;
-    return SL.Unlocks.available().filter((d) => !d.workshop && !d.boss && !d.noMix && d.id !== 'mixup' && d !== you && d.id !== (you && you.id) && d !== orig);
+    return SL.Unlocks.available().filter((d) => (!d.workshop || d.workshop.quick) && !d.boss && !d.noMix && d.id !== 'mixup' && d !== you && d.id !== (you && you.id) && d !== orig);
   }
   /** a foe on the way to him: at half health they break into someone else (his own fight is mixup-boss.js) */
   class Mixer {

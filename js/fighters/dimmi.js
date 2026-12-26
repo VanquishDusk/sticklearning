@@ -281,7 +281,7 @@
       update(f, t, dt, m) {
         const d = f.d, o = f.opp, D = f.facing, n = d.n; hang(f, dt); f.pose(t < d.T ? K.slam0 : K.slam1, t < d.T ? 38 : 50);
         if (t >= d.T && !d.did) {
-          d.did = true; const Q = held(f); if (Q && abs(Q.x - f.x) < 300) { Q.let(); Q.done = 0.0001; o.x = Q.x; o.y = -60; } const gap = (o.x - f.x) * D, x = U.clamp(gap > -30 && gap < 270 ? o.x : f.x + D * 120, 30, m.arena.width - 30), y = min(-60, (gap > -30 && gap < 270 ? o.y : f.y) - 60), win = n === 21, k = d.dbl ? 1.5 : 1, dmg = win ? 60 : n >= 17 ? 26 + (n - 17) * 5 : 9 + n * 1.1; slab(f, x, y, d.cards, win, d.dbl);
+          d.did = true; const Q = held(f); if (Q && abs(Q.x - f.x) < 300) { Q.let(); Q.done = 0.0001; o.x = Q.x; o.y = -60; } const gap = (o.x - f.x) * D, x = U.clamp(gap > -30 && gap < 270 ? o.x : f.x + D * 120, 30, m.arena.width - 30), y = min(-60, (gap > -30 && gap < 270 ? o.y : f.y) - 60), win = n === 21, k = d.dbl ? 2 : 1, dmg = win ? 60 : n >= 17 ? 26 + (n - 17) * 5 : 9 + n * 1.1; slab(f, x, y, d.cards, win, d.dbl);
           hitAt(f, x, y, win ? 118 : 92, win ? 120 : 92, { dmg: round(dmg * k), kb: win ? [40, -1040] : [70, n >= 17 ? -900 : -680], launch: true, heavy: true, guardBreak: n >= 17, kbDir: D, tag: 'show', life: 0.09 }); Au().play('heavy', win ? 1.2 : 0.8); Au().play('card', 1.2); m.cam.shake(win ? 15 : n >= 17 ? 9 : 5);
           if (win) { say(x, max(-330, y - 150), d.dbl ? 'BLACKJACK ×2' : 'BLACKJACK', '#ffd254', 54); Au().play('jackpot', 1); spill(f, x, y, d.dbl ? 26 : 14, 900); for (let i = 0; i < 4; i++) f.cds[i] = 0; } else if (n) { say(x, y - 130, d.dbl ? `${n} ×2` : String(n), n >= 17 ? '#8df0b8' : '#ffffff', 26 + n * 0.7); scatter(f, x, y, 3 + d.cards.length, 480, { a: -PI / 2, spread: 1.2, life: 0.6 }); if (d.dbl) spill(f, x, y, 8, 640); } FX.dust(x, 0, win ? 14 : 7);
         }
@@ -351,7 +351,7 @@
     ambient(f, dt) {
       const X = f.pup.fx, st = f.state; if (!f.m || !f.maxHp) return; const m = f.m, o = f.opp;
       if (!f.hnd || f.hnd.dead || f.hnd.m !== m || m.ents.indexOf(f.hnd) < 0) { f.hnd = null; if (m.phase === 'fight' && o) { f.hnd = m.addEnt(new Hand(f)); if (f.hnd) f.hnd.m = m; } } const H = f.hnd; if (st !== 'attack') f._dmA = 0; if (o) { spring(f, o); if (H && !live(o)) H.spk = false; }
-      f.dmgMult = f === m.player ? 1.2 : SL.vsHuman(f) ? 0.95 : 1.11; X.tip = U.damp(X.tip || 0, f.onGround ? U.clamp(abs(f.vx) / 1400, 0, 0.6) : f.vy > 0 ? 1.4 : 0.2, 10, dt); if (H && H.total === 21 && f.hp > 0 && Math.random() < dt * 9) glint(f.x, f.y - U.rand(20, 120), 1, pal(f)); if (st === 'idle' && f.pup.pose[10]) f.pup.pose[10] = 0;
+      f.dmgMult = f === m.player ? 1.2 : SL.vsHuman(f) ? 0.95 : 1.14; X.tip = U.damp(X.tip || 0, f.onGround ? U.clamp(abs(f.vx) / 1400, 0, 0.6) : f.vy > 0 ? 1.4 : 0.2, 10, dt); if (H && H.total === 21 && f.hp > 0 && Math.random() < dt * 9) glint(f.x, f.y - U.rand(20, 120), 1, pal(f)); if (st === 'idle' && f.pup.pose[10]) f.pup.pose[10] = 0;
     },
     dashFx(f) { scatter(f, f.x, f.y - 60, 4, 240, { a: f.facing > 0 ? PI : 0, spread: 0.7, h: 44, life: 0.4, s: 0.85, layer: 'back' }); },
     intro(f, tmp, t) {

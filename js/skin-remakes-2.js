@@ -218,6 +218,11 @@
   // =====================================================================
   D.tetra = (def) => ({
     skinName: 'ELEMENTAL', fxFilter: null,
+    // the same four, a good deal hotter, colder, brighter and older
+    TT: {
+      line: '#1d1830', paper: '#f2eeff', paperD: '#cfc8de', rgb: '239,234,248', rock: ['#4a3c30', '#93806a', '#cbb595'], moss: '#7ecb3f',
+      fire: ['#e2421e', '#ff9a2a', '#fff3a8', '255,154,42'], ice: ['#3f8fe0', '#8fd6ff', '#f2fcff', '143,214,255'], volt: ['#5b4bb0', '#ffdf3c', '#ffffff', '255,223,60'], earth: ['#5a4632', '#7ecb3f', '#d3f59a', '126,203,63'],
+    },
     style: Object.assign({}, def.style, { color: '#efeaf8', colorBack: '#cfc8de', parts: { armF: '#ffb02e', armB: '#bfe9ff', legF: '#2b2440', legB: '#6a5a48', torso: '#efeaf8', head: '#efeaf8' }, width: 6.4 }), colors: { main: '#5b4bb0', light: '#f2eeff', dark: '#24202e' },
     decor: layers(def, {
       keep: ['back', 'hair', 'front'], hairOver: true,

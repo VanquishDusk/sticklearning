@@ -11,7 +11,7 @@
   'use strict';
   const SL = window.SL, U = SL.U, FX = SL.FX, P = SL.P, PO = SL.POSES;
   const Au = () => SL.Audio;
-  const INK = SL.INK, TAU = Math.PI * 2;
+  const INK = SL.INK, PI = Math.PI, TAU = PI * 2;
   const TMP = new Array(14).fill(0);
   const KNEEL = P(0.4, 0.4, 1.2, 0.6, 0.3, 0.4, 1.4, -1.5, 0.05, -1.65);
   const SLUMP = P(0.7, 0.6, 0.2, 0.3, -0.1, 0.4, 1.4, -1.5, 0.05, -1.65);
@@ -6596,183 +6596,76 @@
     },
   };
   // =====================================================================
-  // TETRA — all four, one after another
+  // TETRA — one of each / it's only small
   // =====================================================================
-  const TET_SEQ = [['fire', 0.3, 'palm1'], ['ice', 0.62, 'cross1'], ['volt', 0.94, 'jab1'], ['earth', 1.26, 'stomp1']];
   KILLS.tetra = {
     kill: {
+      // she takes them apart. There were four of them in there all along
       update(k, dt, m) {
-        const f = k.f, o = k.o, K = f.def.K, d = k.d, TK = SL.TetraKit, EL = TK.EL;
-        faceVictim(k);
-        if (at(k, 0.01)) { d.tint = 0; d.col = null; }
-        const c0 = o.center ? o.center() : { x: o.x, y: o.y - 60 };
-        let pose = k.t < 0.3 ? K.charge : K.victory;
-        for (const [el, t, p] of TET_SEQ) {
-          if (k.t >= t - 0.12 && k.t < t + 0.2) pose = K[p];
-          if (!at(k, t)) continue;
-          TK.burst(el, c0.x, c0.y, 1.6); TK.motes(el, c0.x, c0.y, 10, 240);
-          const si = TET_SEQ.findIndex((s) => s[0] === el);
-          say(c0.x + (si % 2 ? 80 : -80), c0.y - 110 - si * 22, EL[el].name, EL[el].hex, 30);
-          m.cam.shake(6);
-          if (el === 'fire') { d.col = EL.fire.hex; d.tint = 0.8; Au().play('fire', 0.9); }
-          if (el === 'ice') { o.iced = true; Au().play('freeze', 1); }
-          if (el === 'volt') {
-            o.iced = false; FX.iceBurst(c0.x, c0.y, 14, 340, 1);
-            FX.arc(o.x + U.rand(-30, 30), -800, c0.x, c0.y, { life: 0.25, w: 7, color: EL.volt.rgb, branch: 3 });
-            d.col = EL.volt.hex; d.tint = 0.8; Au().play('thunder', 0.9); m.flash('255,240,150', 0.3);
-          }
-          if (el === 'earth') { d.col = '#8d8478'; d.stone = true; Au().play('quake', 0.9); FX.decal(o.x, 0, 90, 'crack', 8); }
-        }
-        if (k.t < 1.26) victim(k, dt, m, k.t < 0.94 || k.t > 1.2 ? PO.hurt : WRITHE, 20);
-        else fall(o, dt, m);
-        if (!d.stone) d.tint = Math.max(0, d.tint - dt * 2.5);
-        o.kv.sil = d.col; o.kv.silA = d.stone ? 1 : d.tint;
-        winner(k, dt, m, pose, 30);
-        // the statue they've become cracks into four colours of dust
-        if (at(k, 1.75)) {
-          o.kv.hide = true;
-          for (const p of bodyPts(o, 6)) FX.rockBurst(p.x, p.y, 5, 420, 0.8);
-          for (const el of TK.ORDER) TK.motes(el, o.x, o.y - 70, 8, 300);
-          m.flash('255,255,255', 0.3); m.cam.shake(12); Au().play('shatter', 1);
-        }
-        focus(m, (f.x + o.x) / 2, -100, 1.45, 4);
-        return k.t >= 2.6;
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, C = SL.TetraKit, B = C.pal(f), D = k.sd, ORD = C.ORDER, GO = [1.22, 1.5, 1.78, 2.06], END = [WRITHE, ARMS_UP, PO.hurt, SLUMP];
+        if (at(k, 0.01)) { faceVictim(k); d.q = ORD.map((e, i) => { const p = new SL.Puppet(o.def, o.pup.scale); p.snap(PO.hurt); return { e, i, p, x: 0, a: 0 }; }); d.st = 0;
+          m.addEnt(new Prop((ctx) => {
+            if (!d.st) return; for (const q of d.q) { if (q.gone) continue; const u = k.t - GO[q.i], sh = u > 0 && u < 0.24 ? Math.sin(k.t * 90) * 4 : 0; q.p.place(q.x + sh, 0, -D, true); q.p.solve(0.016); const J = q.p.J; if (u < 0) { SL.drawSil(ctx, J, B[q.e][1], 12, 0.35, false); q.p.draw(ctx, { sil: B[q.e][1], alpha: 1 }); continue; }
+              if (q.e === 'fire') { q.p.draw(ctx, { sil: '#2a1512', alpha: 1 }); for (const [a, h] of [[J.fB, 40], [J.kF, 50], [J.hip, 66], [J.hF, 40], [J.hB, 40], [J.sh, 70], [J.head, 74]]) C.flame(ctx, a.x, a.y + 12, h * Math.min(1, u / 0.08), k.t, B, a.x); }
+              else if (q.e === 'ice') { q.p.draw(ctx, { sil: B.ice[1], alpha: 1 }); ctx.save(); ctx.globalAlpha = 0.72; C.path(ctx, [[q.x - 44, 4], [q.x - 50, -70], [q.x - 24, -138], [q.x + 18, -146], [q.x + 48, -84], [q.x + 42, 4]]); C.inked(ctx, B.ice[2], B, 5); ctx.restore(); C.path(ctx, [[q.x - 30, -30], [q.x - 34, -80]], true); C.stroke(ctx, '#ffffff', 6); }
+              else if (q.e === 'volt') { q.p.draw(ctx, { sil: '#1b1a20', alpha: 1 }); C.bolt(ctx, C.zig(q.x + 60, -900, q.x, -110, 40, Math.floor(u * 22), 90), 12, B); SL.drawSil(ctx, J, B.volt[2], 3, 1, false); }
+              else { q.p.draw(ctx, { sil: B.rock[1], alpha: 1 }); C.boot(ctx, q.x - 8, U.lerp(-700, -118, Math.min(1, u / 0.13)), 1.25, -D, B, 640); } }
+          }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'back')); }
+        const cx = U.clamp(o.x, 190, m.arena.width - 190); if (k.t < 0.42) { victim(k, dt, m, PO.hurt); winner(k, dt, m, k.t < 0.24 ? K.fuse0 : K.press, 20); f.x = U.damp(f.x, o.x - D * 96, 8, dt); focus(m, (f.x + o.x) / 2, -100, 1.55); return false; }
+        if (at(k, 0.42)) { d.st = 1; d.cx = cx; o.kv.hide = true; o.kv.noShadow = true; Au().play('chime', 1); Au().play('slash', 0.7); m.hitstop = 0.08; C.chunks(f, 'white', o.x, o.y - 66, 12, 420); if (SL.Gore) SL.Gore.spray(o.x, o.y - 70, 0, 14, 0.9); }
+        o.vx = 0; for (const q of d.q) { const e = U.ease.outBack(span(k, 0.42, 0.72)), tx = d.cx + D * (-20 + q.i * 74); q.x = U.lerp(o.x, tx, e); const u = k.t - GO[q.i]; q.p.set(u > 0 ? END[q.i] : Math.floor(k.t * 6 + q.i) % 2 ? PO.hurt : KNEEL, u > 0 ? 24 : 7); q.p.update(dt); if (q.gone) continue;
+          if (at(k, GO[q.i])) { Au().play(['fire', 'freeze', 'thunder', 'whoosh'][q.i], 1); m.cam.shake(5); f.pup.fx.st = q.e; }
+          if (u > (q.e === 'earth' ? 0.13 : 0.34)) { q.gone = true; C.chunks(f, q.e, q.x, -60, 13, 620, { h: 50, s: 1.2, life: 0.9 }); m.cam.shake(q.e === 'earth' ? 14 : 7); Au().play(['crumble', 'shatter', 'boom', 'quake'][q.i], 0.9); if (SL.Gore) SL.Gore.spray(q.x, -50, 0, q.e === 'earth' ? 22 : 9, 1); if (q.e === 'fire') ash(bodyPts({ pup: q.p }, 24), 50); if (q.e === 'earth') { FX.dust(q.x, 0, 16); FX.decal(q.x, 0, 90, 'crack', 8); } } }
+        f.x = U.damp(f.x, d.cx - D * 135, 6, dt); let P1 = K.spread; ['s1', 's2', 's3', 'foot1'].forEach((n, i) => { const u = k.t - GO[i]; if (u > -0.1 && u < 0.2) P1 = K[u < 0 ? ['s1w', 's2w', 's3w', 'foot0'][i] : n]; }); winner(k, dt, m, k.t > 2.45 ? K.victory : P1, 26); focus(m, d.cx + D * 40, -105, 1.3, 4); return k.t >= 3.0;
       },
     },
     finale: {
+      // everything there is, and it fits in one hand
       update(k, dt, m) {
-        const f = k.f, o = k.o, K = f.def.K, d = k.d, sd = k.sd, W = m.arena.width, TK = SL.TetraKit, EL = TK.EL, ORD = TK.ORDER;
-        const CORN = { fire: [-1, 0], ice: [1, 0], volt: [-1, -1], earth: [1, -1] };
+        const f = k.f, o = k.o, K = f.def.K, d = k.d, C = SL.TetraKit, B = C.pal(f), J = f.pup.J, D = k.sd, IN = 2.35, OUT = 6.55, GO = [2.95, 3.8, 4.65, 5.5], POP = 7.55;
+        /** the thing itself: s 1 is big enough to stand in */
+        const globe = (ctx, x, y, s, a, w) => {
+          ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(a || 0); ctx.beginPath(); ctx.arc(0, -104, 118, 0, TAU); ctx.save(); ctx.clip(); const g = ctx.createLinearGradient(0, -222, 0, 10); g.addColorStop(0, 'rgba(210,236,255,0.6)'); g.addColorStop(1, 'rgba(255,255,255,0.75)'); ctx.fillStyle = g; ctx.fillRect(-130, -230, 260, 250); if (w) w(ctx); C.path(ctx, [[-130, 30], [-130, -20], [-60, -34], [10, -18], [70, -32], [130, -14], [130, 30]]); C.inked(ctx, '#ffffff', B, 5); ctx.restore(); ctx.strokeStyle = B.line; ctx.lineWidth = 8; ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, -104, 98, PI * 1.08, PI * 1.36); ctx.stroke();
+          C.path(ctx, [[-86, -26], [86, -26], [108, 30], [-108, 30]]); C.inked(ctx, B.paper, B, 7); C.ORDER.forEach((e, i) => C.diamond(ctx, -66 + i * 44, 3, 18, B[e][1], B.line, 5)); ctx.restore();
+        };
         if (at(k, 0.01)) {
-          faceVictim(k); epicStart(k, m, 0.6);
-          d.cx = U.clamp(o.x, 460, W - 460);
-          d.gh = TK.ghostPups(); d.sq = 0; d.beams = {}; d.white = null; d.tint = 0;
-          for (const g of d.gh) { const C = CORN[g.k]; g.x = d.cx + C[0] * 250; g.y = C[1] ? -320 : 0; g.f = -C[0]; }
-          m.addEnt(new Prop((ctx, p) => {
-            ctx.save();
-            if (d.sq > 0) {
-              // the square of four
-              ctx.globalAlpha = d.sq;
-              ctx.strokeStyle = 'rgba(' + TK.W_RGB + ',0.6)'; ctx.lineWidth = 3; ctx.setLineDash([14, 10]);
-              ctx.strokeRect(d.cx - 250, -330, 500, 330); ctx.setLineDash([]);
-              ctx.globalAlpha = 1;
-            }
-            for (const g of d.gh) TK.drawGhost(ctx, g);
-            // each corner's beam into them
-            const c0 = o.center ? o.center() : { x: o.x, y: o.y - 60 };
-            for (const g of d.gh) {
-              const b = d.beams[g.k];
-              if (!b || b <= 0.01) continue;
-              const J = g.p.J, hx = J.hF.x, hy = J.hF.y;
-              ctx.globalAlpha = Math.min(1, b);
-              ctx.lineCap = 'round';
-              ctx.strokeStyle = INK; ctx.lineWidth = 18 * b + 6; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(c0.x, c0.y); ctx.stroke();
-              ctx.strokeStyle = EL[g.k].hex; ctx.lineWidth = 18 * b; ctx.stroke();
-              ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5 * b; ctx.stroke();
-            }
-            if (d.white) {
-              const B = d.white;
-              ctx.globalAlpha = B.k;
-              ctx.fillStyle = INK; ctx.fillRect(B.x - 6, B.y - 50 * B.k - 6, B.dir * B.len, 100 * B.k + 12);
-              ctx.fillStyle = '#ffffff'; ctx.fillRect(B.x, B.y - 50 * B.k, B.dir * B.len, 100 * B.k);
-              for (let i = 0; i < 4; i++) {
-                ctx.strokeStyle = EL[ORD[i]].hex; ctx.lineWidth = 8;
-                ctx.beginPath();
-                for (let x = 0; x <= B.len; x += 24) { const y = B.y + Math.sin(x * 0.02 + p.t * 30 + i * 1.57) * 60 * B.k; if (x === 0) ctx.moveTo(B.x, y); else ctx.lineTo(B.x + B.dir * x, y); }
-                ctx.stroke();
-              }
-            }
-            ctx.restore();
-          }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'front'));
+          faceVictim(k); epicStart(k, m, 0.55); Au().stopMusic(0.3); d.cx = U.clamp(o.x, 420, m.arena.width - 420); d.g = 0; d.in = 0; d.sh = 0; d.w = [0, 0, 0, 0]; d.px = 0; d.py = 0; d.pr = 0; d.fk = []; for (let i = 0; i < 60; i++) d.fk.push({ x: U.rand(-700, 700), y: U.rand(-420, 330), s: U.rand(4, 10), p: Math.random() * 6 }); const live = () => !(k.done && k.after > 4);
+          d.pup = new SL.Puppet(o.def, 2.1); d.pup.snap(PO.hurt); d.her = new SL.Puppet(f.def, 13); d.her.snap(K.look); d.tiny = new SL.Puppet(o.def, 0.9); d.tiny.snap(WRITHE);
+          m.addEnt(new Prop((ctx) => { if (d.g <= 0 || d.pop) return; const inside = (c) => { SL.copyPose(TMP, WRITHE); TMP[2] += 0.5 * Math.sin(k.t * 21); TMP[4] += 0.5 * Math.sin(k.t * 17); d.tiny.snap(TMP); d.tiny.place(0, -20, 1, true); d.tiny.solve(0.016); if (k.t > OUT) { for (let i = 0; i < 4; i++) { c.beginPath(); for (let j = 0; j <= 26; j++) { const a = k.t * 7 + i * (TAU / 4) + j * 0.12, r = 14 + j * 3.4; const X = Math.cos(a) * r, Y = -104 + Math.sin(a) * r; if (j) c.lineTo(X, Y); else c.moveTo(X, Y); } C.stroke(c, B[C.ORDER[i]][1], 17); } } else if (d.tinyOn) { d.tiny.draw(c); c.globalAlpha = 1; } }; globe(ctx, d.gx, d.gy, d.gs, d.ga, inside); }, (p) => { if (!live()) p.dead = true; }, 'front'));
+          // what it's like in there
+          m.addEnt(new Prop((ctx) => {
+            if (d.in <= 0) return; const X = d.cx, Y = -250; ctx.save(); ctx.beginPath(); ctx.arc(X, Y, 1050 * d.in, 0, TAU); ctx.clip(); const W = d.w, big = Math.max(...W), wi = W.indexOf(big); let g = ctx.createLinearGradient(0, Y - 420, 0, Y + 420); g.addColorStop(0, '#3a3450'); g.addColorStop(1, '#b9c6dc'); ctx.fillStyle = g; ctx.fillRect(X - 1100, Y - 700, 2200, 1500);
+            // somebody's looking
+            ctx.save(); ctx.translate(X + d.fx, Y + 36 + 8 * Math.sin(k.t * 1.6)); ctx.globalAlpha = 0.92; d.her.place(0, 0, 1, true); d.her.solve(0.016); const H = d.her.J.head; ctx.translate(-H.x, -H.y); d.her.draw(ctx, { noShadow: true }); ctx.restore(); ctx.globalAlpha = 1;
+            if (big > 0.01) { ctx.globalAlpha = big * 0.5; ctx.fillStyle = ['#e2551c', '#a8dcff', '#1d1833', '#8a7a5c'][wi]; ctx.fillRect(X - 1100, Y - 700, 2200, 1500); ctx.globalAlpha = 1; }
+            ctx.save(); ctx.translate(X, Y); ctx.rotate(d.pr); ctx.translate(d.px, d.py); // it all goes when she shakes it
+            for (let i = 0; i < 5; i++) { const x = -640 + i * 320, h = 120 + 70 * C.hash(i + 2); C.path(ctx, [[x - 250, 300], [x, 250 - h], [x + 250, 300]]); C.inked(ctx, U.mix(['#eef5fb', '#e7f0f8'][i % 2], ['#5a1d14', '#bfe6ff', '#3f3a5e', '#7d9a56'][wi], big * 0.8), B, 6); }
+            ctx.beginPath(); ctx.ellipse(0, 560, 1300, 330, 0, 0, TAU); C.inked(ctx, U.mix('#ffffff', ['#ff8a3c', '#dff4ff', '#8d84ad', '#7aa84c'][wi], big), B, 8);
+            if (W[2] > 0.1) for (const i of [-1, 0, 1]) { const q = Math.floor(k.t * 7) + i; if ((q + 9) % 3) C.bolt(ctx, C.zig(i * 330 + 60 * Math.sin(q), -620, d.vx + (i ? i * 260 : 0), i ? 250 : 130, 60, q, 90), i ? 13 : 24, B); }
+            if (!d.dead) { const T = d.pup; T.place(d.vx, d.vy, d.vf, true); T.solve(0.016); ctx.save(); if (d.vr) { ctx.translate(d.vx, d.vy - 120); ctx.rotate(d.vr); ctx.translate(-d.vx, -d.vy + 120); } T.draw(ctx, W[2] > 0.5 && Math.floor(k.t * 7) % 2 ? { sil: '#fff8cc', alpha: 1 } : W[0] > 0.7 ? { sil: '#3a1a12', alpha: 1 } : {}); ctx.globalAlpha = 1; ctx.restore(); if (W[0] > 0.1) for (const [a, h] of [[T.J.hip, 120], [T.J.sh, 130], [T.J.head, 140], [T.J.hF, 80], [T.J.hB, 80], [T.J.kF, 90]]) C.flame(ctx, a.x, a.y + 18, h * W[0], k.t, B, a.x); if (W[1] > 0.1) { ctx.globalAlpha = 0.75 * W[1]; const x = d.vx, y = d.vy; C.path(ctx, [[x - 104, y + 12], [x - 120, y - 160], [x - 54, y - 300], [x + 46, y - 316], [x + 116, y - 180], [x + 100, y + 12]]); C.inked(ctx, B.ice[2], B, 8); ctx.globalAlpha = 1; } }
+            if (d.rk) for (const r of d.rk) C.lump(ctx, r.x, r.y, r.r, r.a, B, r.r); ctx.restore();
+            for (const q of d.fk) { const x = X + q.x, y = Y + q.y; if (W[0] > 0.3) C.flame(ctx, x, y, q.s * 3.4, k.t, B, q.p); else if (W[3] > 0.3) C.lump(ctx, x, y, q.s * 1.1, q.p, B, q.s); else { ctx.beginPath(); ctx.arc(x, y, q.s, 0, TAU); ctx.fillStyle = W[2] > 0.3 ? B.volt[2] : '#ffffff'; ctx.fill(); } }
+            // the glass, and what's got on it
+            if (d.blood && SL.Gore && SL.Gore.on()) for (const b of d.blood) { ctx.beginPath(); ctx.ellipse(X + b.x, Y + b.y + b.d * d.bt, b.r, b.r * (1 + d.bt * b.k), 0, 0, TAU); ctx.fillStyle = '#b3121f'; ctx.fill(); }
+            ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineCap = 'round'; ctx.lineWidth = 26; ctx.beginPath(); ctx.arc(X, Y, 560, PI * 1.08, PI * 1.24); ctx.stroke(); ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(X, Y, 560, PI * 1.27, PI * 1.31); ctx.stroke(); ctx.restore(); ctx.strokeStyle = B.line; ctx.lineWidth = 16; if (d.in < 1) { ctx.beginPath(); ctx.arc(X, Y, 1050 * d.in, 0, TAU); ctx.stroke(); }
+          }, (p) => { if (!live()) p.dead = true; }, 'front'));
         }
-        const ghost = (g, pose, x, y, kk) => { g.p.set(pose, kk || 20); g.p.place(x, y, g.f, y >= -2); g.p.update(dt); g.x = x; g.y = y; };
-        const idleOf = (g) => (g.p.def.poses && g.p.def.poses.idle) || K.idle;
-        const c0 = o.center ? o.center() : { x: o.x, y: o.y - 60 };
-        // ---- she steps back; four lights fly to the four corners ----
-        if (k.t < 1.2) {
-          victim(k, dt, m, KNEEL, 10);
-          o.x = U.damp(o.x, d.cx, 5, dt);
-          f.x = U.damp(f.x, d.cx - sd * 430, 5, dt); f.facing = sd;
-          winner(k, dt, m, k.t < 0.4 ? K.charge : K.spread, 14);
-          if (at(k, 0.4)) { Au().play('chime', 1); say(f.x, -240, 'Come on out, all of you.', '#ffffff', 26); }
-          d.sq = span(k, 0.5, 0.9);
-          for (const g of d.gh) {
-            g.a = span(k, 0.6, 1.0) * 0.9;
-            ghost(g, idleOf(g), g.x, g.y);
-            if (at(k, 0.6)) { const J = f.pup.J; FX.add({ type: 'glow', x: J.head.x, y: J.head.y, vx: (g.x - J.head.x) * 3, vy: (g.y - 100 - J.head.y) * 3, drag: 3, life: 0.4, size: 30, size1: 8, color: EL[g.k].rgb }); }
-          }
-          focus(m, d.cx - sd * 100, -170, 0.75, 3);
-          return false;
-        }
-        // ---- one by one, each corner fires into them ----
-        if (k.t < 3.2) {
-          o.vy = 0; o.vx = 0; o.onGround = false;
-          o.y = U.damp(o.y, -110, 3, dt);
-          o.pup.set(Math.floor(k.t * 7) % 2 ? WRITHE : PO.hurt, 24);
-          winner(k, dt, m, K.spread, 12);
-          ORD.forEach((el, i) => {
-            const g = d.gh.find((q) => q.k === el);
-            const t0 = 1.3 + i * 0.4;
-            if (at(k, t0)) {
-              d.beams[el] = 1.4;
-              TK.burst(el, c0.x, c0.y, 1.4);
-              say(c0.x, c0.y - 140 - i * 6, EL[el].name + '!', EL[el].hex, 34);
-              m.cam.shake(8);
-              Au().play(el === 'fire' ? 'fire' : el === 'ice' ? 'freeze' : el === 'volt' ? 'thunder' : 'quake', 1);
-              if (el === 'ice') o.iced = true;
-              if (el === 'volt') { o.iced = false; FX.iceBurst(c0.x, c0.y, 12, 320, 1); }
-              if (el === 'earth') o.stoned = true;
-            }
-            if (g) ghost(g, k.t >= t0 ? (g.y < -2 ? K.airB : K.palm1) : idleOf(g), g.x, g.y, 30);
-            // the beams settle and hold, all four at once
-            if (d.beams[el]) d.beams[el] = U.damp(d.beams[el], 0.7, 4, dt);
-          });
-          if (k.t > 2.6) { d.tint = Math.sin(k.t * 30) * 0.5 + 0.5; o.kv.sil = EL[ORD[Math.floor(k.t * 16) % 4]].hex; o.kv.silA = 0.6 * d.tint; }
-          if (Math.random() < dt * 30) { const el = U.pick(ORD); TK.motes(el, c0.x, c0.y, 2, 300); }
-          focus(m, d.cx - sd * 60, -180, 0.8, 3);
-          return false;
-        }
-        // ---- the corners come home; she raises both hands ----
-        if (k.t < 4.0) {
-          const u = span(k, 3.2, 3.7);
-          const J = f.pup.J;
-          for (const g of d.gh) {
-            d.beams[g.k] = Math.max(0, (d.beams[g.k] || 0) - dt * 3);
-            const C = CORN[g.k];
-            ghost(g, K.float, U.lerp(d.cx + C[0] * 250, J.head.x, U.ease.in(u)), U.lerp(C[1] ? -320 : 0, f.y, U.ease.in(u)), 20);
-            g.a = (1 - u) * 0.9;
-          }
-          d.sq = 1 - u;
-          o.y = U.damp(o.y, -20, 4, dt); o.pup.set(PO.hurt2 || PO.hurt, 20);
-          o.kv.silA = 0;
-          if (at(k, 3.7)) { Au().play('charge', 1.2); m.flash(TK.W_RGB, 0.3); f.pup.flash = 0.1; }
-          winner(k, dt, m, k.t < 3.7 ? K.spread : K.prism0, 18);
-          focus(m, (f.x + o.x) / 2, -150, 0.85, 3);
-          return false;
-        }
-        // ---- all four as one: white ----
-        if (k.t < 4.6) {
-          winner(k, dt, m, K.prism1, 60);
-          const J = f.pup.J, x = (J.hF.x + J.hB.x) / 2, y = (J.hF.y + J.hB.y) / 2;
-          d.white = { x, y, dir: sd, len: 2400, k: Math.min(1, span(k, 4.0, 4.06) * 1.2) };
-          if (at(k, 4.0)) {
-            Au().play('laser', 1.3); Au().play('boom', 1); m.flash('255,255,255', 0.8); m.cam.shake(26); m.cam.zoomPunch(0.1);
-            say(f.x, -280, 'FOUR CORNERS!', '#ffffff', 44);
-          }
-          if (at(k, 4.15)) {
-            o.iced = o.stoned = false; o.kv.hide = true;
-            for (const el of ORD) { TK.burst(el, c0.x, c0.y, 2); FX.ring(c0.x, c0.y, { r0: 20, r1: 260 + ORD.indexOf(el) * 60, life: 0.6, color: EL[el].rgb, w: 10 }); }
-          }
-          focus(m, (f.x + o.x) / 2, -150, 0.85, 4);
-          return false;
-        }
-        // ---- the beam fades; four lights drift up where they stood ----
-        if (d.white) { d.white.k = Math.max(0, d.white.k - dt * 2); if (d.white.k <= 0) d.white = null; }
-        if (k.t < 5.6 && Math.random() < dt * 14) { const el = U.pick(ORD); FX.add({ type: 'glow', x: c0.x + U.rand(-30, 30), y: U.rand(-140, -20), vx: U.rand(-20, 20), vy: -90, life: 1.0, size: 16, size1: 3, color: EL[el].rgb }); }
-        winner(k, dt, m, k.t < 5.0 ? K.prism1 : k.t < 5.7 ? K.idle : K.bow, 10);
-        if (at(k, 5.3)) say(f.x, -230, 'Thank you. All of you.', '#ffffff', 26);
-        focus(m, f.x, -130, 1.1, 3);
-        return k.t >= 6.6;
+        o.vx = o.vy = 0; const hand = () => [J.hF.x + D * 2, J.hF.y - 6];
+        if (k.t < 1.35) { // down it comes
+          victim(k, dt, m, KNEEL, 9); o.x = U.damp(o.x, d.cx, 6, dt); f.x = U.damp(f.x, U.clamp(d.cx - D * 300, 60, m.arena.width - 60), 5, dt); f.facing = D; winner(k, dt, m, k.t < 0.55 ? K.fuse0 : k.t < 0.8 ? K.up1 : K.press, 14); if (at(k, 0.5)) Au().play('chime', 1); d.g = k.t > 0.72 ? 1 : 0; d.gx = d.cx; d.gs = 1; d.ga = 0; d.gy = U.lerp(-900, -26, U.ease.in(span(k, 0.74, 0.94))); if (at(k, 0.94)) { Au().play('thunk', 1.3); Au().play('chime', 0.8); m.cam.shake(12); FX.dust(d.cx, 0, 18); o.kv.hide = true; o.kv.noShadow = true; d.tinyOn = true; } focus(m, d.cx - D * 120, -150, 1.05, 4); return false; }
+        if (k.t < IN) { // it's only small
+          winner(k, dt, m, k.t < 1.5 ? K.press : K.look, 10); const u = U.ease.inOut(span(k, 1.4, 1.95)), h = hand(); d.gs = U.lerp(1, 0.17, u); d.gx = U.lerp(d.cx, h[0], u); d.gy = U.lerp(-26, h[1], u) - 110 * Math.sin(u * PI); d.ga = u * TAU * -D; if (at(k, 1.42)) Au().play('zip', 1); if (at(k, 1.95)) { Au().play('chime', 0.6); d.ga = 0; } focus(m, U.lerp(d.cx - D * 120, f.x + D * 22, u), U.lerp(-150, -118, u), U.lerp(1.05, 2.5, u), 6); if (at(k, 2.1)) Au().play('whoosh', 0.7); d.in = U.ease.in(span(k, 2.12, IN)); if (k.t > 2.1) { d.cx = f.x + D * 22; } d.fx = 330; d.vx = 0; d.vy = 262; d.vr = 0; d.vf = 1; return false; }
+        if (k.t < OUT) { // four sorts of weather
+          d.in = 1; focus(m, d.cx, -250, 1.0, 20); const t = k.t; d.fx = U.damp(d.fx, 0, 2.6, dt); let n = -1; GO.forEach((g, i) => { if (t >= g) n = i; }); const next = GO[n + 1], shaking = next && t > next - 0.36 && t < next + 0.02; d.sh = U.damp(d.sh, shaking ? 1 : 0, shaking ? 20 : 9, dt); if (next && at(k, next - 0.36)) { Au().play('whoosh', 1); Au().play('chime', 0.4); }
+          d.px = Math.sin(t * 34) * 120 * d.sh; d.py = Math.cos(t * 29) * 50 * d.sh; d.pr = Math.sin(t * 25) * 0.16 * d.sh; d.vr = shaking ? d.vr + dt * 17 : U.damp(d.vr % TAU, 0, 16, dt); d.vy = 262 - 150 * d.sh; for (let i = 0; i < 4; i++) d.w[i] = U.damp(d.w[i], i === n && !(shaking && t > next - 0.2) ? 1 : 0, 13, dt);
+          GO.forEach((g, i) => { if (at(k, g)) { Au().play(['fire', 'freeze', 'thunder', 'quake'][i], 1.2); m.cam.shake(10); if (i === 3) { d.rk = []; for (let j = 0; j < 22; j++) d.rk.push({ x: U.rand(-230, 230), y: -620 - j * 44, vy: 900, r: U.rand(34, 74), a: Math.random() * 6, f: 262 - Math.floor(j / 6) * 58 - U.rand(0, 24) }); } } });
+          if (d.rk) { for (const r of d.rk) { r.vy += 2600 * dt; r.y = Math.min(r.f, r.y + r.vy * dt); } if (!d.dead && t > GO[3] + 0.3) { d.dead = true; d.bt = 0; d.blood = []; for (let i = 0; i < 17; i++) d.blood.push({ x: U.rand(-430, 430), y: U.rand(-190, 170), r: U.rand(9, 34), d: U.rand(10, 90), k: U.rand(0.3, 1.2) }); Au().play('splat', 1.2); Au().play('crumble', 1); m.cam.shake(20); } } if (d.blood) d.bt = Math.min(1, d.bt + dt * 0.7);
+          const run = Math.floor(t * 9) % 2; SL.copyPose(TMP, shaking ? PO.launched : n === 0 ? (run ? WRITHE : ARMS_UP) : n === 1 ? WRITHE : n === 2 ? (run ? ARMS_UP : WRITHE) : n === 3 ? KNEEL : run ? PO.hurt : PO.hurt2 || PO.hurt); if (n === 0 && !shaking) { d.vf = Math.sin(t * 5) > 0 ? 1 : -1; d.vx = Math.cos(t * 5) * -110; } else d.vx = U.damp(d.vx, 0, 5, dt); if (n !== 1 || shaking) d.pup.set(TMP, 18); d.pup.update(dt); d.her.set(K.look, 4); d.her.update(dt); d.her.fx.st = C.ORDER[Math.max(0, n)];
+          for (const q of d.fk) { const wind = n === 1 ? 520 : 60, fall = n === 0 ? -170 : n === 3 ? 720 : n === 2 ? 330 : 95; q.x += (wind + Math.sin(q.p + t * 2) * 60 + d.sh * Math.sin(t * 34 + q.p) * 2600) * dt; q.y += (fall + d.sh * Math.cos(t * 29 + q.p) * 1800) * dt; if (q.y > 340) q.y = -420; if (q.y < -430) q.y = 330; if (q.x > 720) q.x = -720; if (q.x < -720) q.x = 720; } winner(k, dt, m, K.shake, 10); return false; }
+        // and she puts it away
+        d.in = Math.max(0, 1 - span(k, OUT, OUT + 0.24)); const h = hand(); d.gx = h[0]; d.gy = h[1]; d.gs = 0.17; d.ga = k.t < 7.25 ? 0 : Math.sin(k.t * 60) * 0.12; f.pup.fx.st = C.ORDER[Math.floor(k.t * 9) % 4]; if (at(k, OUT)) { d.cx = f.x + D * 22; Au().play('charge', 1); } if (at(k, 7.25)) Au().play('crackle', 0.9);
+        if (at(k, POP)) { d.pop = true; m.hitstop = 0.12; Au().play('shatter', 1.4); Au().play('boom', 0.6); m.cam.shake(14); C.chunks(f, 'white', h[0], h[1] - 18, 34, 760, { life: 1.4, s: 1 }); C.chunks(f, 'ice', h[0], h[1] - 18, 8, 500, { life: 1 }); for (const e of C.ORDER) C.motes(e, h[0], h[1] - 18, 9, 380); if (SL.Gore) SL.Gore.spray(h[0], h[1] - 16, 0, 26, 1); }
+        winner(k, dt, m, k.t < 7.2 ? K.look : k.t < POP + 0.45 ? K.crush : k.t < POP + 0.95 ? K.blow : K.victory, k.t < 7.2 ? 10 : 16); if (at(k, POP + 0.7)) { Au().play('whoosh', 0.4); C.chunks(f, 'white', h[0], h[1] - 8, 7, 260, { a: D > 0 ? -0.3 : PI + 0.3, spread: 0.3, s: 0.6, life: 0.9 }); } focus(m, f.x + D * 22, -112, k.t < POP ? 2.35 : 1.7, k.t < OUT + 0.3 ? 30 : 4); return k.t >= POP + 1.9;
       },
     },
   };

@@ -39,7 +39,9 @@
   // THE MACHINERY
   // =====================================================================
   const cen = (a) => ({ x: a.x, y: a.y - 62 * a.scale }), put = (a, x, y) => { a.x = x; a.y = y + 62 * a.scale; };
-  ST.farAway = function (S, p, N) {
+  /** the camera, the bits that fly off, the blows. o: { spark, star, ring, trail, trailN, neg, hits, wind, aura(ctx, who) } are its colours and his poses */
+  ST.reel = function (S, p, N, o0) {
+    const HUE = Object.assign({ spark: GOLD, star: '#ffb02e', ring: '#ffffff', neg: RED, hits: HIT, wind: WIND, trailN: [[20, 'rgba(255,255,255,0.35)'], [7, 'rgba(255,255,255,0.8)']], trail: [[40, 'rgba(211,16,28,0.45)'], [18, 'rgba(255,211,77,0.75)'], [6, '#ffffff']] }, o0);
     const m = S.m, A = m.arena, keep = { drawBg: A.drawBg, drawStage: A.drawStage, drawFront: A.drawFront }, F = { on: false, t: 0, cam: { x: 0, y: 0, z: 1, r: 0 }, k: 7, shk: 0, set: {}, bits: [], img: {}, neg: 0, white: 0, L: [[], []], ribbons: true, rush: 0, ra: 0 };
     const pic = (k, w, h, fn, res) => F.img[k] || (F.img[k] = K.make(w, h, fn, res)), ball = (k, R, paint, sh, a, b) => pic(k, R * 2 + 24, R * 2 + 24, globe(R, paint, sh, a, b)), stamp = (ctx, c, x, y, R) => { const s = R / ((c.W - 24) / 2); ctx.drawImage(c, x - (c.W / 2) * s, y - (c.H / 2) * s, c.W * s, c.H * s); };
     const show = (on) => { F.on = on; for (const k in keep) A[k] = on ? () => {} : keep[k]; };
@@ -53,17 +55,17 @@
     const smoke = (x, y, n, s, col, v) => { for (let i = 0; i < n; i++) bit({ k: 'smoke', x: x + rand(-s, s) * 0.5, y: y + rand(-s, s) * 0.4, vx: rand(-1, 1) * (v || 90), vy: rand(-1, 0.4) * (v || 90), s: s * rand(0.5, 1), T: rand(0.5, 1.1), c: col }); };
     /** a blow lands. an: which way it goes */
     F.hit = (x, y, an, pw) => {
-      if (S.skipping) return; pw = pw || 1; bit({ k: 'star', x, y, r: rand(0, 1), s: 120 * pw, T: 0.17 }); bit({ k: 'ring', x, y, s: 210 * pw, T: 0.38, c: '#ffffff' }); for (let i = 0; i < 12 * pw; i++) { const a = an + rand(-0.8, 0.8), v = rand(400, 1500) * pw; bit({ k: 'spark', x, y, vx: cos(a) * v, vy: sin(a) * v, s: rand(4, 9), T: rand(0.2, 0.45), c: i % 3 ? GOLD : '#ffffff' }); }
+      if (S.skipping) return; pw = pw || 1; bit({ k: 'star', x, y, r: rand(0, 1), s: 120 * pw, T: 0.17 }); bit({ k: 'ring', x, y, s: 210 * pw, T: 0.38, c: HUE.ring }); for (let i = 0; i < 12 * pw; i++) { const a = an + rand(-0.8, 0.8), v = rand(400, 1500) * pw; bit({ k: 'spark', x, y, vx: cos(a) * v, vy: sin(a) * v, s: rand(4, 9), T: rand(0.2, 0.45), c: i % 3 ? HUE.spark : '#ffffff' }); }
       F.shk = Math.max(F.shk, 13 * pw); S.snd('heavy', 0.9, rand(0.8, 1.1)); S.snd('clang', 0.5 * pw, rand(0.6, 0.9)); if (pw > 1.3) { S.snd('boom', 1, 0.8); } N.flash(0.06);
     };
     const drawBit = (ctx, b) => {
       const u = b.t / b.T, q = 1 - u; if (b.k === 'smoke') { ctx.globalAlpha = 0.85 * Math.min(1, q * 1.8); disc(ctx, b.x, b.y, b.s * (0.6 + u * 0.9), b.c); ctx.globalAlpha = 1; return; }
-      if (b.k === 'star') { ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r); const s = b.s * (0.7 + 0.5 * E.out(u)); for (const [z, c] of [[1.12, INK], [1, '#ffb02e'], [0.7, '#ffffff']]) { ctx.beginPath(); for (let i = 0; i < 20; i++) { const a = (i / 20) * TAU, d = s * z * (i % 2 ? 0.34 * (1 - u * 0.6) : 0.75 + 0.45 * abs(rnd(i, b.s))); ctx.lineTo(cos(a) * d, sin(a) * d); } ctx.closePath(); ctx.fillStyle = c; ctx.globalAlpha = Math.min(1, q * 3); ctx.fill(); } ctx.restore(); ctx.globalAlpha = 1; return; }
+      if (b.k === 'star') { ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r); const s = b.s * (0.7 + 0.5 * E.out(u)); for (const [z, c] of [[1.12, INK], [1, HUE.star], [0.7, '#ffffff']]) { ctx.beginPath(); for (let i = 0; i < 20; i++) { const a = (i / 20) * TAU, d = s * z * (i % 2 ? 0.34 * (1 - u * 0.6) : 0.75 + 0.45 * abs(rnd(i, b.s))); ctx.lineTo(cos(a) * d, sin(a) * d); } ctx.closePath(); ctx.fillStyle = c; ctx.globalAlpha = Math.min(1, q * 3); ctx.fill(); } ctx.restore(); ctx.globalAlpha = 1; return; }
       if (b.k === 'ring') { ctx.globalAlpha = q; pen(ctx, 16 * q * (b.w || 1), b.c); ctx.beginPath(); ctx.ellipse(b.x, b.y, b.s * E.out(u), b.s * E.out(u) * (b.flat || 1), b.tilt || 0, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; return; }
       if (b.k === 'spark') { const v = hypot(b.vx, b.vy) || 1; line(ctx, [b.x, b.y, b.x - (b.vx / v) * v * 0.05, b.y - (b.vy / v) * v * 0.05], b.s * q, b.c); return; }
-      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r); const s = b.s * Math.min(1, q * 3); if (b.k === 'glass') { shape(ctx, [-s, s * 0.4, s * 0.2, -s, s * 0.8, s * 0.5], b.c || 'rgba(205,238,255,0.9)'); } else { const Q = []; for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU, d = s * (0.75 + 0.35 * rnd(i, b.n || 1)); Q.push(cos(a) * d, sin(a) * d); } shape(ctx, Q, b.c, Math.max(2, s * 0.16)); } ctx.restore();
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r); const s = b.s * Math.min(1, q * 3); if (b.k === 'page') { ctx.scale(1, 0.25 + 0.75 * abs(cos(b.t * 3 + b.s))); rect(ctx, -s * 0.7, -s, s * 1.4, s * 2, '#fffdf4', Math.max(1.6, s * 0.12)); if (s > 9) for (let i = 0; i < 4; i++) line(ctx, [-s * 0.45, -s * 0.6 + i * s * 0.38, s * (i % 2 ? 0.45 : 0.2), -s * 0.6 + i * s * 0.38], s * 0.08, 'rgba(28,27,31,0.55)'); } else if (b.k === 'glass') { shape(ctx, [-s, s * 0.4, s * 0.2, -s, s * 0.8, s * 0.5], b.c || 'rgba(205,238,255,0.9)'); } else { const Q = []; for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU, d = s * (0.75 + 0.35 * rnd(i, b.n || 1)); Q.push(cos(a) * d, sin(a) * d); } shape(ctx, Q, b.c, Math.max(2, s * 0.16)); } ctx.restore();
     };
-    const body = (ctx, a, sil) => { if (a.away) return; const c = cen(a); ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(a.rot || 0); ctx.scale(a.sq || 1, a.sq || 1); ctx.translate(-c.x, -c.y); a.pup.draw(ctx, sil ? { sil } : undefined); ctx.restore(); };
+    const body = (ctx, a, sil) => { if (a.away) return; const c = cen(a); ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(a.rot || 0); ctx.scale(a.sq || 1, a.sq || 1); ctx.translate(-c.x, -c.y); if (!sil && HUE.aura) HUE.aura(ctx, a); a.pup.draw(ctx, sil ? { sil } : undefined); ctx.restore(); };
     const tail = (ctx, L, W) => { for (const [w, c] of W) for (let i = 1; i < L.length; i++) { const a = L[i - 1], b = L[i], k = 1 - b.t / b.T; if (k <= 0 || b.cut) continue; line(ctx, [a.x, a.y, b.x, b.y], w * k, c); } };
     const look = (dt) => { if (!F.aim) return; const [x, y, z, r] = F.aim(), C = F.cam, k = dt ? 1 - Math.exp(-F.k * dt) : 1; C.x += (x - C.x) * k; C.y += (y - C.y) * k; C.z += (z - C.z) * k; C.r += ((r || 0) - C.r) * k; };
     F.cut = (set, aim, k) => { S.barks.length = 0; F.set = set; F.aim = aim; F.k = k || 7; F.bits.length = 0; F.L = [[], []]; look(0); F.rush = 0; for (const a of [N, p]) { a.pup.resetRoot = true; a.pup.place(a.x, a.y, a.f, false); if (a.hp) a.pup.snap(a.hp); a.pup.update(1 / 60); } };
@@ -77,8 +79,8 @@
       },
       draw(ctx) {
         if (!F.on) return; m.cam.screen(ctx); const C = F.cam, go = () => { ctx.translate(640 + rand(-1, 1) * F.shk, 360 + rand(-1, 1) * F.shk); ctx.rotate(C.r); ctx.scale(C.z, C.z); ctx.translate(-C.x, -C.y); }; ctx.save();
-        if (F.neg > 0) { ctx.fillStyle = RED; ctx.fillRect(-20, -20, 1320, 760); const c = cen(N), X = 640 + (c.x - C.x) * C.z, Y = 360 + (c.y - C.y) * C.z; ctx.fillStyle = INK; for (let i = 0; i < 26; i++) { const a = (i / 26) * TAU + rnd(i, 2) * 0.1, w = 0.02 + 0.035 * abs(rnd(i, 5)), d = 190 + 130 * abs(rnd(i, 8)); ctx.beginPath(); ctx.moveTo(X + cos(a) * d, Y + sin(a) * d); ctx.lineTo(X + cos(a - w) * 1700, Y + sin(a - w) * 1700); ctx.lineTo(X + cos(a + w) * 1700, Y + sin(a + w) * 1700); ctx.fill(); } go(); disc(ctx, c.x, c.y, 150 / C.z, '#ffffff'); body(ctx, N, INK); body(ctx, p, INK); ctx.restore(); return; }
-        if (F.set.bg) F.set.bg(ctx, C, F.t); ctx.save(); go(); if (F.set.back) F.set.back(ctx, C, F.t); tail(ctx, F.L[0], [[20, 'rgba(255,255,255,0.35)'], [7, 'rgba(255,255,255,0.8)']]); tail(ctx, F.L[1], [[40, 'rgba(211,16,28,0.45)'], [18, 'rgba(255,211,77,0.75)'], [6, '#ffffff']]);
+        if (F.neg > 0) { ctx.fillStyle = HUE.neg; ctx.fillRect(-20, -20, 1320, 760); const c = cen(N), X = 640 + (c.x - C.x) * C.z, Y = 360 + (c.y - C.y) * C.z; ctx.fillStyle = INK; for (let i = 0; i < 26; i++) { const a = (i / 26) * TAU + rnd(i, 2) * 0.1, w = 0.02 + 0.035 * abs(rnd(i, 5)), d = 190 + 130 * abs(rnd(i, 8)); ctx.beginPath(); ctx.moveTo(X + cos(a) * d, Y + sin(a) * d); ctx.lineTo(X + cos(a - w) * 1700, Y + sin(a - w) * 1700); ctx.lineTo(X + cos(a + w) * 1700, Y + sin(a + w) * 1700); ctx.fill(); } go(); disc(ctx, c.x, c.y, 150 / C.z, '#ffffff'); body(ctx, N, INK); body(ctx, p, INK); ctx.restore(); return; }
+        if (F.set.bg) F.set.bg(ctx, C, F.t); ctx.save(); go(); if (F.set.back) F.set.back(ctx, C, F.t); tail(ctx, F.L[0], HUE.trailN); tail(ctx, F.L[1], HUE.trail);
         for (const b of F.bits) if (b.k === 'smoke') drawBit(ctx, b); if (F.set.mid) F.set.mid(ctx, C, F.t); const O = F.under === p ? [p, N] : [N, p]; for (const a of O) body(ctx, a); for (const b of F.bits) if (b.k !== 'smoke') drawBit(ctx, b); if (F.set.front) F.set.front(ctx, C, F.t); ctx.restore();
         if (F.rush > 0) { ctx.save(); ctx.translate(640, 360); ctx.rotate(F.ra); pen(ctx, 3, '#ffffff'); for (let i = 0; i < 22; i++) { const y = rnd(i, 4) * 560, L = 160 + 260 * abs(rnd(i, 9)), X = 900 - ((F.t * (2600 + 900 * rnd(i, 6)) + i * 311) % 2000); if (abs(y) < 90) continue; ctx.globalAlpha = F.rush * (0.25 + 0.35 * abs(rnd(i, 3))); ctx.beginPath(); ctx.moveTo(X, y); ctx.lineTo(X + L, y); ctx.stroke(); } ctx.restore(); }
         if (F.set.over) F.set.over(ctx, C, F.t); if (F.white > 0) { ctx.globalAlpha = Math.min(1, F.white); ctx.fillStyle = '#fffaf0'; ctx.fillRect(-20, -20, 1320, 760); } ctx.restore(); ctx.globalAlpha = 1;
@@ -92,12 +94,18 @@
       o = o || {}; for (let i = 0; i < L.length; i++) {
         if (S.skipping) return; const B = L[i], a = cen(N), b = cen(p), nx = L[i + 1] || o.out || { x: B.x * 2 - a.x, y: B.y * 2 - a.y }, an = atan2(nx.y - B.y, nx.x - B.x), G = B.reach || 80, X = B.x - cos(an) * G, Y = B.y - sin(an) * G, D = hypot(X - b.x, Y - b.y) || 1, side = i % 2 ? 1 : -1, bow = (B.bow === undefined ? Math.min(280, D * 0.26) : B.bow) * side, ux = -(Y - b.y) / D, uy = (X - b.x) / D, r0 = N.rot || 0, r1 = B.rot === undefined ? r0 + (B.spin || 0) : B.rot; let w = false;
         p.f = X >= b.x ? 1 : -1; p.rot = 0; p.pose(fly(atan2(Y - b.y, abs(X - b.x))), 60); N.pose(B.np || o.np || 'back', 14); S.snd('whoosh', 0.8, rand(0.9, 1.4));
-        yield* S.over1(B.T || 0.4, (k) => { const e = B.ease ? B.ease(k) : k, q = E.inOut(k), s = sin(PI * q) * bow; put(N, lerp(a.x, B.x, e), lerp(a.y, B.y, e) + (B.arc || 0) * sin(PI * k)); put(p, lerp(b.x, X, q) + ux * s, lerp(b.y, Y, q) + uy * s); N.rot = lerp(r0, r1, k); if (k > 0.74 && !w) { w = true; aimAt(an); p.pose(WIND, 50); } if (B.each) B.each(k); });
-        if (S.skipping) return; aimAt(an); p.pose(HIT[i % 3], 200); N.f = -p.f; N.pose(JOLT, 90); if (B.big) yield* big(B.x, B.y, an, 1.9); else F.hit(B.x, B.y, an, B.pw || 1); if (B.on) B.on(an); yield* S.wait(B.stop === undefined ? 0.07 : B.stop);
+        yield* S.over1(B.T || 0.4, (k) => { const e = B.ease ? B.ease(k) : k, q = E.inOut(k), s = sin(PI * q) * bow; put(N, lerp(a.x, B.x, e), lerp(a.y, B.y, e) + (B.arc || 0) * sin(PI * k)); put(p, lerp(b.x, X, q) + ux * s, lerp(b.y, Y, q) + uy * s); N.rot = lerp(r0, r1, k); if (k > 0.74 && !w) { w = true; aimAt(an); p.pose(HUE.wind, 50); } if (B.each) B.each(k); });
+        if (S.skipping) return; aimAt(an); p.pose(HUE.hits[i % HUE.hits.length], 200); N.f = -p.f; N.pose(JOLT, 90); if (B.big) yield* big(B.x, B.y, an, 1.9); else F.hit(B.x, B.y, an, B.pw || 1); if (B.on) B.on(an); yield* S.wait(B.stop === undefined ? 0.07 : B.stop);
       }
     };
     const say = (id, text, x, y, o) => { S.barks.length = 0; S.bark(id, text, Object.assign({ at: { x, y }, hold: 1.4 }, o)); };
+    F.end = (all) => { show(false); p.rot = N.rot = 0; p.sq = N.sq = 1; p.away = N.away = false; if (all) { film.dead = true; p.gone = N.gone = false; p.hover = N.hover = false; p.pup.resetRoot = N.pup.resetRoot = true; F.img = {}; } };
+    return { F, m, keep, pic, ball, stamp, show, tile, heavens, bit, drawBit, chunks, smoke, body, drop, big, aimAt, rally, say };
+  };
+  Object.assign(ST.reel, { cen, put, JOLT, fly });
 
+  ST.farAway = function (S, p, N) {
+    const { F, pic, ball, stamp, show, tile, heavens, bit, drawBit, chunks, smoke, drop, big, aimAt, rally, say } = ST.reel(S, p, N);
     // =====================================================================
     // 1: THE CITY
     // =====================================================================
@@ -263,7 +271,6 @@
       yield* S.over1(2.1, (k) => { Fall.k = k; F.shk = 4 + 12 * k; put(N, 6 * sin(k * 60), 60); put(p, 6 * sin(k * 60) - 4, -56); if (k > 0.9) F.white = (k - 0.9) * 10; }); F.ribbons = true;
     };
     /** back to the stage. all: that's the lot */
-    F.end = (all) => { show(false); p.rot = N.rot = 0; p.sq = N.sq = 1; p.away = N.away = false; if (all) { film.dead = true; p.gone = N.gone = false; p.hover = N.hover = false; p.pup.resetRoot = N.pup.resetRoot = true; F.img = {}; } };
     /** a picture at a time while there's something else to look at, so nothing has to stop for one later */
     F.warm = function* () { const L = [() => far.forEach(([, , k, w, h, fn]) => pic(k, w, h, (x) => fn()(x, w, h))), () => TW.slice(0, 2).forEach((T, i) => pic('t' + i, T.w, T.h, facade(T.w, T.h, i + 4, T.c, LIT))), () => pic('t2', 430, 1240, facade(430, 1240, 6, TW[2].c, LIT)), () => pic('t3', 800, 3700, facade(800, 3700, 7, TW[3].c, LIT), 0.62), () => pic('s0', 1600, 1000, (x) => starry(3, 420, 1.7, true)(x)), () => ball('moon', MO.R, moon, 'rgba(20,14,50,0.82)'), () => ball('mars', 700, mars, 'rgba(40,6,30,0.8)', -0.2, -0.6), () => ball('jup', 640, (x, R) => bands(x, R, JUP, 4, true), 'rgba(40,12,40,0.8)'), () => ball('earthN', 700, earth(true), 'rgba(4,6,30,0.8)', 0, -0.7), () => ball('earth', 260, earth(false), 'rgba(4,6,40,0.85)', 0.5, -0.5)]; for (const f of L) { if (S.skipping) return; f(); yield* S.wait(0.3); } };
     return F;

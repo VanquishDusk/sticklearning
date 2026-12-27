@@ -507,6 +507,8 @@
       J.up.x = ux; J.up.y = uy;
       J.fw.x = -f * uy; J.fw.y = f * ux;
       J.rot = rot;
+      // style.rig(pup): a body that's drawn by hand puts its joints where the drawing has them
+      if (this.style && this.style.rig) this.style.rig(this);
     }
 
     /** draw in flat old-school stickman style. o: {sil: color, alpha, noDecor} */

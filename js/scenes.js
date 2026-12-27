@@ -199,6 +199,7 @@
         return;
       }
       if (this.owed.length) { const L = this.owed; this.owed = []; Flow.reveal(L, () => go(new Title())); return; }
+      if (SL.DitherBox && SL.DitherBox.title(this, dt)) return; // there's a box. There's somebody in it
       // (you can poke the ones in the fight)
       if (I.mouse.clicked && I.mouse.x > 520 && this.brawl.poke(I.mouse.x, I.mouse.y)) { I.mouse.clicked = false; Au().play('punch'); }
       const it = this.menu.update(dt);
@@ -238,6 +239,7 @@
       ctx.restore();
       // the floor is the timeline
       ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(0, 730); ctx.lineTo(0, GROUND + 3); for (let i = 1; i <= 32; i++) ctx.lineTo(i * 40, GROUND + 2 + Dd.rnd(i, 5) * 1.6 + Dd.rnd(i, Dd.boil()) * 0.8); ctx.lineTo(1280, 730); ctx.closePath(); ctx.fill();
+      if (SL.DitherBox && this.ready) SL.DitherBox.drawTitle(ctx, t);
       this.layers(ctx, t);
       this.logo(ctx);
       if (!this.ready) {

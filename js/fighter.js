@@ -435,7 +435,7 @@
       this.face();
       this.setState('ability', true);
       this.abilitiesUsed++;
-      if (!ab.quiet) this.m.callout(this, ab.name); // (DITHER's questions say what they are themselves)
+      if (!ab.quiet) this.m.callout(this, ab.name); // (THE DECIDER's questions say what they are themselves)
       if (ab.start) ab.start(this, this.m);
     }
     abilityUpdate(dt) {

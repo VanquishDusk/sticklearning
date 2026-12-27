@@ -1,5 +1,5 @@
 /* =====================================================================
-   DITHER's art. Nobody tweens him. Every movement he has is a run of
+   THE DECIDER's art. Nobody tweens him. Every movement he has is a run of
    separate drawings, held for a couple of ticks each, the old way:
 
      C(hip, neck, [head tilt, squash], hand, hand, foot, foot, extras)

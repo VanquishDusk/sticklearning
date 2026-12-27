@@ -1,4 +1,4 @@
-/* Stick Legends — the rest of DITHER: what he hides behind, what he wears when he's champion, how he finishes things (by accident), and what he has to say. */
+/* Stick Legends — the rest of THE DECIDER: what he hides behind, what he wears when he's champion, how he finishes things (by accident), and what he has to say. */
 (function () {
   'use strict';
   const SL = window.SL, U = SL.U, FX = SL.FX, P = SL.P, PO = SL.POSES, E = U.ease, A = SL.DitherArt, KIT = SL.DitherKit, { sin, cos, min, max, abs, PI, floor } = Math, Au = () => SL.Audio;
@@ -96,20 +96,20 @@
   const TD = SL.TalkData; if (!TD) return;
   TD.fighters.dither = {
     temper: 'soft',
-    hello: ['Hello, {o}. Is this the queue for the station?', '*DITHER checks the map, then checks {o}, then turns the map the other way up.*', 'Right. So I can hit you, or throw something, or go home. Give me a minute.', 'You look like you know where you\'re going, {o}.'],
-    taunt: ['Was that the right one? It felt like the right one.', '*DITHER holds up a fish and a bowling ball, and looks from one to the other.*', 'I\'ve got a very good feeling about the fridge.', 'Don\'t tell me, {o}. I\'ll get it.', 'It\'s never the first thing you think of. Or it always is.'],
-    reply: ['I was about to say that.', 'Can I change my answer?', '*DITHER nods, then shakes his head, then does something in between.*'],
-    hurt: ['That was the other one, wasn\'t it.', 'Ow. No, that\'s fair.', '*DITHER feels about for his hat. He wasn\'t wearing a hat.*'],
+    hello: ['Hello, {o}. Is this the queue for the station?', '*THE DECIDER checks the map, then checks {o}, then turns the map the other way up.*', 'Right. So I can hit you, or throw something, or go home. Give me a minute.', 'You look like you know where you\'re going, {o}.'],
+    taunt: ['Was that the right one? It felt like the right one.', '*THE DECIDER holds up a fish and a bowling ball, and looks from one to the other.*', 'I\'ve got a very good feeling about the fridge.', 'Don\'t tell me, {o}. I\'ll get it.', 'It\'s never the first thing you think of. Or it always is.'],
+    reply: ['I was about to say that.', 'Can I change my answer?', '*THE DECIDER nods, then shakes his head, then does something in between.*'],
+    hurt: ['That was the other one, wasn\'t it.', 'Ow. No, that\'s fair.', '*THE DECIDER feels about for his hat. He wasn\'t wearing a hat.*'],
     resolve: {
-      QF: ['I only came in to ask the way.', '*DITHER counts what\'s in the bag. He gets a different number.*'],
+      QF: ['I only came in to ask the way.', '*THE DECIDER counts what\'s in the bag. He gets a different number.*'],
       SF: ['I\'ve been right twice today. That\'s most of a week.'],
-      GF: ['Three doors, one of them\'s the way out. I\'ve thought about it. I\'m nearly sure.', '*DITHER shuts his eyes, turns round once, and points. It\'s at {o}.*'],
+      GF: ['Three doors, one of them\'s the way out. I\'ve thought about it. I\'m nearly sure.', '*THE DECIDER shuts his eyes, turns round once, and points. It\'s at {o}.*'],
     },
     stakes: { SF: ['If I win, somebody has to tell me where the station is. That\'s all I\'m asking.'], GF: ['If I win they\'ll want me to say what I\'d like. I haven\'t slept.'] },
     win: {
-      QF: ['Oh! Was that it? Did I do it?', '*DITHER looks behind him to see who won.*'],
+      QF: ['Oh! Was that it? Did I do it?', '*THE DECIDER looks behind him to see who won.*'],
       SF: ['I\'d like to say I meant that.'],
-      GF: ['*They ask DITHER for a few words. He gives them three, and lets them choose.*', 'I pressed all of them. In the end I just pressed all of them.'],
+      GF: ['*They ask THE DECIDER for a few words. He gives them three, and lets them choose.*', 'I pressed all of them. In the end I just pressed all of them.'],
     },
   };
   const pair = (a, b, open, openMood, mid, midMood) => { TD.pairs[[a, b].sort().join('|')] = { open, openMood, mid, midMood }; };

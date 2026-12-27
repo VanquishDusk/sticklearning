@@ -33,7 +33,7 @@
     win: { QF: ['Good fight.'], SF: ['One more.'], GF: ['It\'s over.'] },
   };
   const linesOf = (d) => DATA().fighters[d.id] || GENERIC;
-  const nameOf = (d) => d.name.charAt(0) + d.name.slice(1).toLowerCase();
+  const nameOf = (d) => d.name.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
   // lines used recently anywhere (avoid hearing the same one twice in a tournament)
   const recent = [];
   function pick(arr) {

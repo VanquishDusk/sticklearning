@@ -1,5 +1,5 @@
 /* =====================================================================
-   DITHER — The Undecided
+   THE DECIDER — The Undecided
    He's never won anything on purpose. He's got a bag of junk, and an
    idea. Three ideas. He'll know which one it was in a minute.
 
@@ -402,7 +402,7 @@
   }
   const introT = [0.72, 1.1, 1.55];
   const DITHER = {
-    id: 'dither', name: 'DITHER', title: 'The Undecided', kanji: '択', element: 'junk', elementRGB: RGB, ghostColor: 'rgb(255,213,107)', ghostA: 0.4, trailRGB: '255,213,107',
+    id: 'dither', name: 'THE DECIDER', title: 'The Undecided', kanji: '択', element: 'junk', elementRGB: RGB, ghostColor: 'rgb(255,213,107)', ghostA: 0.4, trailRGB: '255,213,107',
     bio: 'He only came in to ask for directions. Somebody handed him a number, somebody else rang a bell, and he\'s been trying to work out what he meant to say ever since. There\'s always three ways to do anything. He carries all of them, in the bag, and he\'s tried the other two.',
     unlock: {
       hint: 'There\'s a box on the title screen. He\'s in it. It\'s got three buttons, and they\'re all wrong.', tease: 'There\'s a box on the title screen, and it\'s blinking.',

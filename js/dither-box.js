@@ -4,7 +4,7 @@
    it. It asks how you'd like to get him out, and gives you three buttons
    and ten seconds. They're all wrong. They're always all wrong. Do nothing
    at all until the time's up, and it opens: it was never locked. That's
-   DITHER (js/fighters/dither.js). Nothing else is saved.
+   THE DECIDER (js/fighters/dither.js). Nothing else is saved.
    ===================================================================== */
 (function () {
   'use strict';

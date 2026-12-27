@@ -1,4 +1,4 @@
-/* Stick Legends — DITHER champion ending: "Second On The Left" */
+/* Stick Legends — THE DECIDER champion ending: "Second On The Left" */
 (function () {
   'use strict';
   const SL = window.SL, U = SL.U, FX = SL.FX, C = SL.Cine, P = SL.P, A = SL.DitherArt, KIT = SL.DitherKit, Au = () => SL.Audio;
@@ -11,7 +11,7 @@
   const prizes = (ctx, t) => { plinth(ctx, 720, () => C.heart(ctx, 0, -44, 26, t, '214,143,18', 1)); plinth(ctx, 900, () => put(ctx, 0, -36, -0.06, 1, () => { box(ctx, -56, -26, 112, 52, 4); ink(ctx, B, '#fffdf4', 4); ctx.font = '26px ' + SL.UI.HAND; ctx.textAlign = 'center'; ctx.fillStyle = B.ink; ctx.fillText('LOTS', 0, 8); })); plinth(ctx, 1080, () => put(ctx, 0, 0, 0, 1.5, () => Q.parcel(ctx, B, t, 0))); };
   const post = (ctx, x, L) => { line(ctx, B, [[x, G], [x, G - 250]], 17); line(ctx, B, [[x, G], [x, G - 250]], 9, B.wood); L.forEach(([s, d], i) => put(ctx, x, G - 232 + i * 46, 0, 1, () => { const w = 104; path(ctx, d > 0 ? [[-24, -17], [w - 18, -17], [w, 0], [w - 18, 17], [-24, 17]] : [[24, -17], [18 - w, -17], [-w, 0], [18 - w, 17], [24, 17]]); ink(ctx, B, '#fffdf4', 4); ctx.font = '21px ' + SL.UI.HAND; ctx.textAlign = 'center'; ctx.fillStyle = B.ink; ctx.fillText(s, d * 32, 7); })); };
   const shots = [
-    { dur: 7, cap: 'DITHER won. They were all very pleased, and they said he could have the Heart, or the money, or whatever was in the box.',
+    { dur: 7, cap: 'THE DECIDER won. They were all very pleased, and they said he could have the Heart, or the money, or whatever was in the box.',
       init(Z) { Z.f = him(420, 2); }, update(Z, t, dt) { Z.f.cel(t < 1.6 ? 'cheer' : 'think', t); if (t < 1.6 && Math.random() < dt * 40) FX.add({ type: 'pixel', x: U.rand(80, 1200), y: -10, vx: U.rand(-40, 40), vy: U.rand(160, 340), life: 2.4, size: 10, color: U.pick(['229,83,61', '54,181,156', '255,207,58', '127,77,156']), add: false, rot: 1, vr: 4 }); if (!Z.a) { Z.a = 1; Au().play('applause', 0.8); } Z.f.update(dt); },
       draw(ctx, Z, t) { SKY(ctx, '#ffe9ad', '#fff8e4'); floorAt(ctx, '#e3b25a'); prizes(ctx, t); Z.f.draw(ctx); C.fx(ctx); } },
     { dur: 7.5, cap: 'He said that he\'d just need a minute. On the third day they turned the lights off, and left him a key.',

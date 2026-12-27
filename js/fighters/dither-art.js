@@ -49,11 +49,10 @@
 
   const TW = 4.4, twig = (c, B, a, e, b) => line(c, B, [a, e, b], TW, B.legs);
   /** the pale edge goes under all of him at once, so the lines still meet */
-  const halo = (c, B, J, G) => { const s = [J.sx, J.sy], h = [J.hx, J.hy], f = (q) => [q[0], q[1] - TW / 2]; for (const V of [[s, J.eB, G.hB], [s, J.eF, G.hF], [h, J.kB, f(G.fB)], [h, J.kF, f(G.fF)], [h, [J.nx, J.ny]]]) line(c, B, V, TW + 3, B.edge); };
+  const halo = (c, B, J, G) => { const s = [J.sx, J.sy], h = [J.hx, J.hy]; for (const V of [[s, J.eB, G.hB], [s, J.eF, G.hF], [h, J.kB, J.aB], [h, J.kF, J.aF], [h, [J.nx, J.ny]]]) line(c, B, V, TW + 3, B.edge); };
 
   function shoe(c, B, f, col) {
-    if (B.stick) { put(c, f[0], f[1], f[2] || 0, f[3] || 1, () => line(c, B, [[0, -1], [0, -14]], TW, B.legs)); return; }
-    put(c, f[0], f[1], f[2] || 0, f[3] || 1, () => { c.beginPath(); c.moveTo(-7, -2); c.lineTo(-7, -9); c.quadraticCurveTo(-3, -12, 2, -9.5); c.quadraticCurveTo(13, -8.5, 14, -2); c.closePath(); ink(c, B, col, 2.8); box(c, -8.4, -3, 23.4, 4, 2); ink(c, B, B.sole, 2.2); line(c, B, [[1, -8], [4, -5.6]], 1.7, B.sole); line(c, B, [[4, -8.4], [7, -5.8]], 1.7, B.sole); });
+    put(c, f[0], f[1], f[2] || 0, (f[3] || 1) * (B.stick ? 0.84 : 1), () => { c.beginPath(); c.moveTo(-7, -2); c.lineTo(-7, -9); c.quadraticCurveTo(-3, -12, 2, -9.5); c.quadraticCurveTo(13, -8.5, 14, -2); c.closePath(); ink(c, B, col, 2.8); box(c, -8.4, -3, 23.4, 4, 2); ink(c, B, B.sole, 2.2); line(c, B, [[1, -8], [4, -5.6]], 1.7, B.sole); line(c, B, [[4, -8.4], [7, -5.8]], 1.7, B.sole); });
   }
   function hand(c, B, h, e, k) {
     if (B.stick) return;
@@ -65,7 +64,7 @@
     });
   }
   const arm = (c, B, J, e, h, k, back) => { const s = [J.sx, J.sy], w = [U.lerp(e[0], h[0], 0.62), U.lerp(e[1], h[1], 0.62)]; void w; if (B.stick) { twig(c, B, s, e, h); return; } bone(c, s, e, h, 12.4, B.ink); bone(c, s, e, h, 7.2, back ? B.coatD : B.coat); hand(c, B, h, e, k); };
-  const leg = (c, B, J, k, a, f, col, back) => { if (B.stick) { twig(c, B, [J.hx, J.hy], k, [f[0], f[1] - TW / 2]); return; } bone(c, [J.hx + (back ? -2 : 2), J.hy], k, a, 7.6, back ? B.legsB || B.legs : B.legs); shoe(c, B, f, col); };
+  const leg = (c, B, J, k, a, f, col, back) => { if (B.stick) { twig(c, B, [J.hx, J.hy], k, a); shoe(c, B, f, col); return; } bone(c, [J.hx + (back ? -2 : 2), J.hy], k, a, 7.6, back ? B.legsB || B.legs : B.legs); shoe(c, B, f, col); };
 
   /** the coat: a bell with a pocket on the front */
   function coat(c, B, J, G) {

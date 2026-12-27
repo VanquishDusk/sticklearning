@@ -14,7 +14,7 @@
   const locked = () => SL.Unlocks.isLocked(D);
 
   /** a hole, and somebody's head in it. look -1..1; blink: he ducks */
-  function eyes(c, x, y, s, look, shut, wide) { put(c, x, y, 0, s, () => { box(c, -34, -15, 68, 30, 15); c.fillStyle = '#1a1210'; c.fill(); c.save(); box(c, -34, -15, 68, 30, 15); c.clip(); oval(c, look * 13, shut ? 32 : wide ? 5 : 10, 21, 21); c.fillStyle = B.skin; c.fill(); c.restore(); box(c, -34, -15, 68, 30, 15); c.strokeStyle = B.ink; c.lineWidth = 4; c.stroke(); }); }
+  function eyes(c, x, y, s, look, shut, wide) { put(c, x, y, 0, s, () => { box(c, -34, -15, 68, 30, 15); c.fillStyle = '#1a1210'; c.fill(); c.save(); box(c, -34, -15, 68, 30, 15); c.clip(); oval(c, look * 13, shut ? 32 : wide ? 5 : 10, 21, 21); c.fillStyle = B.skin; c.fill(); if (!shut) for (const q of [-7, 7]) { oval(c, look * 17 + q, wide ? 0 : 3, wide ? 2.4 : 3.2, wide ? 2.4 : 3.2); c.fillStyle = B.ink; c.fill(); } c.restore(); box(c, -34, -15, 68, 30, 15); c.strokeStyle = B.ink; c.lineWidth = 4; c.stroke(); }); }
   function padlock(c, x, y, s, a, open) { put(c, x, y, a, s, () => { c.beginPath(); c.moveTo(-13, 0); c.lineTo(-13, open ? -22 : -14); c.arc(0, open ? -22 : -14, 13, PI, 0); if (!open) c.lineTo(13, 0); c.strokeStyle = B.ink; c.lineWidth = 13; c.stroke(); c.strokeStyle = B.steel; c.lineWidth = 6.4; c.stroke(); box(c, -22, -5, 44, 36, 6); ink(c, B, B.gold, 4); oval(c, 0, 9, 4.6, 4.6); c.fillStyle = B.ink; c.fill(); path(c, [[-2.6, 9], [2.6, 9], [4, 22], [-4, 22]]); c.fill(); }); }
   /** the box. origin: the middle of its bottom edge. o: { lid 0..1, eyes, shut, look, wide, handle, back } */
   function crate(c, o) {

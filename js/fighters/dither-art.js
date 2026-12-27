@@ -115,8 +115,25 @@
     else if (q === 2) st(() => { c.moveTo(-5, -14); c.lineTo(-9, -26); c.moveTo(0, -16); c.lineTo(1, -31); c.moveTo(6, -14); c.lineTo(12, -25); });
     else st(() => { c.moveTo(0, -16); c.bezierCurveTo(0, -23, 9, -23, 9, -30); c.bezierCurveTo(9, -39, -5, -39, -5, -31); });
   }
+  // his face: two dots, an eyebrow that isn't sure and a mouth that isn't either.
+  // [left eye, right eye, eyebrow [height, tilt] (0: none), mouth]. An eye: [dx, dy, size], or 'x' '^' '-' '@'
+  const wob = [[0, 7], [2.4, 5.4], [4.8, 7.8], [7.2, 5.4], [9.6, 7.4]], O = (rx, ry, y) => ({ rx, ry, y: y || 7.4 });
+  const DOTS = {
+    ok: [[0, 0, 2], [0, 0, 2], [-8, -0.3], [[1, 6.4], [5, 8], [10, 5.6]]], blink: ['-', '-', [-7, -0.1], [[1, 6.4], [5, 8], [10, 5.6]]], think: [[1, -2, 2], [1, -2, 2], [-10, -0.45], [[3, 7.6], [6, 5.8], [9, 7.6]]], think2: [[-2, -1.4, 2], [-2, -1.4, 2], [-7.4, 0.3], [[2, 6], [5, 7.6], [9, 6.8]]], idea: [[0, -1, 2.8], [0, -1, 2.8], [-10.6, -0.2], O(3, 2.6)],
+    grit: [[0.6, 0, 2], [0.4, 0, 2], [-5.6, 0.5], [[0, 7], [10, 7]]], yell: [[0.6, -1, 2], [0.4, -1, 2], [-6.6, 0.55], O(4, 4.4, 7)], fear: [[0, -1, 1.5], [0, -1, 1.5], [-9.6, -0.5], wob], shock: [[-0.6, -2, 1.4], [1, -2, 1.4], [-11, -0.3], O(2.4, 3.6)], ow: ['x', 'x', 0, O(3.6, 2.8)], dizzy: ['@', '@', 0, wob], flat: ['-', '-', [-5.4, 0], [[2, 7], [9, 7]]],
+    joy: ['^', '^', [-9, -0.3], 'D'], smug: ['-', [0, 0, 2], [-9, -0.4], [[1, 7.6], [6, 7.6], [11, 4]]], soot: [[0, 0, 2.6], [0, 0, 2.6], 0, [[2, 7], [9, 7]]], nose: [[2.4, 1.6, 2], [-2.4, 1.6, 2], [-9, -0.3], O(1.8, 1.8)], sleep: ['-', '-', 0, O(2, 2.2)],
+  };
+  function dots(c, B, f) {
+    const q = DOTS[f] || DOTS.ok, col = f === 'soot' ? B.white : B.legs, go = (V, w) => line(c, B, V, w || 2, col), Y = -2.6;
+    [[0.6, q[0]], [9, q[1]]].forEach(([x, e]) => {
+      if (e === 'x') { go([[x - 2.4, Y - 2.4], [x + 2.4, Y + 2.4]]); go([[x + 2.4, Y - 2.4], [x - 2.4, Y + 2.4]]); } else if (e === '^') go([[x - 2.6, Y + 1.4], [x, Y - 1.8], [x + 2.6, Y + 1.4]]); else if (e === '-') go([[x - 2.4, Y], [x + 2.4, Y]]);
+      else if (e === '@') { const V = []; for (let i = 0; i <= 14; i++) V.push([x + cos(i * 0.8) * i * 0.25, Y + sin(i * 0.8) * i * 0.25]); go(V, 1.2); } else { oval(c, x + e[0], Y + e[1], e[2], e[2]); c.fillStyle = col; c.fill(); }
+    });
+    if (q[2]) put(c, 0.2, Y + q[2][0] + 2, q[2][1], 1, () => go([[-3, 0], [3, 0]]));
+    const m = q[3]; if (Array.isArray(m)) { if (m.length === 3) { c.beginPath(); c.moveTo(m[0][0], m[0][1]); c.quadraticCurveTo(m[1][0], m[1][1] * 2 - (m[0][1] + m[2][1]) / 2, m[2][0], m[2][1]); c.strokeStyle = col; c.lineWidth = 2; c.stroke(); } else go(m); } else if (m === 'D') { c.beginPath(); c.moveTo(0, 4); c.lineTo(10, 4); c.quadraticCurveTo(9, 11.6, 5, 11.6); c.quadraticCurveTo(1, 11.6, 0, 4); c.closePath(); c.fillStyle = col; c.fill(); } else { oval(c, 5, m.y, m.rx, m.ry); c.fillStyle = col; c.fill(); }
+  }
   function head(c, B, J, G) {
-    if (B.stick) { put(c, J.hx2, J.hy2, J.a, [G.hw || 2 - J.sq, J.sq], () => { oval(c, 0, 0, 15.5, 15.5); ink(c, B, G.cut ? null : G.f === 'soot' ? B.soot : B.skin, TW); if (G.hat) G.hat(c, B); }); line(c, B, [[J.nx, J.ny], [J.hx2 - sin(J.a) * 17 * J.sq, J.hy2 + cos(J.a) * 17 * J.sq]], TW, B.legs); return; } // a circle. That's his head
+    if (B.stick) { put(c, J.hx2, J.hy2, J.a, [G.hw || 2 - J.sq, J.sq], () => { oval(c, 0, 0, 15.5, 15.5); ink(c, B, G.cut ? null : G.f === 'soot' ? B.soot : B.skin, TW); if (!G.cut) dots(c, B, G.f); if (G.hat) G.hat(c, B); }); line(c, B, [[J.nx, J.ny], [J.hx2 - sin(J.a) * 17 * J.sq, J.hy2 + cos(J.a) * 17 * J.sq]], TW, B.legs); return; } // a circle. That's his head
     const f = G.f, soot = f === 'soot'; put(c, J.hx2, J.hy2, J.a, [G.hw || 2 - J.sq, J.sq], () => {
       curl(c, B, G.q === undefined ? (f === 'think' || f === 'think2' ? 0 : f === 'idea' ? 1 : f === 'soot' ? 2 : f === 'flat' || f === 'dizzy' || f === 'ow' ? -1 : 0) : G.q);
       const col = soot ? B.soot : B.skin; oval(c, -13, 3, 4.4, 5); ink(c, B, soot ? B.soot : B.skinD, 2.6); box(c, -14, -18, 29, 36, [13, 15, 13, 14]); ink(c, B, col, 3.2); if (!soot) { c.save(); box(c, -14, -18, 29, 36, [13, 15, 13, 14]); c.clip(); c.fillStyle = B.skinD; c.beginPath(); c.moveTo(-20, -20); c.lineTo(-9, -20); c.quadraticCurveTo(-12, 0, -4, 20); c.lineTo(-20, 20); c.fill(); c.restore(); put(c, -5, 10, -0.5, 1, () => { box(c, -5, -2, 10, 4.4, 2); ink(c, B, B.tape, 1.6); }); }

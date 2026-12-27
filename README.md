@@ -842,7 +842,13 @@ How a taunt lands depends on who hears it: hot-heads (Flaris, Volt, Rucket, Keni
 
 ## The arena
 
-Every fight happens on **The Plane**: a page somebody is still in the middle of drawing, in the same ink as the menus. The two fighters' characters hang huge and faint behind the fight, and the ink runs out of them as their health does. There's a city roughed in on three parallax layers, with little stickmen on the roofs and in the street who wave flags for whoever they came to see and go wild when it's getting good, and the artist's pencil, brush and ink are stuck in the floor. The floor is the animation's timeline, and it keeps a record: whoever stood on a frame last has their colour on it, every attack is a white key and every wound is a red one. (Big sound attacks make the ground line itself ripple like a waveform.) Hard mode and the finals have looks of their own: the **Grand Final** is fought at sunset, with a huge setting sun, turning god rays, burning braziers on the posts, embers rising and the edges of the screen darkened. Playing on **Hard**, every arena turns a rose-and-lavender dusk with birds crossing it, and a Hard **Grand Final** is fought under a blood moon, among black spires, with ash on the wind and red lightning far off. Its finale is different too: the world bleeds red while the final blow plays out, crimson-and-gold letterbox bars close in, and instead of 終 a red slash splits the screen and the fight ends on a gold **極** and **NO MERCY**.
+Every fight happens on **The Plane**: a page somebody is still in the middle of drawing, in the same ink as the menus. The two fighters' characters hang huge and faint behind the fight, and the ink runs out of them as their health does. There's a city roughed in on three parallax layers, with little stickmen on the roofs and in the street who wave flags for whoever they came to see and go wild when it's getting good, and the artist's pencil, brush and ink are stuck in the floor. The floor is the animation's timeline, and it keeps a record: whoever stood on a frame last has their colour on it, every attack is a white key and every wound is a red one. (Big sound attacks make the ground line itself ripple like a waveform.) Hard mode and the finals have looks of their own:
+
+- **Hard** is the same page after whatever happened to it: a storm being scribbled over the top of a wrecked city, ink for rain, the artist's tools snapped off in the floor and half the timeline's frames gone. The FIGHT! sign's been crossed out. Red-eyed things stand about on the ruins, and there are more of them the more the two of you are hurt. Something enormous is holding on to the city from behind, and its head turns to follow you.
+- The **Grand Final** is a stadium at night, all the way round: a packed crowd, a gold cup held up by two stickmen, fireworks at the end, fire pots that flare when it's getting good and a follow spot on each fighter. Both ends hold up cards that spell out their fighter's character, and the cards come down as that fighter's health does.
+- A Hard **Grand Final** is that same stadium an hour after it all went wrong: the roof's gone, the cup's cracked and on fire, the fighters' characters are on black flags that burn away with their health, and the giant's come to lean over the wall, with the sun gone out behind its head.
+
+The Hard final's finale is different too: the world bleeds red while the final blow plays out, crimson-and-gold letterbox bars close in, and instead of 終 a red slash splits the screen and the fight ends on a gold **極** and **NO MERCY**.
 
 ### Stage terrain
 
@@ -894,8 +900,10 @@ The tournament draw, HUD, AI, Fighters page and Endings gallery all pick up new 
 ```
 index.html            entry point (loads the scripts in order)
 js/core/              engine: math, audio synth, settings, menu input, particles, stickman skeleton, camera, painting helpers
-js/arenas.js          the stage, and its looks for hard mode and the finals
+js/arenas.js          the stage, and which look a match gets
 js/arena-page.js      the everyday look: the page, the crowd and the timeline floor
+js/arena-hard.js      hard mode's look: the storm, the ruins and the giant
+js/arena-final.js     the Grand Final's stadium, and what's left of it on hard
 js/arena-champion.js  the Hall of Champions: the stage for champion fights
 js/arena-bosses.js    where BRINGER, MIXUP and ENTROPY wait at the end of the missions
 js/bringer-boss.js    BRINGER at the end of a LAST STAND: his own moves, his halos, his ultimate

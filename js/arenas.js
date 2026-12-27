@@ -48,25 +48,13 @@
     }
   }
   // ------------------------------------------------------------
-  // LOOKS: the plane's palette. A match picks one (st.look): the plain
-  // paper, HARD (a rose-and-lavender dusk), the GRAND FINAL (a burning
-  // sunset with god rays, braziers and embers) and the HARD final (a blood
-  // moon over black spires, with ash on the wind). Visual only.
+  // LOOKS: the plane's palette. A match picks one (st.look). The plain page,
+  // hard mode and the finals are drawn elsewhere (arena-page.js, arena-hard.js,
+  // arena-final.js); this is the flat version, for whoever adds one in a line
+  // or two. Visual only.
   // ------------------------------------------------------------
   const LOOKS = {
     base: { sky: [[0, '#efebe4'], [0.62, PAPER]], far: '#ebe6dd', farL: '#d9d3c8', mid: '#e6e1d8', midS: '#cfc8bc', midL: '#d5cfc4', near: '#e1dbd0', nearS: '#b9b2a6', floor: '#efeae2', floorL: '#ddd6ca', line: INK },
-    hard: {
-      sky: [[0, '#b9b0d0'], [0.38, '#dcc4d4'], [0.66, '#f4d8c6']], far: '#e6c6c4', farL: '#cfa5a8', mid: '#dfc0c3', midS: '#b8939d', midL: '#c9a3aa', near: '#d3b0b7', nearS: '#93727f', floor: '#f0dcd2', floorL: '#d9bdb4', line: INK,
-      sun: { y: 430, r: 120, c: ['255,170,140', '246,120,104'] }, birds: true,
-    },
-    final: {
-      sky: [[0, '#3a2c4c'], [0.34, '#b8574a'], [0.58, '#f0a05c'], [0.72, '#fbe0a2']], far: '#d98856', farL: '#b8603e', mid: '#9c5444', midS: '#6e3530', midL: '#6e3530', near: '#5a3034', nearS: '#2c181c', floor: '#efd8b4', floorL: '#d6b386', line: INK,
-      sun: { y: 480, r: 190, c: ['255,236,170', '255,170,80'] }, rays: '255,226,150', embers: '255,170,70', braziers: true, glow: '255,190,90', vig: 0.55,
-    },
-    hardFinal: {
-      sky: [[0, '#12080c'], [0.3, '#3c0f18'], [0.56, '#8e2128'], [0.72, '#d9533e']], far: '#5c1820', farL: '#3a0c12', mid: '#2c0c12', midS: '#14060a', midL: '#14060a', near: '#1a080c', nearS: '#000000', floor: '#e2c2b4', floorL: '#c89888', line: INK,
-      sun: { y: 400, r: 170, c: ['255,120,96', '200,30,40'], moon: true }, rays: '255,80,60', ash: true, spires: true, braziers: true, glow: '255,70,50', vig: 0.7, bolt: true,
-    },
   };
   Arenas.LOOKS = LOOKS;
   /** pick the look for a match: hard mode and the Grand Final each get their own */
@@ -106,7 +94,7 @@
       for (let i = 0; i < 4; i++) ctx.fillRect(x - s.r, y + s.r * (0.25 + i * 0.2), s.r * 2, 5 + i * 3);
     }
   }
-  /** flat silhouettes of birds drifting over the dusk (hard) */
+  /** flat silhouettes of birds drifting over */
   function birds(ctx, t) {
     ctx.strokeStyle = 'rgba(90,64,84,0.55)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
     for (let i = 0; i < 7; i++) {
@@ -114,21 +102,21 @@
       ctx.beginPath(); ctx.moveTo(x - w, y - fl); ctx.quadraticCurveTo(x - w / 2, y - 4, x, y); ctx.quadraticCurveTo(x + w / 2, y - 4, x + w, y - fl); ctx.stroke();
     }
   }
-  /** embers rising, or ash falling (screen space, driven by time only) */
-  function motes(ctx, t, col, down) {
+  /** embers rising (screen space, driven by time only) */
+  function motes(ctx, t, col) {
     const r = U.rng(77);
     for (let i = 0; i < 46; i++) {
       const sx = r() * 1400 - 60, sp = 40 + r() * 70, ph = r() * 720, sz = 1.5 + r() * 3.2;
-      let y = down ? (ph + t * sp) % 780 - 30 : 750 - ((ph + t * sp) % 780);
-      const x = sx + Math.sin(t * (0.6 + r()) + i) * 30 + (down ? t * 18 % 1400 : 0);
+      const y = 750 - ((ph + t * sp) % 780), x = sx + Math.sin(t * (0.6 + r()) + i) * 30;
       ctx.fillStyle = 'rgba(' + col + ',' + (0.35 + 0.45 * Math.abs(Math.sin(t * 2 + i))).toFixed(2) + ')';
-      if (down) ctx.fillRect(((x % 1400) + 1400) % 1400 - 60, y, sz * 1.6, sz);
-      else { ctx.beginPath(); ctx.arc(x, y, sz * 0.7, 0, Math.PI * 2); ctx.fill(); }
+      ctx.beginPath(); ctx.arc(x, y, sz * 0.7, 0, Math.PI * 2); ctx.fill();
     }
   }
 
   /** the everyday look is drawn in the menus' ink (arena-page.js) */
   const onPage = (st) => !!(st && st.page && (st.look || 'base') === 'base');
+  /** hard mode and the finals have a picture each (arena-hard.js, arena-final.js) */
+  const drawn = (st) => (st && st.page && Arenas.Looks && Arenas.Looks[st.look]) || null;
   Arenas.add({
     id: 'plane',
     name: 'The Plane',
@@ -145,6 +133,7 @@
     },
     drawBg(ctx, cam, t, st) {
       if (onPage(st)) { Arenas.Page.bg(ctx, cam, t, st); return; }
+      const own = drawn(st); if (own) { own.bg(ctx, cam, t, st); return; }
       const L = LOOKS[(st && st.look) || 'base'] || LOOKS.base;
       cam.screen(ctx);
       const g = ctx.createLinearGradient(0, 0, 0, 720);
@@ -154,18 +143,6 @@
       if (L.sun) sunDisk(ctx, cam, L, t);
       cam.screen(ctx);
       if (L.birds) birds(ctx, t);
-      // a red flicker of lightning far off (hard final)
-      if (L.bolt) {
-        const ph = (t * 0.37) % 1;
-        if (ph < 0.05) {
-          const r = U.rng(Math.floor(t * 0.37)), bx = 200 + r() * 880;
-          ctx.fillStyle = 'rgba(255,90,70,' + (0.18 * (1 - ph / 0.05)).toFixed(3) + ')'; ctx.fillRect(0, 0, 1280, 720);
-          ctx.strokeStyle = 'rgba(255,200,180,' + (1 - ph / 0.05).toFixed(2) + ')'; ctx.lineWidth = 3; ctx.beginPath();
-          let x = bx, y = 0; ctx.moveTo(x, y);
-          while (y < 300) { x += (r() - 0.5) * 60; y += 20 + r() * 30; ctx.lineTo(x, y); }
-          ctx.stroke();
-        }
-      }
       // far away: a pale horizon with flat monoliths standing on it
       cam.layer(ctx, 0.12);
       const hz = ly(470, 0.12);
@@ -200,7 +177,7 @@
         ctx.rect(x, ny - m[2], m[1], m[2]);
         ctx.fillStyle = L.near; ctx.fill();
         ctx.strokeStyle = L.nearS; ctx.lineWidth = 2.5; ctx.stroke();
-        // a brazier burning on top of each post (finals)
+        // a brazier burning on top of each post
         if (L.braziers) {
           const cx = x + m[1] / 2, ty = ny - m[2];
           const gl = ctx.createRadialGradient(cx, ty - 20, 4, cx, ty - 20, 120);
@@ -211,11 +188,11 @@
         }
       });
       cam.screen(ctx);
-      if (L.embers) motes(ctx, t, L.embers, false);
-      if (L.ash) { motes(ctx, t, '60,50,54', true); motes(ctx, t * 0.7 + 9, '255,120,80', false); }
+      if (L.embers) motes(ctx, t, L.embers);
     },
     drawStage(ctx, cam, t, st) {
-      SL.FX.darkFloor = onPage(st);
+      const own = drawn(st); SL.FX.darkFloor = !!own || onPage(st);
+      if (own) { own.stage(ctx, cam, t, st, this.width); return; }
       if (onPage(st)) { Arenas.Page.stage(ctx, cam, t, st, this.width); return; }
       cam.world(ctx);
       const W = this.width, wv = st && st.wave;
@@ -259,6 +236,7 @@
       ctx.stroke();
     },
     drawFront(ctx, cam, t, st) {
+      const own = drawn(st); if (own) { own.front(ctx, cam, t, st); return; }
       const L = LOOKS[(st && st.look) || 'base'];
       if (!L || !L.vig) return;
       cam.screen(ctx);

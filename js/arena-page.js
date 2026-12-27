@@ -3,7 +3,8 @@
    ink running out as their health does; there's a city roughed in, with people on the roofs who've come to watch; and
    the floor is the animation's timeline. It keeps a record: whoever stood somewhere last has their colour on that frame,
    every blow is a key, and every wound is a red one.
-   arenas.js calls this for the 'base' look. The other looks (hard mode, the finals, the bosses) draw themselves. */
+   arenas.js calls this for the 'base' look. Hard mode and the finals share its floor and its people (arena-hard.js and
+   arena-final.js); the bosses' places draw themselves. */
 (function () {
   'use strict';
   const SL = window.SL, U = SL.U, UI = SL.UI, D = SL.Doodle, TAU = Math.PI * 2, ly = SL.Camera.ly;
@@ -65,7 +66,7 @@
   const NEAR = [{ kind: 'pencil', x: 180, h: 330, a: 0.07 }, { kind: 'bottle', x: 860, h: 116 }, { kind: 'brush', x: 1390, h: 300, a: -0.09 }, { kind: 'rubber', x: 2060, h: 70 }];
   function tiled(cam, p, P, list, pad, fn) {
     const zp = 1 + (cam.Z - 1) * p, c = cam.x * p, h = 660 / zp, x0 = c - h - pad, x1 = c + h + pad;
-    for (let k = Math.floor(x0 / P); k <= Math.floor(x1 / P); k++) for (const m of list) { const x = m.x + k * P; if (x < x1 && x + (m.w || 60) + pad > x0) fn(m, x, k); }
+    for (let k = Math.floor(x0 / P) - 1; k <= Math.floor(x1 / P) + 1; k++) for (const m of list) { const x = m.x + k * P; if (x < x1 && x + (m.w || 60) + pad > x0) fn(m, x, k); }
     return [c - h, c + h];
   }
 
@@ -178,7 +179,10 @@
 
   // ---------------- the timeline ----------------
   const FW = 26, ROW = 24, Y0 = 40;
-  const Page = SL.Arenas.Page = {
+  const PAGE = { ink: INK, dark: ['#25252b', '#34343b'], num: '#77777f', key: '#ffffff', cut: RED, head: RED };
+  SL.Arenas.Page = {
+    /** what the other looks draw with too (arena-hard.js, arena-final.js) */
+    kit: { sketch, box, fillPoly, man, r01, tiled, cast, main },
     init(m) { return { page: true, m: m || null, t: 0, ink: [], own: new Map(), key: new Set(), cut: new Set(), was: new Map() }; },
     /** the floor keeps up with the fight */
     tick(st, dt) {
@@ -197,23 +201,23 @@
       kanji(ctx, cam, st, dt); ctx.lineCap = ctx.lineJoin = 'round';
       const [a, b, y] = far(ctx, cam, k); horizon(ctx, st, a, b, y); mid(ctx, cam, st, k, t); near(ctx, cam, k);
     },
-    /** W: how wide the stage is */
-    stage(ctx, cam, t, st, W) {
-      cam.world(ctx); const v = cam.view(), L = Math.max(-2000, v.x0 - 120), R = Math.min(W + 2000, v.x1 + 120), wv = st.wave && st.wave.amp >= 0.5 ? st.wave : null;
+    /** W: how wide the stage is. pal: another look's colours for it (gone: how many of the frames are missing) */
+    stage(ctx, cam, t, st, W, pal) {
+      const Q = pal || PAGE; cam.world(ctx); const v = cam.view(), L = Math.max(-2000, v.x0 - 120), R = Math.min(W + 2000, v.x1 + 120), wv = st.wave && st.wave.amp >= 0.5 ? st.wave : null;
       // the ink. Its edge is ragged, and a sound can run along it
-      ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(L, 1600); const sx = wv ? 12 : 36;
+      ctx.fillStyle = Q.ink; ctx.beginPath(); ctx.moveTo(L, 1600); const sx = wv ? 12 : 36;
       for (let x = Math.floor(L / sx) * sx; x <= R + sx; x += sx) { let y = -1.4 + rnd(Math.round(x / 36), 5) * 1.1; if (wv) { const d = Math.abs(x - wv.x); y += Math.sin(d * 0.045 - wv.ph) * wv.amp * Math.exp(-d / (wv.len || 700)); } ctx.lineTo(x, y); }
-      ctx.lineTo(R + sx, 1600); ctx.fill();
+      ctx.lineTo(R + sx, 1600); ctx.fill(); if (Q.edge) { ctx.strokeStyle = Q.edge; ctx.lineWidth = 4; ctx.stroke(); }
       // the frames: who was here last, the keys, the blood
       const c0 = Math.floor(L / FW), c1 = Math.ceil(R / FW);
-      const cells = (row, pick) => { const y = Y0 + row * (ROW + 5), by = new Map(); for (let c = c0; c <= c1; c++) { const col = pick(c); if (!by.has(col)) by.set(col, []); by.get(col).push(c); } for (const [col, l] of by) { ctx.fillStyle = col; ctx.beginPath(); for (const c of l) ctx.rect(c * FW, y, FW - 3, ROW); ctx.fill(); } };
-      const dark = (c) => (((c % 5) + 5) % 5 === 4 ? '#34343b' : '#25252b');
-      cells(0, (c) => { const o = st.own.get(c); return !o || o === INK || o === '#1c1b1f' ? dark(c) : o; }); cells(1, dark); cells(2, dark);
+      const cells = (row, pick) => { const y = Y0 + row * (ROW + 5), by = new Map(); for (let c = c0; c <= c1; c++) { if (gone(c, row)) continue; const col = pick(c); if (!by.has(col)) by.set(col, []); by.get(col).push(c); } for (const [col, l] of by) { ctx.fillStyle = col; ctx.beginPath(); for (const c of l) ctx.rect(c * FW, y, FW - 3, ROW); ctx.fill(); } };
+      const dark = (c) => (((c % 5) + 5) % 5 === 4 ? Q.dark[1] : Q.dark[0]), gone = Q.gone ? (c, row) => r01(c * 1.7 + 3, row + 11) < Q.gone : () => false;
+      cells(0, (c) => { const o = st.own.get(c); return !o || o === INK || o === '#1c1b1f' ? (o && Q.shade) || dark(c) : o; }); cells(1, dark); cells(2, dark);
       const dots = (row, has, col) => { ctx.fillStyle = col; ctx.beginPath(); for (let c = c0; c <= c1; c++) if (has(c)) { const x = c * FW + (FW - 3) / 2, y = Y0 + row * (ROW + 5) + ROW / 2; ctx.moveTo(x + 5, y); ctx.arc(x, y, 5, 0, TAU); } ctx.fill(); };
-      dots(1, (c) => st.key.has(c), '#ffffff'); dots(2, (c) => st.cut.has(c), RED);
-      ctx.font = '11px ' + UI.PIXEL; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#77777f'; for (let c = Math.floor(c0 / 10) * 10; c <= c1; c += 10) ctx.fillText(String((((c + 100) % 1000) + 1000) % 1000).padStart(3, '0'), c * FW, Y0 - 9);
+      dots(1, (c) => st.key.has(c), Q.key); dots(2, (c) => st.cut.has(c), Q.cut);
+      ctx.font = '11px ' + UI.PIXEL; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = Q.num; for (let c = Math.floor(c0 / 10) * 10; c <= c1; c += 10) ctx.fillText(String((((c + 100) % 1000) + 1000) % 1000).padStart(3, '0'), c * FW, Y0 - 9);
       // the playhead, at a dozen frames a second
-      const n = 64, f = Math.floor(st.t * 12) % n; ctx.fillStyle = RED; for (let c = Math.floor(c0 / n) * n + f; c <= c1; c += n) { ctx.fillRect(c * FW + 9, Y0 - 8, 3.5, ROW * 3 + 24); ctx.fillRect(c * FW + 2, Y0 - 14, 17, 10); }
+      const n = 64, f = Math.floor(st.t * 12) % n; ctx.fillStyle = Q.head; for (let c = Math.floor(c0 / n) * n + f; c <= c1; c += n) { ctx.fillRect(c * FW + 9, Y0 - 8, 3.5, ROW * 3 + 24); ctx.fillRect(c * FW + 2, Y0 - 14, 17, 10); }
     },
   };
 })();

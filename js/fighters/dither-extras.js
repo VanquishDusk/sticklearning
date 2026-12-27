@@ -86,7 +86,7 @@
   // =====================================================================
   // THE CHAMPION: he's got the cards now. He's asking the questions
   // =====================================================================
-  const HOST = Object.assign({}, A.PAL, { suit: true, coat: '#2c3f8f', coatD: '#1c2a66', coatL: '#f2f5ff', legs: '#141d47', legsB: '#0f1638', ink: '#0e1433', skin: '#ffe3ea', skinD: '#e2b3c0', shoeF: '#ffffff', shoeB: '#ffffff', sole: '#ffcf3a', pack: '#b3392c', packD: '#7d2219', packL: '#d85a48', white: '#ffffff', red: '#e8336f', redD: '#a01a4a', teal: '#23c4d8', gold: '#ffcf3a' });
+  const HOST = Object.assign({}, A.PAL, { suit: true, stick: false, coat: '#2c3f8f', coatD: '#1c2a66', coatL: '#f2f5ff', legs: '#141d47', legsB: '#0f1638', ink: '#0e1433', skin: '#ffe3ea', skinD: '#e2b3c0', shoeF: '#ffffff', shoeB: '#ffffff', sole: '#ffcf3a', pack: '#b3392c', packD: '#7d2219', packL: '#d85a48', white: '#ffffff', red: '#e8336f', redD: '#a01a4a', teal: '#23c4d8', gold: '#ffcf3a' });
   SL.Skins.designs = SL.Skins.designs || {};
   SL.Skins.designs.dither = () => ({ skinName: 'QUIZMASTER', DT: HOST, style: { color: '#2c3f8f', colorBack: '#1c2a66', glowRGB: '255,207,58' }, colors: { main: '#2c3f8f', light: '#ffe08a', dark: '#0e1433' }, fx: ['28,42,102', '255,207,58', '232,51,111'], fxFilter: null });
 

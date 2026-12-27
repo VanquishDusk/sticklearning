@@ -408,7 +408,7 @@
       hint: 'There\'s a box on the title screen. He\'s in it. It\'s got three buttons, and they\'re all wrong.', tease: 'There\'s a box on the title screen, and it\'s blinking.',
       note: 'Go and have a look at the box (click it, tap it, or press B on the title screen). It asks you a question. Think about who\'s asking.', when: () => false,
     },
-    style: { color: '#eeb02e', colorBack: '#c98613', glowRGB: RGB, width: 7, bodyless: true, sil: A.sil, rig: A.rig }, colors: { main: '#c97f0c', light: '#ffe9ad', dark: '#15323b' },
+    style: { color: '#eeb02e', colorBack: '#c98613', glowRGB: RGB, width: 7, bodyless: true, sil: A.sil, rig: A.rig }, colors: { main: '#c97f0c', light: '#ffe9ad', dark: '#141416' },
     stats: { hp: 1130, speed: 610, jump: 1130 }, dash: { speed: 1500, dur: 0.17, cd: 0.5, air: 1 }, ai: { range: [50, 130], abilityRate: 0.4, retreat: 0.12, dashRate: 1.25, think },
     poses: { idle: K.idle, cutin: K.cutin, charge: K.charge, portrait: K.portrait, victory: K.victory }, combo, air, abilities, ultimate, K,
     decor: { mid: A.mid },

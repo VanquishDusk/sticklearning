@@ -13,7 +13,7 @@
   'use strict';
   const SL = window.SL, U = SL.U, P = SL.P, PO = SL.POSES, E = U.ease, { sin, cos, min, max, abs, PI, floor, round, atan2, hypot, sqrt } = Math, TAU = PI * 2;
   const PAL = {
-    ink: '#15323b', skin: '#cfeadb', skinD: '#a5cfbd', coat: '#eeb02e', coatD: '#c98613', coatL: '#ffd56b', legs: '#15323b', shoeF: '#ef6536', shoeB: '#36b59c', sole: '#fff8e8', pack: '#7f4d9c', packD: '#5b3274', packL: '#a978c6', white: '#ffffff', tape: '#f2a28a', mouth: '#8c2f3a', hair: '#15323b',
+    stick: true, edge: '#fffdf6', ink: '#141416', skin: '#fffefa', skinD: '#dedcd4', coat: '#eeb02e', coatD: '#c98613', coatL: '#ffd56b', legs: '#141416', shoeF: '#ef6536', shoeB: '#36b59c', sole: '#fff8e8', pack: '#7f4d9c', packD: '#5b3274', packL: '#a978c6', white: '#ffffff', tape: '#f2a28a', mouth: '#8c2f3a', hair: '#141416',
     red: '#e5533d', redD: '#a8301f', cream: '#fff4d9', teal: '#36b59c', steel: '#cfd9de', steelD: '#8fa0a9', wood: '#b9793f', fish: '#5fa9c9', fishD: '#397b9b', fishL: '#bfe3ef', ball: '#4f5fc4', ballL: '#8f9cf0', box: '#d9a066', boxD: '#a8713d', gold: '#ffcf3a', soot: '#2b2a30',
   };
   // =====================================================================
@@ -47,10 +47,13 @@
   const noodle = (c, a, e, b) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo(e[0] + (e[0] - mx) * 0.65, e[1] + (e[1] - my) * 0.65, b[0], b[1]); };
   const bone = (c, a, e, b, w, col) => { c.lineCap = c.lineJoin = 'round'; noodle(c, a, e, b); c.strokeStyle = col; c.lineWidth = w; c.stroke(); };
 
+  const twig = (c, B, a, e, b, w) => { bone(c, a, e, b, w + 3.4, B.edge); bone(c, a, e, b, w, B.legs); };
+
   function shoe(c, B, f, col) {
     put(c, f[0], f[1], f[2] || 0, f[3] || 1, () => { c.beginPath(); c.moveTo(-7, -2); c.lineTo(-7, -9); c.quadraticCurveTo(-3, -12, 2, -9.5); c.quadraticCurveTo(13, -8.5, 14, -2); c.closePath(); ink(c, B, col, 2.8); box(c, -8.4, -3, 23.4, 4, 2); ink(c, B, B.sole, 2.2); line(c, B, [[1, -8], [4, -5.6]], 1.7, B.sole); line(c, B, [[4, -8.4], [7, -5.8]], 1.7, B.sole); });
   }
   function hand(c, B, h, e, k) {
+    if (B.stick) B = Object.assign({}, B, { ink: B.legs, skin: B.legs });
     const a = atan2(h[1] - e[1], h[0] - e[0]); put(c, h[0], h[1], a, 1, () => {
       if (k === 'open' || k === 'splay') { const s = k === 'splay' ? 0.72 : 0.42; for (const i of [-1, 0, 1]) { line(c, B, [[2, i * 2], [2 + cos(i * s) * 9.5, sin(i * s) * 9.5]], 6.4); } line(c, B, [[0, -3], [2, -9]], 6.2); oval(c, 0.5, 0, 5.4, 5.4); ink(c, B, B.skin, 2.6); for (const i of [-1, 0, 1]) line(c, B, [[2, i * 1.8], [2 + cos(i * s) * 9.2, sin(i * s) * 9.2]], 3, B.skin); line(c, B, [[0, -3], [2, -8.6]], 3, B.skin); }
       else if (k === 'point') { line(c, B, [[2, -1], [13, -1.4]], 6.6); oval(c, 0, 0, 5.6, 5.4); ink(c, B, B.skin, 2.6); line(c, B, [[2, -1], [13, -1.4]], 3.2, B.skin); }
@@ -58,11 +61,12 @@
       else { oval(c, 0.5, 0, 6.2, 5.6); ink(c, B, B.skin, 2.6); line(c, B, [[2.4, -2.6], [4.6, 1.6]], 1.7); }
     });
   }
-  const arm = (c, B, J, e, h, k, back) => { const s = [J.sx, J.sy], w = [U.lerp(e[0], h[0], 0.62), U.lerp(e[1], h[1], 0.62)]; void w; bone(c, s, e, h, 12.4, B.ink); bone(c, s, e, h, 7.2, back ? B.coatD : B.coat); hand(c, B, h, e, k); };
-  const leg = (c, B, J, k, a, f, col, back) => { bone(c, [J.hx + (back ? -2 : 2), J.hy], k, a, 7.6, back ? B.legsB || B.legs : B.legs); shoe(c, B, f, col); };
+  const arm = (c, B, J, e, h, k, back) => { const s = [J.sx, J.sy], w = [U.lerp(e[0], h[0], 0.62), U.lerp(e[1], h[1], 0.62)]; void w; if (B.stick) { twig(c, B, s, e, h, 6.6); hand(c, B, h, e, k); return; } bone(c, s, e, h, 12.4, B.ink); bone(c, s, e, h, 7.2, back ? B.coatD : B.coat); hand(c, B, h, e, k); };
+  const leg = (c, B, J, k, a, f, col, back) => { if (B.stick) twig(c, B, [J.hx, J.hy], k, a, 7); else bone(c, [J.hx + (back ? -2 : 2), J.hy], k, a, 7.6, back ? B.legsB || B.legs : B.legs); shoe(c, B, f, col); };
 
   /** the coat: a bell with a pocket on the front */
   function coat(c, B, J, G) {
+    if (B.stick) { const a = [J.hx, J.hy], b = [J.nx, J.ny], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; twig(c, B, a, m, b, 7.4); return; }
     const u = J.l + 4, w = G.w || 1; put(c, J.hx, J.hy, J.ta, 1, () => {
       if (B.suit) { c.beginPath(); c.moveTo(-6, -u); c.quadraticCurveTo(-11 * w, -u * 0.5, -10 * w, 5); c.lineTo(-13 * w, 13); c.lineTo(-3, 8); c.lineTo(11 * w, 7); c.quadraticCurveTo(11 * w, -u * 0.5, 7, -u); c.closePath(); ink(c, B, B.coat, 3); path(c, [[2, -u + 1], [9, -u + 2], [9.4 * w, -u * 0.5], [5, -u * 0.36]]); c.fillStyle = B.white; c.fill(); path(c, [[1.4, -u + 1], [6.4, -u * 0.36], [1, -u * 0.55]]); ink(c, B, B.coatL, 1.6); c.fillStyle = B.gold; oval(c, 5.6, -u * 0.2, 1.7, 1.7); c.fill(); oval(c, 5.8, -u * 0.02, 1.7, 1.7); c.fill(); path(c, [[7, -u + 4], [2, -u + 0.5], [2, -u + 8]]); ink(c, B, B.red, 1.6); path(c, [[7, -u + 4], [12, -u + 1], [11.6, -u + 8]]); ink(c, B, B.red, 1.6); return; }
       c.beginPath(); c.moveTo(-6, -u); c.quadraticCurveTo(-12 * w, -u * 0.5, -13 * w, 7); c.quadraticCurveTo(0, 12, 13 * w, 6); c.quadraticCurveTo(12 * w, -u * 0.5, 7, -u); c.closePath(); ink(c, B, B.coat, 3);
@@ -119,11 +123,11 @@
   /** all of him, back to front */
   function body(c, G, B, t) {
     const J = joints(G); c.save(); if (G.rot) { const cx = G.rx || 0, cy = G.ry === undefined ? -56 : G.ry; c.translate(cx, cy); c.rotate(G.rot); c.translate(-cx, -cy); } if (G.s) { const cy = G.sy0 || 0; c.translate(0, cy); c.scale(G.s[0], G.s[1]); c.translate(0, -cy); }
-    if (G.under) G.under(c, B, t, J, G); if (G.sm) for (const s of G.sm) smear(c, s[0], s[1], B[s[2]] || s[2], s[3]);
+    if (G.under) G.under(c, B, t, J, G); if (G.sm) for (const s of G.sm) smear(c, s[0], s[1], B.stick && /^(coat|skin)/.test(s[2]) ? B.legs : B[s[2]] || s[2], s[3]);
     if (!G.only) {
       if (!G.nopack) { const a = J.ta, px = J.sx - cos(a) * 15 - sin(a) * 15 + (G.pk ? G.pk[0] : 0), py = J.sy - sin(a) * 15 + cos(a) * 15 + (G.pk ? G.pk[1] : 0); pack(c, B, px, py, a + (G.pk ? G.pk[2] || 0 : 0), 0.92, G); }
       if (!G.bOver) arm(c, B, J, J.eB, G.hB, G.kB2 || G.hk, true); leg(c, B, J, J.kB, J.aB, G.fB, B.shoeB, true); leg(c, B, J, J.kF, J.aF, G.fF, B.shoeF); coat(c, B, J, G);
-      if (!B.suit) { put(c, J.nx, J.ny, J.ta, 1, () => { oval(c, -3, 1, 10, 5.4, -0.2); ink(c, B, B.coatD, 2.6); }); }
+      if (!B.suit && !B.stick) { put(c, J.nx, J.ny, J.ta, 1, () => { oval(c, -3, 1, 10, 5.4, -0.2); ink(c, B, B.coatD, 2.6); }); }
       head(c, B, J, G); if (G.mid) G.mid(c, B, t, J, G); if (G.bOver) arm(c, B, J, J.eB, G.hB, G.kB2 || G.hk, true); arm(c, B, J, J.eF, G.hF, G.kF2 || G.hk, false);
     } if (G.over) G.over(c, B, t, J, G); c.restore();
   }
@@ -345,7 +349,7 @@
   /** hand him a drawing for this tick. r: turned round his middle */
   const cel = (pup, name, t, hold, r) => { const X = pup.fx; X.sq = typeof name === 'string' ? at(name, t || 0, hold) : name; X.sqN = name; X.sqT = pup.t; X.sqR = r || 0; return X.sq; };
 
-  const flatOf = (B, col, ink2) => { const q = { suit: B.suit }; for (const k in B) if (k !== 'suit') q[k] = col; q.ink = ink2 || col; return q; }, FL = new Map();
+  const flatOf = (B, col, ink2) => { const q = { suit: B.suit, stick: B.stick }; for (const k in B) if (k !== 'suit' && k !== 'stick') q[k] = col; q.ink = q.edge = ink2 || col; return q; }, FL = new Map();
   const palOf = (pup) => (pup.style && pup.style.DT) || (pup.def && pup.def.DT) || PAL;
   function draw(ctx, pup, B, alpha) { const X = pup.fx; if (!X.G) rig(pup); const s = pup.J.s || pup.scale; ctx.save(); ctx.globalAlpha = alpha; ctx.translate(pup.x, pup.y); ctx.scale(pup.facing * s, s); if (X.gy) ctx.translate(0, X.gy); if (X.rot) { ctx.translate(0, -56); ctx.rotate(X.rot); ctx.translate(0, 56); } ctx.lineJoin = ctx.lineCap = 'round'; body(ctx, X.G, B, pup.t); ctx.restore(); }
   const flash = (B) => { const k = B === PAL ? 'p' : 's'; if (!FL.has(k)) FL.set(k, flatOf(B, '#ffffff', B.ink)); return FL.get(k); };

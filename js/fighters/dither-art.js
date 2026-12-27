@@ -13,7 +13,7 @@
   'use strict';
   const SL = window.SL, U = SL.U, P = SL.P, PO = SL.POSES, E = U.ease, { sin, cos, min, max, abs, PI, floor, round, atan2, hypot, sqrt } = Math, TAU = PI * 2;
   const PAL = {
-    stick: true, edge: '#fffdf6', ink: '#141416', skin: '#fffefa', skinD: '#dedcd4', coat: '#eeb02e', coatD: '#c98613', coatL: '#ffd56b', legs: '#141416', shoeF: '#ef6536', shoeB: '#36b59c', sole: '#fff8e8', pack: '#7f4d9c', packD: '#5b3274', packL: '#a978c6', white: '#ffffff', tape: '#f2a28a', mouth: '#8c2f3a', hair: '#141416',
+    stick: true, edge: '#fffdf6', ink: '#141416', skin: '#fffefa', skinD: '#dedcd4', coat: '#eeb02e', coatD: '#c98613', coatL: '#ffd56b', legs: '#141416', shoeF: '#9c2348', shoeB: '#771a38', sole: '#fff8e8', pack: '#7f4d9c', packD: '#5b3274', packL: '#a978c6', white: '#ffffff', tape: '#f2a28a', mouth: '#8c2f3a', hair: '#141416',
     red: '#e5533d', redD: '#a8301f', cream: '#fff4d9', teal: '#36b59c', steel: '#cfd9de', steelD: '#8fa0a9', wood: '#b9793f', fish: '#5fa9c9', fishD: '#397b9b', fishL: '#bfe3ef', ball: '#4f5fc4', ballL: '#8f9cf0', box: '#d9a066', boxD: '#a8713d', gold: '#ffcf3a', soot: '#2b2a30',
   };
   // =====================================================================

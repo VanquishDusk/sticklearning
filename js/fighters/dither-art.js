@@ -47,11 +47,14 @@
   const noodle = (c, a, e, b) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo(e[0] + (e[0] - mx) * 0.65, e[1] + (e[1] - my) * 0.65, b[0], b[1]); };
   const bone = (c, a, e, b, w, col) => { c.lineCap = c.lineJoin = 'round'; noodle(c, a, e, b); c.strokeStyle = col; c.lineWidth = w; c.stroke(); };
 
-  const TW = 4.4, twig = (c, B, a, e, b) => line(c, B, [a, e, b], TW, B.legs);
+  const TW = 4.4, /** a limb in one stroke of the pen: it goes round the corner instead of stopping at it */
+    stroke = (c, a, e, b, w, col) => { const l = min(hypot(e[0] - a[0], e[1] - a[1]), hypot(b[0] - e[0], b[1] - e[1])); c.beginPath(); c.moveTo(a[0], a[1]); if (l > 2) c.arcTo(e[0], e[1], b[0], b[1], min(5, l * 0.4)); c.lineTo(b[0], b[1]); c.lineCap = c.lineJoin = 'round'; c.strokeStyle = col; c.lineWidth = w; c.stroke(); },
+    twig = (c, B, a, e, b) => { if (B.pen) { stroke(c, a, e, b, TW, B.legs); return; } line(c, B, [a, e, b], TW, B.legs); };
   /** the pale edge goes under all of him at once, so the lines still meet */
-  const halo = (c, B, J, G) => { const s = [J.sx, J.sy], h = [J.hx, J.hy]; for (const V of [[s, J.eB, G.hB], [s, J.eF, G.hF], [h, J.kB, J.aB], [h, J.kF, J.aF], [h, [J.nx, J.ny]]]) line(c, B, V, TW + 3, B.edge); };
+  const halo = (c, B, J, G) => { const s = [J.sx, J.sy], h = [J.hx, J.hy]; for (const V of [[s, J.eB, G.hB], [s, J.eF, G.hF], [h, J.kB, J.aB], [h, J.kF, J.aF], [h, [J.nx, J.ny]]]) if (B.pen && V.length > 2) stroke(c, V[0], V[1], V[2], TW + 3, B.edge); else line(c, B, V, TW + 3, B.edge); };
 
   function shoe(c, B, f, col) {
+    if (B.pen) { put(c, f[0], f[1], f[2] || 0, f[3] || 1, () => { const V = [[-5, -7], [0, -2.2], [12, -8.6]]; line(c, B, V, TW + 3, B.edge); line(c, B, V, TW, B.legs); }); return; } // (he ticks wherever he treads)
     put(c, f[0], f[1], f[2] || 0, (f[3] || 1) * (B.stick ? 0.84 : 1), () => { c.beginPath(); c.moveTo(-7, -2); c.lineTo(-7, -9); c.quadraticCurveTo(-3, -12, 2, -9.5); c.quadraticCurveTo(13, -8.5, 14, -2); c.closePath(); ink(c, B, col, 2.8); box(c, -8.4, -3, 23.4, 4, 2); ink(c, B, B.sole, 2.2); line(c, B, [[1, -8], [4, -5.6]], 1.7, B.sole); line(c, B, [[4, -8.4], [7, -5.8]], 1.7, B.sole); });
   }
   function hand(c, B, h, e, k) {
@@ -131,7 +134,33 @@
     if (q[2]) put(c, 0.2, Y + q[2][0] + 2, q[2][1], 1, () => go([[-3, 0], [3, 0]]));
     const m = q[3]; if (Array.isArray(m)) { if (m.length === 3) { c.beginPath(); c.moveTo(m[0][0], m[0][1]); c.quadraticCurveTo(m[1][0], m[1][1] * 2 - (m[0][1] + m[2][1]) / 2, m[2][0], m[2][1]); c.strokeStyle = col; c.lineWidth = 2; c.stroke(); } else go(m); } else if (m === 'D') { c.beginPath(); c.moveTo(0, 4); c.lineTo(10, 4); c.quadraticCurveTo(9, 11.6, 5, 11.6); c.quadraticCurveTo(1, 11.6, 0, 4); c.closePath(); c.fillStyle = col; c.fill(); } else { oval(c, 5, m.y, m.rx, m.ry); c.fillStyle = col; c.fill(); }
   }
+  // ---------------- TICKED OFF, his champion skin: he's been done in red pen, and so has his face ----------------
+  let boil = 0; const jig = (i, k) => (((sin(boil * 12.9898 + i * 78.233) * 43758.5453) % 1) + 0) * (k || 1);
+  /** the marks he's got for eyes, about 5 across */
+  const MARK = {
+    tick: [[[-5, 0], [-1.4, 4.6], [6, -6]]], cross: [[[-4.4, -4.6], [4.4, 4.6]], [[4.4, -4.6], [-4.4, 4.6]]], dash: [[[-4.6, 0.6], [4.6, 0]]], bang: [[[0.6, -7], [0, 1.6]], [[-0.2, 5.6], [-0.2, 5.7]]],
+    ask: [[[-3.6, -3.4], [-2, -6.4], [1.6, -6.6], [3.6, -4], [2, -1.2], [0, 0.2], [0, 1.8]], [[0, 5.6], [0, 5.7]]], ring: [[[4, 0], [2, 3.8], [-2, 3.8], [-4.2, 0], [-2.2, -4], [2, -4.2], [4.4, -1.4], [3, 2]]],
+  };
+  // [left eye, right eye, mouth]
+  const MOOD = { ok: ['tick', 'cross', 'grin'], blink: ['dash', 'dash', 'grin'], think: ['ask', 'tick', 'side'], think2: ['cross', 'ask', 'side'], idea: ['tick', 'tick', 'roar'], grit: ['tick', 'cross', 'grit'], yell: ['tick', 'cross', 'roar'], fear: ['bang', 'bang', 'wob'], shock: ['bang', 'bang', 'o'], ow: ['cross', 'cross', 'roar'], dizzy: ['ring', 'ring', 'wob'], flat: ['dash', 'dash', 'side'], joy: ['tick', 'tick', 'roar'], smug: ['dash', 'tick', 'grin'], soot: ['cross', 'cross', 'side'], nose: ['ask', 'ask', 'o'], sleep: ['dash', 'dash', 'o'] };
+  function marks(c, B, f, bare) {
+    const q = MOOD[f] || MOOD.ok, col = f === 'soot' ? B.white : B.legs;
+    [[-5, q[0], 1], [8.4, q[1], 0.88]].forEach(([x, e, z], i) => put(c, x + jig(i + 1, 0.5), -6 + jig(i + 4, 0.5), 0, z, () => { for (const V of MARK[e]) line(c, B, V, 2.7, col); }));
+    const m = q[2]; if (m === 'side' || m === 'wob') { line(c, B, m === 'wob' ? [[-4, 8], [-1, 5.8], [2, 9], [5, 5.8], [8, 9], [11, 6]] : [[-2, 8.4], [4, 7.6], [9, 5.2]], 2.6, col); return; } if (m === 'o') { oval(c, 4, 8, 3.2, 3.8); c.fillStyle = col; c.fill(); return; }
+    // the grin goes most of the way round, and it's got too many teeth in it
+    const d = m === 'roar' ? 14.6 : m === 'grit' ? 10 : 10.8, g = () => { c.beginPath(); if (m === 'grit') { c.moveTo(-7, 3.6); c.lineTo(13, 3); c.lineTo(12, d); c.lineTo(-5, d + 0.4); } else { c.moveTo(-9.6, 2); c.quadraticCurveTo(3, 5.4, 14, 0.8); c.quadraticCurveTo(13, d, 3, d); c.quadraticCurveTo(-7, d, -9.6, 2); } c.closePath(); };
+    if (!bare) { g(); c.fillStyle = m === 'roar' ? B.mouth : B.white; c.fill(); } c.save(); g(); c.clip(); if (m === 'roar' && !bare) { c.fillStyle = B.white; c.beginPath(); c.moveTo(-11, 0); c.lineTo(16, 0); c.lineTo(14, 6); c.quadraticCurveTo(3, 9, -9, 6.4); c.fill(); }
+    for (let i = 0; i < 6; i++) { const x = -6 + i * 3.7; line(c, B, [[x, 0], [x + jig(i + 9, 0.5), m === 'roar' ? 7.2 : 13]], 1, col); } c.restore(); g(); c.strokeStyle = col; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
+  }
+  /** somebody has ringed him, twice, and not stopped in time. And the lid's still on */
+  function ringed(c, B, G) {
+    const R = 17.4, V = []; for (let i = 0; i <= 44; i++) { const a = -2.2 + i * 0.262, k = R + (i < 24 ? -0.7 : 1.1) + 0.8 * sin(a * 2 + 1) + jig(20 + (i % 9), 0.35); V.push([cos(a) * k, sin(a) * k * 0.98]); } V.push([V[44][0] - 1.6, V[44][1] - 5], [V[44][0] - 5, V[44][1] - 10]);
+    if (!G.cut) { oval(c, 0, 0, R + 3, R + 3); c.fillStyle = B.edge; c.fill(); oval(c, 0, 0, R, R); c.fillStyle = G.f === 'soot' ? B.soot : B.skin; c.fill(); } line(c, B, V, 2.5, B.legs); marks(c, B, G.f, G.cut); // (the cut-in is all one colour, so there he's only lines)
+    
+    put(c, -12.6, -10.6, -0.86, [0.88, 0.66], () => { box(c, -9.4, -22.4, 18.8, 24.8, 4); c.fillStyle = B.edge; c.fill(); box(c, -8, -21, 16, 22, 3); c.fillStyle = B.legs; c.fill(); c.fillStyle = B.redD; c.fillRect(-8, -4.4, 16, 2.6); c.fillStyle = B.packL; box(c, 2.8, -18, 2.4, 11, 1.2); c.fill(); line(c, B, [[-9.6, -17], [-9.6, -6]], 2.8, B.redD); });
+  }
   function head(c, B, J, G) {
+    if (B.pen) { line(c, B, [[J.nx, J.ny], [J.hx2 - sin(J.a) * 15 * J.sq, J.hy2 + cos(J.a) * 15 * J.sq]], TW, B.legs); put(c, J.hx2 + sin(J.a) * 6.4, J.hy2 - cos(J.a) * 6.4, J.a, [1.27 * (G.hw || 2 - J.sq), 1.27 * J.sq], () => { ringed(c, B, G); if (G.hat) G.hat(c, B); }); return; }
     if (B.stick) { put(c, J.hx2, J.hy2, J.a, [G.hw || 2 - J.sq, J.sq], () => { oval(c, 0, 0, 15.5, 15.5); ink(c, B, G.cut ? null : G.f === 'soot' ? B.soot : B.skin, TW); if (!G.cut) dots(c, B, G.f); if (G.hat) G.hat(c, B); }); line(c, B, [[J.nx, J.ny], [J.hx2 - sin(J.a) * 17 * J.sq, J.hy2 + cos(J.a) * 17 * J.sq]], TW, B.legs); return; } // a circle. That's his head
     const f = G.f, soot = f === 'soot'; put(c, J.hx2, J.hy2, J.a, [G.hw || 2 - J.sq, J.sq], () => {
       curl(c, B, G.q === undefined ? (f === 'think' || f === 'think2' ? 0 : f === 'idea' ? 1 : f === 'soot' ? 2 : f === 'flat' || f === 'dizzy' || f === 'ow' ? -1 : 0) : G.q);
@@ -142,8 +171,8 @@
 
   /** all of him, back to front */
   function body(c, G, B, t) {
-    const J = joints(G); c.save(); if (G.rot) { const cx = G.rx || 0, cy = G.ry === undefined ? -56 : G.ry; c.translate(cx, cy); c.rotate(G.rot); c.translate(-cx, -cy); } if (G.s) { const cy = G.sy0 || 0; c.translate(0, cy); c.scale(G.s[0], G.s[1]); c.translate(0, -cy); }
-    if (G.port && B.stick) { c.translate(0, -106); c.scale(0.66, 0.66); c.translate(0, 106); } if (G.under) G.under(c, B, t, J, G); if (G.sm) for (const s of G.sm) smear(c, s[0], s[1], B.stick && (/^(coat|skin|shoe)/.test(s[2]) || (s[2] === 'pack' && !G.nopack)) ? B.legs : B[s[2]] || s[2], s[3]);
+    if (B.pen) { boil = floor((t || 0) * 8) % 5; G = penned(G); } const J = joints(G); c.save(); if (G.rot) { const cx = G.rx || 0, cy = G.ry === undefined ? -56 : G.ry; c.translate(cx, cy); c.rotate(G.rot); c.translate(-cx, -cy); } if (G.s) { const cy = G.sy0 || 0; c.translate(0, cy); c.scale(G.s[0], G.s[1]); c.translate(0, -cy); }
+    if (G.port && B.stick) { c.translate(0, -106); { const z = B.pen && G.cut ? 0.5 : 0.66; c.scale(z, z); } c.translate(0, 106); } if (G.under) G.under(c, B, t, J, G); if (G.sm) for (const s of G.sm) smear(c, s[0], s[1], B.stick && (/^(coat|skin|shoe)/.test(s[2]) || (s[2] === 'pack' && !G.nopack)) ? B.legs : B[s[2]] || s[2], s[3]);
     if (!G.only) {
       if (!G.nopack && (!B.stick || G.bag)) { const a = J.ta, px = J.sx - cos(a) * 15 - sin(a) * 15 + (G.pk ? G.pk[0] : 0), py = J.sy - sin(a) * 15 + cos(a) * 15 + (G.pk ? G.pk[1] : 0); pack(c, B, px, py, a + (G.pk ? G.pk[2] || 0 : 0), 0.92, G); }
       if (B.stick) halo(c, B, J, G); if (!G.bOver) arm(c, B, J, J.eB, G.hB, G.kB2 || G.hk, true); leg(c, B, J, J.kB, J.aB, G.fB, B.shoeB, true); leg(c, B, J, J.kF, J.aF, G.fF, B.shoeF); coat(c, B, J, G);
@@ -345,6 +374,26 @@
   function at(name, t, hold) { const L = S[name]; if (!L) return st; const D = T[name]; let q = hold ? min(t, D - 0.0001) : ((t % D) + D) % D; for (const [n, G] of L) { q -= n / 60; if (q < 1e-6) return G; } return L[L.length - 1][1]; }
 
   // =====================================================================
+  // TICKED OFF stands and runs his own way. (drawing for drawing, so everything else about him keeps time)
+  // =====================================================================
+  const INPEN = new Map(), penned = (G) => INPEN.get(G) || G;
+  (function () {
+    // hands on his hips, leaning one way and then the other, and every so often he marks something
+    const hip = (x, y, a, f, o) => C([x * 0.3, -44 + y], [x, -76 + y], [a, 1 + y * 0.012], [x * 0.3 + 6, -46 + y], [x * 0.3 - 6, -46 + y], [18, 0], [-18, 0], Object.assign({ eF: [x + 27, -59 + y * 1.6], eB: [x - 27, -59 + y * 1.6], lF: 0, lB: 0, f }, o));
+    const air = (n) => (c, B) => { const V = [[41, -98], [51, -84], [76, -124]].slice(0, n); if (n > 1) { line(c, B, V, 9.5, B.edge); line(c, B, V, 6, B.legs); } };
+    const does = (h, a, n, f) => hip(-3, 0, a, f, { hF: h, eF: null, bF: -0.7, over: air(n) });
+    const I = [hip(2, 0, 0.06, 'ok'), hip(2, 1.4, 0.1, 'ok'), hip(1.5, 2.2, 0.12, 'ok'), hip(0, 1, 0, 'blink'), hip(-3, 0, -0.2, 'ok'), hip(-3, 1.6, -0.24, 'smug'), does([40, -98], -0.1, 1, 'smug'), does([50, -84], 0.06, 2, 'smug'), does([73, -121], 0.02, 3, 'joy'), does([70, -117], 0, 3, 'joy'), hip(0, 2.4, 0.08, 'joy'), hip(1, 1, 0.04, 'blink')];
+    S.idle.forEach(([, G], i) => INPEN.set(G, I[i]));
+    // running: legs everywhere, arms straight up, delighted
+    const go = (hy, nx, a, hF, hB, fF, fB, o) => C([0, hy], [nx, hy - 30], [a, 1], hF, hB, fF, fB, Object.assign({ f: 'yell', bF: -0.5, bB: 0.5 }, o));
+    const N = [go(-38, 9, -0.12, [52, -106], [-34, -104], [42, -4, -0.3], [-40, -14, 1.1]), go(-34, 11, -0.06, [54, -92], [-34, -90], [14, 0], [-30, -26, 1.5], { s: [1.05, 0.95] }), go(-43, 10, -0.14, [48, -118], [-28, -120], [-10, 0, 0.2], [12, -24, 0]), go(-54, 9, -0.2, [50, -128], [-34, -126], [-36, -14, 0.9], [38, -30, -0.4], { f: 'joy' })];
+    const M = N.map((G) => and(G, { fF: G.fB, fB: G.fF, hF: [G.hF[0] - 3, G.hF[1] - 9], hB: [G.hB[0] - 4, G.hB[1] + 8] })), Z = N.concat(M);
+    S.run.forEach(([, G], i) => INPEN.set(G, Z[i]));
+    INPEN.set(S.port[0][1], hip(0, 0, 0.04, 'ok', { port: 1 })); INPEN.set(S.cut[0][1], C([0, -44], [2, -76], [-0.05, 1], [50, -108], [-6, -46], [18, 0], [-18, 0], { port: 1, cut: 1, f: 'joy', bF: 0.4, eB: [-27, -59] }));
+    INPEN.set(S.cheer[2][1], C([2, -52], [-9, -84], [-0.1, 1.04], [32, -122], [-54, -112], [44, -56, -0.9], [-6, -4, 0.4], { f: 'joy', bF: 0.4, bB: -0.4 }));
+  })();
+
+  // =====================================================================
   // A POSE FROM SOMEBODY ELSE. (Whatever they do to him, he's got a drawing for it)
   // =====================================================================
   const K = {
@@ -366,20 +415,20 @@
       const n = floor(pup.t * 12); if (X.rd !== n || !X.rg) { X.rd = n; const L = read(pup.tgt); X.rl = L; X.rf = null; if (!L) X.rf = loose(pup); X.rot8 = round((pup.pose[10] || 0) / (PI / 6)) * (PI / 6); X.rg = 1; } const L = X.rl; if (L) { G = L[2] === undefined ? at(L[1], pup.t) : S[L[1]][L[2]][1]; rot = X.rot8; if (!pup.grounded && abs(rot) < 0.01) y = 0; } else { G = X.rf || loose(pup); rot = 0; }
       y += pup.pose[12] || 0; if (!L) y = 0;
     }
-    X.G = G; X.rot = rot; X.gy = y; const J = pup.J, s = J.s || pup.scale, f = pup.facing, q = joints(G), c = cos(rot), n = sin(rot);
+    if (palOf(pup).pen) G = penned(G); X.G = G; X.rot = rot; X.gy = y; const J = pup.J, s = J.s || pup.scale, f = pup.facing, q = joints(G), c = cos(rot), n = sin(rot);
     for (const k in PIN) { const p = PIN[k](q, G); let x = p[0], v = p[1]; if (rot) { const dx = x, dy = v + 56; x = dx * c - dy * n; v = dx * n + dy * c - 56; } if (J[k]) { J[k].x = pup.x + f * x * s; J[k].y = pup.y + (v + y) * s; } }
     const ux = J.head.x - J.neck.x, uy = J.head.y - J.neck.y, l = hypot(ux, uy) || 1; J.up.x = ux / l; J.up.y = uy / l; J.fw.x = -f * J.up.y; J.fw.y = f * J.up.x;
   }
   /** hand him a drawing for this tick. r: turned round his middle */
   const cel = (pup, name, t, hold, r) => { const X = pup.fx; X.sq = typeof name === 'string' ? at(name, t || 0, hold) : name; X.sqN = name; X.sqT = pup.t; X.sqR = r || 0; return X.sq; };
 
-  const flatOf = (B, col, ink2) => { const q = { suit: B.suit, stick: B.stick }; for (const k in B) if (k !== 'suit' && k !== 'stick') q[k] = col; q.ink = q.edge = ink2 || col; return q; }, FL = new Map();
+  const flatOf = (B, col, ink2) => { const q = { suit: B.suit, stick: B.stick, pen: B.pen }; for (const k in B) if (k !== 'suit' && k !== 'stick' && k !== 'pen') q[k] = col; q.ink = q.edge = ink2 || col; return q; }, FL = new Map();
   const palOf = (pup) => (pup.style && pup.style.DT) || (pup.def && pup.def.DT) || PAL;
   function draw(ctx, pup, B, alpha) { const X = pup.fx; if (!X.G) rig(pup); const s = pup.J.s || pup.scale; ctx.save(); ctx.globalAlpha = alpha; ctx.translate(pup.x, pup.y); ctx.scale(pup.facing * s, s); if (X.gy) ctx.translate(0, X.gy); if (X.rot) { ctx.translate(0, -56); ctx.rotate(X.rot); ctx.translate(0, 56); } ctx.lineJoin = ctx.lineCap = 'round'; body(ctx, X.G, B, pup.t); ctx.restore(); }
   const flash = (B) => { const k = B === PAL ? 'p' : 's'; if (!FL.has(k)) FL.set(k, flatOf(B, '#ffffff', B.ink)); return FL.get(k); };
   let tmp = null;
   function sil(ctx, pup, J, color, alpha) {
-    const B = palOf(pup), key = color + (B.suit ? 's' : ''); if (!FL.has(key)) { if (FL.size > 40) FL.clear(); FL.set(key, flatOf(B, color)); } const F = FL.get(key); if (alpha >= 0.99) { draw(ctx, pup, F, 1); return; }
+    const B = palOf(pup), key = color + (B.suit ? 's' : B.pen ? 'r' : ''); if (!FL.has(key)) { if (FL.size > 40) FL.clear(); FL.set(key, flatOf(B, color)); } const F = FL.get(key); if (alpha >= 0.99) { draw(ctx, pup, F, 1); return; }
     // see-through: it's painted on its own sheet first, so where two parts cross isn't twice as dark
     const s = pup.J.s || 1, m = ctx.getTransform(), z = min(3, max(1, hypot(m.a, m.b))) , R = 150 * s, n = Math.ceil(R * 2 * z); if (n > 2400) { draw(ctx, pup, F, alpha); return; } if (!tmp) tmp = document.createElement('canvas'); if (tmp.width !== n) { tmp.width = n; tmp.height = n; } const g = tmp.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, n, n); g.setTransform(z, 0, 0, z, (R - pup.x) * z, (R + 60 * s - pup.y) * z); draw(g, pup, F, 1); ctx.save(); ctx.globalAlpha = alpha; ctx.drawImage(tmp, pup.x - R, pup.y - R - 60 * s, n / z, n / z); ctx.restore();
   }

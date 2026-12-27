@@ -101,7 +101,7 @@
   /** one card. W 76, H 92, middle at 0,0 */
   function card(c, B, g, o) {
     o = o || {}; box(c, -38, -46, 76, 92, 9); ink(c, B, o.out ? '#b9b6ad' : o.fill || '#fffdf4', 3.6); box(c, -32, -34, 64, 56, 5); c.fillStyle = o.out ? '#a9a69d' : o.back || '#ffe9ad'; c.fill(); if (o.out) c.globalAlpha *= 0.45; PIC[g](c, B); if (o.out) c.globalAlpha /= 0.45; if (!o.plain) put(c, 0, 35, 0, 0.92, () => HINT[g % 3](c, B));
-    if (o.key) { oval(c, -33, -42, 13, 13); ink(c, B, o.hot ? B.gold : B.pack, 3); c.font = '700 17px "Rajdhani", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = o.hot ? B.ink : '#ffffff'; c.fillText(o.key, -33, -41); c.textBaseline = 'alphabetic'; }
+    if (o.key) { oval(c, -33, -42, 13, 13); ink(c, B, o.hot ? B.gold : B.pack, 3); c.font = '700 17px "Rajdhani", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = o.hot || B.pen ? B.ink : '#ffffff'; c.fillText(o.key, -33, -41); c.textBaseline = 'alphabetic'; }
     if (o.out) { line(c, B, [[-26, -28], [26, 16]], 9); line(c, B, [[26, -28], [-26, 16]], 9); line(c, B, [[-26, -28], [26, 16]], 4.6, B.red); line(c, B, [[26, -28], [-26, 16]], 4.6, B.red); }
   }
   const mark = (c, B, ok, k, s) => { c.save(); c.scale((s || 1) * k, (s || 1) * k); if (ok) { line(c, B, [[-22, 0], [-6, 17], [25, -20]], 17); line(c, B, [[-22, 0], [-6, 17], [25, -20]], 9.6, '#4cc48f'); } else { for (const V of [[[-18, -18], [18, 18]], [[18, -18], [-18, 18]]]) line(c, B, V, 17); for (const V of [[[-18, -18], [18, 18]], [[18, -18], [-18, 18]]]) line(c, B, V, 9.6, B.red); } c.restore(); };

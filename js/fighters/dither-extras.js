@@ -84,11 +84,11 @@
   };
 
   // =====================================================================
-  // THE CHAMPION: he's got the cards now. He's asking the questions
+  // THE CHAMPION: marked in red pen. All of him, and everything in the bag (dither-art.js: TICKED OFF)
   // =====================================================================
-  const HOST = Object.assign({}, A.PAL, { suit: true, stick: false, coat: '#2c3f8f', coatD: '#1c2a66', coatL: '#f2f5ff', legs: '#141d47', legsB: '#0f1638', ink: '#0e1433', skin: '#ffe3ea', skinD: '#e2b3c0', shoeF: '#ffffff', shoeB: '#ffffff', sole: '#ffcf3a', pack: '#b3392c', packD: '#7d2219', packL: '#d85a48', white: '#ffffff', red: '#e8336f', redD: '#a01a4a', teal: '#23c4d8', gold: '#ffcf3a' });
+  const PEN = Object.assign({}, A.PAL, { pen: true, stick: true, edge: '#fffdf8', ink: '#c4141f', legs: '#c4141f', hair: '#c4141f', skin: '#fffefa', skinD: '#f6d9d9', coat: '#ffffff', coatD: '#f6cfd0', coatL: '#ffe3e3', shoeF: '#c4141f', shoeB: '#c4141f', sole: '#ffffff', pack: '#f8c4c6', packD: '#ee9a9e', packL: '#ffe1e1', tape: '#f8c4c6', mouth: '#7c0b14', red: '#ef4a53', redD: '#8e0f17', cream: '#fff6f2', teal: '#ffd3d4', steel: '#ffffff', steelD: '#f3bfc1', wood: '#f0a9ab', fish: '#ffd8d9', fishD: '#ef9599', fishL: '#ffffff', ball: '#d9303a', ballL: '#ff9ca1', box: '#ffe4df', boxD: '#f3b3ae', gold: '#ffb9bb', soot: '#7c0b14' });
   SL.Skins.designs = SL.Skins.designs || {};
-  SL.Skins.designs.dither = () => ({ skinName: 'QUIZMASTER', DT: HOST, style: { color: '#2c3f8f', colorBack: '#1c2a66', glowRGB: '255,207,58' }, colors: { main: '#2c3f8f', light: '#ffe08a', dark: '#0e1433' }, fx: ['28,42,102', '255,207,58', '232,51,111'], fxFilter: null });
+  SL.Skins.designs.dither = () => ({ skinName: 'TICKED OFF', DT: PEN, style: { color: '#c4141f', colorBack: '#8e0f17', glowRGB: '196,20,31' }, colors: { main: '#c4141f', light: '#ffb3b5', dark: '#7c0b14' }, fx: ['196,20,31', '255,179,181', '124,11,20'], fxFilter: null });
 
   // =====================================================================
   // WHAT HE HAS TO SAY. (Mostly, sorry)

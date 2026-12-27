@@ -178,6 +178,7 @@
     update(dt) {
       this.t += dt;
       const I = In();
+      if (this.ready && SL.Debug && SL.Debug.title()) return;
       UI.muteClick();
       this.fullT = Math.max(0, this.fullT - dt);
       this.shake = Math.max(0, (this.shake || 0) - dt * 40);

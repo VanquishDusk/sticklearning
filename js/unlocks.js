@@ -80,7 +80,7 @@
 
     /** anybody the save has already earned but who was never handed over: unlocks them and returns them */
     owed() {
-      const got = this.locked().filter((d) => typeof d.unlock.owed === 'function' && safe(() => d.unlock.owed()));
+      const got = this.locked().filter((d) => typeof d.unlock.owed === 'function' && !(SL.Debug && SL.Debug.isOff(d.id)) && safe(() => d.unlock.owed()));
       for (const d of got) this.give(d.id);
       return got;
     },

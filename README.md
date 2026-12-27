@@ -928,6 +928,7 @@ js/fighters/          one file per stickman (flaris-fire.js, grudu-stone.js, nyx
 js/cutscene.js        ending player + cinematic drawing helpers
 js/endings/           one ending per stickman
 js/tournament.js      auto-built bracket (byes, simulation) and drawing
+js/debug.js           a hidden menu that switches unlocks on and off, and can undo it
 js/skins.js           play-mode rewards: champion skins and marks of completion
 js/skin-designs.js    the hand-made champion skins, and the drawing helpers they share
 js/skin-remakes.js    more champion skins, and the layered builder they're made with

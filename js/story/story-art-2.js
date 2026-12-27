@@ -14,7 +14,7 @@
   // 6: THE ROOFS, at night
   // =====================================================================
   const lit = (x, X, Y, w, h, r, col, n) => { x.fillStyle = col; const cx = Math.max(1, Math.floor(w / 15)), cy = Math.max(1, Math.floor(h / 20)); for (let i = 0; i < cx; i++) for (let j = 0; j < cy; j++) if (r() < n) x.fillRect(X + 5 + i * 15, Y + 8 + j * 20, 6, 9); };
-  const blocks = (sd, lo, hi, wl, wh, fill, win, n, edge, lw) => (x, w, h) => {
+  const blocks = K.blocks = (sd, lo, hi, wl, wh, fill, win, n, edge, lw) => (x, w, h) => {
     const r = U.rng(sd); let X = 0; while (X < w) { const W0 = Math.min(w - X, wl + r() * (wh - wl)), H = lo + r() * (hi - lo), T = h - H, k = r(); rect(x, X, T, W0, H + 6, fill, lw, edge); if (k < 0.3) { rect(x, X + W0 * 0.2, T - 16, W0 * 0.3, 18, fill, lw, edge); } else if (k < 0.55) { line(x, [X + W0 * 0.6, T, X + W0 * 0.6, T - 34 - r() * 30], lw || 2.4, edge || fill); } else if (k < 0.68) { shape(x, [X, T + 2, X + W0 / 2, T - 26, X + W0, T + 2], fill, lw, edge); } lit(x, X, T, W0, H, r, win, n); X += W0 + (r() < 0.2 ? 8 : 0); }
   };
   P.tank = (x, q) => { const c = q.col || '#6d5670'; for (const X of [-38, 38]) { line(x, [X, 0, X * 0.86, -66], 8); line(x, [X, 0, X * 0.86, -66], 3.4, '#544460'); } line(x, [-36, -14, 34, -52], 4); line(x, [36, -14, -34, -52], 4); rect(x, -48, -146, 96, 82, c, 4); for (let i = 1; i < 6; i++) line(x, [-48 + i * 16, -144, -48 + i * 16, -66], 1.8, 'rgba(18,16,30,0.45)'); line(x, [-49, -122, 49, -122], 4); line(x, [-49, -88, 49, -88], 4); shape(x, [-58, -144, 0, -188, 58, -144], '#4c3d5a', 4); };

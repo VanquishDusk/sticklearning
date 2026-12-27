@@ -13,8 +13,8 @@
   const { PAL: B, Q, put, box, oval, ink, line, path } = A, BX = '#d9a066', BXD = '#b57f47', BXL = '#eec08a', TIME = 10, GY = 560, CX = 640;
   const locked = () => SL.Unlocks.isLocked(D);
 
-  /** two eyes in a hole. look -1..1; blink 0..1 */
-  function eyes(c, x, y, s, look, shut, wide) { put(c, x, y, 0, s, () => { box(c, -34, -15, 68, 30, 15); c.fillStyle = '#1a1210'; c.fill(); c.strokeStyle = B.ink; c.lineWidth = 4; c.stroke(); for (const q of [-1, 1]) { const h = shut ? 1.4 : wide ? 12 : 9; oval(c, q * 14, 0, 10, h); c.fillStyle = '#ffffff'; c.fill(); if (!shut) { oval(c, q * 14 + look * 5, 1, wide ? 2.6 : 4, wide ? 2.6 : 4.4); c.fillStyle = B.ink; c.fill(); } } }); }
+  /** a hole, and somebody's head in it. look -1..1; blink: he ducks */
+  function eyes(c, x, y, s, look, shut, wide) { put(c, x, y, 0, s, () => { box(c, -34, -15, 68, 30, 15); c.fillStyle = '#1a1210'; c.fill(); c.save(); box(c, -34, -15, 68, 30, 15); c.clip(); oval(c, look * 13, shut ? 32 : wide ? 5 : 10, 21, 21); c.fillStyle = B.skin; c.fill(); c.restore(); box(c, -34, -15, 68, 30, 15); c.strokeStyle = B.ink; c.lineWidth = 4; c.stroke(); }); }
   function padlock(c, x, y, s, a, open) { put(c, x, y, a, s, () => { c.beginPath(); c.moveTo(-13, 0); c.lineTo(-13, open ? -22 : -14); c.arc(0, open ? -22 : -14, 13, PI, 0); if (!open) c.lineTo(13, 0); c.strokeStyle = B.ink; c.lineWidth = 13; c.stroke(); c.strokeStyle = B.steel; c.lineWidth = 6.4; c.stroke(); box(c, -22, -5, 44, 36, 6); ink(c, B, B.gold, 4); oval(c, 0, 9, 4.6, 4.6); c.fillStyle = B.ink; c.fill(); path(c, [[-2.6, 9], [2.6, 9], [4, 22], [-4, 22]]); c.fill(); }); }
   /** the box. origin: the middle of its bottom edge. o: { lid 0..1, eyes, shut, look, wide, handle, back } */
   function crate(c, o) {

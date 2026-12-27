@@ -52,7 +52,7 @@
       const dx = p.x - HUB.x, dy = p.y - HUB.y, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx); if (r > R0 - 40 && r < R1 + 90) { let b = -1, bd = 12 * RAD; ANG.forEach((q, i) => { const g = abs(q - a); if (g < bd) { bd = g; b = i; } }); if (b >= 0) { C.tap = b; return true; } } return true;
     },
     draw(ctx, f, m) {
-      const C = f.mq.cue; if (!C) return; const dt = C.dw === undefined ? 1 / 60 : max(0, C.t - C.dw) || 0; C.dw = C.t; ctx.save(); ctx.lineJoin = ctx.lineCap = 'round'; if (C.ph === 'menu') this.menu(ctx, f, m, C, dt); else if (C.ph === 'cut') this.cut(ctx, f, m, C, dt); else this.frame(ctx, C); ctx.restore(); ctx.globalAlpha = 1;
+      const C = f.mq && f.mq.cue; if (!C) return; const dt = C.dw === undefined ? 1 / 60 : max(0, C.t - C.dw) || 0; C.dw = C.t; ctx.save(); ctx.lineJoin = ctx.lineCap = 'round'; if (C.ph === 'menu') this.menu(ctx, f, m, C, dt); else if (C.ph === 'cut') this.cut(ctx, f, m, C, dt); else this.frame(ctx, C); ctx.restore(); ctx.globalAlpha = 1;
     },
 
     menu(ctx, f, m, C, dt) {

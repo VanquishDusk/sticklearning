@@ -123,10 +123,11 @@
     const W = ['#e2574a', '#fff0d8', '#f0b03c', '#3c8f96'];
     const knit = (ctx, l, s, w, off, b) => { const n = Math.max(3, Math.round(l / (3.6 * s))); for (let i = 0; i < n; i++) { const x = l * i / n, d = l / n; ctx.fillStyle = W[Math.floor((i + off) / 2) % 4]; ctx.fillRect(x, -w, d + 0.6, w * 2); ctx.strokeStyle = 'rgba(60,20,20,' + (b ? 0.5 : 0.32) + ')'; ctx.lineWidth = 0.9 * s; ctx.beginPath(); for (const y of [-w * 0.5, w * 0.5]) { ctx.moveTo(x, y - w * 0.45); ctx.lineTo(x + d * 0.75, y); ctx.lineTo(x, y + w * 0.45); } ctx.stroke(); } };
     return {
-      skinName: 'SOCK PUPPET', fx: ['110,40,36', '240,176,60', '255,240,216'], fxFilter: 'hue-rotate(130deg) saturate(1.2)',
+      skinName: 'SOCK PUPPET', fx: ['110,40,36', '240,176,60', '255,240,216'], fxFilter: null,
+      MN: { line: '#2e1210', glove: '#fff3dc', shade: '#eec98a', cuff: '#3c8f96', cuffD: '#27686e', trim: '#f0b03c', stitch: '#d99a4a', hot: '#ffffff', rgb: '240,176,60', pop: '226,87,74', arc: ['#8f2f27', '#f0b03c', '#fff3dc'], text: '#ffe9c4', dog: ['#4a1512', '#f0b03c', '#fff3dc'], hall: ['#1f0b0c', '#5c231f'], rail: '#7a3a2a', sheet: '#fff3dc', sheetD: '#e0b88a', iris: '#3c8f96' },
       style: st(def, { color: W[0], colorBack: '#a83c33', glowRGB: '240,176,60', width: 7.6 }), colors: { main: '#c8443a', light: '#fff0d8', dark: '#4a1c1a' },
       decor: layers(def, {
-        keep: ['mid', 'hair', 'front'], hairOver: true, filter: 'sepia(0.35) saturate(1.3)',
+        keep: ['mid', 'hair', 'front'], hairOver: true,
         tex: (ctx, l, s, pup, k, i, b) => knit(ctx, l, s, 3.8 * s, i * 3 + (k[0] === 'l' ? 2 : 0), b), torso: (ctx, l, s) => knit(ctx, l, s, 3.8 * s, 1),
         back(ctx, pup, J, s) {
           const t = T(pup), f = J.facing || 1, fx = pup.fx, x = J.x === undefined ? pup.x : J.x, gx = x - f * 46 * s, gy = Math.max(pup.y, J.fB.y, J.fF.y) - 7 * s; fx.yx = fx.yx === undefined ? gx : U.lerp(fx.yx, gx, 0.12); if (Math.abs(fx.yx - gx) > 160 * s) fx.yx = gx;

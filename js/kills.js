@@ -6023,190 +6023,82 @@
   };
 
   // =====================================================================
-  // MANO — a big hand
+  // MANO — a flick, and a show of hands
   // =====================================================================
-  /** the Bearer, lending a hand: its eyes (back layer) and its gloves (front layer) */
-  function bearerProps(k, m, d) {
-    const A = SL.Bosses && SL.Bosses.art;
-    if (!A) return;
-    m.addEnt(new Prop((ctx) => {
-      if (!(d.ea > 0.01)) return;
-      ctx.save(); ctx.globalAlpha = d.ea;
-      ctx.translate(d.ex, d.ey); ctx.scale(0.7, 0.7); ctx.translate(-d.ex, -d.ey);
-      A.drawEyes(ctx, { t: k.t, phase2: false, gloat: d.gloat || 0, stagT: 0, dying: 0, f: { state: 'idle' }, e: { x: d.ex, y: d.ey, lx: d.lx || 0, ly: d.ly || 0, blink: d.blink === undefined ? 0 : d.blink, flash: 0, glow: d.glow || 0, shake: 0 } });
-      ctx.restore();
-      if (d.beam > 0.01) {
-        ctx.save(); ctx.lineCap = 'round';
-        for (const [w, col, al] of [[34, 'rgba(150,120,255,0.35)', 1], [16, '#9678ff', 0.9], [6, '#ffffff', 1]]) {
-          ctx.globalAlpha = d.beam * al; ctx.strokeStyle = col; ctx.lineWidth = w * (0.85 + 0.15 * Math.sin(k.t * 40));
-          ctx.beginPath(); for (const s of [-1, 1]) { ctx.moveTo(d.ex + s * 52, d.ey); ctx.lineTo(d.bx, d.by); } ctx.stroke();
-        }
-        ctx.restore();
-      }
-    }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'back'));
-    m.addEnt(new Prop((ctx) => {
-      for (const g of d.G) if (g.a > 0.01) A.drawGlove(ctx, { side: g.side, x: g.x, y: g.y, rot: g.rot, pose: g.pose, sc: g.sc || 0.95, alpha: g.a, shake: g.shake || 0, flash: g.flash || 0 }, false);
-    }, (p) => { if (k.done && k.after > 3) p.dead = true; }, 'front'));
-  }
   KILLS.mano = {
     kill: {
+      // they get them up, they dust them down, they tell them how well they did
       update(k, dt, m) {
-        const f = k.f, o = k.o, MK = SL.ManoKit, K = f.def.K, d = k.d, sd = k.sd;
-        if (at(k, 0.01)) faceVictim(k);
-        // ---- they go down; he walks over, cracking his knuckles ----
-        if (k.t < 0.9) {
-          victim(k, dt, m, KNEEL, 10);
-          const tx = o.x - sd * 84;
-          if (Math.abs(f.x - tx) > 8 && k.t < 0.8) { f.x += Math.sign(tx - f.x) * Math.min(Math.abs(tx - f.x), 260 * dt); SL.walkPose(TMP, k.t * 8); f.pup.set(TMP, 16); fall(f, dt, m); }
-          else winner(k, dt, m, K.idle, 10);
-          MK.glove(f, 'both', 'fist', 1);
-          focus(m, (f.x + o.x) / 2, -80, 1.5, 4);
-          return false;
+        const f = k.f, o = k.o, C = SL.ManoKit, K = C.K, d = k.d, D = k.sd, B = C.pal(f), J = f.pup.J, FL = 2.0, X = f.pup.fx;
+        if (at(k, 0.01)) {
+          faceVictim(k); if (f.oh) f.oh.home(true); d.h = [J.hF, J.hB].map((p, i) => ({ x: p.x, y: p.y, r: 0, sc: C.GS, pose: 'open', s: i ? -D : D, q: 0 })); d.on = true; C.puff(f, J.hF.x, J.hF.y, 6, 160); Au().play('zip', 0.7);
+          m.addEnt(new Prop((ctx) => { if (d.on) for (const h of d.h) C.hand(ctx, h.x, h.y, h.r, h.sc, h.pose, B, { side: h.s, shake: h.q }); }, (p) => { if (k.done && k.after > 3) p.dead = true; }));
         }
-        // ---- the glove swells up over them ----
-        if (k.t < 1.62) {
-          o.pup.set(KNEEL, 30);
-          MK.glove(f, 'F', 'fist', 1 + 3.4 * U.ease.out(span(k, 0.9, 1.5)));
-          MK.glove(f, 'B', 'open', 1);
-          winner(k, dt, m, K.slamUp, 12);
-          if (at(k, 0.95)) Au().play('charge', 0.4);
-          if (at(k, 1.2)) say(o.x, -170, '...oh no.', '#ffffff', 22);
-          focus(m, (f.x + o.x) / 2, -150, 1.15, 4);
-          return false;
+        const A = d.h[0], Z = d.h[1], go = (h, x, y, r, kk, sc) => { h.x = U.damp(h.x, x, kk, dt); h.y = U.damp(h.y, y, kk, dt); h.r = U.damp(h.r, r, kk, dt); h.sc = U.damp(h.sc, (sc || 0.42) * 0.84, kk, dt); }, hx = o.pup.J.head.x, hy = o.pup.J.head.y;
+        if (d.on) { X.gF = X.gB = 0; X.gpF = X.gpB = 'open'; C.glove(f, 'both', 'open', 0); }
+        if (k.t < FL) {
+          const u = span(k, 0.35, 0.72); victim(k, dt, m, k.t < 0.4 ? KNEEL : k.t < 1.45 ? K.look : PO.idle, 11); winner(k, dt, m, k.t < 0.4 ? K.point : K.clapB, 10); if (o.onGround) { o.vx = 0; const gap = Math.abs(f.x - o.x); if (gap < 130) f.x -= D * 200 * dt; }
+          if (u < 1) { Z.pose = 'claw'; go(Z, o.x + D * 26, hy + 18 - 20 * u, -D * 1.1, 15); A.pose = 'open'; go(A, o.x - D * 76, -90, 0, 9); }
+          else if (k.t < 1.3) { A.pose = Z.pose = 'flat'; const w = Math.sin((k.t - 0.72) * 32); go(A, o.x - D * (30 + 12 * w), -84 + 26 * w, D * 1.35, 26); go(Z, o.x + D * (30 - 12 * w), -66 - 26 * w, -D * 1.35, 26); if (Math.floor(k.t * 10) !== d.p) { d.p = Math.floor(k.t * 10); Au().play('palm', 0.35); FX.dust(o.x, -50, 2); } } // there we are
+          else { A.pose = 'thumb'; go(A, o.x - D * 82, -112, 0, 13, 0.5); Z.pose = 'flick0'; Z.s = D; go(Z, hx + D * 52, hy + 8, -D * 0.95, 13, 0.56); Z.q = span(k, 1.65, FL) * 2.4; if (at(k, 1.34)) Au().play('pop', 0.7); }
+          focus(m, (f.x * 0.35 + o.x * 0.65), -92, 1.5, 5); return false;
         }
-        // ---- BONK ----
-        if (k.t < 2.5) {
-          MK.glove(f, 'F', 'fist', k.t < 2.1 ? 4.4 : U.lerp(4.4, 1.3, span(k, 2.1, 2.45)));
-          winner(k, dt, m, k.t < 2.1 ? K.slamDn : K.stare, k.t < 1.8 ? 50 : 10);
-          if (at(k, 1.7)) {
-            o.kv.cx = o.x; o.kv.cy = o.y; o.kv.sx = 1.7; o.kv.sy = 0.22;
-            Au().play('boom', 0.8); Au().play('boing', 0.9); m.cam.shake(9); m.flash('255,255,255', 0.3);
-            FX.dust(o.x, 0, 14); MK.stars(o.x, -20, 14, 320);
-            say(o.x, -150, 'BONK!', '#e9e0ff', 44);
-          }
-          if (k.t > 1.7) o.pup.set(KNEEL, 30);
-          focus(m, (f.x + o.x) / 2, -70, 1.4, 5);
-          return false;
+        if (!d.cut) { // oh
+          d.cut = true; Z.pose = 'flick1'; Z.q = 0; Z.x = hx + D * 46; Au().play('snap', 1.3); m.hitstop = 0.1; m.cam.shake(10); C.rays(f, hx, hy, 18, 120, 12); if (SL.Gore && SL.Gore.on()) { SL.Gore.behead(o, -D); SL.Gore.spray(hx, hy, -D, 26, 1.5); } else { d.v = { x: -D * 900, y: -1150 }; o.kv = {}; Au().play('boing', 0.8); }
         }
-        // ---- and he flicks them off the stage ----
-        if (k.t < 3.6) {
-          if (k.t < 2.75) { MK.glove(f, 'F', 'point', 1.7); winner(k, dt, m, K.point, 20); }
-          else { MK.glove(f, 'F', 'open', 1.5); winner(k, dt, m, K.flick, 30); }
-          if (at(k, 2.75)) {
-            d.vx = sd * 1100; d.vy = -1050; d.fly = true; o.kv.sx = 1; o.kv.sy = 1;
-            Au().play('snap', 1); Au().play('boing', 0.7); MK.stars(o.x, o.y - 40, 8, 240);
-          }
-          if (d.fly && !o.kv.hide) {
-            d.vy += 1300 * dt; o.x += d.vx * dt; o.y += d.vy * dt;
-            o.kv.rot = (o.kv.rot || 0) + dt * 16 * sd; o.kv.cx = o.x; o.kv.cy = o.y - 50;
-            o.pup.set(PO.launched, 20);
-            if (k.t > 3.3 || o.y < -900) {
-              o.kv.hide = true; Au().play('ching', 0.8);
-              FX.add({ type: 'star', x: o.x, y: Math.max(o.y, -520), size: 34, life: 0.6, color: '255,255,255', rot: 0, add: false });
-              MK.stars(o.x, Math.max(o.y, -520), 10, 200);
-            }
-          }
-          focus(m, (f.x + o.x) / 2, -180, 1.0, 3);
-          return false;
-        }
-        // ---- a round of applause for them ----
-        MK.glove(f, 'both', 'open', 1.25);
-        winner(k, dt, m, Math.floor(k.t * 8) % 2 ? K.clapA : K.clapB, 30);
-        if (Math.floor(k.t * 8) !== d.cl) { d.cl = Math.floor(k.t * 8); if (d.cl % 2) Au().play('palm', 0.35); }
-        if (at(k, 3.7)) say(f.x, -180, 'Big hand for ' + o.def.name + '!', '#e9e0ff', 24);
-        focus(m, f.x, -100, 1.3, 3);
-        return k.t >= 4.8;
+        if (d.v && !o.kv.hide) { d.v.y += 1500 * dt; o.x += d.v.x * dt; o.y += d.v.y * dt; o.pup.set(PO.launched, 20); o.kv.cx = o.x; o.kv.cy = o.y - 50; o.kv.rot = (o.kv.rot || 0) - D * 16 * dt; if (k.t > 2.5) { o.kv.hide = o.kv.noShadow = true; Au().play('ching', 0.8); C.stars(o.x, Math.max(o.y, -480), 10, 220); } } else if (!d.v) { o.vx = 0; o.pup.set(k.t < 2.5 ? PO.idle : PO.ko || SLUMP, k.t < 2.5 ? 4 : 7); }
+        if (k.t < 2.75) { A.pose = 'open'; go(A, A.x, -128, A.s * 0.2, 9, 0.46); go(Z, o.x + D * (d.v ? 0 : 66), -138, 0, 6, 0.46); if (k.t > 2.3) Z.pose = 'open'; if (d.v && !d.zx) d.zx = Z.x; if (d.v) Z.x = d.zx; f.pup.set(k.t < 2.3 ? K.look : K.oops, 12); X.eyeMode = 'wide'; } // nobody saw that
+        else if (d.on) { const q = span(k, 2.75, 3.0); [J.hF, J.hB].forEach((p, i) => { const h = d.h[i]; h.x = U.lerp(h.x, p.x, q); h.y = U.lerp(h.y, p.y, q); h.r += 14 * dt; h.sc = U.lerp(h.sc, C.GS * 1.4, q); }); winner(k, dt, m, K.oops, 12); if (q >= 1) { d.on = false; Au().play('pop', 0.7); C.puff(f, J.hF.x, J.hF.y, 7, 180); } } else { X.eyeMode = k.t > 3.35 ? 'shut' : 'wide'; C.glove(f, 'both', 'flat', 1.5); winner(k, dt, m, k.t < 3.35 ? K.oops : Math.floor(k.t * 8) % 2 ? K.clapA : K.clapB, 24); if (k.t > 3.35 && Math.floor(k.t * 8) !== d.cl) { d.cl = Math.floor(k.t * 8); if (d.cl % 2) Au().play('palm', 0.35); } }
+        focus(m, f.x * 0.6 + o.x * 0.4, -100, k.t < 2.3 ? 1.35 : 1.45, 4); return k.t >= 4.1;
       },
     },
     finale: {
+      // two hands, a sheet and a light. A bird, a rabbit. And then a dog
       update(k, dt, m) {
-        const f = k.f, o = k.o, MK = SL.ManoKit, K = f.def.K, d = k.d, sd = k.sd, W = m.arena.width;
+        const f = k.f, o = k.o, C = SL.ManoKit, K = C.K, d = k.d, D = k.sd, B = C.pal(f), W = m.arena.width, BIRD = 1.55, RAB = 2.95, DOG = 4.3, SNAP = 6.0, GULP = 6.75, DARK = 7.15, LIT = 7.75, DROP = 8.15, X = f.pup.fx, SW = 470, TOP = -500, BOT = -14, ink = B.dog[0];
+        const J = f.pup.J, hands = d.h || (d.h = { x: 0, y: 0, k: 0, mode: 'bird' });
         if (at(k, 0.01)) {
-          faceVictim(k); epicStart(k, m, 0.35);
-          d.cx = U.clamp(o.x, 460, W - 460);
-          d.ex = d.cx - sd * 40; d.ey = -420; d.ea = 0; d.blink = 1; d.beam = 0;
-          d.G = [
-            { side: sd, x: d.cx, y: -1000, rot: Math.PI, pose: 'claw', a: 0 },
-            { side: -sd, x: d.cx + sd * 700, y: -300, rot: -sd * Math.PI / 2, pose: 'open', a: 0 },
-          ];
-          bearerProps(k, m, d);
+          faceVictim(k); epicStart(k, m, 0); Au().stopMusic(0.4); if (f.oh) f.oh.home(true); d.cx = U.clamp(o.x, 640, W - 640); d.sx = d.cx + D * 120; d.hall = { cx: d.cx, a: 0, up: 0, spot: { x: d.cx, a: 0 }, ey: -560, eyes: { s: 1.0, a: 0, blink: 1, lx: 0, ly: 1 }, open: (i, h) => 0.45 + 0.45 * Math.sin(k.t * 30 + h * 7) }; const live = () => !(k.done && k.after > 4); m.addEnt(new C.Hall(f, d.hall, live)); d.lit = 0; d.y = -700; d.fall = 0; d.fear = 0; const P2 = new SL.Puppet(o.def, o.pup.scale); P2.snap(PO.idle); d.mood = PO.idle; d.vic = { x: 0, y: 0, r: 0, on: 1 };
+          const bx = d.sx + D * 205; d.bx = bx;
+          m.addEnt(new Prop((ctx) => { // the sheet, and what's on it
+            if (d.y < -690 || d.fall > 1) return; const t = k.t, g = U.lerp, sh = d.fall, top = d.y + sh * 560, hgt = (BOT - TOP) * (1 - 0.72 * sh), x0 = d.sx - SW, x1 = d.sx + SW; ctx.save(); ctx.globalAlpha = 1 - Math.max(0, sh - 0.75) * 4; ctx.beginPath(); ctx.moveTo(x0, top); for (let i = 1; i <= 8; i++) ctx.quadraticCurveTo(x0 + ((i - 0.5) / 8) * SW * 2, top + 15, x0 + (i / 8) * SW * 2, top); ctx.lineTo(x1 - 8, top + hgt); for (let i = 15; i >= 0; i--) ctx.lineTo(x0 + 8 + (i / 16) * (SW * 2 - 16), top + hgt + Math.sin(i * 1.3 + t * 2.4) * 6); ctx.closePath(); ctx.fillStyle = B.sheetD; ctx.fill(); ctx.strokeStyle = B.line; ctx.lineWidth = 5; ctx.stroke(); ctx.clip();
+            ctx.fillStyle = '#1a1040'; ctx.globalAlpha *= 0.72 * (1 - d.lit); ctx.fillRect(x0, top - 20, SW * 2, hgt + 60); ctx.globalAlpha = 1; if (d.lit > 0.01) { const q = ctx.createRadialGradient(d.sx, top + 250, 60, d.sx, top + 250, 620); q.addColorStop(0, '#fffdf4'); q.addColorStop(0.6, B.sheet); q.addColorStop(1, B.sheetD); ctx.globalAlpha = d.lit; ctx.fillStyle = q; ctx.fillRect(x0, top - 20, SW * 2, hgt + 60); }
+            ctx.globalAlpha = 0.1; ctx.strokeStyle = B.line; ctx.lineWidth = 14; for (let i = 1; i < 8; i++) { const x = x0 + (i / 8) * SW * 2; ctx.beginPath(); ctx.moveTo(x, top); ctx.quadraticCurveTo(x + 10 * Math.sin(i + t), top + hgt / 2, x, top + hgt); ctx.stroke(); }
+            if (d.lit > 0.03) { ctx.globalAlpha = d.lit;
+              const v = d.vic, S = 2.15; if (v.on) { P2.set(d.mood, 9); P2.place(0, 0, v.f || -D, true); P2.solve(0.016); ctx.save(); ctx.translate(bx + v.x + (d.fear ? U.rand(-1, 1) * 2.4 * d.fear : 0), BOT + v.y); ctx.rotate(v.r); ctx.scale(S, S); P2.draw(ctx, { sil: ink }); ctx.restore(); }
+              const H = hands; if (H.mode === 'bird' && H.k > 0) { ctx.save(); ctx.translate(H.x, H.y); ctx.rotate(H.r || 0); ctx.scale(D * 1.05 * H.k, 1.05 * H.k); C.bird(ctx, t, ink); ctx.restore(); } else if (H.mode === 'rabbit') { ctx.save(); ctx.translate(H.x, H.y); ctx.scale(D * 1.3, 1.3); C.rabbit(ctx, t, ink, B.sheet); ctx.restore(); } else if (H.mode === 'dog') { const s = 2.5; ctx.strokeStyle = ink; ctx.lineCap = 'round'; ctx.lineWidth = 190; ctx.beginPath(); ctx.moveTo(H.x - D * 10, H.y + 10); ctx.quadraticCurveTo(H.x - D * 150, H.y + 130, H.x - D * 210, 260); ctx.stroke(); ctx.save(); ctx.translate(H.x, H.y); ctx.rotate((H.r || 0) * D); ctx.scale(D * s, s); C.hound(ctx, H.jaw, t, ink, null, H.eye ? '#ffffff' : ink); ctx.restore(); if (H.lump > 0 && H.lump < 1) { ctx.fillStyle = ink; ctx.beginPath(); ctx.ellipse(g(H.x - D * 40, H.x - D * 260, H.lump), g(H.y + 90, H.y + 300, H.lump), 92, 66, D * 0.8, 0, TAU); ctx.fill(); } } }
+            ctx.restore();
+            if (sh <= 0) for (const s of [-1, 1]) C.hand(ctx, d.sx + s * (SW - 6), top + 2, s * 0.25, 0.62, 'fist', B, { side: -s, lw: 4 }); // somebody's got to hold it up
+          }, (p) => { if (!live()) p.dead = true; }, 'back'));
+          m.addEnt(new Prop((ctx) => { // the light, and the hands in the way of it
+            if (d.lit > 0.01 && !d.fall) { const e = C.eyePts(f.pup.J)[1]; ctx.save(); ctx.globalAlpha = 0.2 * d.lit; const q = ctx.createLinearGradient(e.x, 0, d.sx, 0); q.addColorStop(0, '#fff6e0'); q.addColorStop(1, 'rgba(255,246,224,0)'); ctx.fillStyle = q; const qx = d.sx - D * SW, v = (qx - e.x) / (d.sx - e.x); C.path(ctx, [[e.x, e.y - 5], [qx, U.lerp(e.y, TOP, v)], [qx, Math.min(BOT, U.lerp(e.y, 120, v))], [e.x, e.y + 5]]); ctx.fill(); ctx.restore(); }
+            if (!d.hn) return; const x = f.x + D * 92, y = -128, t = k.t, a = d.hn; if (hands.mode === 'bird') { const w = 0.75 + 0.3 * Math.sin(t * 11); for (const s of [-1, 1]) C.hand(ctx, x + s * 17 * a, y, s * w, 0.42 * a, 'flat', B, { side: s }); } else if (hands.mode === 'rabbit') { C.hand(ctx, x + D * 12, y + 16, D * 0.25, 0.4 * a, 'fist', B, { side: D }); C.hand(ctx, x - D * 6, y, D * (0.1 + 0.06 * Math.sin(t * 9)), 0.46 * a, 'two', B, { side: D }); } else { const j = hands.jaw || 0; C.hand(ctx, x, y + 12, D * (PI / 2 + 0.22 + j * 0.5), 0.46 * a, 'flat', B, { side: D }); C.hand(ctx, x, y - 4, D * (PI / 2 - 0.1 - j * 0.4), 0.5 * a, 'two', B, { side: -D }); }
+          }, (p) => { if (!live()) p.dead = true; }));
         }
-        const G0 = d.G[0], G1 = d.G[1];
-        d.lx = U.clamp((o.x - d.ex) / 260, -1, 1); d.ly = U.clamp((o.y - 80 - d.ey) / 260, -1, 1);
-        // ---- he asks for a hand; the eyes open over the stage ----
-        if (k.t < 1.2) {
-          victim(k, dt, m, KNEEL, 10);
-          o.x = U.damp(o.x, d.cx, 5, dt);
-          f.x = U.damp(f.x, d.cx - sd * 320, 5, dt); f.facing = sd;
-          MK.glove(f, 'both', 'open', 1 + k.t);
-          winner(k, dt, m, k.t > 0.3 ? K.victory : K.idle, 12);
-          if (at(k, 0.3)) { say(f.x, -220, 'A little help?', '#e9e0ff', 30); Au().play('rumble', 0.6); }
-          d.ea = span(k, 0.4, 0.9); d.blink = 1 - span(k, 0.8, 1.1);
-          focus(m, d.cx - sd * 120, -220, 0.8, 3);
-          return false;
+        d.hall.a = span(k, 0, 0.5); const fx = d.cx - D * 560; o.vx = 0; if (k.t < DARK) { f.facing = D; } X.glow = d.lit; X.eyeMode = ''; if (d.hn > 0) { X.gF = X.gB = 0; C.glove(f, 'both', 'open', 0); } f.x = U.damp(f.x, U.clamp(fx, 50, W - 50), 5, dt);
+        const E = d.hall.eyes; E.a = span(k, 1.0, 1.4); E.blink = Math.max(1 - span(k, 1.15, 1.4), k.t > DARK && k.t < LIT ? 1 : 0); E.ly = 1; E.lx = U.damp(E.lx, k.t < DARK ? U.clamp((hands.x - d.cx) / 400, -1, 1) : U.clamp((f.x - d.cx) / 400, -1, 1), 5, dt);
+        const walk = () => { o.x = U.damp(o.x, d.cx + D * 205, 5, dt); };
+        if (k.t < BIRD) { // down it comes
+          walk(); victim(k, dt, m, k.t < 1.0 ? KNEEL : K.look, 9); o.facing = k.t > 1.15 ? D : -D; if (k.t > 0.55) d.y = U.lerp(-700, TOP, U.ease.outBack(span(k, 0.55, 0.9))); if (at(k, 0.55)) Au().play('whoosh', 1); if (at(k, 0.85)) { Au().play('flap', 1); m.cam.shake(5); } winner(k, dt, m, k.t < 1.0 ? K.wave : K.dog, 9); if (at(k, 1.15)) { Au().play('clack', 1.3); } d.lit = span(k, 1.15, 1.25); d.hn = U.ease.outBack(span(k, 1.2, 1.42)); focus(m, d.cx - D * 60, -250, 0.84, 4); return false;
         }
-        // ---- the claw comes down and takes them up ----
-        if (k.t < 2.8) {
-          G0.a = Math.min(1, G0.a + dt * 3);
-          if (k.t < 1.85) { G0.x = o.x; G0.y = U.lerp(-1000, o.y - 120, U.ease.in(span(k, 1.2, 1.8))); o.pup.set(KNEEL, 30); }
-          else {
-            if (G0.pose !== 'fist') { G0.pose = 'fist'; Au().play('clack', 1); m.cam.shake(7); MK.stars(o.x, o.y - 60, 10, 260); }
-            G0.y = U.lerp(-120, -300, U.ease.inOut(span(k, 1.9, 2.7)));
-            o.y = G0.y + 110; o.x = G0.x; o.pup.set(PO.launched, 20);
-          }
-          winner(k, dt, m, K.point, 14); MK.glove(f, 'F', 'point', 1.5);
-          focus(m, d.cx - sd * 60, -230, 0.8, 3);
-          return false;
+        if (k.t < SNAP) {
+          walk(); winner(k, dt, m, K.dog, 9); d.lit = 1; d.hn = 1; o.facing = D; victim(k, dt, m, d.mood, 8); const H = hands;
+          if (k.t < RAB) { // a bird
+            const u = span(k, BIRD, RAB - 0.2), q = span(k, BIRD, BIRD + 0.75); H.mode = 'bird'; H.k = Math.min(1, u * 8) * (1 - span(k, RAB - 0.2, RAB)); H.x = U.lerp(d.sx - D * 500, d.bx - D * 20, U.ease.inOut(q)); H.y = U.lerp(-130, BOT - 372, U.ease.out(q)) + Math.sin(k.t * 5) * 12; d.mood = k.t < BIRD + 0.5 ? K.look : K.wave; if (at(k, BIRD + 0.05) || at(k, BIRD + 0.55) || at(k, BIRD + 1)) Au().play('flap', 0.8); if (at(k, RAB - 0.2)) { Au().play('whoosh', 0.6); d.hn = 0.6; } }
+          else if (k.t < DOG) { // a rabbit
+            const u = span(k, RAB, RAB + 0.25), q = span(k, DOG - 0.25, DOG - 0.02); H.mode = 'rabbit'; H.x = d.bx - D * 235; H.y = U.lerp(240, BOT - 165, U.ease.outBack(u)) + 420 * U.ease.in(q) - Math.abs(Math.sin(span(k, RAB + 0.4, RAB + 0.95) * PI * 2)) * 34; d.mood = k.t < RAB + 0.5 ? K.look : K.point; d.vic.x = 0; if (at(k, RAB + 0.06)) Au().play('pop', 0.9); if (at(k, RAB + 0.45) || at(k, RAB + 0.72)) Au().play('boing', 0.35); }
+          else { // and
+            H.mode = 'dog'; const u = U.ease.inOut(span(k, DOG, DOG + 0.95)), w = span(k, SNAP - 0.32, SNAP - 0.06), lu = U.ease.in(span(k, SNAP - 0.06, SNAP)); H.x = U.lerp(d.sx - D * 330, d.bx - D * 420, u) - D * 46 * w + D * 190 * lu; H.y = U.lerp(330, BOT - 268, u) - 46 * w + 86 * lu; H.r = -0.12 * w + 0.16 * lu; H.jaw = k.t < SNAP - 0.06 ? 0.06 + 0.5 * U.ease.inOut(span(k, DOG + 0.95, SNAP - 0.45)) + 0.44 * w : 1 - lu; H.eye = k.t > DOG + 0.75; if (at(k, DOG)) Au().play('rumble', 1); if (at(k, DOG + 0.75)) Au().play('clack', 0.8); if (at(k, SNAP - 0.35)) Au().play('charge', 0.6); d.mood = k.t < DOG + 0.7 ? K.point : k.t < DOG + 1 ? K.look : ARMS_UP; d.fear = span(k, DOG + 0.9, SNAP - 0.2); d.vic.f = -D; d.vic.x = D * 26 * d.fear; if (at(k, DOG + 1.05)) say(o.x + D * 30, -190, '...good dog?', '#ffffff', 26); if (d.fear > 0) m.cam.shake(1.5 * d.fear); }
+          const zoom = k.t > DOG + 0.6; focus(m, zoom ? d.cx + D * 60 : d.cx - D * 60, -252, zoom ? 0.92 : 0.84, 1.8); return false;
         }
-        // ---- the eyes look at them, and light up ----
-        if (k.t < 3.9) {
-          o.y = G0.y + 110 + Math.sin(k.t * 20) * 2; o.x = G0.x; o.pup.set(PO.launched, 20);
-          d.glow = span(k, 2.8, 3.3);
-          if (at(k, 3.3)) { Au().play('laser', 1); m.flash('150,120,255', 0.4); }
-          d.beam = k.t > 3.3 ? Math.min(1, (k.t - 3.3) * 8) : 0; d.bx = o.x; d.by = o.y - 60;
-          if (k.t > 3.3) { o.kv.sil = '#ffffff'; o.kv.silA = Math.min(0.95, (k.t - 3.3) * 2); if (Math.random() < dt * 30) MK.stars(o.x, o.y - 60, 1, 200); m.cam.shake(3); }
-          G0.shake = k.t > 3.3 ? 4 : 0;
-          winner(k, dt, m, K.stare, 14); MK.glove(f, 'both', 'open', 1.2); f.pup.fx.glow = d.glow;
-          focus(m, d.cx, -260, 0.8, 3);
-          return false;
-        }
-        // ---- and both hands: CLAP ----
-        if (k.t < 4.6) {
-          d.beam = Math.max(0, d.beam - dt * 5); d.glow = Math.max(0, d.glow - dt * 2); f.pup.fx.glow = d.glow;
-          G1.a = Math.min(1, G1.a + dt * 5); G0.shake = 0;
-          if (k.t < 4.2) {
-            G0.pose = 'open'; G0.rot = U.damp(G0.rot, sd * Math.PI / 2, 10, dt);
-            G0.x = U.damp(G0.x, o.x - sd * 210, 8, dt); G1.x = U.damp(G1.x, o.x + sd * 210, 8, dt);
-            G0.y = U.damp(G0.y, o.y - 60, 8, dt); G1.y = U.damp(G1.y, o.y - 60, 8, dt);
-            o.pup.set(PO.launched, 20);
-          } else {
-            G0.x = U.damp(G0.x, o.x - sd * 60, 40, dt); G1.x = U.damp(G1.x, o.x + sd * 60, 40, dt);
-          }
-          if (at(k, 4.25)) {
-            o.kv.hide = true;
-            Au().play('palm', 1); Au().play('boom', 1); m.flash('255,255,255', 0.8); m.cam.shake(14);
-            FX.ring(o.x, o.y - 60, { r0: 20, r1: 260, life: 0.4, color: MK.V_RGB, w: 9 });
-            MK.stars(o.x, o.y - 60, 40, 560);
-            say(o.x, o.y - 240, 'CLAP!', '#ffffff', 56);
-          }
-          winner(k, dt, m, k.t < 4.2 ? K.clap0 : K.clap1, 24); MK.glove(f, 'both', 'open', 1.4);
-          focus(m, d.cx, -240, 0.8, 4);
-          return false;
-        }
-        // ---- the hands wave goodbye; the eyes close ----
-        const u = k.t - 4.6;
-        G0.rot = U.damp(G0.rot, 0, 4, dt); G1.rot = U.damp(G1.rot, 0, 4, dt);
-        G0.x = U.damp(G0.x, d.cx - 240, 3, dt); G1.x = U.damp(G1.x, d.cx + 240, 3, dt);
-        G0.y = U.damp(G0.y, -260 + Math.sin(u * 8) * 10, 3, dt); G1.y = U.damp(G1.y, -260 + Math.sin(u * 8 + 1) * 10, 3, dt);
-        G0.rot = Math.sin(u * 7) * 0.3; G1.rot = -Math.sin(u * 7) * 0.3;
-        d.lx = U.clamp((f.x - d.ex) / 260, -1, 1); d.ly = 0.8;
-        if (u > 1.4) { d.blink = Math.min(1, (u - 1.4) * 2.5); d.ea = Math.max(0, 1 - (u - 1.6) * 1.5); for (const g of d.G) { g.a = d.ea; g.y -= 200 * dt; } }
-        f.facing = sd;
-        if (u < 1.4) { winner(k, dt, m, K.victory, 10); MK.glove(f, 'both', 'open', 1.3); }
-        else { winner(k, dt, m, K.bow, 8); MK.glove(f, 'both', 'open', 1.1); }
-        if (at(k, 4.8)) say(f.x, -220, 'Thanks, big guy.', '#e9e0ff', 28);
-        focus(m, (f.x + d.cx) / 2, -200, 0.85, 2);
-        return k.t >= 7.0;
+        const H = hands;
+        if (!d.ate) { d.ate = true; o.kv = { hide: true, noShadow: true }; H.jaw = 0.1; Au().play('chomp', 1.4); Au().play('crunch', 1.2); Au().play('boom', 0.9); m.hitstop = 0.16; m.cam.shake(18); d.fear = 0; if (SL.Gore) { SL.Gore.spray(o.x, -70, 0, 46, 1.8); SL.Gore.spray(o.x, -70, D, 20, 1.4); } C.rays(f, d.bx - D * 20, BOT - 170, 60, 300, 16, { life: 0.34 }); d.hx = H.x; d.hy = H.y; }
+        if (k.t < DARK) { // it's all gone
+          const s = span(k, SNAP, GULP - 0.15), g = span(k, GULP - 0.15, GULP), up = U.ease.out(span(k, SNAP + 0.1, SNAP + 0.35)); H.y = d.hy - 90 * up; H.x = d.hx - D * 20 * up; H.r = 0.16 - 0.55 * up - 0.15 * Math.sin(k.t * 34) * (1 - g) * s * 1.4; H.jaw = 0.12 + 0.1 * Math.abs(Math.sin(k.t * 24)) * (1 - g); H.eye = !(k.t > GULP && k.t < GULP + 0.3); const a = -0.16 + H.r; d.vic.on = g < 1; d.mood = WRITHE; d.vic.f = -D; d.vic.r = D * (1.55 + a + 0.14 * Math.sin(k.t * 40)); d.vic.x = H.x + D * (265 - 190 * g) - d.bx; d.vic.y = H.y + 10 + 205 * Math.sin(H.r) - BOT; if (Math.floor(k.t * 7) !== d.b && g <= 0) { d.b = Math.floor(k.t * 7); Au().play('crunch', 0.5); if (SL.Gore) SL.Gore.spray(d.bx - D * 20, H.y + 60, 0, 6, 0.8); } H.lump = span(k, GULP, GULP + 0.32); if (at(k, GULP)) { Au().play('pop', 1.1); m.cam.shake(5); } winner(k, dt, m, K.dog, 9); d.hn = 1; X.eyeMode = k.t > SNAP + 0.3 ? 'wide' : ''; focus(m, d.cx + D * 20, -252, 0.9, 2); return false; }
+        if (k.t < LIT) { if (at(k, DARK)) { Au().play('clack', 1.3); H.mode = ''; d.vic.on = 0; } d.lit = Math.max(0, d.lit - dt * 12); d.hn = Math.max(0, d.hn - dt * 6); winner(k, dt, m, K.oops, 10); C.glove(f, 'both', 'flat', d.hn > 0.1 ? 0 : 1.5); X.eyeMode = 'shut'; focus(m, d.cx - D * 120, -245, 0.88, 2); return false; }
+        if (k.t < DROP + 0.4) { d.hn = 0; d.lit = k.t < DROP ? span(k, LIT, LIT + 0.08) : 1; if (at(k, LIT)) Au().play('clack', 1.3); winner(k, dt, m, K.look, 9); C.glove(f, 'both', 'open', 1.3); d.fall = U.ease.in(span(k, DROP, DROP + 0.34)) * 1.01; if (at(k, DROP)) Au().play('whoosh', 0.8); if (at(k, DROP + 0.34)) { Au().play('flap', 1); FX.dust(d.sx, 0, 18); } focus(m, d.cx - D * 120, -245, 0.88, 2); return false; }
+        // and there's nobody there at all
+        if (!d.end) { d.end = true; d.fall = 2; d.lit = 0; Au().play('cheer', 1.1); Au().play('applause', 1.2); C.bouquet(f, f.x + D * 200, -520, 54, 480, { w: 460, h: 60, life: 2.8, rose: 4 }); } d.hall.up = span(k, DROP + 0.35, DROP + 1.1); d.hall.spot.x = f.x; d.hall.spot.a = 1; E.gloat = 1; winner(k, dt, m, k.t < DROP + 1.35 ? K.bow : K.victory, 8); C.glove(f, 'both', 'open', 1.5); X.eyeMode = k.t < DROP + 1.35 ? 'shut' : ''; focus(m, d.cx - D * 260, -215, 0.92, 2.4); return k.t >= DROP + 2.1;
       },
     },
   };

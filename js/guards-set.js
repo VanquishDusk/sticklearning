@@ -525,7 +525,7 @@
   // MANO: a hand, meaning stop
   S.mano = {
     p: L([-0.05, 0.05, 1.7, 0.05, 1.0, 1.6]), snd: ['palm', 0.55], cx: 66,
-    front(c, g) { const s = 0.7 * g.u; if (s < 0.05) return; const A = SL.Bosses && SL.Bosses.art; if (A) A.drawGlove(c, { side: 1, x: 60 - 6 * g.k, y: -56, rot: 0.06 + 0.05 * sin(g.t * 2), pose: 'open', sc: s, alpha: 1, shake: 0, flash: g.k > 0.6 ? 1 : 0, pad: 9, lw: 4, fill: g.f.pup.fx.gFill, cuff: g.f.pup.fx.gCuff }, false); },
+    front(c, g) { const s = 0.86 * g.u; if (s < 0.05) return; SL.ManoKit.hand(c, 60 - 6 * g.k, -58, 0.06 + 0.05 * sin(g.t * 2), s, 'open', SL.ManoKit.pal(g.f), { side: -1, flash: g.k > 0.6 ? 1 : 0, lw: 4 }); },
     hit(P) { SL.ManoKit.stars(P.x, P.y, Math.round(6 * P.p), 300); ring(P, '150,120,255', 58); },
   };
   // PIPER: Pip sits up

@@ -607,7 +607,7 @@ The Grand Final finale is shown in letterbox and ends on a big **終 FINAL BLOW*
 - Before each match, choose **WATCH** to see the fight or **SKIP** to have the result decided instantly. You can also pause mid-fight (Esc, P or the ❚❚ button) and skip from there.
 - **Fight speed**: the **1×** button beside the pause button switches a fight to **2×** or **4×** speed and back. It sticks for the following fights until you switch it back.
 - The champion's ending plays after the Grand Final and is saved to the **Endings** gallery. Not every champion is a good one, and nobody's pre-fight chatter will warn you which.
-- **Settings** has five toggles (saved in the browser): hide the **ability icons and cooldowns** under the health bars, the **move names** that pop up over fighters' heads, the **CLASH!** text, turn **fight dialogue** off, and turn **stage terrain** off (see below).
+- **Settings** has seven toggles (saved in the browser): hide the **ability icons and cooldowns** under the health bars, the **move names** that pop up over fighters' heads, the **CLASH!** text, turn **fight dialogue** off, turn **stage terrain** off (see below), turn **blood** off, and turn **epic fights** off (see below).
 - **Fighters** shows how the tournament works plus each stickman's bio, abilities and ultimate.
 - **Fullscreen**: the **FULLSCREEN** button in the top corner of the title screen (next to the speaker) takes the game fullscreen; press it again (or Esc) to come back. On a phone it also locks the screen sideways where the browser allows it. Browsers that can't go fullscreen (Safari on iPhone) don't show the button.
 
@@ -864,6 +864,17 @@ When two **weapon** fighters (Cryonyx's katana, Sikle's knives, Orbit's staff) s
 
 **Everyone blocks their own way.** Flaris raises a wall of fire, Tempo castles behind a rook, Giz hides behind a balloon, Juko lets SOVEREIGN handle it. Each has its own pose, its own give when it's hit, and its own bits that fly off. How much a block saves you is the same for everybody.
 
+
+### Epic fights
+
+**EPIC FIGHTS** (on by default; switch it off in **Settings**) makes the big hits look as big as they feel. It's all show: nothing in it does any damage.
+
+- **Through the scenery**: signs, cars, shops and rocks stand around behind the fight. Send somebody flying and they go straight through them.
+- **Wakes and craters**: anyone moving fast enough tears the air open behind them, and leaves a crater where they come down.
+- **Into another place**: now and then (twice a fight at most) a big enough blow sends them through three buildings, you go after them for one more, and the fight carries on wherever they land: **the Badlands, the Rooftops, the Last Station** or **the Moon**. The Grand Final always finds its way back to its own arena.
+
+Champion fights and training keep their own stages, so they only get the wakes and craters. Boss battles are left alone.
+
 ## Adding a new stickman
 
 1. Copy one of the existing files in `js/fighters/` (for example `flaris.js`) to `js/fighters/<name>.js`.
@@ -921,6 +932,8 @@ js/entropy-look.js    ENTROPY's body: every part of him
 js/junk.js            the furniture in the Spare Room
 js/entropy-boss.js    ENTROPY as a boss: his rules, his phases and how he goes
 js/terrain.js         stage terrain (a Settings toggle): platforms, breakable props, the endless stage
+js/epic.js            epic fights (a Settings toggle): through the scenery, craters, and trips to other places
+js/epic-places.js     the places themselves: badlands, rooftops, last station, moon
 js/fighter.js         fighter physics, states, hit reactions, statuses, projectiles
 js/attackfx.js        basic-attack effects: element shedding off swings, impacts, finisher glint, guard sparks
 js/guards.js          blocking: how a guard goes up, gives, breaks and comes down

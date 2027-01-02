@@ -915,9 +915,10 @@
         { key: 'hideTalk', label: 'FIGHT DIALOGUE', sub: 'Fighters talk before and during matches (what they say changes the fight)' },
         { key: 'noTerrain', label: 'STAGE TERRAIN', sub: 'Platforms, props that break, and an endless stage with no walls', words: ['ON', 'OFF'] },
         { key: 'noGore', label: 'BLOOD', sub: 'Blood on hits, and people coming apart', words: ['ON', 'OFF'] },
+        { key: 'noEpic', label: 'EPIC FIGHTS', sub: 'Big hits send people through the scenery, and into other places', words: ['ON', 'OFF'] },
       ];
     }
-    rect(i) { return { x: 290, y: 124 + i * 90, w: 700, h: 80 }; }
+    rect(i) { return { x: 290, y: 116 + i * 84, w: 700, h: 75 }; }
     flip(i) { SL.Settings.toggle(this.opts[i].key); Au().play('select'); }
     update(dt) {
       this.t += dt;

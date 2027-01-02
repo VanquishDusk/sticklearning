@@ -151,6 +151,8 @@
       if (o.stand && SL.BringerBoss) SL.BringerBoss.install(this);
       // THE RIFT: KURTORA breaks in half way through, or it's KURTORA herself
       if (o.kur && SL.Kurtora) SL.Kurtora.install(this, o.kur, o.kurActs);
+      // epic fights (a Settings toggle): through the scenery, and now and then into another place altogether (epic.js)
+      this.epic = SL.Epic ? SL.Epic.make(this) : null;
       Au().playMusic('battle');
     }
 
@@ -252,6 +254,7 @@
       if (dmg >= 80 || h.impact) this.impact(px, py, 0.085);
       this.as.hype = Math.min(1, (this.as.hype || 0) + dmg / 220);
       tgt.ghostDelay = 0.55;
+      if (this.epic) this.epic.hit(src, tgt, h, dmg, kind);
     }
     onBlock(src, tgt, h, px, py) {
       // their own guard throws its own sparks (guards.js)
@@ -493,6 +496,7 @@
       if (c.o.hp <= 0) c.o.koLaunch(vx, vy);
       else c.o.launch(vx, vy, 8);
       c.released = true;
+      if (this.epic) this.epic.ult(c);
     }
     endUlt() {
       const c = this.cine;
@@ -822,9 +826,11 @@
         case 'fight': this.updateFight(sdt); break;
         case 'ult': this.updateUlt(sdt); break;
         case 'ko': this.updateKO(sdt, dt); break;
+        case 'epic': this.epic.trip.update(dt); break;
       }
       if (this.talk) this.talk.update(this.phase === 'fight' ? sdt : dt);
-      if (this.terrain) this.terrain.update(sdt);
+      if (this.terrain && this.phase !== 'epic') this.terrain.update(sdt);
+      if (this.epic) this.epic.update(sdt);
       if (this.arena.ambient) this.arena.ambient(sdt, this.cam, this.as);
       FX.update(sdt);
       this.updateCamera(dt);
@@ -1096,6 +1102,7 @@
 
     updateCamera(dt) {
       const W = this.arena.width;
+      if (this.phase === 'epic') return; // (it's got its own)
       if (this.focus) {
         const f = this.focus;
         this.cam.follow(f.x, f.y, f.z, f.k || 6, dt);
@@ -1119,11 +1126,13 @@
     // ---------------- rendering ----------------
     render(ctx) {
       const cam = this.cam, A = this.arena, t = this.t;
-      if (this.impactT > 0) { this.renderImpact(ctx); this.drawHUD(ctx); return; }
+      if (this.impactT > 0) { this.renderImpact(ctx); if (this.phase !== 'epic') this.drawHUD(ctx); return; }
+      if (this.phase === 'epic') { this.epic.render(ctx); FX.drawOverlay(ctx); this.drawScreenFx(ctx); if (this.paused) this.drawPause(ctx); UI.drawMute(ctx); return; }
       A.drawBg(ctx, cam, t, this.as);
       FX.darkFloor = false; // (a stage with a black floor says so when it's drawn)
       A.drawStage(ctx, cam, t, this.as);
       cam.world(ctx);
+      if (this.epic) { this.epic.draw(ctx); cam.world(ctx); }
       if (this.terrain) { this.terrain.draw(ctx); cam.world(ctx); }
       FX.drawDecals(ctx);
       this.drawShadows(ctx);
@@ -1132,6 +1141,7 @@
       cam.world(ctx);
       this.drawEnts(ctx, 'back');
       cam.world(ctx);
+      if (this.epic) this.epic.drawBack(ctx);
       FX.draw(ctx, 0);
       const order = this.fighters.slice().sort((p, q) => this.prio(p) - this.prio(q));
       for (const f of order) { cam.world(ctx); f.draw(ctx); }
@@ -1153,6 +1163,7 @@
       if (this.cut) this.drawCutIn(ctx);
       if (this.phase !== 'result' && !this.cut && !finale) { this.cam.screen(ctx); this.talk.draw(ctx); }
       if (this.mixer && this.mixer.drawHUD && this.phase === 'fight' && !this.cut) { this.cam.screen(ctx); this.mixer.drawHUD(ctx); }
+      if (this.epic && this.epic.card) { this.cam.screen(ctx); this.epic.drawCard(ctx); }
       this.drawAnns(ctx);
       if (!this.paused && !SL.Input.touchMode) this.drawKeysHint(ctx);
       // a fighter can put a screen of their own up (MASQUE's commands): over everything, and the touch buttons make way for it

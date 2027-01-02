@@ -128,7 +128,7 @@
   const orbits = (c, g, front) => {
     c.save(); c.translate(12, -58); c.rotate(-0.16); const R = (56 + 12 * g.k) * g.u;
     c.strokeStyle = 'rgba(123,82,224,0.55)'; c.lineWidth = 2; c.setLineDash([7, 6]); c.beginPath(); c.ellipse(0, 0, R, R * 0.36, 0, front ? 0 : PI, front ? PI : TAU); c.stroke(); c.setLineDash([]);
-    PLN.forEach((p, i) => { const a = g.t * (4.2 + 8 * g.k) + i * TAU / 5; if (sin(a) > 0 === front) orb(c, cos(a) * R, sin(a) * R * 0.36, p[0] * (1 + 0.28 * sin(a)) * min(1, g.u), p[1], p[2], p[3]); }); c.restore();
+    PLN.forEach((p, i) => { const a = g.t * (4.2 + 8 * g.k) + i * TAU / 5; if (sin(a) > 0 === front) orb(c, cos(a) * R, sin(a) * R * 0.36, p[0] * (1 + 0.28 * sin(a)) * max(0.12, min(1, g.u)), p[1], p[2], p[3]); }); c.restore();
   };
   S.orbit = {
     p: P(-0.04, 0.08, 1.5, 0.9, 0.4, 0.9, 0.3, -0.5, -0.25, -0.55, 0, 0, 0, -0.6), snd: ['sonic', 0.3],
